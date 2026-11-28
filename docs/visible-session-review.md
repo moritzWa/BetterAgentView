@@ -1,9 +1,9 @@
 # Visible sessions and voice review
 
-`list_visible_sessions` reads a snapshot published by the running dashboard. It does
-not rediscover sessions or count the history database. `agentview sessions visible`
-exposes the raw diagnostic snapshot. The MCP formats that source as a compact voice
-review list, not a copy of the debugger.
+`list_visible_sessions` reads a snapshot published by the paired OpenCode connector. It does
+not use the desktop view or count the history mirror. `agentview sessions visible`
+exposes the separate desktop diagnostic snapshot. MCP formats the owner snapshot
+as a compact voice review list.
 
 ## Directory-by-directory review
 
@@ -16,10 +16,10 @@ and staged generations are excluded.
 Scheduled and Paused are excluded by default, including their counts and context.
 Set `include_scheduled_and_paused=true` only when the owner asks to review those
 sections. Hidden sessions are never included, even with that option. The option
-only expands the selection within the published UI set; it cannot reveal history.
+only expands the selection within the owner snapshot; it cannot reveal history.
 
 Context comes only from the paired host OpenCode history mirror and is joined
-onto already-selected UI IDs. It cannot expand visibility. Other providers,
+onto already-selected owner IDs. It cannot expand visibility. Other providers,
 unsynced/hidden history and exhausted budgets return null text, not invented
 summaries. A single top-level `warning` appears when UI freshness or message
 freshness is uncertain, or some context is missing. No repeated per-session
@@ -43,10 +43,17 @@ as the UI does. Labels use the UI's home abbreviation, not a guessed folder name
 Working-directory diagnostics remain in the local CLI source, not every voice row.
 
 Call `list_visible_sessions(directory="cwd:/project")` or pass the exact project
-path. Selection intersects the current UI set; it never discovers hidden, archived,
-filtered-out or historical sessions. An unmatched directory returns empty selected
+path. Selection intersects the owner review set. It cannot reveal hidden or archived
+sessions, or sessions outside the recent window. An unmatched directory returns empty selected
 results and a warning. IDs do not change when filtering or switching UI views.
 Select a returned path rather than matching a spoken basename.
+
+An older or unlisted project can still accept a start. If the owner gives its
+absolute path, use that path without checking list membership. Otherwise try
+`list_sessions(query=..., view="all", detail=true)` and read the `directory`
+field. This lookup has its own inventory limits. If no path matches or a group
+alias is ambiguous, ask for the exact directory. Never use the historical
+counts in place of the owner review counts.
 
 Within each directory, `sessions` puts Needs Input first, Task Done next and Project
 Done last. `working` is separate and normally skipped. A fresh stalled/decision
@@ -90,48 +97,30 @@ are not UI counts. Use `list_visible_sessions` for current counts and review.
 
 ## Exact scope
 
-The publisher walks `App::groups()`, the same groups the renderer uses. This
-preserves the dashboard's discovery options, provider coverage, hidden registry,
-scope/text filters, saved classification, aliases, child layout, pause and schedule
-overlays. It does not modify sessions or UI state.
+The connector builds the paired-owner list from the native OpenCode source. It
+reads the hidden registry, pause and schedule state, aliases, and directory groups.
+It does not read desktop Work-only settings, text filters, preferences, or
+cached snapshots. It includes active and managed sessions and a bounded recent
+history window. Other providers remain available in the desktop dashboard, but
+are not part of this paired OpenCode review list.
 
-- The source uses full filtered group membership, including children,
-  collapsed rows and rows behind Show More. Review `counts` follows that membership
-  minus Scheduled/Paused by default (opt in to include those shelves), and
-  the status group totals. In directory view, category counts span the folders.
-- The local diagnostic source retains `listed`, full UI groups and page counts.
-  Terminal viewport clipping and temporary popups do not redefine the workstream
-  set. These diagnostic fields are not duplicated in the voice response.
-- The local `terminal_title` copies the actual terminal tab title. That existing
-  title counts the discovery snapshot before text/scope filters and combines
-  Ready for Review with Needs Input. It can differ from filtered group counts;
-  neither is interchangeable with the bridge history inventory.
-- `id` is the stable, provider/runtime-qualified UI identity. Track reviewed IDs,
-  never array positions, titles or spoken aliases. `session_brief` accepts the
-  qualified ID and returns native send parameters. Only paired OpenCode rows support this bridge's history/send
-  tools; other providers are counted but must not be sent to OpenCode tools.
-- Categories are `needs_input`, `working`, `task_done`, `project_done`, plus
-  `idle`, `ready_for_review`, `scheduled`, `paused`, `unknown`. Unknown and idle
-  states are never silently relabeled as Task Done. Task Done means the latest
-  task finished, not the project. Project Done means the workstream is wrapped up;
-  it still does not authorize closing it.
+Use the qualified ID for session briefs, reads, and sends. Existing read and
+write grants, source pairing, and start-directory rules still apply.
 
-## Freshness and multiple dashboards
+## Freshness
 
-Each real dashboard publishes a private, atomic file every two seconds while its
-event loop runs. Fixtures never publish. The connector reads the most recently
-refreshed dashboard file, identifies it with `dashboard_id`, and ignores files
-older than 15 seconds. Multiple dashboards are **not** merged. The local diagnostic
-source retains the dashboard ID. A parked, blocked or closed
-dashboard can expire. This is not proof that its sessions are done.
+The Worker stores the versioned owner snapshot separately from native runtime
+status. Old connector uploads still update native status but do not publish or
+refresh the owner view. Without an owner snapshot, counts are unavailable. If a
+later upload omits the owner view, its last capture remains available as stale.
 
 Internally, an exact capture must be untruncated and observed within 30 seconds
 while the Mac heartbeat is recent. Stale data produces one top-level warning;
 missing data returns null counts, not zero and not a history fallback. Native
 health is independently gated on fresh, available, non-partial runtime data.
 Freshness diagnostics remain internal rather than repeated on every voice row.
-The local snapshot is bounded to 1,000 rows/groups and 100 KB; oversized snapshots
-expire rather than silently claiming exactness.
+The owner snapshot is bounded to 1,000 rows and 100 KB, and marked partial if
+truncated by either limit.
 
 ## One-at-a-time review
 
@@ -147,18 +136,14 @@ expire rather than silently claiming exactness.
 
 ## Verification and rollout
 
-The Rust UI test renders a real `App` with Ratatui's headless TestBackend and
-compares its published data with the shared MCP fixture. It also checks filtering
-and collapse behavior against rendered text. The JS tests consume that same
-fixture, inject 381 historical done records, and verify unchanged UI counts,
-category separation, review order, stale/partial handling and Working exceptions.
+Local tests cover owner capture, legacy uploads before and after a new capture,
+and private-project listing, reads, and enqueue authorization.
 
-Rollout needs the updated Worker, installed connector and a restarted dashboard.
-An old dashboard deliberately returns unavailable instead of an approximate set.
-Older strict Workers reject the optional dashboard field; the updated connector
-retries that validation rejection without it, preserving existing status sync.
-The new visible tool still requires an updated Worker. Both the normal deployment
-command and `install-latest.sh agentview` run the live release gate. That gate
-creates its own native probe and temporary production reader credential; it must
-not be run under a no-production-writes constraint. No unrelated session needs to
-be hidden, archived, renamed, restarted or messaged to enable this API.
+Rollout requires an updated Worker and connector. Deploy the Worker first. A
+strict old Worker rejects uploads with the new `owner_view` field. The new
+connector retries without that field to preserve native status during a version
+mismatch, but the old Worker cannot serve the owner feed. After the Worker
+upgrade, owner counts remain unavailable until the first new connector capture.
+Native status and history keep syncing. The desktop does not need a restart. The
+live release gate uses a native probe and a temporary production credential;
+run it only as part of an approved rollout.

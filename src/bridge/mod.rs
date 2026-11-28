@@ -16,6 +16,7 @@ pub mod contract;
 mod health;
 mod http;
 mod journal;
+mod owner_view;
 mod runtime;
 mod source;
 mod start;
@@ -666,7 +667,7 @@ fn publish_runtime(dir: &Path, config: &Config, credential: &str) -> Result<()> 
     }
     let started = std::time::Instant::now();
     // One quick retry: a native read can fail for a moment while OpenCode writes.
-    let mut snapshot = match runtime::snapshot(config) {
+    let snapshot = match runtime::snapshot(config) {
         Ok(snapshot) => snapshot,
         Err(first) => {
             log_unavailable("runtime", &first);
@@ -674,16 +675,7 @@ fn publish_runtime(dir: &Path, config: &Config, credential: &str) -> Result<()> 
             runtime::snapshot(config)?
         }
     };
-    let trace_path = dir.join("snapshot-upload.json");
-    if let Some(trace) = &mut snapshot.snapshot_trace {
-        if let Ok(bytes) = std::fs::read(&trace_path) {
-            if let Ok((at, result)) = serde_json::from_slice(&bytes) {
-                trace.previous_upload_at = Some(at);
-                trace.previous_upload_result = Some(result);
-            }
-        }
-    }
-    let dashboard_at = snapshot.dashboard.as_ref().map(|s| s.captured_at);
+    let owner_at = snapshot.owner_view.as_ref().map(|s| s.captured_at);
     let mut payload = serde_json::to_value(snapshot)?;
     if crate::perf_log::enabled() {
         crate::perf_log::event(
@@ -699,13 +691,14 @@ fn publish_runtime(dir: &Path, config: &Config, credential: &str) -> Result<()> 
         Some(&payload),
         35,
     );
-    let (published, legacy_retry) = match published {
-        // Retry without trace first so old Workers keep receiving the dashboard.
+    let (published, native_only_retry) = match published {
+        // An older Worker rejects the new field. Keep native sync running,
+        // but never send a desktop capture as a backwards-compatibility path.
         Err(error)
             if error.to_string() == "bridge HTTP 400 invalid_runtime_snapshot"
-                && payload.get("snapshot_trace").is_some() =>
+                && payload.get("owner_view").is_some() =>
         {
-            payload.as_object_mut().unwrap().remove("snapshot_trace");
+            payload.as_object_mut().unwrap().remove("owner_view");
             (
                 http::request::<contract::OkResponse>(
                     &config.endpoint,
@@ -719,42 +712,13 @@ fn publish_runtime(dir: &Path, config: &Config, credential: &str) -> Result<()> 
         }
         other => (other, false),
     };
-    let (published, legacy_retry) = match published {
-        Err(error)
-            if error.to_string() == "bridge HTTP 400 invalid_runtime_snapshot"
-                && payload.get("dashboard").is_some() =>
-        {
-            payload.as_object_mut().unwrap().remove("dashboard");
-            (
-                http::request::<contract::OkResponse>(
-                    &config.endpoint,
-                    contract::ROUTE_RUNTIME,
-                    Some(credential),
-                    Some(&payload),
-                    35,
-                ),
-                true,
-            )
-        }
-        other => (other, legacy_retry),
-    };
-    use contract::PreviousUploadResult;
-    let upload_result = if published.is_err() {
-        PreviousUploadResult::Failed
-    } else if legacy_retry {
-        PreviousUploadResult::LegacyRetry
-    } else {
-        PreviousUploadResult::PreviousUploadResultOk
-    };
-    let upload_at = crate::dashboard_snapshot::now_ms();
     crate::perf_log::event(
-        "bridge-dashboard-upload",
+        "bridge-owner-view-upload",
         format_args!(
-            "finished_at={} captured_at={:?} result={:?}",
-            upload_at, dashboard_at, upload_result
+            "captured_at={owner_at:?} ok={} native_only_retry={native_only_retry}",
+            published.is_ok()
         ),
     );
-    let _ = crate::fs_util::write_private_json(&trace_path, &(upload_at, upload_result));
     published?;
     crate::fs_util::write_private_json(&stamp, &json!({"checked":true}))?;
     log_recovered("runtime");

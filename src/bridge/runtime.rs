@@ -1,4 +1,4 @@
-use super::contract::{Completion, Health, Reason, Status};
+use super::contract::{Completion, Health, OwnerView, Reason, Status};
 pub(super) use super::contract::{RuntimeSnapshot as Snapshot, RuntimeStatus};
 use super::Config;
 use crate::adapters::{DiscoveryRequest, OpenCodeController, OpenCodeSource, SessionSource};
@@ -73,53 +73,7 @@ pub(super) fn project(session: &AgentSession) -> RuntimeStatus {
 }
 
 pub(super) fn snapshot(config: &Config) -> Result<Snapshot> {
-    let mut snapshot = build(config, None)?;
-    use super::contract::{ReadResult, ReadSource};
-    if config.supervisor_state.is_some() {
-        return Ok(snapshot);
-    }
-    let (mut dashboard, mut read_result) = crate::dashboard_snapshot::read_latest();
-    let mut read_source = ReadSource::Desktop;
-    if dashboard.is_none() {
-        match crate::dashboard_snapshot::refresh_in_background() {
-            Ok(fresh) => {
-                dashboard = Some(fresh);
-                read_source = ReadSource::Connector;
-                read_result = ReadResult::Accepted;
-            }
-            Err(ReadResult::Missing) => {} // A dashboard from before this upgrade has no saved settings.
-            Err(error) => {
-                read_source = ReadSource::Connector;
-                read_result = error;
-            }
-        }
-    }
-    let read_at = crate::dashboard_snapshot::now_ms();
-    let desktop = crate::dashboard_snapshot::last_desktop_publish();
-    let trace = super::contract::SnapshotTrace {
-        read_at,
-        read_result,
-        read_source,
-        desktop_generated_at: desktop.as_ref().map(|v| v.0),
-        desktop_session_count: desktop.as_ref().map(|v| v.1),
-        desktop_publish_result: desktop.map(|v| v.2),
-        previous_upload_at: None,
-        previous_upload_result: None,
-    };
-    crate::perf_log::event(
-        "bridge-dashboard-read",
-        format_args!(
-            "read_at={} source={:?} result={:?} captured_at={:?} session_count={:?}",
-            read_at,
-            trace.read_source,
-            trace.read_result,
-            dashboard.as_ref().map(|s| s.captured_at),
-            dashboard.as_ref().map(|s| s.sessions.len())
-        ),
-    );
-    snapshot.dashboard = dashboard;
-    snapshot.snapshot_trace = Some(trace);
-    Ok(snapshot)
+    build(config, None)
 }
 
 /// The status of one session, from the same pipeline as the snapshot. `None` when
@@ -151,6 +105,7 @@ fn build(config: &Config, only: Option<&str>) -> Result<Snapshot> {
     {
         return Ok(Snapshot {
             dashboard: None,
+            owner_view: None,
             snapshot_trace: None,
             available: false,
             partial: false,
@@ -258,6 +213,26 @@ fn build(config: &Config, only: Option<&str>) -> Result<Snapshot> {
     statuses.truncate(super::contract::SNAPSHOT_STATUSES);
     let _source_span = crate::perf_log::span("bridge-runtime-source-reads");
     let db = super::source::open(&config.database).context("runtime snapshot: source_open")?;
+    let owner_view = if only.is_none() {
+        // Publish from the paired native source and explicit registries only.
+        // The desktop cache/preferences are not inputs, even as a fallback.
+        match build_owner_view(
+            config,
+            &db,
+            &discovery,
+            hidden.as_ref(),
+            paused.as_ref(),
+            parents.as_ref(),
+        ) {
+            Ok(view) => Some(view),
+            Err(error) => {
+                super::log_unavailable("owner-view", &error);
+                None
+            }
+        }
+    } else {
+        None
+    };
     let mut latest=db.prepare("SELECT m.id FROM session_message m JOIN session_v2 s ON s.id=m.session_id WHERE s.id=?1 AND m.type='user' AND m.seq<COALESCE((SELECT b.seq FROM session_message b WHERE b.session_id=s.id AND b.id=json_extract(s.revert,'$.messageID')),9007199254740991) ORDER BY m.seq DESC LIMIT 1").context("runtime snapshot: last_user")?;
     for status in &mut statuses {
         status.last_user_message_id = latest
@@ -294,8 +269,7 @@ fn build(config: &Config, only: Option<&str>) -> Result<Snapshot> {
     drop(_source_span);
     // Full directory metadata can make a count-bounded snapshot too large.
     // Keep its serialized body safely inside the existing 850 KB transport cap.
-    // Reserve the dashboard's 100 KB and envelope up front. Its read is only
-    // needed by the full publish path, not by per-session probes.
+    // Reserve the independent owner view's 100 KB and the envelope up front.
     let mut bytes = 101_024;
     let mut keep = 0;
     for status in &statuses {
@@ -311,10 +285,45 @@ fn build(config: &Config, only: Option<&str>) -> Result<Snapshot> {
     statuses.truncate(keep);
     Ok(Snapshot {
         dashboard: None,
+        owner_view,
         snapshot_trace: None,
         available: true,
         partial,
         truncated,
         statuses,
     })
+}
+
+fn build_owner_view(
+    config: &Config,
+    db: &rusqlite::Connection,
+    discovery: &SessionSnapshot,
+    hidden: Option<&crate::hidden::HiddenSessions>,
+    paused: Option<&std::collections::BTreeMap<String, u64>>,
+    parents: Option<&crate::session_tree::ParentLinks>,
+) -> Result<OwnerView> {
+    let groups = if config.supervisor_state.is_none() {
+        crate::directory_groups::DirectoryGroups::load_default()?
+    } else {
+        Default::default()
+    };
+    let directories = super::source::owner_directories(db)?;
+    let temporary_roots = crate::hidden::temporary_roots();
+    let mut visible = discovery.clone();
+    visible.sessions.retain_mut(|session| {
+        let Some(directory) = directories.get(&session.provider_session_id) else {
+            return false;
+        };
+        session.cwd = directory.into();
+        // A deliberate Pause keeps a scratch session reviewable on request.
+        !crate::hidden::is_under_any(&session.cwd, &temporary_roots)
+            || paused.is_some_and(|ids| ids.contains_key(&session.id))
+    });
+    if let Some(hidden) = hidden {
+        hidden.filter_snapshot(&mut visible);
+    }
+    if config.supervisor_state.is_none() {
+        crate::aliases::SessionAliases::load_default()?.apply_snapshot(&mut visible);
+    }
+    super::owner_view::capture(&visible, &groups, paused, parents.map(|p| p.links()))
 }
