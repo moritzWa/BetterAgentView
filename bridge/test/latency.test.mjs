@@ -1,3 +1,4 @@
+import {ownerCapture} from './fixtures/owner-view.mjs';
 import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -96,17 +97,17 @@ test('the Worker reports phase durations in Server-Timing without any text',asyn
   const body=await response.json();assert(!body.result.isError);assert(!header.includes('pagetoken'));
   const dashboard=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
   dashboard.captured_at=Date.now();
-  const trace={read_source:'connector',read_at:Date.now(),read_result:'accepted'};
-  await realGate.setRuntime(await digest(writerToken),{available:true,partial:false,dashboard,snapshot_trace:trace,statuses:[]});
-  // A running Durable Object can still return metadata from the previous shape.
-  const meta=map.get('runtime_meta:device|epoch');
-  delete meta.dashboard_stored_at;
+  const upload=body=>app.fetch(new Request('https://bridge.invalid/v1/connector/runtime',{method:'POST',headers:{authorization:'Bearer '+writerToken},body:JSON.stringify(body)}),env);
+  // Legacy fields are discarded at the HTTP boundary, before validation.
+  assert.equal((await upload({available:true,partial:false,dashboard:{terminal_title:'desktop-canary'},snapshot_trace:{invalid:true},statuses:[]})).status,200);
+  assert(!JSON.stringify(await realGate.runtime('device|epoch')).includes('desktop-canary'));
+  assert.equal((await upload({available:true,partial:false,owner_view:ownerCapture(dashboard),statuses:[]})).status,200);
   const check=await app.fetch(new Request('https://bridge.invalid/mcp',{method:'POST',headers:{authorization:`Bearer ${readerToken}`,'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'snapshot_diagnostics',arguments:{}}})}),env);
   const rpc=await check.json();assert(!rpc.result.isError,rpc.result.content[0].text);
   const diagnostic=JSON.parse(rpc.result.content[0].text);
   assert.equal(diagnostic.state,'fresh');assert.equal(diagnostic.session_count,5);
   assert.equal(diagnostic.snapshot_stored_at,diagnostic.runtime_stored_at);
-  assert.deepEqual(diagnostic.connector,trace);assert(!JSON.stringify(diagnostic).includes(dashboard.sessions[0].title));
+  assert(!('connector' in diagnostic));assert(!JSON.stringify(diagnostic).includes(dashboard.sessions[0].title));
   const list=await app.fetch(new Request('https://bridge.invalid/mcp',{method:'POST',headers:{authorization:`Bearer ${readerToken}`,'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'list_visible_sessions',arguments:{}}})}),env);
   const listHeader=list.headers.get('server-timing');
   for(const phase of ['fresh_wait','visible_snapshot','visible_context','visible_serialize'])assert(listHeader.includes(phase+';dur='),listHeader);

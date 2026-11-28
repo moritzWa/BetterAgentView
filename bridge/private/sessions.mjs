@@ -3,6 +3,7 @@ import {contextMessage} from './excerpt.mjs';
 import {attentionReason,buildDigest,finalAsk,followUp,matchesQuery,SOON_MS,FOLLOW_MS} from './attention.mjs';
 import {liveHealth} from './health.mjs';
 import {Status,statusRank} from '../contracts/contract.mjs';
+import {ownerSnapshot} from './visible.mjs';
 
 const scope=p=>[p.owner_id,p.device_id,p.database_epoch];
 const rank=statusRank;
@@ -43,10 +44,10 @@ export async function listSessions({db,gate,principal},{status='all',view='recen
    }
    const actionable=new Set([...followIds,...askIds]);
    const attentionOf=row=>row.status==='needs_you'?'needs_you':followIds.has(row.session_id)?'follow_up':row.status==='done'&&!row.attention_assessed&&now-humanTime(row)<=SOON_MS?'review_last_reply':askIds.has(row.session_id)?'follow_up':'not_waiting';
-  // Paused and Scheduled dashboard rows are not in the live inventory. They join a named
+  // Paused and Scheduled owner-snapshot rows are not in the live inventory. They join a named
   // lookup or view="all", and hidden or older history joins a named lookup, labelled by `listing`.
   const known=new Set(runtime.statuses.map(s=>s.session_id));
-  const offAll=await loadOffListInventory(tx,principal,{known,dashboard:runtime.dashboard,query,history:Boolean(query)});
+  const offAll=await loadOffListInventory(tx,principal,{known,owner:ownerSnapshot(runtime),query,history:Boolean(query)});
   const offList=query||view==='all'?offAll:[];
   const offCounts={paused:offAll.filter(s=>s.listing==='paused').length,scheduled:offAll.filter(s=>s.listing==='scheduled').length};
   let candidates=[...all,...offList].filter(s=>(!query||matchesQuery(s,query))&&(status==='all'||(status==='active'?busy(s)||reviewIds.has(s.session_id)||actionable.has(s.session_id):s.status===status)));
@@ -132,17 +133,17 @@ export async function loadInventory(tx,principal,runtime) {
 const OFF_LIST_CAP=50;
 /**
  * Sessions that exist but are outside the live top-level inventory: Paused and
- * Scheduled dashboard rows (the live inventory drops paused ones), and, for a
+ * Scheduled owner-snapshot rows (the live inventory drops paused ones), and, for a
  * named lookup, mirrored history the owner hid or that is older than the
  * inventory cap. They carry `listing` instead of a live status and are never
  * counted in the live counts. Same authorization as search_history: the paired
  * owner's own mirror. Must run in a REPEATABLE READ transaction.
- * @param {{known:Set<string>,dashboard?:any,query?:string,ids?:string[],history?:boolean}} options
+ * @param {{known:Set<string>,owner?:any,query?:string,ids?:string[],history?:boolean}} options
  *   known: every session id the live runtime reported (children included).
  */
-export async function loadOffListInventory(tx,principal,{known,dashboard=null,query='',ids=null,history=false}) {
+export async function loadOffListInventory(tx,principal,{known,owner=null,query='',ids=null,history=false}) {
  const dash=new Map();
- if(!ids)for(const d of dashboard?.sessions??[]){
+ if(!ids)for(const d of owner?.sessions??[]){
   if(!['paused','scheduled'].includes(d.category)||d.id!=='opencode:host:'+d.session_id||known.has(d.session_id)||dash.has(d.session_id))continue;
   dash.set(d.session_id,d);
  }

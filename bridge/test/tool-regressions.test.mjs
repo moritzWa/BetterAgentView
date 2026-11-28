@@ -1,3 +1,4 @@
+import {observedOwner} from './fixtures/owner-view.mjs';
 import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -5,37 +6,39 @@ import {PGlite} from '@electric-sql/pglite';
 import {privateMcp} from '../private/mcp.mjs';
 import {SyncStore} from '../sync/store.mjs';
 import {Outbox} from '../private/outbox.mjs';
+import {Starts} from '../private/starts.mjs';
 import {digest} from '../sync/projection.mjs';
 import {WakeGate,gateClient} from '../private/gate.mjs';
 import {application} from '../private/worker.mjs';
 
-let db,store,outbox,reader,writer;const activity=[];let onActivity;
+let db,store,outbox,reader,writer,readOnly;const activity=[];let onActivity;
 let runtime={available:true,partial:false,checked_at:0,statuses:[]};
 const gate={activity:async(source,wait,kind)=>{activity.push({source,wait,kind});if(onActivity)await onActivity();return {source_checked_at:Date.now(),mac_seen_recently:true};},runtime:async()=>runtime,signal:async()=>{},signalReceipt:async()=>{},waitReceipt:async()=>{}};
 before(async()=>{
  db=new PGlite();await db.exec(await readFile(new URL('../sync/schema.sql',import.meta.url),'utf8'));await db.exec(await readFile(new URL('../private/schema.sql',import.meta.url),'utf8'));
  store=new SyncStore(db);outbox=new Outbox(db,gate);
- for(const [token,audience,scopes] of [['w'.repeat(43),'sync','history:sync messages:deliver'],['r'.repeat(43),'read','history:read messages:send']])await db.query('INSERT INTO av_credentials(token_hash,owner_id,device_id,database_epoch,audience,expires_at,scopes) VALUES($1,$2,$3,$4,$5,$6,$7)',[await digest(token),'test-owner','test-device','test-epoch',audience,Date.now()+3600_000,scopes]);
- writer=await store.authenticate('w'.repeat(43),'sync');reader=await store.authenticate('r'.repeat(43),'read');
+ for(const [token,audience,scopes] of [['w'.repeat(43),'sync','history:sync messages:deliver'],['r'.repeat(43),'read','history:read messages:send'],['a'.repeat(43),'read','history:read']])await db.query('INSERT INTO av_credentials(token_hash,owner_id,device_id,database_epoch,audience,expires_at,scopes) VALUES($1,$2,$3,$4,$5,$6,$7)',[await digest(token),'test-owner','test-device','test-epoch',audience,Date.now()+3600_000,scopes]);
+ writer=await store.authenticate('w'.repeat(43),'sync');reader=await store.authenticate('r'.repeat(43),'read');readOnly=await store.authenticate('a'.repeat(43),'read');
 });
 after(async()=>db?.close());
 const state={title:'Tool regression',archived:false,deleted:false,visible_before:null};
 const message=(order,text)=>({id:`msg_${order}`,role:order===1?'user':'assistant',order,created_at:order,updated_at:order,text});
 async function seed(id,messages){await store.apply(writer,{version:1,batch_id:id,session_id:id,kind:'baseline',from:0,through:100,upload_id:id,chunk:0,complete:true,session:state,messages,delete_ids:[]});}
-async function rpcRaw(name,args){
- const response=await privateMcp(new Request('https://test.invalid/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})}),{db,store,principal:reader,outbox,gate});
+async function rpcRaw(name,args,principal=reader){
+ const response=await privateMcp(new Request('https://test.invalid/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})}),{db,store,principal,outbox,gate});
  return response.json();
 }
-async function rpc(name,args){const body=await rpcRaw(name,args);assert(!body.result?.isError,body.result?.content?.[0]?.text);return JSON.parse(body.result.content[0].text);}
-test('the visible dashboard ID routes to the same native session and operation as its raw ID',async()=>{
+async function rpc(name,args,principal=reader){const body=await rpcRaw(name,args,principal);assert(!body.result?.isError,body.result?.content?.[0]?.text);return JSON.parse(body.result.content[0].text);}
+test('an owner can list, read, send and start in a private directory from the paired feed',async()=>{
  const nativeId='ses_visible_send_fixture',uiId='opencode:host:'+nativeId;
  const collision='codex:host:'+nativeId,now=Date.now();
  const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url),'utf8'));
- const row={...fixture.sessions[0],id:uiId,session_id:nativeId,title:'Visible send fixture'};
- runtime={available:true,partial:false,checked_at:now,statuses:[],dashboard:{...fixture,captured_at:now,sessions:[row,{...row,id:collision,provider:'Codex'}]}};
+ const directory='/Users/fixture/side-project';
+ const row={...fixture.sessions[0],id:uiId,session_id:nativeId,title:'Private session fixture',directory,directory_path:directory,directory_id:'cwd:'+directory};
+ runtime={available:true,partial:false,checked_at:now,statuses:[],...observedOwner({...fixture,captured_at:now,sessions:[row,{...row,id:collision,provider:'Codex'}]})};
  try {
   await seed(nativeId,[message(1,'Synthetic prompt')]);
-  const view=await rpc('list_visible_sessions',{directory:'/work'});
+  const view=await rpc('list_visible_sessions',{directory});
   const listed=view.directories.flatMap(d=>d.sessions).find(s=>s.id===uiId);
   assert(listed,'fixture must be present in the MCP dashboard');
   const args={operation_id:'visible_send_fixture',text:'Exact synthetic instruction'};
@@ -54,12 +57,53 @@ test('the visible dashboard ID routes to the same native session and operation a
   assert.equal(receipt.delivery_confirmed,false);
   const read=await rpc('read_session',{session_id:listed.id});
   assert.equal(read.messages[0].text,'Synthetic prompt');
+  const startArgs={operation_id:'private_start_fixture',directory:view.directories[0].path,text:'Start a synthetic task'};
+  assert.equal((await rpc('start_session',startArgs)).enqueued,true);
+  const starts=new Starts(db,gate);
+  assert.deepEqual(await starts.lease(writer),{...startArgs,expires_at:(await starts.status(reader,startArgs.operation_id)).expires_at});
   for(const badId of [collision,'opencode:remote:'+nativeId,'opencode:host:ses_missing']) {
    const rejected=await rpcRaw('send_session_message',{...args,operation_id:'visible_send_rejected',session_id:badId});
    assert.equal(rejected.result.isError,true);
    assert.equal(JSON.parse(rejected.result.content[0].text).error,'session_not_found');
   }
   assert.equal(await outbox.lease(writer),null);
+ } finally {
+  runtime={available:true,partial:false,checked_at:0,statuses:[]};
+ }
+});
+
+test('direct private-project reads and authorized enqueues do not require a browse row',async()=>{
+ const session_id='raw_private_grant_fixture',directory='/Users/fixture/private-repo',text='Synthetic instruction';
+ await seed(session_id,[message(1,'Synthetic private turn')]);
+ assert.equal((await rpc('list_visible_sessions',{})).counts,null);
+ for(const principal of [reader,readOnly])assert.equal((await rpc('read_session',{session_id},principal)).messages[0].text,'Synthetic private turn');
+ for(const [tool,args] of [['send_session_message',{session_id,text,operation_id:'raw_private_send_denied'}],['start_session',{directory,text,operation_id:'raw_private_start_denied'}]]) {
+  const rejected=await rpcRaw(tool,args,readOnly);
+  assert(rejected.result.isError);
+  assert.equal(JSON.parse(rejected.result.content[0].text).error,'write_permission_required');
+ }
+ assert.equal((await db.query("SELECT 1 FROM av_outbox WHERE operation_id='raw_private_send_denied'")).rows.length,0);
+ assert.equal((await db.query("SELECT 1 FROM av_starts WHERE operation_id='raw_private_start_denied'")).rows.length,0);
+ const starts=new Starts(db,gate);
+ assert.equal(await outbox.lease(writer),null);
+ assert.equal(await starts.lease(writer),null);
+ assert((await rpc('send_session_message',{session_id,text,operation_id:'raw_private_send_ok'})).enqueued);
+ assert.equal((await outbox.lease(writer)).session_id,session_id);
+ assert((await rpc('start_session',{directory,text,operation_id:'raw_private_start_ok'})).enqueued);
+ assert.equal((await starts.lease(writer)).directory,directory);
+});
+
+test('a project absent from owner review can be resolved by historical directory lookup',async()=>{
+ const session_id='older_project_fixture',directory='/Users/fixture/older-project';
+ const now=Date.now();
+ await seed(session_id,[message(1,'Old synthetic private turn')]);
+ runtime={available:true,partial:false,checked_at:now,...observedOwner({captured_at:now,sessions:[]}),
+   statuses:[{session_id,status:'done',reason:null,updated_at:now-86_400_000,can_message:true,directory}]};
+ try {
+  assert.equal((await rpc('list_visible_sessions',{directory})).counts.total,0);
+  const historical=await rpc('list_sessions',{query:'older-project',view:'all',detail:true});
+  assert.equal(historical.sessions[0].directory,directory);
+  assert.equal(historical.sessions[0].session_id,session_id);
  } finally {
   runtime={available:true,partial:false,checked_at:0,statuses:[]};
  }

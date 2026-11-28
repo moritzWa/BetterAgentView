@@ -94,6 +94,18 @@ pub fn sessions(db: &Connection) -> Result<Vec<String>> {
     Ok(ids)
 }
 
+/// Start paths and archive state come from the exact paired database, not a
+/// different store a native CLI invocation may resolve from its environment.
+pub(super) fn owner_directories(db: &Connection) -> Result<BTreeMap<String, String>> {
+    let mut sql = "SELECT id, directory FROM session_v2 WHERE time_archived IS NULL AND directory IS NOT NULL".to_owned();
+    if has_table(db, "session")? {
+        sql.push_str(" UNION ALL SELECT id, directory FROM main.session WHERE time_archived IS NULL AND directory IS NOT NULL AND id NOT IN (SELECT id FROM session_v2)");
+    }
+    let mut statement = db.prepare(&sql)?;
+    let rows = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
 /// Native sessions whose event watermark equals the one already synced. One
 /// bulk read replaces four lookups per session, which dominated a cold pass over
 /// thousands of sessions. A session missing from the answer simply takes the

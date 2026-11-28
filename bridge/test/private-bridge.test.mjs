@@ -10,6 +10,7 @@ import { Outbox } from '../private/outbox.mjs';
 import { readContext } from '../private/context.mjs';
 import { SyncStore } from '../sync/store.mjs';
 import { digest } from '../sync/projection.mjs';
+import { ownerCapture } from './fixtures/owner-view.mjs';
 
 let db,auth,gate,env,namespace,gateStorage;
 const writerToken='s'.repeat(43),readerToken='r'.repeat(43);
@@ -264,9 +265,9 @@ test('unchanged runtime history is not rewritten on every heartbeat; receipt wak
   const statuses=Array.from({length:1000},(_,i)=>({session_id:`ses_${i}`,status:'done',reason:null,updated_at:1,can_message:true,last_user_message_id:null}));
   const snapshot={available:true,partial:false,truncated:false,statuses};
   await gate.setRuntime(hash,snapshot);const initial=memory.writes;
-  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-initial,3);
+  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-initial,4); // Native metadata, two clocks, and the owner-current marker.
   statuses[0].status='needs_you';const before=memory.writes;
-  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-before,4);
+  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-before,5); // Exactly one changed native status bucket.
   assert.equal((await gate.runtime(source)).statuses.length,1000);
   await gate.signalReceipt(source,'operation_before_wait');
   assert.equal((await gate.waitReceipt(source,'operation_before_wait')).signalled,true);
@@ -340,10 +341,8 @@ test('connector upload to MCP review walks idle projects across directories',asy
   const paper=row('ses_paper','digitalization-paper-with-mahir','idle','/work/digitalization');
   const workers=Array.from({length:6},(_,i)=>row('ses_worker'+i,'bench','needs_input',diagram.directory_path));
   await post('/v1/connector/checked',writerToken,{});
-  await post('/v1/connector/runtime',writerToken,{available:true,partial:false,statuses:[],dashboard:{
-    dashboard_id:'owner-dashboard',captured_at:Date.now(),terminal_title:'Agent View',filter:'',view:'directory',partial:false,
-    sessions:[...workers,diagram,paper],groups:[{key:diagram.group_key,label:diagram.directory_label,total:7,listed:0},
-      {key:paper.group_key,label:paper.directory_label,total:1,listed:0}]}});
+  await post('/v1/connector/runtime',writerToken,{available:true,partial:false,statuses:[],
+    owner_view:ownerCapture({captured_at:Date.now(),sessions:[...workers,diagram,paper]})});
   const first=await rpc('next_visible_session',{});
   assert.equal(first.candidate.id,diagram.id);assert.equal(first.candidate.status,'idle');
   const brief=await rpc('session_brief',{session_id:first.candidate.id});
@@ -357,7 +356,7 @@ test('connector upload to MCP review walks idle projects across directories',asy
 
 // No Mac or production credentials. Drive real MCP and connector HTTP routes,
 // Durable Object state, and the Neon SQL against isolated PostgreSQL (PGlite).
-test('offline dashboard review queues replies and hides, then reconciles across reconnect',async()=>{
+test('offline owner-view review queues replies and hides, then reconciles across reconnect',async()=>{
   const local=new PGlite();
   try {
     for(const schema of ['../sync/schema.sql','../private/schema.sql'])await local.exec(await readFile(new URL(schema,import.meta.url),'utf8'));
@@ -396,16 +395,16 @@ test('offline dashboard review queues replies and hides, then reconciles across 
       session:{...state,title:r.title},messages,delete_ids:[],
     });
     for(const r of [a,b,c,d,hidden])await upload(r,'baseline',10,[turn('user_initial','user',1,'Investigate the fixture.'),turn('agent_initial','assistant',2,'Which option should I use?')]);
-    const publish=(sessions,captured_at,available=true)=>sync('/v1/connector/runtime',{available,partial:false,statuses:[],dashboard:{
-      dashboard_id:'offline-dashboard',captured_at,terminal_title:'Agent View',filter:'',view:'directory',partial:false,sessions,groups:[],
-    }});
+    const publish=(sessions,captured_at,available=true)=>sync('/v1/connector/runtime',{available,partial:false,statuses:[],
+      owner_view:ownerCapture({captured_at,sessions})});
     assert.equal((await rpc('next_visible_session')).state,'unavailable');
     assert.equal((await rpc('list_visible_sessions')).counts,null);
     await publish([d,c,a,b,paused,scheduled],old,false);
     // Backdate heartbeat and sync metadata as if the connector has been gone for 11 minutes.
     const runtimeKey='runtime_meta:'+source;
     await memory.put({['last_seen:'+source]:old,['checked:'+source]:old,['runtime_checked:'+source]:old,
-      [runtimeKey]:{...await memory.get(runtimeKey),checked_at:old,dashboard_stored_at:old}});
+      [runtimeKey]:{...await memory.get(runtimeKey),checked_at:old},
+      ['owner_view_v1:'+source]:{...await memory.get('owner_view_v1:'+source),stored_at:old}});
     assert.equal((await rpc('mac_presence')).bridge,'offline');
     const list=await rpc('list_visible_sessions');
     assert.equal(list.snapshot_state,'stale');assert(list.snapshot_age_ms>=11*60_000);
@@ -465,7 +464,7 @@ test('offline dashboard review queues replies and hides, then reconciles across 
     const turns=[turn(first.message_id,'user',3,first.text,observed),turn('agent_follow_up','assistant',4,'Option A was used. Shall I continue?',observed)];
     await upload(a,'delta',20,turns);await upload(a,'delta',20,turns);
     assert.equal((await rpc('message_status',{operation_id:replyA.operation_id})).input_in_history,true);
-    assert.equal((await next([...reviewed,b.id])).state,'exhausted','new history cannot update an older dashboard');
+    assert.equal((await next([...reviewed,b.id])).state,'exhausted','new history cannot update an older owner snapshot');
     await publish([d,{...a,category:'task_done'},b,paused,scheduled],Date.now());
     const reconciled=await next([...reviewed,b.id]);
     assert.equal(reconciled.snapshot_state,'fresh');assert.equal(reconciled.candidate.id,a.id);

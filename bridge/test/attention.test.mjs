@@ -1,3 +1,4 @@
+import {observedOwner} from './fixtures/owner-view.mjs';
 import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -199,7 +200,7 @@ test('actual MCP tool returns the UI render fixture, not the historical inventor
  try {
   const dashboard=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
   dashboard.captured_at=Date.now();
-  runtime={available:true,partial:false,checked_at:Date.now(),dashboard,statuses:Array.from({length:381},(_,i)=>status(`historical-${i}`))};
+  runtime={available:true,partial:false,checked_at:Date.now(),...observedOwner(dashboard),statuses:Array.from({length:381},(_,i)=>status(`historical-${i}`))};
   const result=await rpc('list_visible_sessions',{});
   assert.equal(result.counts.total,5);
   assert.deepEqual(result.directories.flatMap(d=>[...d.sessions,...d.working]).map(s=>s.id).sort(),dashboard.sessions.map(s=>s.id).sort());
@@ -221,8 +222,8 @@ test('voice next reviews an 11-minute-old list without substituting history',asy
   const row=(id,title,category)=>({...fixture.sessions[0],id:'opencode:host:'+id,session_id:id,title,category});
   await seed('kepler','Kepler Context',[turn(1,'user','Historical only.')]);
   const now=Date.now(),editor=row('editor','Editor improvements','needs_input'),tabs=row('tabs','Tab hiding','task_done');
-  runtime={available:true,partial:false,checked_at:now,statuses:[status('kepler')],dashboard:{...fixture,captured_at:now-11*60_000,
-   sessions:[tabs,editor,...Array.from({length:44},(_,i)=>row('idle-'+i,'Idle '+i,'idle'))]}};
+  const capture={...fixture,captured_at:now-11*60_000,sessions:[tabs,editor,...Array.from({length:44},(_,i)=>row('idle-'+i,'Idle '+i,'idle'))]};
+  runtime={available:true,partial:false,checked_at:now,statuses:[status('kepler')],...observedOwner(capture)};
   const list=await rpc('list_visible_sessions',{directory:'/work'});
   assert.equal(list.snapshot_state,'stale');assert.equal(list.directory_match,null);assert.equal(list.counts.total,46);
   assert.equal(list.snapshot_age_ms>=11*60_000,true);assert.doesNotMatch(list.warning??'',/ago|snapshot|lag/);
@@ -234,12 +235,12 @@ test('voice next reviews an 11-minute-old list without substituting history',asy
   assert.equal(stale.snapshot_state,'stale');assert.equal(stale.candidate.id,tabs.id);
   const unknown=await pick({directory:'/no-such-directory'});
   assert.equal(unknown.state,'exhausted');assert.equal(unknown.snapshot_state,'stale');assert.equal(unknown.directory_match,false);
-  runtime.dashboard.captured_at=Date.now();runtime.dashboard.partial=true;
+  capture.captured_at=Date.now();capture.partial=true;Object.assign(runtime,observedOwner(capture));
   const partial=await pick({});
   assert.equal(partial.snapshot_state,'partial');assert.equal(partial.snapshot_partial,true);assert.equal(partial.candidate.id,editor.id);
-  runtime.dashboard.partial=false;runtime.dashboard_retained=true;
+  capture.partial=false;Object.assign(runtime,observedOwner(capture),{owner_retained:true});
   assert.equal((await pick({})).snapshot_state,'stale','recent retained rows are not current');
-  runtime.dashboard_retained=false;
+  Object.assign(runtime,observedOwner(capture));
   const current=await pick({reviewed_ids:[editor.id]});
   assert.deepEqual(current.candidate,{id:tabs.id,title:tabs.title,status:tabs.category,directory:'/work'});
   assert.equal(current.state,'ready');
@@ -251,7 +252,7 @@ test('voice next reviews an 11-minute-old list without substituting history',asy
   assert.equal(next.coverage.remaining,44,'all fresh idle projects are eligible; historical titles cannot fill the queue');
   assert.equal((await pick({directory:'/no-such-directory'})).state,'directory_absent');
   assert.equal((await rpc('list_visible_sessions',{directory:'/no-such-directory'})).directory_match,false);
-  delete runtime.dashboard;
+  delete runtime.owner_view;
   assert.deepEqual(await pick({}),{state:'unavailable',snapshot_state:'unavailable',snapshot_age_ms:null,candidate:null});
  } finally {runtime=old;}
 });
@@ -264,8 +265,8 @@ test('exact brief reads the listed row even when a recent partial dashboard disa
   const listed={...fixture.sessions[0],id,session_id:raw,title,category:'idle'};
   await seed(raw,'Original history title',[turn(1,'user','Implement browser privacy.'),turn(2,'assistant','Reviewed the change.')]);
   const now=Date.now();
-  runtime={available:true,partial:false,checked_at:now,statuses:[status(raw,{top_level:false})],
-   dashboard:{...fixture,captured_at:now-12_000,partial:true,sessions:[listed]}};
+  const capture={...fixture,captured_at:now-12_000,partial:true,sessions:[listed]};
+  runtime={available:true,partial:false,checked_at:now,statuses:[status(raw,{top_level:false})],...observedOwner(capture)};
   const list=await rpc('list_visible_sessions',{});
   assert.equal(list.snapshot_state,'partial');assert.equal(list.directories[0].sessions[0].id,id);
   assert.equal((await rpc('session_brief',{query:title})).found,false,'the name lookup does not expand the historical inventory');
@@ -279,13 +280,13 @@ test('exact brief reads the listed row even when a recent partial dashboard disa
   const withoutNative=await rpc('session_brief',{session_id:id});
   assert.equal(withoutNative.history_state,'available');assert.equal(withoutNative.session.status,'unknown');
   assert.equal(withoutNative.data_age.status_fresh,false);assert.equal(withoutNative.session.can_message,false);
-  runtime.dashboard_retained=true;
+  runtime.owner_retained=true;
   const retained=await rpc('session_brief',{session_id:id});
   assert.equal(retained.found,true);assert.equal(retained.data_age.snapshot_state,'stale');assert.equal(retained.transcript.at(-1).text,'Reviewed the change.');assert(retained.send_params);
-  runtime.dashboard_retained=false;runtime.dashboard.sessions=[];
+  runtime.owner_retained=false;capture.sessions=[];Object.assign(runtime,observedOwner(capture));
   const hidden=await rpcRaw('session_brief',{session_id:id});
   assert.equal(hidden.result.isError,true);assert.equal(hidden.result.content[0].text,'session_not_found');
-  runtime.dashboard.sessions=[listed];
+  capture.sessions=[listed];Object.assign(runtime,observedOwner(capture));
   await db.query("UPDATE av_sessions SET state=jsonb_set(state,'{archived}','true'::jsonb) WHERE session_id=$1",[raw]);
   const archived=await rpcRaw('session_brief',{session_id:id});
   assert.equal(archived.result.isError,true);assert.equal(archived.result.content[0].text,'session_not_found');
@@ -299,14 +300,15 @@ test('voice next applies live priority and carries exact IDs through a refreshed
   const row=(session_id,title,category,id='opencode:host:'+session_id)=>({...fixture.sessions[0],id,session_id,title,category});
   const first=row('first','Shared title','needs_input'),second=row('second','Shared title','needs_input'),task=row('task','Task','task_done'),
    stalled=row('stalled','Stall','working'),project=row('project','Project','project_done'),ordinary=row('ordinary','Normal tool','working');
-  runtime={available:true,partial:false,checked_at:Date.now(),statuses:[status('stalled',{health:'potentially_stalled'})],dashboard:{...fixture,captured_at:Date.now(),
-   sessions:[project,row('codex','Unsupported','needs_input','codex:host:codex'),task,first,stalled,second,ordinary,row('paused','Paused','paused'),row('scheduled','Scheduled','scheduled')]}};
+  const capture={...fixture,captured_at:Date.now(),
+   sessions:[project,row('codex','Unsupported','needs_input','codex:host:codex'),task,first,stalled,second,ordinary,row('paused','Paused','paused'),row('scheduled','Scheduled','scheduled')]};
+  runtime={available:true,partial:false,checked_at:Date.now(),statuses:[status('stalled',{health:'potentially_stalled'})],...observedOwner(capture)};
   const reviewed=[];
   for(const expected of [first,second,task,project,stalled]) {
    const result=await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed});
    assert.deepEqual(result.candidate,{id:expected.id,title:expected.title,status:expected.category,directory:'/work'});
    reviewed.push(expected.id);
-   runtime.dashboard.sessions=runtime.dashboard.sessions.filter(s=>s.id!==expected.id);
+   capture.sessions=capture.sessions.filter(s=>s.id!==expected.id);Object.assign(runtime,observedOwner(capture));
   }
   assert.equal((await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed})).state,'exhausted');
   assert.match(SERVER_INSTRUCTIONS.slice(0,512),/For a ready candidate, call session_brief with its exact ID/);
@@ -330,9 +332,10 @@ test('Nov 29 review covers both idle projects before exhaustion and reports defe
   const unsupported=row('other-provider','Other provider','idle','/fixtures/other','codex:host:other-provider');
   const hiddenShelves=[row('paused-review','Paused project','paused'),row('scheduled-review','Scheduled project','scheduled')];
   const now=Date.now();
+  const capture={...fixture,captured_at:now,sessions:[...workers,owner,task,diagram,paper,monitor,stopped,working,unsupported,...hiddenShelves]};
   runtime={available:true,partial:false,checked_at:now,statuses:[...workers.map(w=>status(w.session_id,{status:'needs_you',reason:'reply'})),
    status(monitor.session_id,{status:'needs_you',reason:'reply'}),status(stopped.session_id,{status:'working',health:'potentially_stalled'})],
-   dashboard:{...fixture,captured_at:now,sessions:[...workers,owner,task,diagram,paper,monitor,stopped,working,unsupported,...hiddenShelves]}};
+   ...observedOwner(capture)};
   await seed(diagram.session_id,diagram.title,[turn(1,'user','Continue the diagram benchmark.'),turn(2,'assistant','The remaining runs need review.')]);
   const list=await rpc('list_visible_sessions',{});
   assert.equal(list.counts.needs_input,8,'dashboard counts retain misleading worker and monitor status');
@@ -352,8 +355,8 @@ test('Nov 29 review covers both idle projects before exhaustion and reports defe
    }
    reviewed_ids.push(expected.id);
    // Status and order changes do not reselect acknowledged IDs.
-   runtime.dashboard.sessions=runtime.dashboard.sessions.map(s=>s.id===expected.id?{...s,category:'needs_input'}:s);
-   runtime.dashboard.captured_at=Date.now();
+   capture.sessions=capture.sessions.map(s=>s.id===expected.id?{...s,category:'needs_input'}:s);
+   capture.captured_at=Date.now();Object.assign(runtime,observedOwner(capture));
   }
   const end=await rpc('next_visible_session',{reviewed_ids:[...reviewed_ids,diagram.id,'opencode:host:no-longer-visible']});
   assert.equal(end.state,'exhausted');assert.equal(end.candidate,null);
@@ -379,7 +382,7 @@ test('the 317-character quote survives a crowded overview, brief and history pag
   const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
   const row={...fixture.sessions[0],id:'opencode:host:'+id,session_id:id,category:'needs_input'};
   const crowded=Array.from({length:59},(_,i)=>({...row,id:'opencode:host:extra-'+i,session_id:'extra-'+i,category:'idle'}));
-  runtime={available:true,partial:false,checked_at:Date.now(),dashboard:{...fixture,captured_at:Date.now(),sessions:[row,...crowded]},statuses:[status(id,{status:'needs_you'})]};
+  runtime={available:true,partial:false,checked_at:Date.now(),...observedOwner({...fixture,captured_at:Date.now(),sessions:[row,...crowded]}),statuses:[status(id,{status:'needs_you'})]};
   const overview=await rpc('list_visible_sessions',{});
   const visible=overview.directories.flatMap(d=>d.sessions).find(s=>s.id===row.id);
   assert.equal(visible.agent,reply);
@@ -400,7 +403,7 @@ test('visible MCP includes one latest user and agent excerpt, without debug clut
   await seed('context-tail','Context test',Array.from({length:12},(_,i)=>turn(i+1,i%2===0?'user':'assistant',`start${i+1}. `+'Detail 🧪. '.repeat(1000)+` end${i+1}.`)));
   const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
   const row={...fixture.sessions[0],id:'opencode:host:context-tail',session_id:'context-tail'};
-  runtime={available:true,partial:false,checked_at:Date.now(),dashboard:{...fixture,captured_at:Date.now(),sessions:[row]},statuses:[status('context-tail',{status:'needs_you',last_user_message_id:'msg_11'})]};
+  runtime={available:true,partial:false,checked_at:Date.now(),...observedOwner({...fixture,captured_at:Date.now(),sessions:[row]}),statuses:[status('context-tail',{status:'needs_you',last_user_message_id:'msg_11'})]};
   gate.activity=async()=>({mac_seen_recently:true,history_fresh:true,source_checked_at:Date.now()});
   const result=await rpc('list_visible_sessions',{}),s=result.directories[0].sessions[0];
   assert.equal(result.warning,undefined);
