@@ -63,8 +63,15 @@ export function application({database=openDatabase}={}) {
       if(path===routes.runtime && request.method==='POST') {
         if(!/^[A-Za-z0-9_-]{43}$/.test(token))throw new SyncError('unauthorized',401);
         request=await bounded(request,850_000);
-        const parsed=RuntimeSnapshot.safeParse(await request.json());
-        if(!parsed.success){console.warn('bridge_dashboard_runtime_rejected',{received_at:Date.now(),reason:'invalid_runtime_snapshot'});throw new SyncError('invalid_runtime_snapshot',400);}
+        const body=await request.json();
+        // Legacy desktop captures may be in flight during a rollout. Accept the
+        // native update, but never validate/store desktop presentation as owner data.
+        if(body&&typeof body==='object'&&!Array.isArray(body)) {
+          delete body.dashboard;
+          delete body.snapshot_trace;
+        }
+        const parsed=RuntimeSnapshot.safeParse(body);
+        if(!parsed.success){console.warn('bridge_owner_view_runtime_rejected',{received_at:Date.now(),reason:'invalid_runtime_snapshot'});throw new SyncError('invalid_runtime_snapshot',400);}
         await gate.setRuntime(await digest(token),parsed.data);return json({ok:true});
       }
       if(AUTH_PATHS.has(path)) {

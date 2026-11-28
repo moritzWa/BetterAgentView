@@ -1,3 +1,4 @@
+import {observedOwner} from './fixtures/owner-view.mjs';
 import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -168,7 +169,7 @@ test('actual MCP tool returns the UI render fixture, not the historical inventor
  try {
   const dashboard=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
   dashboard.captured_at=Date.now();
-  runtime={available:true,partial:false,checked_at:Date.now(),dashboard,statuses:Array.from({length:381},(_,i)=>status(`historical-${i}`))};
+  runtime={available:true,partial:false,checked_at:Date.now(),...observedOwner(dashboard),statuses:Array.from({length:381},(_,i)=>status(`historical-${i}`))};
   const result=await rpc('list_visible_sessions',{});
   assert.equal(result.counts.total,5);
   assert.deepEqual(result.directories.flatMap(d=>[...d.sessions,...d.working]).map(s=>s.id).sort(),dashboard.sessions.map(s=>s.id).sort());
@@ -197,7 +198,7 @@ test('the 317-character quote survives a crowded overview, brief and history pag
   const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
   const row={...fixture.sessions[0],id:'opencode:host:'+id,session_id:id,category:'needs_input'};
   const crowded=Array.from({length:59},(_,i)=>({...row,id:'opencode:host:extra-'+i,session_id:'extra-'+i,category:'idle'}));
-  runtime={available:true,partial:false,checked_at:Date.now(),dashboard:{...fixture,captured_at:Date.now(),sessions:[row,...crowded]},statuses:[status(id,{status:'needs_you'})]};
+  runtime={available:true,partial:false,checked_at:Date.now(),...observedOwner({...fixture,captured_at:Date.now(),sessions:[row,...crowded]}),statuses:[status(id,{status:'needs_you'})]};
   const overview=await rpc('list_visible_sessions',{});
   const visible=overview.directories.flatMap(d=>d.sessions).find(s=>s.id===row.id);
   assert.equal(visible.agent,reply);
@@ -218,7 +219,7 @@ test('visible MCP includes one latest user and agent excerpt, without debug clut
   await seed('context-tail','Context test',Array.from({length:12},(_,i)=>turn(i+1,i%2===0?'user':'assistant',`start${i+1}. `+'Detail 🧪. '.repeat(1000)+` end${i+1}.`)));
   const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
   const row={...fixture.sessions[0],id:'opencode:host:context-tail',session_id:'context-tail'};
-  runtime={available:true,partial:false,checked_at:Date.now(),dashboard:{...fixture,captured_at:Date.now(),sessions:[row]},statuses:[status('context-tail',{status:'needs_you',last_user_message_id:'msg_11'})]};
+  runtime={available:true,partial:false,checked_at:Date.now(),...observedOwner({...fixture,captured_at:Date.now(),sessions:[row]}),statuses:[status('context-tail',{status:'needs_you',last_user_message_id:'msg_11'})]};
   gate.activity=async()=>({mac_seen_recently:true,history_fresh:true,source_checked_at:Date.now()});
   const result=await rpc('list_visible_sessions',{}),s=result.directories[0].sessions[0];
   assert.equal(result.warning,undefined);

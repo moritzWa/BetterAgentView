@@ -263,9 +263,9 @@ test('unchanged runtime history is not rewritten on every heartbeat; receipt wak
   const statuses=Array.from({length:1000},(_,i)=>({session_id:`ses_${i}`,status:'done',reason:null,updated_at:1,can_message:true,last_user_message_id:null}));
   const snapshot={available:true,partial:false,truncated:false,statuses};
   await gate.setRuntime(hash,snapshot);const initial=memory.writes;
-  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-initial,3);
+  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-initial,4); // Native metadata, two clocks, and the owner-current marker.
   statuses[0].status='needs_you';const before=memory.writes;
-  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-before,4);
+  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-before,5); // Exactly one changed native status bucket.
   assert.equal((await gate.runtime(source)).statuses.length,1000);
   await gate.signalReceipt(source,'operation_before_wait');
   assert.equal((await gate.waitReceipt(source,'operation_before_wait')).signalled,true);

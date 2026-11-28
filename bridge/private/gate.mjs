@@ -1,7 +1,18 @@
+import {OwnerView} from '../contracts/contract.mjs';
 import {runtimeWatch} from './runtime-watch.mjs';
 /** Durable wake metadata only, never chat text. Idle polls do not connect to Neon. */
 function runtimeBucket(id){let hash=0;for(let i=0;i<id.length;i++)hash=(hash*31+id.charCodeAt(i))>>>0;return hash%64;}
 const CALL_LOG_DAYS=14,CALL_LOG_HOUR_MAX=1500;
+// Only these keys may establish owner-view freshness. Native heartbeats,
+// including old connector uploads, cannot renew it.
+const ownerKey=source=>'owner_view_v1:'+source;
+const ownerCurrentKey=source=>'owner_view_current_v1:'+source;
+function ownerRecord(stored,source) {
+  const record=stored.get(ownerKey(source));
+  if(!record||!Number.isSafeInteger(record.stored_at)||!OwnerView.safeParse(record.snapshot).success)return null;
+  return {...record,retained:stored.get(ownerCurrentKey(source))!==record.stored_at};
+}
+
 export class WakeGate {
   constructor(state) { this.state=state;this.waiters=new Set(); }
   async fetch(request) {
@@ -32,13 +43,21 @@ export class WakeGate {
       for(const wake of this.waiters)wake();
       const seen=await s.get(`last_seen:${p.source}`)??0;
       const historyAge=p.history_ms??5000,runtimeAge=p.runtime_ms??20_000,checks=p.kind==='both'?[['checked',historyAge],['runtime_checked',runtimeAge]]:[[p.kind==='runtime'?'runtime_checked':'checked',p.kind==='runtime'?runtimeAge:historyAge]];
-      const fresh=async()=>{for(const [key,age] of checks)if((await s.get(`${key}:${p.source}`)??0)<now-age)return false;return true;};
+      const visible=p.visible_list&&p.kind==='runtime';
+      const readOwner=async()=>ownerRecord(await s.get([ownerKey(p.source),ownerCurrentKey(p.source)]),p.source);
+      const fresh=async()=>{
+        if(visible) {
+          const owner=await readOwner();
+          const current=Date.now();
+          return Boolean(owner&&!owner.retained&&owner.stored_at>=current-runtimeAge&&owner.snapshot.captured_at>=current-runtimeAge&&owner.snapshot.captured_at<=current);
+        }
+        for(const [key,age] of checks)if((await s.get(key+':'+p.source)??0)<now-age)return false;
+        return true;
+      };
       if(p.wait && seen>now-60_000 && !await fresh()) {
-        // Only the visible list has a last-observed dashboard to fall back to.
-        // Keep the old bootstrap budget when there is no dashboard at all.
-        const meta=p.visible_list&&p.kind==='runtime'?await s.get(`runtime_meta:${p.source}`):null;
-        const dashboard=meta?.dashboard;
-        const wait=dashboard?1500:8000;
+        // A retained owner view can be returned with a stale warning. Without
+        // one, keep the bootstrap budget even if legacy native data is fresh.
+        const wait=visible&&await readOwner()?1500:8000;
         const deadline=Date.now()+Math.min(wait,p.max_wait??8000);
         while(Date.now()<deadline && !await fresh()) {
           await new Promise(resolve=>{let timer;const wake=()=>{clearTimeout(timer);this.waiters.delete(wake);resolve();};this.waiters.add(wake);timer=setTimeout(wake,Math.max(1,deadline-Date.now()));});
@@ -95,9 +114,12 @@ export class WakeGate {
       }));
     }
     if(path==='/runtime-read') {
-      const keys=Array.from({length:64},(_,i)=>`runtime:${p.source}:${i}`),stored=await s.get(keys);
-      const meta=await s.get(`runtime_meta:${p.source}`)??{available:false,partial:false,checked_at:null};
-      return Response.json({...meta,statuses:keys.flatMap(k=>JSON.parse(stored.get(k)??'[]'))});
+      const source=p.source,keys=Array.from({length:64},(_,i)=>'runtime:'+source+':'+i),metaKey='runtime_meta:'+source;
+      const stored=await s.get([...keys,metaKey,ownerKey(source),ownerCurrentKey(source)]);
+      const {available=false,partial=false,truncated=false,checked_at=null}=stored.get(metaKey)??{};
+      const owner=ownerRecord(stored,source);
+      return Response.json({available,partial,truncated,checked_at,statuses:keys.flatMap(k=>JSON.parse(stored.get(k)??'[]')),
+        ...(owner?{owner_view:owner.snapshot,owner_stored_at:owner.stored_at,owner_retained:owner.retained}:{})});
     }
     if(path==='/call-log') {
       // Durations and counts only. One key per UTC hour keeps each value far below
@@ -158,16 +180,16 @@ export class WakeGate {
     if(!credential || credential.expires_at<=Date.now())return Response.json({error:'unauthorized'},{status:401});
     const source=`${credential.device_id}|${credential.database_epoch}`;
     if(path==='/runtime-write') {
-      const {statuses,...meta}=p.snapshot,now=Date.now(),buckets=Array.from({length:64},()=>[]);
+      const {statuses,available,partial,truncated}=p.snapshot,now=Date.now(),buckets=Array.from({length:64},()=>[]);
+      const parsedOwner=OwnerView.safeParse(p.snapshot.owner_view);
+      const owner=parsedOwner.success?parsedOwner.data:null;
       for(const status of statuses)buckets[runtimeBucket(status.session_id)].push(status);
-      const metaKey=`runtime_meta:${source}`,keys=buckets.map((_,i)=>`runtime:${source}:${i}`);
-      const usable=meta.available&&!meta.partial;
-      const old=await s.get(meta.dashboard&&usable?keys:[...keys,metaKey]);
-      // Native status keeps publishing when the desktop list is not being drawn.
-      // Keep the prior list without renewing its capture time or claiming it is live.
-      const retained=meta.dashboard?null:old.get(metaKey)?.dashboard;
-      const storedAt=meta.dashboard?now:old.get(metaKey)?.dashboard_stored_at;
-      const changed={[metaKey]:{...meta,...(retained?{dashboard:retained,dashboard_retained:true}:{}),...(storedAt?{dashboard_stored_at:storedAt}:{}),checked_at:now},[`runtime_checked:${source}`]:now,[`last_seen:${source}`]:now};
+      const metaKey='runtime_meta:'+source,keys=buckets.map((_,i)=>'runtime:'+source+':'+i);
+      const usable=available&&!partial;
+      const old=await s.get(usable?keys:[...keys,metaKey]);
+      const changed={[metaKey]:{available,partial,truncated,checked_at:now},['runtime_checked:'+source]:now,['last_seen:'+source]:now,
+        [ownerCurrentKey(source)]:owner?now:null};
+      if(owner)changed[ownerKey(source)]={snapshot:owner,stored_at:now};
       // Partial writes are still visible to readers, but neither reset nor
       // erase the last usable publication for the watchdog. Save the old
       // stamp only on the transition, not on every successful heartbeat.
@@ -178,9 +200,9 @@ export class WakeGate {
         const value=JSON.stringify(buckets[i].sort((a,b)=>a.session_id.localeCompare(b.session_id)));
         if(value!==(old.get(keys[i])??'[]'))changed[keys[i]]=value;
       }
-      const event={received_at:now,captured_at:meta.dashboard?.captured_at??null,session_count:meta.dashboard?.sessions.length??null,retained:Boolean(retained)};
-      try{await s.put(changed);}catch(error){console.error('bridge_dashboard_store_failed',event);throw error;}
-      console.info('bridge_dashboard_runtime_stored',{...event,stored_at:Date.now()});
+      const event={received_at:now,owner_captured_at:owner?.captured_at??null,owner_session_count:owner?.sessions.length??null};
+      try{await s.put(changed);}catch(error){console.error('bridge_owner_view_store_failed',event);throw error;}
+      console.info('bridge_owner_view_runtime_stored',{...event,stored_at:Date.now()});
       for(const wake of this.waiters)wake();
       return Response.json({ok:true});
     }

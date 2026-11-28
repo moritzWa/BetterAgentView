@@ -620,6 +620,9 @@ pub struct RuntimeSnapshot {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dashboard: Option<DashboardSnapshot>,
 
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owner_view: Option<OwnerView>,
+
     pub partial: bool,
 
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -720,6 +723,51 @@ pub enum View {
     Directory,
 
     Status,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OwnerView {
+    pub capture_id: String,
+
+    pub captured_at: i64,
+
+    pub partial: bool,
+
+    pub scope: OwnerScope,
+
+    pub sessions: Vec<OwnerSession>,
+
+    pub version: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OwnerScope {
+    #[serde(rename = "paired_owner")]
+    PairedOwner,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OwnerSession {
+    pub category: DashboardCategory,
+
+    pub directory: String,
+
+    pub directory_id: String,
+
+    pub directory_label: String,
+
+    pub directory_path: String,
+
+    pub id: String,
+
+    pub provider: String,
+
+    pub session_id: String,
+
+    pub title: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -986,6 +1034,13 @@ impl std::str::FromStr for InFlight {
 }
 
 impl std::str::FromStr for DashboardCategory {
+    type Err = serde_json::Error;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        serde_json::from_value(serde_json::Value::String(value.to_owned()))
+    }
+}
+
+impl std::str::FromStr for OwnerScope {
     type Err = serde_json::Error;
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         serde_json::from_value(serde_json::Value::String(value.to_owned()))

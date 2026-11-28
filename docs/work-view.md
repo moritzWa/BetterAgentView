@@ -9,6 +9,10 @@ work chat. If none is available, it shows an empty work-only overview. From the
 overview, it stays on the overview. Toggling back restores your previous chat or
 draft. Arrow navigation stays unchanged.
 
+Work-only browsing is a desktop filter, not an access control. A paired MCP or
+voice client can still discover and act on eligible personal sessions. Existing
+client permissions and session visibility rules still apply.
+
 `betteragentview view work` always enables work-only browsing; `betteragentview view all`
 always shows every session. The mode persists across dashboard restarts. No repos
 count as work until you configure them. Use absolute paths, not `~` or `$HOME`

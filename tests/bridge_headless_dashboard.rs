@@ -50,3 +50,36 @@ fn connector_can_build_dashboard_without_a_running_terminal_or_snapshot_file() {
     assert!(second["captured_at"].as_i64().unwrap() >= first["captured_at"].as_i64().unwrap());
     assert_eq!(fs::read_dir(root).unwrap().count(), 1);
 }
+
+#[test]
+fn sessions_visible_still_reads_live_desktop_cache_as_written() {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    let home = tempfile::tempdir().unwrap();
+    let root = home.path().join("state/agentview/dashboard-snapshots");
+    fs::create_dir_all(&root).unwrap();
+    let mut snapshot: serde_json::Value =
+        serde_json::from_str(include_str!("../bridge/test/fixtures/dashboard.json")).unwrap();
+    for n in 0..2 {
+        snapshot["captured_at"] = serde_json::json!(SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as u64);
+        snapshot["terminal_title"] = serde_json::json!(format!("desktop-canary-{n}"));
+        fs::write(root.join("42.json"), snapshot.to_string()).unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_agentview"))
+            .env("HOME", home.path())
+            .env("XDG_STATE_HOME", home.path().join("state"))
+            .args(["sessions", "visible"])
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&output.stdout).unwrap(),
+            snapshot
+        );
+    }
+}
