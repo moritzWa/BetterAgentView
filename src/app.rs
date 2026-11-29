@@ -3223,6 +3223,18 @@ impl App {
             self.restorable.insert(session.id.clone(), session);
         }
         self.hidden_candidates.extend(added);
+        // CLI hides can contain only an ID. Refresh their display metadata
+        // from provider history, including titles renamed since the hide.
+        for record in self
+            .hidden_candidates
+            .iter_mut()
+            .chain(&mut self.open_candidates)
+        {
+            if let Some(session) = self.restorable.get(&record.id) {
+                record.name = Some(session.name.clone());
+                record.provider = Some(session.provider.clone());
+            }
+        }
         if !errors.is_empty() {
             self.set_notice(format!(
                 "could not list every saved session: {}",
@@ -5523,6 +5535,38 @@ mod tests {
             updated_at_ms: updated,
             transcript: String::new(),
         }
+    }
+
+    #[test]
+    fn restore_picker_recovers_title_and_provider_for_id_only_hides() {
+        let mut app = app_with(Vec::new());
+        let id = "opencode:host:ses_hidden";
+        app.open_restore_picker(vec![HiddenSessionRecord {
+            id: id.into(),
+            name: None,
+            provider: None,
+            hidden_at_ms: 50,
+        }]);
+        assert_eq!(app.hidden_choices()[0].display_name(), "Untitled session");
+        app.add_restorable_sessions(
+            vec![restorable(
+                "ses_hidden",
+                "raycast clipboard enhancements",
+                "/work",
+                30,
+            )],
+            &[],
+        );
+        assert_eq!(app.hidden_choices().len(), 1);
+        let row = app.hidden_choices()[0];
+        assert_eq!(row.display_name(), "raycast clipboard enhancements");
+        assert_eq!(row.provider, Some(Provider::OpenCode));
+        assert_eq!(row.hidden_at_ms, 50);
+        assert!(app.is_hidden_choice(id));
+        app.hidden_filter = "raycast".into();
+        assert_eq!(app.hidden_choices().len(), 1);
+        app.hidden_filter = "ses_hidden".into();
+        assert_eq!(app.hidden_choices().len(), 1);
     }
 
     #[test]

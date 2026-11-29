@@ -35,6 +35,16 @@ pub struct HiddenSessionRecord {
 }
 
 impl HiddenSessionRecord {
+    pub fn display_name(&self) -> &str {
+        self.name
+            .as_deref()
+            .map(str::trim)
+            .filter(|name| {
+                !name.is_empty() && *name != self.id && !name.starts_with("opencode:host:ses_")
+            })
+            .unwrap_or("Untitled session")
+    }
+
     fn from_session(session: &AgentSession) -> Self {
         Self {
             id: session.id.clone(),

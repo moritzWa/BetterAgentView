@@ -2565,7 +2565,7 @@ fn render_hidden_picker(frame: &mut Frame<'_>, app: &App, area: Rect) {
                     )
                     .ok();
                 let age = format!("{:>4}", format_age(hidden_for));
-                let name = sanitize_inline(record.name.as_deref().unwrap_or(&record.id));
+                let name = sanitize_inline(record.display_name());
                 let folder = app
                     .picker_cwd(&record.id)
                     .map(|cwd| format!(" · {}", sanitize_inline(&abbreviate_path(cwd))))
