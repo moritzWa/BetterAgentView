@@ -126,6 +126,14 @@ of using the owner's account.
    what was tried, and what prevented verification. Record the deployed Worker
    version and the text and voice results separately. Remove only your fixture.
 
+For a hide-specific check, review two completed disposable sessions in Voice.
+Say "close it, next one" while the first is the clear target. Verify ChatGPT calls
+`hide_session` without a `confirmed` argument and continues to the second. Check
+for `applied` and verify the first disappears from the dashboard while its
+provider history remains. "Next one" alone must not hide a session. If ChatGPT
+shows its own approval card, record it separately. Do not change ChatGPT app or
+workspace permissions to make the test pass.
+
 ## Provisioning is not migration
 
 `private/provision.mjs` is an operator tool for initial setup or explicit schema

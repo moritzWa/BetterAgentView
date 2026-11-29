@@ -13,7 +13,7 @@ export class Outbox {
   constructor(db,gate,defer) { this.db=db;this.gate=gate;this.defer=defer; }
   send(principal,args) {return this.enqueue(principal,args);}
   setVisibility(principal,{operation_id,session_id,confirmed},action) {
-    if(confirmed!==true || !['hide','unhide'].includes(action) || typeof session_id!=='string' || !/^[^\p{Cc}]+$/u.test(session_id))throw new SyncError('invalid_visibility_request',400);
+    if((action==='unhide' && confirmed!==true) || !['hide','unhide'].includes(action) || typeof session_id!=='string' || !/^[^\p{Cc}]+$/u.test(session_id))throw new SyncError('invalid_visibility_request',400);
     return this.enqueue(principal,{operation_id,session_id,text:action},true);
   }
   async enqueue(principal,{operation_id,session_id,text,base_cursor,context},visibility=false) {

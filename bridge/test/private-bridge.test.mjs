@@ -100,12 +100,12 @@ test('MCP exposes real read/search tools but rejects ungranted sends and bypass 
     assert.deepEqual(Object.keys(tool.inputSchema.properties).sort(),Object.keys(expected.properties).sort(),tool.name);
     assert.deepEqual([...(tool.inputSchema.required??[])].sort(),[...(expected.required??[])].sort(),tool.name);
   }
-  for(const name of ['send_session_message','start_session']) {
+  for(const name of ['send_session_message','start_session','hide_session']) {
     const tool=tools.find(t=>t.name===name);
     assert.deepEqual(tool.annotations,{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false});
     assert(!('confirmed' in tool.inputSchema.properties));
   }
-  for(const name of ['cancel_message','cancel_start','hide_session','unhide_session']) {
+  for(const name of ['cancel_message','cancel_start','unhide_session']) {
     assert(tools.find(t=>t.name===name).inputSchema.required.includes('confirmed'));
   }
   const sendId=tools.find(t=>t.name==='send_session_message').inputSchema.properties.session_id;
@@ -158,7 +158,7 @@ test('MCP exposes real read/search tools but rejects ungranted sends and bypass 
   await gate.setRuntime(await digest(writerToken),{available:true,partial:false,statuses:[{...native,last_user_message_id:sent.message_id}]});
   const completed=await receiptCall();assert.equal(completed.reply_available,true);assert.equal(completed.completion_confirmed,true);assert.equal(completed.delivery_confirmed,true);assert.equal(completed.reply_after,3);
 });
-test('visibility tools require confirmation and a write grant, then report queued until native ACK',async()=>{
+test('hide skips app confirmation, unhide still requires it, and both require a write grant and native ACK',async()=>{
   await gateStorage.put('last_seen:device123|epoch123',Date.now()-120_000);
   const app=application({database:async()=>({query:(...args)=>db.query(...args),transaction:fn=>db.transaction(fn),close:async()=>{}})});
   const readOnly='v'.repeat(43);
@@ -166,12 +166,12 @@ test('visibility tools require confirmation and a write grant, then report queue
   const post=async(path,token,payload)=>(await app.fetch(req(path,{method:'POST',headers:{authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify(payload)}),env)).json();
   const call=(name,args,token=readerToken)=>post('/mcp',token,{jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}});
   const view=rpc=>JSON.parse(rpc.result.content[0].text);
-  const hide={operation_id:'visibility_hide',session_id:'codex:local:fixture',confirmed:true};
-  const unhide={...hide,operation_id:'visibility_unhide'};
+  const hide={operation_id:'visibility_hide',session_id:'codex:local:fixture'};
+  const unhide={...hide,operation_id:'visibility_unhide',confirmed:true};
   assert.equal((await call('hide_session',{...hide,session_id:'ses_bad\u0000id'})).result.content[0].text,'invalid_visibility_request');
+  const missing=await call('unhide_session',{...unhide,confirmed:undefined});
+  assert(missing.error||missing.result?.isError);
   for(const [name,args] of [['hide_session',hide],['unhide_session',unhide]]) {
-    const missing=await call(name,{...args,confirmed:undefined});
-    assert(missing.error||missing.result?.isError);
     const denied=await call(name,args,readOnly);
     assert(denied.result.isError);assert.equal(denied.result.content[0].text,'write_permission_required');
   }
@@ -180,7 +180,8 @@ test('visibility tools require confirmation and a write grant, then report queue
   const hideResult=view(await call('hide_session',hide));
   assert.equal(hideResult.status,'queued');assert.match(hideResult.say_to_owner,/not confirmed/);
   assert.deepEqual(view(await call('hide_session',hide)),hideResult);
-  assert.equal((await call('unhide_session',hide)).result.content[0].text,'operation_id_conflict');
+  assert.deepEqual(view(await call('hide_session',{...hide,confirmed:true})),hideResult,'stale client retries stay idempotent');
+  assert.equal((await call('unhide_session',{...hide,confirmed:true})).result.content[0].text,'operation_id_conflict');
   assert.equal(view(await call('unhide_session',unhide)).status,'queued');
   const lease='/v1/connector/lease',capable=lease+'?session_visibility=1';
   assert.deepEqual(await post(lease,writerToken,{}),{message:null});

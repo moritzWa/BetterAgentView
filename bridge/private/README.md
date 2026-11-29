@@ -38,10 +38,13 @@ Tools: `list_sessions`, `session_brief`, `search_history`, `read_session`, `read
 `unhide_session`, `session_visibility_status`, `list_artifacts`,
 and `preview_artifact`.
 
-Hide and unhide require the write grant and explicit owner approval. Use one
-call with the exact session ID, a new operation ID and `confirmed:true`. Hide
-only fully finished sessions with no pending questions or follow-ups. Never
-hide ongoing workstreams. These tools change only the Mac's hidden-session
+Hide and unhide require the write grant and an explicit owner request. For hide,
+pass the exact session ID and a new operation ID. "Close it, next one" suffices
+when the owner is reviewing a clearly identified, fully finished session. Do not
+ask for another Better Agent View confirmation. ChatGPT may still require its
+own on-screen approval. Unhide still requires `confirmed:true`. Never hide
+sessions with pending questions, follow-ups, or ongoing work. These tools change
+only the Mac's hidden-session
 registry, not provider history. Requests can queue while the Mac sleeps and
 expire after 24 hours. Only `applied` means the Mac confirmed the change.
 
@@ -69,9 +72,9 @@ compatibility. Only `completion_confirmed` proves a completed native turn and
 a correlated reply. A start receipt cannot supply a new session ID. Use
 `start_status` if the owner needs that ID later.
 
-Send and start need the write grant but no per-action approval. Cancellation
-and visibility changes still require confirmation. Stale context still stops
-delivery. Read-tool errors stay bare codes.
+Send, start, and hide need the write grant but no separate app confirmation.
+Cancellation and unhide still require confirmation. Stale context still stops
+message delivery. Read-tool errors stay bare codes.
 
 ### November 25–26 voice incident
 
