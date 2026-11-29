@@ -124,6 +124,30 @@ test('ambiguous, missing and unknown names ask or fail instead of guessing',asyn
  const empty=await rpcRaw('session_brief',{});assert(empty.result.isError);
 });
 
+test('spoken singular and plural names resolve the same title in both lookup tools',async()=>{
+ const id='ses_sales_fixture',directory='/work/arca';
+ await seed(id,'internal sales tool planning',[turn(1,'user','Plan a sales tool.')]);
+ await seed('sales-toolbox','internal sales toolbox planning',[turn(1,'user','Plan a toolbox.')]);
+ const salesRuntime={...runtime,statuses:[status(id,{directory})]};
+ const previousRuntime=runtime;
+ try {
+  runtime=salesRuntime;
+  for(const query of ['sales tool','sales tools','SALES-TOOLS']){
+   const brief=await rpc('session_brief',{query});
+   assert.equal(brief.found,true,query);assert.equal(brief.session.session_id,id);
+   const list=await rpc('list_sessions',{query,view:'all'});
+   assert.deepEqual(list.sessions.map(s=>s.session_id),[id]);
+  }
+  for(const session_id of [id,'opencode:host:'+id]){
+   assert.equal((await rpc('session_brief',{session_id})).session.session_id,id);
+  }
+  assert.equal((await rpc('list_sessions',{query:'sales tools',view:'all',status:'working'})).total_matching,0);
+  runtime={...salesRuntime,statuses:[...salesRuntime.statuses,status('sales-toolbox',{directory})]};
+  assert.deepEqual((await rpc('list_sessions',{query:'sales tools'})).sessions.map(s=>s.session_id),[id],'plural fallback must not match a prefix of toolbox');
+  assert.equal((await rpc('session_brief',{query:'sales tools unknown'})).found,false,'all query tokens must still match');
+ } finally {runtime=previousRuntime;}
+});
+
 test('stale sync is reported with its age, in the digest and the brief',async()=>{
  const old=Date.now()-12*60_000,previous=runtime.checked_at;
  runtime={...runtime,checked_at:old};checkedAt=()=>old;seen=false;

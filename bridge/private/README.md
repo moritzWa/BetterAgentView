@@ -158,7 +158,8 @@ them has not been observed here; do not rely on text alone.
 - **Deep dive.** `session_brief(session_id | query)` returns the original task,
   the latest eight text messages with the final reply up to 8,000 characters,
   decision candidates, `data_age`, and `send_params`. A spoken name such as
-  "diagram bench" matches "diagram-bench". Several matches return candidates
+  "diagram bench" matches "diagram-bench", and "sales tools" can match a
+  title containing "sales tool". Several matches return candidates
   without conversation text. It is read-only.
 - **Send.** Call `send_session_message` as soon as the owner gives the instruction.
   Pass `session_brief.send_params` if already available.

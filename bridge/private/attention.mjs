@@ -191,5 +191,8 @@ export function buildDigest({rows,followRows=[],tails,now,counts,statusFresh,fre
 export const normalise=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export function matchesQuery(row,query) {
   const hay=normalise(`${row.title??''} ${row.project_name??''} ${row.directory??''}`),tokens=normalise(query).split(' ').filter(Boolean);
-  return tokens.length>0&&tokens.every(t=>hay.includes(t));
+  const words=new Set(hay.split(' '));
+  // Voice can pluralize a title word. Keep the existing substring match,
+  // but require a whole word when dropping a regular plural suffix.
+  return tokens.length>0&&tokens.every(t=>hay.includes(t)||(/^[a-z]{4,}s$/.test(t)&&words.has(t.slice(0,-1))));
 }
