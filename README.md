@@ -214,6 +214,9 @@ previous chat or overview. Other apps and browser windows stay unchanged.
 | Bring back a past session | `Ctrl+G` or `/hidden` |
 | Rename / filter | `Ctrl+R` / `Ctrl+F` |
 | New line in a task | `Shift+Enter`, `Ctrl+J`, or `\` then `Enter` |
+| Move through wrapped draft rows | `↑` / `↓` (hold `Shift` to select) |
+| Undo / redo a draft edit | `Cmd+Z` / `Cmd+Shift+Z`, or `Ctrl+Z` / `Ctrl+Y` |
+| Restore a draft closed with Esc | `Cmd+Z` or `Ctrl+Z` from the dashboard |
 | Show every shortcut | `?` |
 
 On Mac keyboards with media keys, hold `Fn` to send `F6` or `F7`.

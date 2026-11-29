@@ -1137,20 +1137,28 @@ pub(crate) fn new_session_cursor_at(app: &App, area: Rect, x: u16, y: u16) -> Op
     if row >= visible.end {
         return None;
     }
-    let bytes = &layout.source[row];
-    let target_column = usize::from(x - panel.left());
-    let mut column = if row == 0 {
-        display_width(NEW_SESSION_PREFIX)
-    } else {
-        0
+    Some(layout.byte_at_column(&app.input, row, usize::from(x - panel.left())))
+}
+
+/// Move one rendered row, retaining the preferred column across short rows.
+pub(crate) fn move_new_session_vertically(app: &mut App, area: Rect, down: bool, extend: bool) {
+    let Some(layout) = composer_draft_layout(app, area.width) else {
+        return;
     };
-    for (offset, character) in app.input[bytes.clone()].char_indices() {
-        column += display_width(shown_draft_char(character, &mut [0; 4]));
-        if column > target_column {
-            return Some(bytes.start + offset);
-        }
-    }
-    Some(bytes.end)
+    let column = app.draft_goal_column().unwrap_or(layout.cursor_column);
+    let row = layout.cursor_row;
+    let (offset, trailing) = if down && row + 1 == layout.rows.len() {
+        (app.input.len(), false)
+    } else if !down && row == 0 {
+        (0, false)
+    } else {
+        let row = if down { row + 1 } else { row - 1 };
+        let offset = layout.byte_at_column(&app.input, row, column);
+        (offset, layout.wraps_at(row, offset))
+    };
+    let panel = dashboard_layout(app, area)[3];
+    let view = layout.visible_range(usize::from(panel.height.saturating_sub(2)));
+    app.place_vertical_draft_cursor(offset, column, trailing, view.start, extend);
 }
 
 fn render_composer(frame: &mut Frame<'_>, app: &App, area: Rect) {
@@ -1456,14 +1464,45 @@ struct DraftLayout {
     cursor_row: usize,
     /// Includes the prompt prefix on the first row.
     cursor_column: usize,
+    top_row: usize,
     /// Per row, the byte range of `rows[row]` inside the selection.
     selected: Vec<Option<Range<usize>>>,
 }
 
 impl DraftLayout {
+    fn byte_at_column(&self, input: &str, row: usize, target: usize) -> usize {
+        let bytes = &self.source[row];
+        let mut column = if row == 0 {
+            display_width(NEW_SESSION_PREFIX)
+        } else {
+            0
+        };
+        for (offset, character) in input[bytes.clone()].char_indices() {
+            column += display_width(shown_draft_char(character, &mut [0; 4]));
+            if column > target {
+                return bytes.start + offset;
+            }
+        }
+        bytes.end
+    }
+
+    fn wraps_at(&self, row: usize, offset: usize) -> bool {
+        self.source[row].end == offset
+            && self
+                .source
+                .get(row + 1)
+                .is_some_and(|next| next.start == offset)
+    }
+
     fn visible_range(&self, viewport_rows: usize) -> Range<usize> {
         let count = viewport_rows.min(MAX_DRAFT_ROWS);
-        let start = (self.cursor_row + 1).saturating_sub(count);
+        let start = self
+            .top_row
+            .clamp(
+                (self.cursor_row + 1).saturating_sub(count.max(1)),
+                self.cursor_row,
+            )
+            .min(self.rows.len().saturating_sub(count));
         start..(start + count).min(self.rows.len())
     }
 }
@@ -1531,6 +1570,7 @@ fn layout_draft(
         source,
         cursor_row: cursor_at.0,
         cursor_column: cursor_at.1,
+        top_row: 0,
         selected,
     }
 }
@@ -1562,13 +1602,28 @@ fn composer_draft_layout(app: &App, width: u16) -> Option<DraftLayout> {
             width as usize,
         ));
     }
-    Some(layout_draft(
+    let mut layout = layout_draft(
         &app.input,
         app.input_cursor(),
         app.input_selection(),
         display_width(prefix),
         width as usize,
-    ))
+    );
+    if app.overlay == Overlay::Composer(ComposerMode::NewSession) {
+        layout.top_row = app.draft_top_row();
+        if let Some(row) = layout
+            .cursor_row
+            .checked_sub(1)
+            .filter(|_| app.draft_cursor_trailing())
+        {
+            if layout.wraps_at(row, app.input_cursor()) {
+                layout.cursor_row = row;
+                layout.cursor_column = display_width(&layout.rows[row])
+                    + if row == 0 { display_width(prefix) } else { 0 };
+            }
+        }
+    }
+    Some(layout)
 }
 
 fn render_help(frame: &mut Frame<'_>, app: &App, area: Rect) {
@@ -3578,6 +3633,49 @@ mod tests {
         assert_eq!(new_session_cursor_at(&app, area, 1, y - 1), Some(71));
         app.overlay = Overlay::HarnessPicker;
         assert_eq!(new_session_cursor_at(&app, area, 1, y - 1), None);
+    }
+
+    #[test]
+    fn vertical_movement_can_land_at_the_end_of_a_soft_wrapped_row() {
+        let mut app = App::new(SessionSnapshot {
+            sessions: vec![],
+            warnings: vec![],
+        });
+        app.start_new_session(None);
+        app.input = "a".repeat(60) + "\nlast";
+        app.click_input_cursor(60);
+        let area = Rect::new(0, 0, 32, 24);
+        move_new_session_vertically(&mut app, area, false, false);
+        assert_eq!(app.input_cursor(), 29);
+        let layout = composer_draft_layout(&app, 32).unwrap();
+        assert_eq!((layout.cursor_row, layout.cursor_column), (0, 31));
+        move_new_session_vertically(&mut app, area, true, false);
+        assert_eq!(app.input_cursor(), 60);
+    }
+
+    #[test]
+    fn vertical_movement_keeps_the_view_still_until_the_cursor_reaches_its_edge() {
+        let mut app = App::new(SessionSnapshot {
+            sessions: vec![],
+            warnings: vec![],
+        });
+        app.start_new_session(None);
+        app.input = "line\n".repeat(14) + "tail";
+        let area = Rect::new(0, 0, 40, 24);
+        let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).unwrap();
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let (x, y) = terminal.get_cursor().unwrap();
+        move_new_session_vertically(&mut app, area, false, false);
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        assert_eq!(terminal.get_cursor().unwrap(), (x, y - 1));
+        for _ in 0..MAX_DRAFT_ROWS - 1 {
+            move_new_session_vertically(&mut app, area, false, false);
+        }
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        assert_eq!(
+            terminal.get_cursor().unwrap(),
+            (x, y + 1 - MAX_DRAFT_ROWS as u16)
+        );
     }
 
     #[test]
