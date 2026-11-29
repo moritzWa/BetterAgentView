@@ -21,6 +21,18 @@ impl std::fmt::Display for MissingFinalReply {
 
 impl std::error::Error for MissingFinalReply {}
 
+/// An empty session has no unfinished request and needs no completion verdict.
+#[derive(Debug)]
+pub struct NoConversation;
+
+impl std::fmt::Display for NoConversation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("session has no conversation")
+    }
+}
+
+impl std::error::Error for NoConversation {}
+
 pub fn evidence(scope: &str, turns: &[SessionTurn]) -> String {
     let exchange = |turn: &SessionTurn, latest: bool| {
         json!([

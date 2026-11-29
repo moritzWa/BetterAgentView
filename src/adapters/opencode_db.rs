@@ -413,6 +413,10 @@ fn completion_context_from_db(db: &Connection, session_id: &str) -> Result<Strin
         .flatten()
     };
     let turns = recent_turns_from_db(db, session_id, 2)?;
+    // A tool-only/attachment-only turn still exists even without visible text.
+    if turns.is_empty() && text_rows(db, session_id, 1)?.1 == 0 {
+        return Err(crate::completion::NoConversation.into());
+    }
     // Do not classify a stale reply when the newest user has not been answered.
     if !turns.last().is_some_and(|turn| !turn.it.is_empty()) {
         return Err(crate::completion::MissingFinalReply.into());
@@ -1575,6 +1579,59 @@ mod tests {
                 replies: vec!["result".into()],
             }]
         );
+    }
+
+    #[test]
+    fn empty_completion_context_is_not_an_unanswered_request() {
+        for v2 in [false, true] {
+            let db = Connection::open_in_memory().unwrap();
+            if v2 {
+                db.execute_batch(r#"
+                    CREATE TABLE session_v2(id TEXT PRIMARY KEY, revert TEXT);
+                    CREATE TABLE session_message(id TEXT, session_id TEXT, type TEXT, seq INTEGER, data TEXT);
+                    INSERT INTO session_v2 VALUES ('s', NULL);
+                "#).unwrap();
+            } else {
+                db.execute_batch(
+                    r#"
+                    CREATE TABLE message(id TEXT, session_id TEXT, time_created INTEGER, data TEXT);
+                    CREATE TABLE part(id TEXT, message_id TEXT, data TEXT);
+                "#,
+                )
+                .unwrap();
+            }
+            assert!(completion_context_from_db(&db, "s")
+                .unwrap_err()
+                .is::<crate::completion::NoConversation>());
+            if v2 {
+                db.execute_batch(
+                    r#"INSERT INTO session_message VALUES ('blank','s','user',0,'{"text":""}');"#,
+                )
+                .unwrap();
+            } else {
+                db.execute_batch(
+                    r#"INSERT INTO message VALUES ('blank','s',0,'{"role":"user"}');"#,
+                )
+                .unwrap();
+            }
+            assert!(completion_context_from_db(&db, "s")
+                .unwrap_err()
+                .is::<crate::completion::MissingFinalReply>());
+            if v2 {
+                db.execute_batch(r#"INSERT INTO session_message VALUES ('u','s','user',1,'{"text":"Do the task"}');"#).unwrap();
+            } else {
+                db.execute_batch(
+                    r#"
+                    INSERT INTO message VALUES ('u','s',1,'{"role":"user"}');
+                    INSERT INTO part VALUES ('p','u','{"type":"text","text":"Do the task"}');
+                "#,
+                )
+                .unwrap();
+            }
+            assert!(completion_context_from_db(&db, "s")
+                .unwrap_err()
+                .is::<crate::completion::MissingFinalReply>());
+        }
     }
 
     #[test]

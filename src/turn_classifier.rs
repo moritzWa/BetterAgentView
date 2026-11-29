@@ -196,7 +196,15 @@ impl TurnClassifier {
                         classifier.labelled.fetch_add(1, Ordering::Relaxed);
                     }
                     Err(error) => {
-                        cache.last_error = Some(format!("{error:#}"));
+                        // A newly created session (including the live bridge
+                        // probe) is not an unanswered request. Leave its native
+                        // idle/held state intact and retry only when it changes.
+                        if error
+                            .downcast_ref::<crate::completion::NoConversation>()
+                            .is_none()
+                        {
+                            cache.last_error = Some(format!("{error:#}"));
+                        }
                         cache.failed.insert(session.id, turn);
                     }
                 }
@@ -373,7 +381,9 @@ fn turn_hash_with_policy(session: &AgentSession, held: bool, policy: &[u8]) -> u
         .chain(messages.bytes())
         .chain(facts.last_user_ms.to_le_bytes())
         .chain(activity.to_le_bytes())
-        .chain(b"message-only-completion-v3".iter().copied())
+        // Older builds persisted Unclear for empty sessions. Do not replay
+        // those false attention verdicts, even from a still-running dashboard.
+        .chain(b"message-only-completion-v4-empty-session".iter().copied())
         .chain(policy.iter().copied())
         .chain(
             b"ordered-latest-exchange-v3-uncertain-review"
@@ -667,6 +677,45 @@ mod tests {
         apply_saved_at(&mut view, &path);
         assert_eq!(view.sessions[0].state, SessionState::NeedsInput);
         assert_eq!(view.sessions[0].raw_state.as_deref(), Some(UNFINISHED_TURN));
+    }
+
+    #[test]
+    fn empty_probe_stays_idle_after_background_shell_stops() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("saved.json");
+        let reads = Arc::new(AtomicUsize::new(0));
+        let count = Arc::clone(&reads);
+        let classifier = TurnClassifier::new(
+            move |_| {
+                count.fetch_add(1, Ordering::SeqCst);
+                Err(crate::completion::NoConversation.into())
+            },
+            |_, _| panic!("empty sessions must not invoke a model"),
+        )
+        .with_store(path.clone());
+        let mut probe = idle(
+            "empty-probe",
+            SessionState::Completed,
+            "persisted",
+            "Bridge release probe",
+        );
+        for (state, raw) in [
+            (SessionState::Completed, "persisted"),
+            (SessionState::Working, "background: shell: sleep 180"),
+            (SessionState::Completed, "persisted"),
+        ] {
+            probe.state = state;
+            probe.raw_state = Some(raw.into());
+            let mut view = snapshot(vec![probe.clone()]);
+            classifier.apply(&mut view);
+            classifier.wait_for_idle();
+            classifier.apply(&mut view);
+            assert_eq!(view.sessions[0].state, state);
+            assert!(view.warnings.is_empty());
+            assert!(apply_saved_at(&mut view, &path).is_empty());
+            assert_eq!(view.sessions[0].state, state);
+        }
+        assert_eq!(reads.load(Ordering::SeqCst), 3);
     }
 
     #[test]

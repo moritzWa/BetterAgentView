@@ -66,6 +66,24 @@ test('cleanup failure blocks a green gate, without skipping credential cleanup',
     assert.equal(io.calls.at(-1),'finish');
   }
 });
+test('native inactivity cannot excuse a false needs-you reply after stop',async()=>{
+  const io=driver();let stopped=false,removed=false;const read=io.read;
+  io.stop=async()=>{io.calls.push('stop');stopped=true;};
+  const remove=io.remove;io.remove=async()=>{removed=true;await remove();};
+  io.read=async()=>{
+    if(!stopped||removed)return read();
+    const value=observation('needs_you',io.now());value.sessions[0].reason='reply';return value;
+  };
+  io.describe=async()=>({active:'not_running',shell:'absent',process_alive:false});
+  await assert.rejects(verifyTransitions(io,{timeoutMs:3,pollMs:1}),error=>{
+    const diagnostic=JSON.parse(error.message.slice(error.message.indexOf('{')));
+    assert.equal(diagnostic.phase,'after_stop');
+    assert.deepEqual(diagnostic.last.statuses,['needs_you']);
+    assert.deepEqual(diagnostic.last.reasons,['reply']);
+    return true;
+  });
+  assert(io.calls.includes('remove'));assert.equal(io.calls.at(-1),'finish');
+});
 
 test('operator deploys cannot report success without the live gate',async()=>{
   const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
