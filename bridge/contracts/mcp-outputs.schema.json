@@ -3,6 +3,33 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
+      "snapshot_state": {
+        "type": "string",
+        "enum": [
+          "fresh",
+          "stale",
+          "partial",
+          "unavailable"
+        ]
+      },
+      "snapshot_age_ms": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "directory_match": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
       "counts": {
         "anyOf": [
           {
@@ -245,6 +272,9 @@
       }
     },
     "required": [
+      "snapshot_state",
+      "snapshot_age_ms",
+      "directory_match",
       "counts",
       "directories"
     ],
@@ -265,6 +295,159 @@
         ]
       }
     }
+  },
+  "next_visible_session": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "snapshot_state": {
+            "type": "string",
+            "const": "fresh"
+          },
+          "snapshot_age_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "state": {
+            "type": "string",
+            "const": "ready"
+          },
+          "candidate": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "needs_input",
+                  "task_done",
+                  "working",
+                  "project_done"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "snapshot_state",
+          "snapshot_age_ms",
+          "state",
+          "candidate"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "snapshot_state": {
+            "type": "string",
+            "const": "fresh"
+          },
+          "snapshot_age_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "state": {
+            "type": "string",
+            "const": "exhausted"
+          },
+          "candidate": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "snapshot_state",
+          "snapshot_age_ms",
+          "state",
+          "candidate"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "snapshot_state": {
+            "type": "string",
+            "const": "fresh"
+          },
+          "snapshot_age_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "state": {
+            "type": "string",
+            "const": "directory_absent"
+          },
+          "candidate": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "snapshot_state",
+          "snapshot_age_ms",
+          "state",
+          "candidate"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "snapshot_state": {
+            "type": "string",
+            "enum": [
+              "stale",
+              "partial",
+              "unavailable"
+            ]
+          },
+          "snapshot_age_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "const": "unavailable"
+          },
+          "candidate": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "snapshot_state",
+          "snapshot_age_ms",
+          "state",
+          "candidate"
+        ],
+        "additionalProperties": false
+      }
+    ]
   },
   "snapshot_diagnostics": {
     "$schema": "http://json-schema.org/draft-07/schema#",
@@ -941,6 +1124,10 @@
             "type": "boolean",
             "const": false
           },
+          "reason": {
+            "type": "string",
+            "const": "visible_row_unverified"
+          },
           "note": {
             "type": "string"
           }
@@ -957,6 +1144,13 @@
           "found": {
             "type": "boolean",
             "const": true
+          },
+          "history_state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ]
           },
           "session": {
             "type": "object",
@@ -976,6 +1170,13 @@
                 "allOf": [
                   {
                     "$ref": "#/definitions/Health"
+                  }
+                ]
+              },
+              "dashboard_status": {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/DashboardCategory"
                   }
                 ]
               }
@@ -1087,6 +1288,7 @@
         },
         "required": [
           "found",
+          "history_state",
           "session",
           "transcript",
           "data_age",
@@ -1114,6 +1316,20 @@
           "idle",
           "potentially_stalled",
           "failed",
+          "unknown"
+        ]
+      },
+      "DashboardCategory": {
+        "type": "string",
+        "enum": [
+          "needs_input",
+          "working",
+          "task_done",
+          "project_done",
+          "idle",
+          "ready_for_review",
+          "scheduled",
+          "paused",
           "unknown"
         ]
       },

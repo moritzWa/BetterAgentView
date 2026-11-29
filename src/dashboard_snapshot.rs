@@ -72,6 +72,13 @@ pub(crate) fn now_ms() -> i64 {
         .as_millis() as i64
 }
 
+/// The configured history limit defines the dashboard, not a failed discovery.
+pub fn discovery_is_partial(warnings: &[String]) -> bool {
+    warnings
+        .iter()
+        .any(|warning| !warning.ends_with("; increase --history-limit to load more"))
+}
+
 pub fn capture(app: &App) -> DashboardSnapshot {
     let keys = app.selectable_keys();
     // Equivalent slash spellings on Windows share the representative UI key.
@@ -346,5 +353,21 @@ fn latest_in(path: &std::path::Path, now: i64) -> (Option<DashboardSnapshot>, Re
         (best, ReadResult::Accepted)
     } else {
         (None, failure.1)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::discovery_is_partial;
+
+    #[test]
+    fn expected_history_limits_do_not_make_headless_discovery_partial() {
+        let mut warnings = vec![
+            "Codex history is limited to 100 records for this refresh; increase --history-limit to load more".into(),
+            "OpenCode (host) completed history is limited to 100 records for this refresh; increase --history-limit to load more".into(),
+        ];
+        assert!(!discovery_is_partial(&warnings));
+        warnings.push("Failed to read OpenCode session history".into());
+        assert!(discovery_is_partial(&warnings));
     }
 }

@@ -28,6 +28,27 @@ pub fn parse_links(text: &str) -> HashMap<String, String> {
             }
         }
     }
+    // Links are user-facing hints, not a reason to drop real sessions. Break
+    // cycles after applying all edits, preserving valid children of their nodes.
+    let mut visited = HashSet::new();
+    let mut cyclic = Vec::new();
+    for child in links.keys() {
+        let mut id = child.as_str();
+        let mut path: Vec<&str> = Vec::new();
+        while let Some(parent) = links.get(id) {
+            if !visited.insert(id) {
+                if let Some(start) = path.iter().position(|&node| node == id) {
+                    cyclic.extend(path[start..].iter().map(|&node| node.to_owned()));
+                }
+                break;
+            }
+            path.push(id);
+            id = parent;
+        }
+    }
+    for child in cyclic {
+        links.remove(&child);
+    }
     links
 }
 
@@ -165,6 +186,26 @@ pub fn descendants(depths: &[usize], position: usize) -> std::ops::Range<usize> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn removes_cycle_edges_without_dropping_other_children() {
+        let links = parse_links(concat!(
+            r#"{"child":"child","parent":"root"}"#,
+            "\n",
+            r#"{"child":"root","parent":"child"}"#,
+            "\n",
+            r#"{"child":"sibling","parent":"root"}"#,
+            "\n",
+            r#"{"child":"leaf","parent":"sibling"}"#,
+        ));
+        assert_eq!(
+            links,
+            HashMap::from([
+                ("sibling".into(), "root".into()),
+                ("leaf".into(), "sibling".into()),
+            ])
+        );
+    }
 
     #[test]
     fn parses_links_and_lets_a_later_line_win() {

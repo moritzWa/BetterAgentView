@@ -139,9 +139,13 @@ export function application({database=openDatabase}={}) {
     // Authenticated MCP calls only: they are the ones that carry Server-Timing.
     if(envelope&&env.GATE&&ctx?.waitUntil&&response.headers.has('server-timing')) {
       const header=response.headers.get('server-timing')??'',note=name=>header.match(new RegExp(`${name};desc="([^"]*)"`))?.[1]??null;
+      const tool=note('tool_name')??(typeof envelope.params?.name==='string'?envelope.params.name.slice(0,40):null);
+      const snapshotState=note('visible_snapshot_state'),snapshotAge=note('visible_snapshot_age_ms'),reviewState=note('review_state');
       ctx.waitUntil(gateClient(env.GATE,OWNER).logCall({t:started,ms:Date.now()-started,method:String(envelope.method??'').slice(0,40),
-        tool:note('tool_name')??(typeof envelope.params?.name==='string'?envelope.params.name.slice(0,40):null),status:response.status,
+        tool,status:response.status,
         result_chars:Number(note('result_chars'))||null,error:note('error'),
+        ...(snapshotState?{snapshot_state:snapshotState,snapshot_age_ms:snapshotAge===null?null:Number(snapshotAge)}:{}),
+        ...(reviewState?{review_state:reviewState}:{}),
         phases:Object.fromEntries([...header.matchAll(/(?:^|, )([a-z_]+);dur=([\d.]+)/g)].map(m=>[m[1],Math.round(Number(m[2]))]))}).catch(()=>{}));
     }
     if(response.ok&&schema) {
