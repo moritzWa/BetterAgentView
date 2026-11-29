@@ -2808,7 +2808,18 @@ elif "models" in sys.argv:
     });
     app.send(ESC);
     app.wait_for("composer closes before dashboard exit", |screen| {
-        screen.contains("describe a task · /help for commands") && !screen.contains("draft")
+        screen.contains("describe a task · /help for commands")
+            && !screen.lines().any(|line| line.trim() == "❯ draft")
+            && screen.contains("draft closed")
+    });
+    app.send(b"\x1a");
+    app.wait_for("undo Escape restores the draft", |screen| {
+        screen.lines().any(|line| line.trim() == "❯ draft")
+            && screen.contains("tab harness · shift+tab")
+    });
+    app.send(ESC);
+    app.wait_for("restored draft closes", |screen| {
+        screen.contains("draft closed")
     });
     app.exit_cleanly();
 }
