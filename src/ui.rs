@@ -1480,7 +1480,7 @@ fn layout_draft(
 ) -> DraftLayout {
     let limit = width.saturating_sub(1).max(prefix_width + 1);
     let mut rows = vec![String::new()];
-    let mut source = vec![0..0];
+    let mut source: Vec<std::ops::Range<usize>> = std::iter::once(0..0).collect();
     let mut selected: Vec<Option<Range<usize>>> = vec![None];
     let mut column = prefix_width;
     let mut cursor_at = (0, prefix_width);
