@@ -312,3 +312,41 @@ test('stale sends require confirmation, cancellation unblocks the queue and expi
   await assert.rejects(outbox.cancel(reader,'ttl_operation2'),/cannot_cancel/);
   assert.equal((await outbox.ack(writer,{operation_id:leased.operation_id,message_id:leased.message_id,status:'accepted'})).status,'accepted');
 });
+
+// Exercise the deployed route shape, including connector auth and validation,
+// gate storage, MCP auth, and the history mirror, without a production account.
+test('connector upload to MCP review walks idle projects across directories',async()=>{
+  const object=new WakeGate({storage:storage()});
+  const isolatedNamespace={idFromName:x=>x,get:()=>({fetch:(url,init)=>object.fetch(new Request(url,init))})};
+  const isolatedEnv={...env,GATE:isolatedNamespace};
+  const app=application({database:async()=>({query:(...args)=>db.query(...args),transaction:fn=>db.transaction(fn),close:async()=>{}})});
+  const connector=gateClient(isolatedNamespace,OWNER);
+  await connector.enroll({token_hash:await digest(writerToken),owner_id:OWNER,device_id:'device123',database_epoch:'epoch123',expires_at:Date.now()+60_000});
+  const post=async(path,token,body)=>{
+    const response=await app.fetch(req(path,{method:'POST',headers:{authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify(body)}),isolatedEnv);
+    assert.equal(response.status,200);return response.json();
+  };
+  const rpc=async(name,args)=>{
+    const {result}=await post('/mcp',readerToken,{jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}});
+    assert(!result.isError,result.content[0].text);return JSON.parse(result.content[0].text);
+  };
+  const row=(session_id,title,category,path)=>({session_id,id:'opencode:host:'+session_id,title,category,provider:'OpenCode',
+    directory:path,directory_id:'cwd:'+path,directory_path:path,directory_label:path,group_key:'cwd:'+path,listed:false});
+  const diagram=row('ses_fixture','diagram benchmark planning','idle','/work/diagram-bench');
+  const paper=row('ses_paper','digitalization-paper-with-mahir','idle','/work/digitalization');
+  const workers=Array.from({length:6},(_,i)=>row('ses_worker'+i,'bench','needs_input',diagram.directory_path));
+  await post('/v1/connector/checked',writerToken,{});
+  await post('/v1/connector/runtime',writerToken,{available:true,partial:false,statuses:[],dashboard:{
+    dashboard_id:'owner-dashboard',captured_at:Date.now(),terminal_title:'Agent View',filter:'',view:'directory',partial:false,
+    sessions:[...workers,diagram,paper],groups:[{key:diagram.group_key,label:diagram.directory_label,total:7,listed:0},
+      {key:paper.group_key,label:paper.directory_label,total:1,listed:0}]}});
+  const first=await rpc('next_visible_session',{});
+  assert.equal(first.candidate.id,diagram.id);assert.equal(first.candidate.status,'idle');
+  const brief=await rpc('session_brief',{session_id:first.candidate.id});
+  assert.equal(brief.session.title,diagram.title);assert.equal(brief.transcript[0].text,'Penguin canary visible text');
+  const second=await rpc('next_visible_session',{reviewed_ids:[first.candidate.id]});
+  assert.equal(second.candidate.id,paper.id);
+  const end=await rpc('next_visible_session',{reviewed_ids:[first.candidate.id,second.candidate.id]});
+  assert.equal(end.state,'exhausted');assert.equal(end.coverage.remaining,0);assert.equal(end.coverage.deferred.workers,6);
+  assert.equal((await rpc('list_visible_sessions',{})).counts.total,8);
+});

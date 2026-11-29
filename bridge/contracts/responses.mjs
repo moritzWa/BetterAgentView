@@ -46,13 +46,15 @@ const voiceSession = z.object({ id, title: z.string(), status: DashboardCategory
 const directoryGroup = z.object({ path: z.string(), label: z.string(), counts: categoryCounts, sessions: z.array(voiceSession), working: z.array(voiceSession) }).strict();
 const nonCurrentSnapshot = z.enum(['stale', 'partial', 'unavailable']);
 const snapshotState = z.enum(['fresh', ...nonCurrentSnapshot.options]);
-const reviewCandidate = object({ id, title: z.string(), status: z.enum(['needs_input', 'task_done', 'working', 'project_done']) });
+const reviewCandidate = object({ id, title: z.string(), status: DashboardCategory.exclude(['scheduled', 'paused']), directory: z.string() });
+const reviewCoverage = object({ reviewed: counter, remaining: counter, deferred: object({ workers: counter, monitors: counter, routine_working: counter, unsupported: counter }) });
 const freshReview = { snapshot_state: z.literal('fresh'), snapshot_age_ms: counter };
+const reviewScope = { ...freshReview, directory: z.string().nullable(), coverage: reviewCoverage };
 export const toolOutputs = {
     list_visible_sessions: object({ snapshot_state: snapshotState, snapshot_age_ms: counter.nullable(), directory_match: z.boolean().nullable(), counts: categoryCounts.nullable(), directories: z.array(directoryGroup), warning: z.string().optional() }),
     next_visible_session: z.discriminatedUnion('state', [
-        object({ ...freshReview, state: z.literal('ready'), candidate: reviewCandidate }),
-        object({ ...freshReview, state: z.literal('exhausted'), candidate: z.null() }),
+        object({ ...reviewScope, state: z.literal('ready'), candidate: reviewCandidate }),
+        object({ ...reviewScope, state: z.literal('exhausted'), candidate: z.null() }),
         object({ ...freshReview, state: z.literal('directory_absent'), candidate: z.null() }),
         object({ snapshot_state: nonCurrentSnapshot, snapshot_age_ms: counter.nullable(), state: z.literal('unavailable'), candidate: z.null() }),
     ]),

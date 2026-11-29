@@ -1,8 +1,9 @@
 import {DashboardSnapshot,SnapshotTrace} from '../contracts/contract.mjs';
 import {addVisibleContext} from './visible-context.mjs';
+import {reviewPlan} from './review-plan.mjs';
 import {voiceView} from './voice-view.mjs';
 
-export const REVIEW_RULES='For each review item, including "next", call next_visible_session with the exact directory path and IDs already reviewed. Only state=ready supplies a next item. Use that exact candidate.id for session_brief and that exact candidate.title when speaking; never use a title lookup, earlier chat, old list or history to pick a replacement. If the brief fails or cannot be found, say details are unavailable for that candidate; do not infer it disappeared or announce another. For unavailable or a tool error, retry once, then pause; only a fresh result can establish absence in the dashboard scope. Leave unfinished projects visible. Never ask whether to close after each review or hide, archive, or close based on a completion label.';
+export const REVIEW_RULES='For each review item, including "next", call next_visible_session. Keep the same scope and pass all exact IDs already covered or skipped at the owner’s request. Omit directory for a whole-dashboard review. Only state=ready supplies a candidate. Use its exact ID for session_brief and exact title in speech. If its brief fails, say details are unavailable for that candidate; do not infer it disappeared or pick a replacement. On exhausted, report the reviewed scope and nonzero deferred counts. Do not say the remaining sessions are all waiting or finished. For an unavailable result or error, retry once, then pause. Never substitute history or an earlier title. Never ask whether to close after each review or hide, archive, or close based on a completion label.';
 async function readVisibleView({gate,principal,timing},options) {
   const source=`${principal.device_id}|${principal.database_epoch}`;
   const freshness=await gate.activity(source,true,'runtime',{visible_list:true});
@@ -34,13 +35,18 @@ export async function nextVisibleSession(deps,{directory,reviewed_ids}) {
   const fresh={snapshot_state:'fresh',snapshot_age_ms};
   if(!view.directory_found)return {...fresh,state:'directory_absent',candidate:null};
   const reviewed=new Set(reviewed_ids);
-  const rows=new Map(view.directories.flatMap(d=>[...d.sessions,...d.working]).map(s=>[s.id,s]));
-  for(const id of view.review_ids) {
-    const row=rows.get(id);
-    if(reviewed.has(id)||!row||id!==`opencode:host:${row.session_id}`)continue;
-    return {...fresh,state:'ready',candidate:{id,title:row.title,status:row.category}};
+  const coverage={reviewed:0,remaining:0,deferred:{workers:0,monitors:0,routine_working:0,unsupported:0}};
+  let candidate=null;
+  for(const {row,deferral} of view.review_plan) {
+    if(reviewed.has(row.id)&&deferral!=='unsupported')coverage.reviewed++;
+    else if(deferral)coverage.deferred[deferral]++;
+    else {
+      coverage.remaining++;
+      candidate??={id:row.id,title:row.title,status:row.category,directory:row.directory_path};
+    }
   }
-  return {...fresh,state:'exhausted',candidate:null};
+  const scope={...fresh,directory:directory??null,coverage};
+  return candidate?{...scope,state:'ready',candidate}:{...scope,state:'exhausted',candidate:null};
 }
 
 function snapshotReasons(runtime,macSeen,now) {
@@ -84,26 +90,27 @@ export function visibleView(runtime,freshness={},now=Date.now(),{directory,inclu
   const scoped=dashboard.sessions.filter(s=>!directory||s.directory_id===directory||s.directory_path===directory);
   const selected=scoped.filter(s=>include_scheduled_and_paused||!['scheduled','paused'].includes(s.category));
   const counts=count(selected),displayed_counts=count(selected,true);
-  const native=new Map((runtime.statuses??[]).map(s=>[s.session_id,s]));
-  const priority=s=>{
-    if(s.category==='needs_input')return 0;
-    if(s.category==='task_done')return 1;
-    const n=s.id.startsWith('opencode:host:')?native.get(s.session_id):null;
-    if(s.category==='working'&&status_fresh&&native_status_fresh&&(n?.health==='potentially_stalled'||['question','approval','reply'].includes(n?.reason)))return 2;
-    if(s.category==='project_done')return 3;
-    return null;
-  };
-  const review=rows=>exact?rows.filter(s=>priority(s)!==null).sort((a,b)=>priority(a)-priority(b)).map(s=>s.id):[];
+  const review_plan=exact?reviewPlan(selected,native_status_fresh?runtime.statuses:[]):[];
+  const review_ids=[],review_ids_by_directory=new Map();
+  for(const {row,deferral} of review_plan) {
+    if(deferral)continue;
+    review_ids.push(row.id);
+    if(!review_ids_by_directory.has(row.directory_id))review_ids_by_directory.set(row.directory_id,[]);
+    review_ids_by_directory.get(row.directory_id).push(row.id);
+  }
+  const listOrder=s=>s.category==='needs_input'?0:s.category==='task_done'?1:s.category==='project_done'?3:2;
   const grouped=new Map();
   for(const s of selected){if(!grouped.has(s.directory_id))grouped.set(s.directory_id,[]);grouped.get(s.directory_id).push(s);}
-  const directories=[...grouped.values()].sort((a,b)=>a[0].directory_path<b[0].directory_path?-1:a[0].directory_path>b[0].directory_path?1:0).map(rows=>({
-    directory_id:rows[0].directory_id,path:rows[0].directory_path,label:rows[0].directory_label,
-    counts:count(rows),displayed_counts:count(rows,true),
-    sessions:rows.filter(s=>s.category!=='working').sort((a,b)=>(a.category==='project_done'?4:priority(a)??3)-(b.category==='project_done'?4:priority(b)??3)),
-    working:rows.filter(s=>s.category==='working'),review_ids:review(rows),
-  }));
-  const review_ids=review(selected);
-  return {available:true,exact,snapshot_state:!status_fresh?'stale':dashboard.partial?'partial':'fresh',status_fresh,native_status_fresh,dashboard,counts,displayed_counts,directories,review_ids,dashboard_age_ms:Math.max(0,now-dashboard.captured_at),status_observed_at:runtime.checked_at,directory_filter:directory??null,directory_found:!directory||scoped.length>0,dashboard_counts:count(dashboard.sessions),
+  const directories=[...grouped.values()].sort((a,b)=>a[0].directory_path<b[0].directory_path?-1:a[0].directory_path>b[0].directory_path?1:0).map(rows=>{
+    const directory_id=rows[0].directory_id;
+    return {
+      directory_id,path:rows[0].directory_path,label:rows[0].directory_label,
+      counts:count(rows),displayed_counts:count(rows,true),
+      sessions:rows.filter(s=>s.category!=='working').sort((a,b)=>listOrder(a)-listOrder(b)),
+      working:rows.filter(s=>s.category==='working'),review_ids:review_ids_by_directory.get(directory_id)??[],
+    };
+  });
+  return {available:true,exact,snapshot_state:!status_fresh?'stale':dashboard.partial?'partial':'fresh',status_fresh,native_status_fresh,dashboard,counts,displayed_counts,directories,review_ids,review_plan,dashboard_age_ms:Math.max(0,now-dashboard.captured_at),status_observed_at:runtime.checked_at,directory_filter:directory??null,directory_found:!directory||scoped.length>0,dashboard_counts:count(dashboard.sessions),
     counts_scope:'Current dashboard group membership after UI discovery, visibility and filters, intersected with directory selection. Group totals include collapsed and Show More rows. displayed_counts includes only expanded/paged rows, not viewport clipping. dashboard is the unmodified source snapshot; directories, counts and review_ids are the selected result.',
     note:(exact?'':'Snapshot is stale or partial. Counts are last observed, not exact current counts; review is paused. ')+REVIEW_RULES};
 }

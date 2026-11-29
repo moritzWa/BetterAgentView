@@ -184,7 +184,9 @@ test('server instructions put mode rules in the first 512 characters, and the ne
  const tools=(await method('tools/list')).result.tools,byName=Object.fromEntries(tools.map(t=>[t.name,t]));
  assert(byName.session_brief.annotations.readOnlyHint);assert.equal(byName.send_session_message.annotations.readOnlyHint,false);
  assert(byName.list_visible_sessions.annotations.readOnlyHint);assert(byName.next_visible_session.annotations.readOnlyHint);
- assert.match(byName.next_visible_session.description,/Needs Input, Task Done, verified Working exception, Project Done/);
+ assert.match(head,/Review idle projects too/);
+ assert.match(byName.next_visible_session.description,/completed work, then other projects including idle/);
+ assert.match(byName.next_visible_session.description,/report nonzero deferred counts/);
  assert(byName.list_sessions.description.includes('digest.say'));assert(byName.read_session.description.includes('session_brief'));
 });
 
@@ -233,12 +235,14 @@ test('voice next refuses the 11-minute-old list even with 46 rows and a plausibl
   assert.equal((await pick({})).snapshot_state,'stale','recent retained rows are not current');
   runtime.dashboard_retained=false;
   const current=await pick({reviewed_ids:[editor.id]});
-  assert.deepEqual(current.candidate,{id:tabs.id,title:tabs.title,status:tabs.category});
+  assert.deepEqual(current.candidate,{id:tabs.id,title:tabs.title,status:tabs.category,directory:'/work'});
   assert.equal(current.state,'ready');
   const brief=await rpc('session_brief',{session_id:current.candidate.id});
   assert.equal(brief.found,true);assert.equal(brief.session.title,tabs.title);
   assert.equal(brief.history_state,'unavailable');assert.deepEqual(brief.transcript,[]);assert.equal(brief.send_params,null);
-  assert.equal((await pick({reviewed_ids:[editor.id,tabs.id]})).state,'exhausted','idle and historical titles cannot fill the queue');
+  const next=await pick({reviewed_ids:[editor.id,tabs.id]});
+  assert.equal(next.state,'ready');assert.equal(next.candidate.id,'opencode:host:idle-0');
+  assert.equal(next.coverage.remaining,44,'all fresh idle projects are eligible; historical titles cannot fill the queue');
   assert.equal((await pick({directory:'/no-such-directory'})).state,'directory_absent');
   assert.equal((await rpc('list_visible_sessions',{directory:'/no-such-directory'})).directory_match,false);
   delete runtime.dashboard;
@@ -292,14 +296,66 @@ test('voice next applies live priority and carries exact IDs through a refreshed
   runtime={available:true,partial:false,checked_at:Date.now(),statuses:[status('stalled',{health:'potentially_stalled'})],dashboard:{...fixture,captured_at:Date.now(),
    sessions:[project,row('codex','Unsupported','needs_input','codex:host:codex'),task,first,stalled,second,ordinary,row('paused','Paused','paused'),row('scheduled','Scheduled','scheduled')]}};
   const reviewed=[];
-  for(const expected of [first,second,task,stalled,project]) {
+  for(const expected of [first,second,task,project,stalled]) {
    const result=await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed});
-   assert.deepEqual(result.candidate,{id:expected.id,title:expected.title,status:expected.category});
+   assert.deepEqual(result.candidate,{id:expected.id,title:expected.title,status:expected.category,directory:'/work'});
    reviewed.push(expected.id);
    runtime.dashboard.sessions=runtime.dashboard.sessions.filter(s=>s.id!==expected.id);
   }
   assert.equal((await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed})).state,'exhausted');
   assert.match(SERVER_INSTRUCTIONS.slice(0,512),/Only state=ready names the next session/);
+ } finally {runtime=old;}
+});
+
+test('Nov 29 review covers both idle projects before exhaustion and reports deferred workers',async()=>{
+ const old=runtime;
+ try {
+  const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
+  const row=(session_id,title,category,path='/fixtures/diagram-bench',id='opencode:host:'+session_id)=>({...fixture.sessions[0],id,session_id,title,category,
+   directory:path,directory_path:path,directory_id:'cwd:'+path,directory_label:path,listed:false});
+  const diagram=row('review-diagram','diagram benchmark planning','idle');
+  const paper=row('review-paper','digitalization-paper-with-mahir','idle','/fixtures/digitalization');
+  const workers=Array.from({length:6},(_,i)=>row('bench-worker-'+i,'bench','needs_input'));
+  const owner=row('owner-review','Owner approval','needs_input');
+  const task=row('completed-work','Completed work','task_done');
+  const monitor=row('passive-review-monitor','Passive monitor for CI','needs_input');
+  const stopped=row('stalled-monitor','Passive monitor for rollout','working');
+  const working=row('normal-work','Ordinary work','working');
+  const unsupported=row('other-provider','Other provider','idle','/fixtures/other','codex:host:other-provider');
+  const hiddenShelves=[row('paused-review','Paused project','paused'),row('scheduled-review','Scheduled project','scheduled')];
+  const now=Date.now();
+  runtime={available:true,partial:false,checked_at:now,statuses:[...workers.map(w=>status(w.session_id,{status:'needs_you',reason:'reply'})),
+   status(monitor.session_id,{status:'needs_you',reason:'reply'}),status(stopped.session_id,{status:'working',health:'potentially_stalled'})],
+   dashboard:{...fixture,captured_at:now,sessions:[...workers,owner,task,diagram,paper,monitor,stopped,working,unsupported,...hiddenShelves]}};
+  await seed(diagram.session_id,diagram.title,[turn(1,'user','Continue the diagram benchmark.'),turn(2,'assistant','The remaining runs need review.')]);
+  const list=await rpc('list_visible_sessions',{});
+  assert.equal(list.counts.needs_input,8,'dashboard counts retain misleading worker and monitor status');
+  assert.equal(list.counts.idle,3);assert.equal(list.counts.total,14);
+  const scoped=await rpc('next_visible_session',{directory:diagram.directory_path,reviewed_ids:[owner.id,stopped.id,task.id,diagram.id]});
+  assert.equal(scoped.state,'exhausted');assert.equal(scoped.directory,diagram.directory_path);
+  assert.equal(scoped.coverage.deferred.workers,6);
+  const reviewed_ids=[];
+  for(const expected of [owner,stopped,task,diagram,paper]) {
+   const next=await rpc('next_visible_session',{reviewed_ids});
+   assert.equal(next.state,'ready');assert.equal(next.directory,null);
+   assert.deepEqual(next.candidate,{id:expected.id,title:expected.title,status:expected.category,directory:expected.directory_path});
+   assert.equal(next.coverage.reviewed,reviewed_ids.length);assert.equal(next.coverage.remaining,5-reviewed_ids.length);
+   if(expected===diagram) {
+    const brief=await rpc('session_brief',{session_id:next.candidate.id});
+    assert.equal(brief.session.dashboard_status,'idle');assert.equal(brief.transcript.at(-1).text,'The remaining runs need review.');
+   }
+   reviewed_ids.push(expected.id);
+   // Status and order changes do not reselect acknowledged IDs.
+   runtime.dashboard.sessions=runtime.dashboard.sessions.map(s=>s.id===expected.id?{...s,category:'needs_input'}:s);
+   runtime.dashboard.captured_at=Date.now();
+  }
+  const end=await rpc('next_visible_session',{reviewed_ids:[...reviewed_ids,diagram.id,'opencode:host:no-longer-visible']});
+  assert.equal(end.state,'exhausted');assert.equal(end.candidate,null);
+  assert.deepEqual(end.coverage,{reviewed:5,remaining:0,deferred:{workers:6,monitors:1,routine_working:1,unsupported:1}});
+  // No deferral changes visibility; a fresh, real decision raises even a worker.
+  runtime.statuses[0].reason='approval';
+  assert.equal((await rpc('next_visible_session',{reviewed_ids})).candidate.id,workers[0].id);
+  assert.equal((await rpc('list_visible_sessions',{})).counts.total,14);
  } finally {runtime=old;}
 });
 

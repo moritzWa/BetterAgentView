@@ -80,7 +80,7 @@ export const VisibilityAction = z.enum(['hide', 'unhide']).meta({ id: 'Visibilit
 const visibilityInput = z.object({ operation_id: operation, session_id: id });
 export const toolInputs = {
     list_visible_sessions: z.object({ directory: z.string().min(1).max(4100).optional(), include_scheduled_and_paused: z.boolean().default(false) }),
-    next_visible_session: z.object({ directory: z.string().min(1).max(4100), reviewed_ids: z.array(id).max(1000).default([]) }),
+    next_visible_session: z.object({ directory: z.string().min(1).max(4100).optional().describe("Exact directory path from list_visible_sessions. Omit for whole-dashboard review."), reviewed_ids: z.array(id).max(1000).default([]).describe("Exact stable IDs already covered or skipped by the owner in this review. Pass the cumulative list on every next.") }),
     list_artifacts: z.object({ session_id: id }),
     preview_artifact: z.object({ artifact_id: id }),
     mac_presence: z.object({}), snapshot_diagnostics: z.object({}), new_since_last_check: z.object({}),
