@@ -146,6 +146,10 @@ expire rather than silently claiming exactness.
 3. Only `ready` supplies a candidate. Use its exact ID for `session_brief` and
    its exact dashboard title when speaking. If the brief fails, say details are
    unavailable for that candidate. Do not infer it disappeared or pick another.
+   A recent partial snapshot can confirm an exact included ID even though it
+   cannot confirm review order. The brief can read that row's synced history
+   even if the top-level runtime inventory omits it. If the history is not
+   synced, the brief returns the verified identity and no transcript.
 4. `unavailable` or a tool error means current order cannot be verified. Retry
    once and then pause. Do not fall back to old rows, history or conversation
    context. Only a fresh result can say `directory_absent` (no visible rows in

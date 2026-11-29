@@ -71,7 +71,7 @@ export async function snapshotDiagnostics(gate,principal) {
 
 export function visibleView(runtime,freshness={},now=Date.now(),{directory,include_scheduled_and_paused=false}={}) {
   const dashboard=runtime.dashboard?DashboardSnapshot.parse(runtime.dashboard):null;
-  const status_fresh=Boolean(dashboard&&!runtime.dashboard_retained&&freshness.mac_seen_recently&&runtime.checked_at>now-30_000&&dashboard.captured_at>now-30_000&&dashboard.captured_at<=now);
+  const status_fresh=dashboardRecentlyObserved(runtime,freshness,now);
   const exact=Boolean(status_fresh&&!dashboard.partial);
   const native_status_fresh=Boolean(runtime.available&&!runtime.partial&&freshness.mac_seen_recently&&runtime.checked_at>now-30_000);
   if(!dashboard)return {available:false,exact:false,snapshot_state:'unavailable',status_fresh:false,dashboard:null,counts:null,displayed_counts:null,directories:[],review_ids:[],note:'No live dashboard snapshot. Restart an updated Agent View dashboard if needed. The historical inventory is NOT a substitute for the displayed set.'};
@@ -106,4 +106,11 @@ export function visibleView(runtime,freshness={},now=Date.now(),{directory,inclu
   return {available:true,exact,snapshot_state:!status_fresh?'stale':dashboard.partial?'partial':'fresh',status_fresh,native_status_fresh,dashboard,counts,displayed_counts,directories,review_ids,dashboard_age_ms:Math.max(0,now-dashboard.captured_at),status_observed_at:runtime.checked_at,directory_filter:directory??null,directory_found:!directory||scoped.length>0,dashboard_counts:count(dashboard.sessions),
     counts_scope:'Current dashboard group membership after UI discovery, visibility and filters, intersected with directory selection. Group totals include collapsed and Show More rows. displayed_counts includes only expanded/paged rows, not viewport clipping. dashboard is the unmodified source snapshot; directories, counts and review_ids are the selected result.',
     note:(exact?'':'Snapshot is stale or partial. Counts are last observed, not exact current counts; review is paused. ')+REVIEW_RULES};
+}
+
+// A recent partial snapshot can confirm an explicitly included row, but it
+// cannot prove absence or review order. Those require a complete snapshot.
+export function dashboardRecentlyObserved(runtime,freshness,now) {
+  const captured=runtime.dashboard?.captured_at;
+  return Boolean(!runtime.dashboard_retained&&freshness.mac_seen_recently&&runtime.checked_at>now-30_000&&captured>now-30_000&&captured<=now);
 }

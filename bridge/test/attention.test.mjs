@@ -235,13 +235,50 @@ test('voice next refuses the 11-minute-old list even with 46 rows and a plausibl
   const current=await pick({reviewed_ids:[editor.id]});
   assert.deepEqual(current.candidate,{id:tabs.id,title:tabs.title,status:tabs.category});
   assert.equal(current.state,'ready');
-  const brief=await rpcRaw('session_brief',{session_id:current.candidate.id});
-  assert.equal(brief.result.isError,true);assert.equal(brief.result.content[0].text,'session_not_found');
+  const brief=await rpc('session_brief',{session_id:current.candidate.id});
+  assert.equal(brief.found,true);assert.equal(brief.session.title,tabs.title);
+  assert.equal(brief.history_state,'unavailable');assert.deepEqual(brief.transcript,[]);assert.equal(brief.send_params,null);
   assert.equal((await pick({reviewed_ids:[editor.id,tabs.id]})).state,'exhausted','idle and historical titles cannot fill the queue');
   assert.equal((await pick({directory:'/no-such-directory'})).state,'directory_absent');
   assert.equal((await rpc('list_visible_sessions',{directory:'/no-such-directory'})).directory_match,false);
   delete runtime.dashboard;
   assert.deepEqual(await pick({}),{state:'unavailable',snapshot_state:'unavailable',snapshot_age_ms:null,candidate:null});
+ } finally {runtime=old;}
+});
+
+test('exact brief reads the listed row even when a recent partial dashboard disagrees with the native parent filter',async()=>{
+ const old=runtime;
+ try {
+  const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
+  const raw='browser-privacy',id='opencode:host:'+raw,title='Browser Artifact Privacy Implementation';
+  const listed={...fixture.sessions[0],id,session_id:raw,title,category:'idle'};
+  await seed(raw,'Original history title',[turn(1,'user','Implement browser privacy.'),turn(2,'assistant','Reviewed the change.')]);
+  const now=Date.now();
+  runtime={available:true,partial:false,checked_at:now,statuses:[status(raw,{top_level:false})],
+   dashboard:{...fixture,captured_at:now-12_000,partial:true,sessions:[listed]}};
+  const list=await rpc('list_visible_sessions',{});
+  assert.equal(list.snapshot_state,'partial');assert.equal(list.directories[0].sessions[0].id,id);
+  assert.equal((await rpc('session_brief',{query:title})).found,false,'the name lookup does not expand the historical inventory');
+  for(const session_id of [id,raw]) {
+   const result=await rpc('session_brief',{session_id});
+   assert.equal(result.found,true);assert.equal(result.history_state,'available');
+   assert.equal(result.session.session_id,raw);assert.equal(result.session.title,title);assert.equal(result.session.dashboard_status,'idle');
+   assert.equal(result.transcript.at(-1).text,'Reviewed the change.');
+  }
+  runtime.statuses=[]; // A bounded runtime upload can also omit the row entirely.
+  const withoutNative=await rpc('session_brief',{session_id:id});
+  assert.equal(withoutNative.history_state,'available');assert.equal(withoutNative.session.status,'unknown');
+  assert.equal(withoutNative.data_age.status_fresh,false);assert.equal(withoutNative.session.can_message,false);
+  runtime.dashboard_retained=true;
+  const retained=await rpc('session_brief',{session_id:id});
+  assert.equal(retained.found,false);assert.equal(retained.reason,'visible_row_unverified');assert.equal(retained.transcript,undefined);
+  runtime.dashboard_retained=false;runtime.dashboard.sessions=[];
+  const hidden=await rpcRaw('session_brief',{session_id:id});
+  assert.equal(hidden.result.isError,true);assert.equal(hidden.result.content[0].text,'session_not_found');
+  runtime.dashboard.sessions=[listed];
+  await db.query("UPDATE av_sessions SET state=jsonb_set(state,'{archived}','true'::jsonb) WHERE session_id=$1",[raw]);
+  const archived=await rpcRaw('session_brief',{session_id:id});
+  assert.equal(archived.result.isError,true);assert.equal(archived.result.content[0].text,'session_not_found');
  } finally {runtime=old;}
 });
 

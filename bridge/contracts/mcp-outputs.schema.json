@@ -1124,6 +1124,10 @@
             "type": "boolean",
             "const": false
           },
+          "reason": {
+            "type": "string",
+            "const": "visible_row_unverified"
+          },
           "note": {
             "type": "string"
           }
@@ -1140,6 +1144,13 @@
           "found": {
             "type": "boolean",
             "const": true
+          },
+          "history_state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ]
           },
           "session": {
             "type": "object",
@@ -1159,6 +1170,13 @@
                 "allOf": [
                   {
                     "$ref": "#/definitions/Health"
+                  }
+                ]
+              },
+              "dashboard_status": {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/DashboardCategory"
                   }
                 ]
               }
@@ -1270,6 +1288,7 @@
         },
         "required": [
           "found",
+          "history_state",
           "session",
           "transcript",
           "data_age",
@@ -1297,6 +1316,20 @@
           "idle",
           "potentially_stalled",
           "failed",
+          "unknown"
+        ]
+      },
+      "DashboardCategory": {
+        "type": "string",
+        "enum": [
+          "needs_input",
+          "working",
+          "task_done",
+          "project_done",
+          "idle",
+          "ready_for_review",
+          "scheduled",
+          "paused",
           "unknown"
         ]
       },
