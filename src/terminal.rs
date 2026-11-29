@@ -489,7 +489,7 @@ pub fn run_dashboard(
     let mut pending_launch: Option<PendingLaunch> = None;
     let mut pending_launch_retry_at: Option<Instant> = None;
     let mut pending_reveal: Option<PendingReveal> = None;
-    let mut hide_history: Vec<Vec<String>> = Vec::new();
+    let mut hide_history: Vec<HiddenUndo> = Vec::new();
     let mut latest_launch_sequence = 0u64;
     let mut launching_provider: Option<Provider> = None;
     let mut latest_migration_sequence = 0u64;
@@ -1148,6 +1148,7 @@ pub fn run_dashboard(
         if event_reader.poll(until_refresh.min(poll))? {
             watchdog::set_phase(watchdog::Phase::Key);
             for event_index in 0..MAX_READY_EVENTS_PER_TICK {
+                let mut paste_burst = false;
                 let event = match event_reader.read()? {
                     Event::Key(key) => {
                         let more_input = event_reader.poll(InputBurst::lookahead(&key))?;
@@ -1158,7 +1159,10 @@ pub fn run_dashboard(
                             app.draft_is_dashboard_command(),
                         ) {
                             BurstInput::Key(key) => Event::Key(key),
-                            BurstInput::Pasted(character) => Event::Paste(character.to_string()),
+                            BurstInput::Pasted(character) => {
+                                paste_burst = true;
+                                Event::Paste(character.to_string())
+                            }
                         }
                     }
                     // A click on a row opens it like Enter does, so it takes the
@@ -1185,13 +1189,25 @@ pub fn run_dashboard(
                         needs_draw = true;
                     }
                     Event::Paste(text) => {
-                        app.paste_input(&text);
+                        if paste_burst {
+                            app.paste_input_burst(&text);
+                        } else {
+                            app.paste_input(&text);
+                        }
                         needs_draw = true;
                     }
                     Event::Key(key) => {
                         restore_selection = None;
                         let view_before = app.view_mode;
-                        let mut action = handle_key_with_reveal(&mut app, key, &mut pending_reveal);
+                        let area = if app.overlay == Overlay::Composer(ComposerMode::NewSession)
+                            && matches!(key.code, KeyCode::Up | KeyCode::Down)
+                        {
+                            terminal.terminal.size().ok()
+                        } else {
+                            None
+                        };
+                        let mut action =
+                            handle_key_with_reveal(&mut app, key, &mut pending_reveal, area);
                         if app.view_mode != view_before {
                             if let Err(error) = last_view.save(app.view_mode) {
                                 app.set_notice(format!("failed to remember view: {error:#}"));
@@ -1379,6 +1395,13 @@ pub fn run_dashboard(
                                 let _restorable_worker = thread::spawn(move || {
                                     let _ = sender.send(worker_control.restorable_sessions());
                                 });
+                                ActionEffect::default()
+                            }
+                            AppAction::UndoHide
+                                if app.restore_dismissed_draft(
+                                    hide_history.last().map(|hide| hide.at),
+                                ) =>
+                            {
                                 ActionEffect::default()
                             }
                             AppAction::UndoHide => {
@@ -1652,7 +1675,10 @@ pub fn run_dashboard(
                             ) {
                                 Ok(count) => {
                                     if !newly_hidden.is_empty() {
-                                        hide_history.push(newly_hidden);
+                                        hide_history.push(HiddenUndo {
+                                            at: Instant::now(),
+                                            ids: newly_hidden,
+                                        });
                                     }
                                     app.set_notice(format!(
                                         "hid {count} session{} locally; provider history was retained · cmd+z to undo · ctrl+g to restore",
@@ -1738,6 +1764,7 @@ pub fn run_dashboard(
                         }
                     }
                     Event::Resize(_, height) => {
+                        app.reset_draft_view();
                         app.set_session_page_size(session_page_size_for_terminal(
                             height,
                             app.usage.len(),
@@ -2239,9 +2266,27 @@ fn handle_key_with_reveal(
     app: &mut App,
     key: KeyEvent,
     pending: &mut Option<PendingReveal>,
+    area: Option<ratatui::layout::Rect>,
 ) -> AppAction {
     let selection_before = app.selection.clone();
-    let action = handle_key(app, key);
+    let action = if let Some(area) = area.filter(|_| {
+        app.overlay == Overlay::Composer(ComposerMode::NewSession)
+            && matches!(key.code, KeyCode::Up | KeyCode::Down)
+            && key.kind != KeyEventKind::Release
+            && !key
+                .modifiers
+                .intersects(KeyModifiers::CONTROL | KeyModifiers::SUPER)
+    }) {
+        ui::move_new_session_vertically(
+            app,
+            area,
+            key.code == KeyCode::Down,
+            key.modifiers.contains(KeyModifiers::SHIFT),
+        );
+        AppAction::None
+    } else {
+        handle_key(app, key)
+    };
     if app.selection != selection_before {
         *pending = None;
     }
@@ -2366,18 +2411,26 @@ fn remove_moved_source(
     }
 }
 
+struct HiddenUndo {
+    at: Instant,
+    ids: Vec<String>,
+}
+
 /// Reveal the sessions of the most recent hide again. Returns their IDs, or
 /// None when this dashboard has nothing left to undo.
 fn undo_last_hide(
     hidden_sessions: &HiddenSessions,
-    history: &mut Vec<Vec<String>>,
+    history: &mut Vec<HiddenUndo>,
 ) -> Result<Option<Vec<String>>> {
-    let Some(ids) = history.pop() else {
+    let Some(HiddenUndo { at, ids }) = history.pop() else {
         return Ok(None);
     };
     for (index, id) in ids.iter().enumerate() {
         if let Err(error) = hidden_sessions.unhide(id) {
-            history.push(ids[index..].to_vec());
+            history.push(HiddenUndo {
+                at,
+                ids: ids[index..].to_vec(),
+            });
             return Err(error);
         }
     }
@@ -2639,11 +2692,30 @@ fn handle_key(app: &mut App, key: KeyEvent) -> AppAction {
     } else if key.kind == KeyEventKind::Repeat {
         return AppAction::None;
     }
+    if matches!(key.code, KeyCode::Char('z' | 'Z'))
+        && key
+            .modifiers
+            .intersects(KeyModifiers::CONTROL | KeyModifiers::SUPER)
+        && !key.modifiers.contains(KeyModifiers::ALT)
+    {
+        if key.modifiers.contains(KeyModifiers::SHIFT) {
+            app.redo_draft();
+            return AppAction::None;
+        }
+        if app.overlay == Overlay::Composer(ComposerMode::NewSession) {
+            app.undo_draft();
+            return AppAction::None;
+        }
+    }
     if key.modifiers.contains(KeyModifiers::CONTROL) {
         return match key.code {
             KeyCode::Char('c') if matches!(app.overlay, Overlay::Composer(_)) => app.escape(),
             KeyCode::Char('s') if app.overlay == Overlay::None => {
                 app.toggle_view();
+                AppAction::None
+            }
+            KeyCode::Char('y') if app.overlay == Overlay::Composer(ComposerMode::NewSession) => {
+                app.redo_draft();
                 AppAction::None
             }
             KeyCode::Char('y')
@@ -4295,6 +4367,124 @@ mod tests {
     }
 
     #[test]
+    fn new_session_arrows_follow_wrapped_rows_and_keep_the_visual_column() {
+        let mut app = app();
+        app.start_new_session(None);
+        app.input = "a".repeat(29) + "012345678901\nx\nabcdefghijk";
+        app.click_input_cursor(52); // column eight on the last line
+
+        let navigate = |app: &mut App, code, mods| {
+            assert_eq!(
+                handle_key_with_reveal(
+                    app,
+                    modified_key(code, mods),
+                    &mut None,
+                    Some(ratatui::layout::Rect::new(0, 0, 32, 24))
+                ),
+                AppAction::None
+            );
+        };
+        let none = KeyModifiers::NONE;
+        navigate(&mut app, KeyCode::Up, none);
+        assert_eq!(app.input_cursor(), 43); // end of x, shorter than column eight
+        navigate(&mut app, KeyCode::Up, none);
+        assert_eq!(app.input_cursor(), 37); // back to column eight on the continuation
+        navigate(&mut app, KeyCode::Up, KeyModifiers::SHIFT);
+        assert_eq!(app.input_cursor(), 6); // two terminal cells are the prompt prefix
+        assert_eq!(app.input_selection(), Some(6..37));
+        navigate(&mut app, KeyCode::Down, KeyModifiers::SHIFT);
+        assert_eq!(app.input_cursor(), 37);
+        assert_eq!(app.input_selection(), None);
+    }
+
+    #[test]
+    fn composer_undo_redo_treat_paste_as_one_edit_and_restore_the_selection() {
+        let mut app = app();
+        app.start_new_session(None);
+        app.paste_input("before after");
+        app.extend_input_selection(CursorMovement::WordLeft);
+        let selection = app.input_selection();
+        let pasted = "replacement\nwith three\nlines";
+        app.paste_input(pasted);
+        assert!(app.input.contains("[Pasted ~3 lines]"));
+        handle_key(
+            &mut app,
+            modified_key(KeyCode::Char('z'), KeyModifiers::SUPER),
+        );
+        assert_eq!(app.input, "before after");
+        assert_eq!(app.input_selection(), selection);
+        handle_key(
+            &mut app,
+            modified_key(
+                KeyCode::Char('Z'),
+                KeyModifiers::SUPER | KeyModifiers::SHIFT,
+            ),
+        );
+        let AppAction::Launch { prompt, .. } = handle_key(&mut app, key(KeyCode::Enter)) else {
+            panic!("draft should launch");
+        };
+        assert_eq!(prompt, format!("before {pasted}"));
+        app.start_new_session(None);
+        handle_key(&mut app, control_key('z'));
+        assert!(app.input.is_empty());
+    }
+
+    #[test]
+    fn undo_escape_restores_draft_cursor_history_and_launch_target() {
+        let mut app = app();
+        app.start_new_session(None);
+        app.launch_directory_override =
+            Some(crate::app::LaunchDirectory::Local("/original".into()));
+        app.paste_input("draft");
+        app.attach_image("proof.png".into());
+        app.click_input_cursor(2);
+        handle_key(&mut app, key(KeyCode::Esc));
+        assert_eq!(app.overlay, Overlay::None);
+        assert_eq!(app.input, "");
+        assert_eq!(handle_key(&mut app, control_key('z')), AppAction::UndoHide);
+        assert!(
+            !app.restore_dismissed_draft(Some(Instant::now())),
+            "a newer hide wins"
+        );
+        app.launch_directory_override = Some(crate::app::LaunchDirectory::Local("/other".into()));
+        assert!(app.restore_dismissed_draft(None));
+        assert_eq!(app.overlay, Overlay::Composer(ComposerMode::NewSession));
+        assert_eq!(app.input, "draft[Image #1] ");
+        assert_eq!(app.input_cursor(), 2);
+        assert_eq!(
+            app.launch_directory(),
+            Some(crate::app::LaunchDirectory::Local("/original".into()))
+        );
+        handle_key(&mut app, control_key('y')); // redo the Esc
+        assert_eq!(app.overlay, Overlay::None);
+        assert!(app.restore_dismissed_draft(None));
+        handle_key(&mut app, control_key('z')); // undo the attachment
+        assert_eq!(app.input, "draft");
+        handle_key(&mut app, control_key('y'));
+        let AppAction::Launch { prompt, .. } = handle_key(&mut app, key(KeyCode::Enter)) else {
+            panic!("draft should launch");
+        };
+        assert_eq!(prompt, "draftproof.png");
+    }
+
+    #[test]
+    fn typing_and_legacy_paste_undo_in_separate_groups() {
+        let mut app = app();
+        app.start_new_session(Some('a'));
+        app.push_input('b');
+        app.paste_input_burst("1");
+        app.paste_input_burst("2");
+        handle_key(&mut app, control_key('z'));
+        assert_eq!(app.input, "ab");
+        handle_key(&mut app, control_key('z'));
+        assert!(app.input.is_empty());
+        handle_key(&mut app, control_key('y'));
+        app.push_input('c');
+        handle_key(&mut app, control_key('y'));
+        assert_eq!(app.input, "abc");
+    }
+
+    #[test]
     fn question_mark_is_text_inside_the_composer() {
         let mut app = app();
         app.start_new_session(Some('w'));
@@ -4644,10 +4834,10 @@ mod tests {
         let mut reveal = pending("restored", Instant::now() + Duration::from_secs(30));
 
         // A key that leaves the selection alone keeps the restore pending.
-        handle_key_with_reveal(&mut app, control_key('l'), &mut reveal);
+        handle_key_with_reveal(&mut app, control_key('l'), &mut reveal, None);
         assert!(reveal.is_some());
 
-        handle_key_with_reveal(&mut app, key(KeyCode::Down), &mut reveal);
+        handle_key_with_reveal(&mut app, key(KeyCode::Down), &mut reveal, None);
         assert_eq!(app.selection, Some(SelectionKey::Session("beta".into())));
         assert!(reveal.is_none());
     }
@@ -6489,7 +6679,10 @@ mod tests {
         let hidden = HiddenSessions::load(directory.path().join("hidden.json")).unwrap();
         let mut app = app();
         hide_sessions_from_app(&mut app, &hidden, &["worker".into()]).unwrap();
-        let mut history = vec![vec!["worker".to_string()]];
+        let mut history = vec![HiddenUndo {
+            at: Instant::now(),
+            ids: vec!["worker".to_string()],
+        }];
 
         assert_eq!(
             undo_last_hide(&hidden, &mut history).unwrap(),

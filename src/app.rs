@@ -1,8 +1,10 @@
+use std::borrow::Cow;
 use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
+use std::sync::Arc;
+use std::time::{Duration, Instant, SystemTime};
 
 use crate::control::RestorableSession;
 use crate::domain::{
@@ -346,6 +348,46 @@ pub struct Group {
     pub depths: Vec<usize>,
 }
 
+const DRAFT_UNDO_LIMIT: usize = 100;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum DraftEditKind {
+    Typing,
+    PasteBurst,
+    Single,
+}
+
+#[derive(Debug)]
+struct DraftState {
+    text: String,
+    cursor: Option<usize>,
+    anchor: Option<usize>,
+    trailing: bool,
+    top_row: usize,
+    pasted: PastedParts,
+}
+
+#[derive(Debug, Default)]
+struct DraftEditor {
+    goal_column: Option<usize>,
+    trailing: bool,
+    top_row: usize,
+    undo: VecDeque<DraftState>,
+    redo: Vec<DraftState>,
+    run: Option<(DraftEditKind, Instant)>,
+    redo_escape: bool,
+}
+
+#[derive(Debug)]
+struct DismissedDraft {
+    at: Instant,
+    state: DraftState,
+    editor: DraftEditor,
+    provider: Provider,
+    model: Option<String>,
+    directory: Option<LaunchDirectory>,
+}
+
 #[derive(Debug)]
 struct WorkReturn {
     view_mode: ViewMode,
@@ -356,6 +398,8 @@ struct WorkReturn {
     input_cursor: Option<usize>,
     input_anchor: Option<usize>,
     pasted: PastedParts,
+    draft_editor: DraftEditor,
+    dismissed_draft: Option<DismissedDraft>,
     native_session: Option<String>,
     launch_directory: Option<LaunchDirectory>,
 }
@@ -386,6 +430,8 @@ pub struct App {
     picker_anchor: Option<usize>,
     /// Images and long text pasted into the draft, shown there as tokens.
     pasted: PastedParts,
+    draft_editor: DraftEditor,
+    dismissed_draft: Option<DismissedDraft>,
     pub filter: String,
     pub launch_targets: Vec<LaunchTarget>,
     pub launch_provider: Provider,
@@ -555,6 +601,8 @@ impl App {
             picker_cursor: None,
             picker_anchor: None,
             pasted: PastedParts::default(),
+            draft_editor: DraftEditor::default(),
+            dismissed_draft: None,
             filter: String::new(),
             launch_targets,
             launch_provider,
@@ -1171,9 +1219,7 @@ impl App {
                 AppAction::None
             }
             Overlay::Composer(ComposerMode::NewSession) => {
-                self.drop_exceptional_model();
-                self.overlay = Overlay::None;
-                self.clear_input();
+                self.dismiss_new_session();
                 AppAction::None
             }
             Overlay::ModelPicker => {
@@ -1288,10 +1334,139 @@ impl App {
         }
         self.notice = None;
         self.clear_input();
-        if let Some(character) = first_character {
-            self.input.push(character);
-        }
+        self.draft_editor = DraftEditor::default();
+        self.dismissed_draft = None;
         self.overlay = Overlay::Composer(ComposerMode::NewSession);
+        if let Some(character) = first_character {
+            self.push_input(character);
+        }
+    }
+
+    fn draft_state(&self) -> DraftState {
+        DraftState {
+            text: self.input.clone(),
+            cursor: self.input_cursor,
+            anchor: self.input_anchor,
+            trailing: self.draft_editor.trailing,
+            top_row: self.draft_editor.top_row,
+            pasted: self.pasted.clone(),
+        }
+    }
+
+    fn restore_draft_state(&mut self, state: DraftState) {
+        self.input = state.text;
+        self.input_cursor = state.cursor;
+        self.input_anchor = state.anchor;
+        self.pasted = state.pasted;
+        self.stop_draft_motion();
+        self.draft_editor.trailing = state.trailing;
+        self.draft_editor.top_row = state.top_row;
+    }
+
+    fn edit_draft(&mut self, kind: DraftEditKind, edit: impl FnOnce(&mut Self)) {
+        if self.overlay != Overlay::Composer(ComposerMode::NewSession) {
+            edit(self);
+            return;
+        }
+        let now = Instant::now();
+        let gap = match kind {
+            DraftEditKind::Typing => Duration::from_millis(750),
+            DraftEditKind::PasteBurst => Duration::from_millis(30),
+            DraftEditKind::Single => Duration::ZERO,
+        };
+        let grouped = kind != DraftEditKind::Single
+            && self
+                .draft_editor
+                .run
+                .is_some_and(|(previous, at)| previous == kind && now.duration_since(at) <= gap);
+        let before = (!grouped).then(|| self.draft_state());
+        edit(self);
+        self.stop_draft_motion();
+        if let Some(before) = before {
+            if before.text == self.input
+                && before.cursor == self.input_cursor
+                && before.anchor == self.input_anchor
+            {
+                return;
+            }
+            if self.draft_editor.undo.len() == DRAFT_UNDO_LIMIT {
+                self.draft_editor.undo.pop_front();
+            }
+            self.draft_editor.undo.push_back(before);
+        }
+        self.draft_editor.redo.clear();
+        self.draft_editor.redo_escape = false;
+        self.draft_editor.run = Some((kind, now));
+    }
+
+    fn dismiss_new_session(&mut self) {
+        if !self.input.is_empty() {
+            self.draft_editor.run = None;
+            self.draft_editor.redo_escape = false;
+            self.dismissed_draft = Some(DismissedDraft {
+                at: Instant::now(),
+                state: self.draft_state(),
+                editor: std::mem::take(&mut self.draft_editor),
+                provider: self.launch_provider.clone(),
+                model: self.launch_model.clone(),
+                directory: self.launch_directory(),
+            });
+            self.set_notice("draft closed · cmd+z to restore");
+        } else {
+            self.draft_editor = DraftEditor::default();
+        }
+        self.drop_exceptional_model();
+        self.overlay = Overlay::None;
+        self.clear_input();
+    }
+
+    /// Undo the last Esc only if no newer dashboard hide takes precedence.
+    pub(crate) fn restore_dismissed_draft(&mut self, last_hide: Option<Instant>) -> bool {
+        if self.overlay != Overlay::None
+            || self
+                .dismissed_draft
+                .as_ref()
+                .is_some_and(|draft| last_hide.is_some_and(|at| at >= draft.at))
+        {
+            return false;
+        }
+        let Some(draft) = self.dismissed_draft.take() else {
+            return false;
+        };
+        self.overlay = Overlay::Composer(ComposerMode::NewSession);
+        self.launch_provider = draft.provider;
+        self.launch_model = draft.model;
+        self.launch_directory_override = draft.directory;
+        self.draft_editor = draft.editor;
+        self.restore_draft_state(draft.state);
+        self.draft_editor.redo_escape = true;
+        self.notice = None;
+        true
+    }
+
+    pub(crate) fn undo_draft(&mut self) {
+        if self.overlay != Overlay::Composer(ComposerMode::NewSession) {
+            return;
+        }
+        if let Some(state) = self.draft_editor.undo.pop_back() {
+            let current = self.draft_state();
+            self.draft_editor.redo.push(current);
+            self.draft_editor.redo_escape = false;
+            self.restore_draft_state(state);
+        }
+    }
+
+    pub(crate) fn redo_draft(&mut self) {
+        if self.overlay != Overlay::Composer(ComposerMode::NewSession) {
+            return;
+        }
+        if self.draft_editor.redo_escape {
+            self.dismiss_new_session();
+        } else if let Some(state) = self.draft_editor.redo.pop() {
+            let current = self.draft_state();
+            self.draft_editor.undo.push_back(current);
+            self.restore_draft_state(state);
+        }
     }
 
     pub fn open_harness_picker(&mut self) {
@@ -2118,6 +2293,15 @@ impl App {
     }
 
     pub fn push_input(&mut self, character: char) {
+        let kind = if character.is_control() || self.input_selection().is_some() {
+            DraftEditKind::Single
+        } else {
+            DraftEditKind::Typing
+        };
+        self.edit_draft(kind, |app| app.push_input_inner(character));
+    }
+
+    fn push_input_inner(&mut self, character: char) {
         let picker_filter = self.picker_filter_active();
         if picker_filter && matches!(character, '\n' | '\r') {
             // Search fields are single-line; ctrl+j must not insert a newline
@@ -2158,6 +2342,7 @@ impl App {
         self.input_cursor = None;
         self.input_anchor = None;
         self.pasted.clear();
+        self.reset_draft_view();
     }
 
     /// Ctrl+V: open the composer if needed and ask for the clipboard image.
@@ -2186,14 +2371,16 @@ impl App {
         if !self.draft_accepts_pasted_parts() {
             return;
         }
-        self.pasted.images.push(path);
-        let token = format!("{} ", image_token(self.pasted.images.len()));
-        self.insert_input_text(&token);
+        self.edit_draft(DraftEditKind::Single, |app| {
+            app.pasted.images.push(path);
+            let token = format!("{} ", image_token(app.pasted.images.len()));
+            app.insert_input_text(&token);
+        });
     }
 
     fn insert_input_text(&mut self, text: &str) {
         for character in text.chars() {
-            self.push_input(character);
+            self.push_input_inner(character);
         }
     }
 
@@ -2206,6 +2393,7 @@ impl App {
         self.input_cursor = None;
         self.input_anchor = None;
         self.pasted.clear();
+        self.reset_draft_view();
     }
 
     /// Where typing lands in `input`. Only composers have a movable cursor;
@@ -2243,8 +2431,52 @@ impl App {
     }
 
     pub(crate) fn click_input_cursor(&mut self, cursor: usize) {
+        self.stop_draft_motion();
         self.set_input_anchor(None);
         self.place_input_cursor(cursor);
+    }
+
+    pub(crate) fn draft_goal_column(&self) -> Option<usize> {
+        self.draft_editor.goal_column
+    }
+
+    pub(crate) fn draft_cursor_trailing(&self) -> bool {
+        self.draft_editor.trailing
+    }
+
+    pub(crate) fn draft_top_row(&self) -> usize {
+        self.draft_editor.top_row
+    }
+
+    pub(crate) fn reset_draft_view(&mut self) {
+        self.draft_editor.top_row = 0;
+        self.stop_draft_motion();
+    }
+
+    fn stop_draft_motion(&mut self) {
+        self.draft_editor.goal_column = None;
+        self.draft_editor.trailing = false;
+        self.draft_editor.run = None;
+    }
+
+    pub(crate) fn place_vertical_draft_cursor(
+        &mut self,
+        offset: usize,
+        column: usize,
+        trailing: bool,
+        top_row: usize,
+        extend: bool,
+    ) {
+        self.draft_editor.run = None;
+        self.draft_editor.goal_column = Some(column);
+        self.draft_editor.trailing = trailing;
+        self.draft_editor.top_row = top_row;
+        if !extend {
+            self.set_input_anchor(None);
+        } else if self.input_selection().is_none() {
+            self.set_input_anchor(Some(self.input_cursor()));
+        }
+        self.place_input_cursor(offset);
     }
 
     fn place_input_cursor(&mut self, cursor: usize) {
@@ -2309,8 +2541,10 @@ impl App {
         {
             return false;
         }
-        self.pop_input();
-        self.push_input('\n');
+        self.edit_draft(DraftEditKind::Single, |app| {
+            app.pop_input_inner();
+            app.push_input_inner('\n');
+        });
         true
     }
 
@@ -2323,6 +2557,7 @@ impl App {
     /// Move the cursor and drop any selection. Left/Right with a selection
     /// land on its start/end, as in macOS text fields.
     pub fn move_input_cursor(&mut self, movement: CursorMovement) {
+        self.stop_draft_motion();
         if let Some(range) = self.input_selection() {
             match movement {
                 CursorMovement::Left => {
@@ -2344,6 +2579,7 @@ impl App {
 
     /// Shift+movement: grow or shrink the selection from where it started.
     pub fn extend_input_selection(&mut self, movement: CursorMovement) {
+        self.stop_draft_motion();
         if !self.input_cursor_movable() {
             return;
         }
@@ -2363,6 +2599,10 @@ impl App {
 
     /// Delete the character after the cursor (the Delete key).
     pub fn delete_next_input(&mut self) {
+        self.edit_draft(DraftEditKind::Single, App::delete_next_input_inner);
+    }
+
+    fn delete_next_input_inner(&mut self) {
         if !self.input_cursor_movable() {
             return;
         }
@@ -2382,6 +2622,14 @@ impl App {
     /// A long paste into a task or reply shows as `[Pasted ~N lines]`, as in
     /// OpenCode, and is expanded on submit.
     pub fn paste_input(&mut self, text: &str) {
+        self.paste_input_as(text, DraftEditKind::Single);
+    }
+
+    pub(crate) fn paste_input_burst(&mut self, text: &str) {
+        self.paste_input_as(text, DraftEditKind::PasteBurst);
+    }
+
+    fn paste_input_as(&mut self, text: &str, kind: DraftEditKind) {
         let text = normalize_pasted_text(text);
         if text.is_empty() {
             return;
@@ -2389,6 +2637,10 @@ impl App {
         if self.overlay == Overlay::None {
             self.start_new_session(None);
         }
+        self.edit_draft(kind, |app| app.paste_input_inner(text));
+    }
+
+    fn paste_input_inner(&mut self, text: String) {
         self.delete_input_selection();
         let lines = text.matches('\n').count() + 1;
         if self.draft_accepts_pasted_parts()
@@ -2401,9 +2653,9 @@ impl App {
         let single_line = self.input_is_single_line();
         for character in text.chars() {
             if single_line && matches!(character, '\n' | '\t') {
-                self.push_input(' ');
+                self.push_input_inner(' ');
             } else {
-                self.push_input(character);
+                self.push_input_inner(character);
             }
         }
     }
@@ -2459,6 +2711,10 @@ impl App {
     }
 
     pub fn pop_input(&mut self) {
+        self.edit_draft(DraftEditKind::Single, App::pop_input_inner);
+    }
+
+    fn pop_input_inner(&mut self) {
         if self.picker_filter_active() {
             if !self.delete_input_selection() {
                 let cursor = self.input_cursor();
@@ -2522,6 +2778,10 @@ impl App {
     /// kept as the portable equivalent. Work on Unicode scalar boundaries so
     /// slicing can never split a UTF-8 code point.
     pub fn delete_previous_word(&mut self) {
+        self.edit_draft(DraftEditKind::Single, App::delete_previous_word_inner);
+    }
+
+    fn delete_previous_word_inner(&mut self) {
         if self.delete_input_selection() {
             self.reconcile_picker_selection();
             return;
@@ -2536,6 +2796,10 @@ impl App {
     /// Delete from the cursor to the beginning of its line. Cmd+Backspace and
     /// Ctrl+U use this path.
     pub fn delete_to_line_start(&mut self) {
+        self.edit_draft(DraftEditKind::Single, App::delete_to_line_start_inner);
+    }
+
+    fn delete_to_line_start_inner(&mut self) {
         if self.delete_input_selection() {
             self.reconcile_picker_selection();
             return;
@@ -2742,7 +3006,9 @@ impl App {
                 input: self.input.clone(),
                 input_cursor: self.input_cursor,
                 input_anchor: self.input_anchor,
-                pasted: self.pasted.clone(),
+                pasted: std::mem::take(&mut self.pasted),
+                draft_editor: std::mem::take(&mut self.draft_editor),
+                dismissed_draft: self.dismissed_draft.take(),
                 native_session: native.clone(),
                 launch_directory: self.launch_directory_override.take(),
             });
@@ -2786,6 +3052,8 @@ impl App {
             self.input_cursor = saved.input_cursor;
             self.input_anchor = saved.input_anchor;
             self.pasted = saved.pasted;
+            self.draft_editor = saved.draft_editor;
+            self.dismissed_draft = saved.dismissed_draft;
             self.launch_directory_override = saved.launch_directory;
             self.rebuild_group_cache();
             saved.native_session
@@ -3566,7 +3834,7 @@ struct PastedParts {
     /// `[Image #N]` names entry N-1.
     images: Vec<PathBuf>,
     /// Each long text paste with the token that stands for it in the draft.
-    texts: Vec<(String, String)>,
+    texts: Vec<(String, Arc<str>)>,
 }
 
 impl PastedParts {
@@ -3589,7 +3857,7 @@ impl PastedParts {
         } else {
             base
         };
-        self.texts.push((token.clone(), text));
+        self.texts.push((token.clone(), Arc::from(text)));
         token
     }
 
@@ -3607,12 +3875,12 @@ impl PastedParts {
         for (index, path) in self.images.iter().enumerate() {
             let token = image_token(index + 1);
             for (start, _) in draft.match_indices(token.as_str()) {
-                replacements.push((start, token.len(), path.display().to_string()));
+                replacements.push((start, token.len(), Cow::Owned(path.display().to_string())));
             }
         }
         for (token, text) in &self.texts {
             if let Some(start) = draft.find(token.as_str()) {
-                replacements.push((start, token.len(), text.clone()));
+                replacements.push((start, token.len(), Cow::Borrowed(text.as_ref())));
             }
         }
         replacements.sort_by_key(|(start, _, _)| *start);
@@ -3683,7 +3951,13 @@ impl App {
         self.clear_input();
         self.overlay = Overlay::None;
         match mode {
-            ComposerMode::NewSession => self.submit_new_session(input, pasted),
+            ComposerMode::NewSession => {
+                let action = self.submit_new_session(input, pasted);
+                if self.input.is_empty() {
+                    self.draft_editor = DraftEditor::default();
+                }
+                action
+            }
             ComposerMode::Rename { session_id } => AppAction::Rename {
                 session_id,
                 name: input,
