@@ -61,10 +61,24 @@ impl Chrome {
 
     fn act(&self, action: &str, tab: &Tab, url: &Url, foreground: bool) -> Result<bool> {
         let flag = if foreground { "yes" } else { "no" };
+        // App routes can change within the same owned tab. Require the full
+        // origin plus slash, so other ports and lookalike hosts never match.
+        let scope = if action == "close" && matches!(url.scheme(), "http" | "https") {
+            format!("{}/", url.origin().ascii_serialization())
+        } else {
+            String::new()
+        };
         match self
             .run(
                 action,
-                &[&tab.launch, &tab.window, &tab.id, url.as_str(), flag],
+                &[
+                    &tab.launch,
+                    &tab.window,
+                    &tab.id,
+                    url.as_str(),
+                    flag,
+                    &scope,
+                ],
             )?
             .as_str()
         {
@@ -227,13 +241,28 @@ fn local_url(path: &Path) -> Result<Url> {
     Url::from_file_path(path).map_err(|_| anyhow::anyhow!("invalid local artifact path"))
 }
 
+fn target_url(target: &Path) -> Result<Url> {
+    if let Some(value) = target.to_str().filter(|value| value.contains("://")) {
+        let url = Url::parse(value).context("invalid app URL")?;
+        if !matches!(url.scheme(), "http" | "https")
+            || !matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"))
+            || !url.username().is_empty()
+            || url.password().is_some()
+        {
+            bail!("expected a loopback HTTP or HTTPS URL");
+        }
+        return Ok(url);
+    }
+    local_url(target)
+}
+
 /// Return false to let the caller's existing open behavior handle work files.
 pub fn open(opencode: &str, session: &str, path: &Path, foreground: bool) -> Result<bool> {
+    let url = target_url(path)?;
     let directory = crate::adapters::opencode_db::artifact_session_directory(opencode, session)?;
     if WorkRoots::load_default()?.contains(&directory) {
         return Ok(false);
     }
-    let url = local_url(path)?;
     let store = WorkViewStore::load_default()?;
     store.with_lock(|| {
         Registry::load(&store)?.request(&Chrome, session, url, store.read()?, foreground)
@@ -262,6 +291,26 @@ mod tests {
     use super::*;
     use std::cell::{Cell, RefCell};
     use std::collections::BTreeMap;
+
+    #[test]
+    fn app_urls_keep_route_and_accept_only_loopback_http() {
+        for input in [
+            "http://127.0.0.1:8765/a?x=1#top",
+            "https://localhost:9000/",
+            "http://[::1]:8765/",
+        ] {
+            assert_eq!(target_url(Path::new(input)).unwrap().as_str(), input);
+        }
+        for input in [
+            "http://localhost.example/",
+            "http://192.168.1.1/",
+            "ftp://localhost/",
+            "http://u:p@localhost/",
+            "http://localhost@evil.example/",
+        ] {
+            assert!(target_url(Path::new(input)).is_err(), "{input}");
+        }
+    }
 
     #[derive(Default)]
     struct FakeChrome {

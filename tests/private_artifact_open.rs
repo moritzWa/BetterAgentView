@@ -60,15 +60,15 @@ echo "$FIXTURE_DB"
     // A shared output folder need not be under either project's directory.
     let artifact = fixture.path().join("example #1.html");
     fs::write(&artifact, "synthetic").unwrap();
-    let open = |session| {
+    let open = |session, target: &str| {
         cli()
             .env("OPENCODE_SESSION_ID", session)
-            .args(["open-artifact", "--", artifact.to_str().unwrap()])
+            .args(["open-artifact", "--", target])
             .output()
             .unwrap()
     };
-    let route = |session| {
-        let output = open(session);
+    let route = |session, target| {
+        let output = open(session, target);
         assert!(
             output.status.success(),
             "{}",
@@ -77,11 +77,18 @@ echo "$FIXTURE_DB"
         String::from_utf8(output.stdout).unwrap().trim().to_owned()
     };
     let registry = state.join("agentview/private-artifacts.json");
-    assert_eq!(route("ses_work"), "work");
+    let artifact = artifact.to_str().unwrap();
+    let app = "http://127.0.0.1:8765/dashboard?view=cards#next";
+    assert_eq!(route("ses_work", artifact), "work");
+    assert_eq!(route("ses_work", app), "work");
     assert!(!registry.exists());
-    assert!(!open("ses_unknown").status.success());
+    assert!(!open("ses_unknown", artifact).status.success());
+    assert!(!open("ses_private", "https://localhost.example/")
+        .status
+        .success());
     assert!(!registry.exists());
-    assert_eq!(route("ses_private"), "private");
+    assert_eq!(route("ses_private", artifact), "private");
+    assert_eq!(route("ses_private", app), "private");
     let entries: serde_json::Value = serde_json::from_slice(&fs::read(registry).unwrap()).unwrap();
     assert_eq!(entries[0]["session"], "ses_private");
     assert!(entries[0]["tab"].is_null());
@@ -89,4 +96,6 @@ echo "$FIXTURE_DB"
         .as_str()
         .unwrap()
         .ends_with("example%20%231.html"));
+    assert_eq!(entries[1]["url"], app);
+    assert!(entries[1]["tab"].is_null());
 }
