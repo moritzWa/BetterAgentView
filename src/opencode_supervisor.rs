@@ -4407,12 +4407,26 @@ pub(crate) fn start_test_server(
 mod tests {
     #[test]
     fn socket_timeout_is_explained_and_still_classified() {
-        let timeout = anyhow::Error::from(std::io::Error::from_raw_os_error(libc::EAGAIN));
-        let explained = super::explain_timeout(timeout, 49888);
-        assert!(super::is_timeout_error(&explained));
-        let message = format!("{explained:#}");
-        assert!(message.contains("port 49888"), "{message}");
-        assert!(message.contains("busy or stalled"), "{message}");
+        let mut timeouts = vec![
+            std::io::Error::from(std::io::ErrorKind::WouldBlock),
+            std::io::Error::from(std::io::ErrorKind::TimedOut),
+        ];
+        // Native socket codes differ: libc's POSIX EAGAIN is not a WinSock
+        // timeout. Exercise each platform's real mapping as well as the kinds.
+        #[cfg(unix)]
+        timeouts.push(std::io::Error::from_raw_os_error(libc::EAGAIN));
+        #[cfg(windows)]
+        timeouts.extend([
+            std::io::Error::from_raw_os_error(10035), // WSAEWOULDBLOCK
+            std::io::Error::from_raw_os_error(10060), // WSAETIMEDOUT
+        ]);
+        for timeout in timeouts {
+            let explained = super::explain_timeout(timeout.into(), 49888);
+            assert!(super::is_timeout_error(&explained));
+            let message = format!("{explained:#}");
+            assert!(message.contains("port 49888"), "{message}");
+            assert!(message.contains("busy or stalled"), "{message}");
+        }
 
         let refused =
             anyhow::Error::from(std::io::Error::from(std::io::ErrorKind::ConnectionRefused));
