@@ -63,7 +63,7 @@ async function visibleProbe() {
     const r = await call('list_visible_sessions', process.env.DIRECTORY ? {directory: process.env.DIRECTORY} : {});
     assert(r.value && !r.error, 'list_visible_sessions did not return a list');
     const {ms, ttfb, bytes, payload_chars, tokens, cf, phases, value} = r;
-    const freshness = value.counts === null ? 'missing' : /stale or partial/i.test(value.warning ?? '') ? 'stale' : 'fresh';
+    const freshness = value.snapshot_state ?? (value.counts === null ? 'missing' : /stale or partial/i.test(value.warning ?? '') ? 'stale' : 'fresh');
     if (phases.visible_snapshot_state) {
       assert.equal(phases.visible_snapshot_state, freshness, 'Snapshot timing and list freshness warning disagree');
       assert(Number(phases.visible_payload_bytes) > 0, 'Expected payload size in Server-Timing');

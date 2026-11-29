@@ -129,7 +129,7 @@ test('read_session works when the driver returns bigint columns as strings',asyn
  assert.equal(typeof page.cursor,'number');assert.deepEqual(page.messages.map(m=>m.message_order),[1,2]);assert.equal(typeof page.next_after,'number');
 });
 
-test('authenticated MCP calls leave a durations-only record the owner can read, and strangers cannot',async()=>{
+test('authenticated MCP calls log timings and review state, never arguments or result text',async()=>{
  const map=new Map();
  const storage={get:async k=>Array.isArray(k)?new Map(k.filter(x=>map.has(x)).map(x=>[x,structuredClone(map.get(x))])):structuredClone(map.get(k)),put:async(k,v)=>{if(typeof k==='object')for(const [a,b] of Object.entries(k))map.set(a,structuredClone(b));else map.set(k,structuredClone(v));},delete:async k=>{map.delete(k);},transaction:async fn=>fn(storage)};
  const object=new WakeGate({storage}),namespace={idFromName:x=>x,get:()=>({fetch:(url,init)=>object.fetch(new Request(url,init))})};
@@ -142,13 +142,17 @@ test('authenticated MCP calls leave a durations-only record the owner can read, 
  await call(token,{jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'search_history',arguments:{query:'SECRET_QUERY_TEXT'}}});
  await call(token,{jsonrpc:'2.0',id:2,method:'tools/list'});
  await call('z'.repeat(43),{jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'search_history',arguments:{query:'x'}}});
+ await call(token,{jsonrpc:'2.0',id:4,method:'tools/call',params:{name:'next_visible_session',arguments:{directory:'/SECRET_DIRECTORY'}}});
  await Promise.all(pending);
  const read=await app.fetch(new Request('https://bridge.invalid/v1/timings',{headers:{authorization:`Bearer ${token}`}}),env,ctx);
  assert.equal(read.status,200);const {calls}=await read.json();
- assert.equal(calls.length,2,'the unauthenticated call is not logged');
+ assert.equal(calls.length,3,'the unauthenticated call is not logged');
  assert.equal(calls[0].tool,'search_history');assert.equal(calls[0].method,'tools/call');assert.equal(calls[1].method,'tools/list');
  assert(calls[0].ms>=0&&calls[0].result_chars>0&&calls[0].phases.connect>=0&&calls[0].phases.tool>=0,JSON.stringify(calls[0]));
  assert(!JSON.stringify(calls).includes('SECRET_QUERY_TEXT'),'arguments never reach the log');
+ assert.equal(calls[2].tool,'next_visible_session');assert.equal(calls[2].snapshot_state,'unavailable');
+ assert.equal(calls[2].snapshot_age_ms,null);assert.equal(calls[2].review_state,'unavailable');
+ assert(!JSON.stringify(calls).includes('SECRET_DIRECTORY'));
  const stranger=await app.fetch(new Request('https://bridge.invalid/v1/timings',{headers:{authorization:`Bearer ${'z'.repeat(43)}`}}),env,ctx);
  assert.notEqual(stranger.status,200);
 });

@@ -1430,10 +1430,8 @@ fn main() -> Result<()> {
         if cli.bridge_dashboard_json {
             agentview::adapters::apply_background_screens(&mut snapshot);
             agentview::turn_classifier::apply_saved(&mut snapshot);
-            let incomplete = snapshot
-                .warnings
-                .iter()
-                .any(|warning| !warning.contains("history window"));
+            let incomplete =
+                agentview::dashboard_snapshot::discovery_is_partial(&snapshot.warnings);
             let mut app =
                 agentview::app::App::with_completed_visibility(snapshot, request.include_completed);
             app.load_directory_groups()?;

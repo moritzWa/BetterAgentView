@@ -10,7 +10,8 @@ export function voiceView(view) {
   const age=ageText(view.dashboard_age_ms);
   warnings.push(`UI snapshot is stale or partial; counts are last observed${age?` (${age} ago)`:''}.`);
  }
- if(view.directory_found===false)warnings.push('No visible directory matches that path.');
+ if(!view.exact)warnings.push('Current review order and absence cannot be verified.');
+ else if(view.directory_found===false)warnings.push('No visible directory matches that path in the current dashboard scope.');
  const review=new Set(view.review_ids??[]);
  const rows=view.directories.flatMap(d=>[...d.sessions,...d.working]);
  if(rows.some(s=>s.context_state==='budget_limited'))warnings.push('Some previews did not fit. Select a directory or use session_brief for one session.');
@@ -25,7 +26,9 @@ export function voiceView(view) {
    ...(s.category==='working'&&review.has(s.id)?{review:true}:{}),
   };
  };
- return {counts:nonzero(view.counts),directories:view.directories.map(d=>({
+ return {snapshot_state:view.snapshot_state,snapshot_age_ms:view.dashboard_age_ms??null,
+  directory_match:view.exact&&view.directory_filter!==null?view.directory_found:null,
+  counts:nonzero(view.counts),directories:view.directories.map(d=>({
   path:d.path,label:d.label,counts:nonzero(d.counts),
   sessions:d.sessions.map(session),working:d.working.map(session),
  })),...(warnings.length?{warning:warnings.join(' ')}:{})};

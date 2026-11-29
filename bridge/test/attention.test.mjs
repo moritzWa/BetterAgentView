@@ -180,10 +180,11 @@ test('server instructions put mode rules in the first 512 characters, and the ne
  const init=await method('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'test',version:'1'}});
  const head=init.result.instructions.slice(0,512);
  assert.equal(init.result.instructions,SERVER_INSTRUCTIONS);
- for(const word of ['list_visible_sessions','Needs Input','Task Done','Project Done','session_brief','send_session_message','brief'])assert(head.includes(word),word);
+ for(const word of ['list_visible_sessions','next_visible_session','session_brief','send_session_message'])assert(head.includes(word),word);
  const tools=(await method('tools/list')).result.tools,byName=Object.fromEntries(tools.map(t=>[t.name,t]));
  assert(byName.session_brief.annotations.readOnlyHint);assert.equal(byName.send_session_message.annotations.readOnlyHint,false);
- assert(byName.list_visible_sessions.annotations.readOnlyHint);
+ assert(byName.list_visible_sessions.annotations.readOnlyHint);assert(byName.next_visible_session.annotations.readOnlyHint);
+ assert.match(byName.next_visible_session.description,/Needs Input, Task Done, verified Working exception, Project Done/);
  assert(byName.list_sessions.description.includes('digest.say'));assert(byName.read_session.description.includes('session_brief'));
 });
 
@@ -205,6 +206,64 @@ test('actual MCP tool returns the UI render fixture, not the historical inventor
    assert.deepEqual(selected.directories[0].sessions.map(s=>s.status),['needs_input','task_done','idle']);
   }
  } finally { runtime=old; }
+});
+
+test('voice next refuses the 11-minute-old list even with 46 rows and a plausible prior title',async()=>{
+ const old=runtime;
+ try {
+  const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
+  const row=(id,title,category)=>({...fixture.sessions[0],id:'opencode:host:'+id,session_id:id,title,category});
+  await seed('kepler','Kepler Context',[turn(1,'user','Historical only.')]);
+  const now=Date.now(),editor=row('editor','Editor improvements','needs_input'),tabs=row('tabs','Tab hiding','task_done');
+  runtime={available:true,partial:false,checked_at:now,statuses:[status('kepler')],dashboard:{...fixture,captured_at:now-11*60_000,
+   sessions:[tabs,editor,...Array.from({length:44},(_,i)=>row('idle-'+i,'Idle '+i,'idle'))]}};
+  const list=await rpc('list_visible_sessions',{directory:'/work'});
+  assert.equal(list.snapshot_state,'stale');assert.equal(list.directory_match,null);assert.equal(list.counts.total,46);
+  assert.match(list.warning,/11 minutes ago/);assert.match(list.warning,/absence cannot be verified/);
+  assert(list.directories[0].sessions.filter(s=>s.status==='idle').every(s=>s.user===null&&s.agent===null));
+  assert(!JSON.stringify(list).includes('Kepler Context'));
+  const pick=args=>rpc('next_visible_session',{directory:'/work',...args});
+  for(const args of [{reviewed_ids:[editor.id]},{directory:'/no-such-directory'}]) {
+   const waiting=await pick(args);
+   assert.equal(waiting.state,'unavailable');assert.equal(waiting.snapshot_state,'stale');assert.equal(waiting.candidate,null);
+  }
+  runtime.dashboard.captured_at=Date.now();runtime.dashboard.partial=true;
+  assert.deepEqual(await pick({}).then(({snapshot_age_ms,...v})=>v),{state:'unavailable',snapshot_state:'partial',candidate:null});
+  runtime.dashboard.partial=false;runtime.dashboard_retained=true;
+  assert.equal((await pick({})).snapshot_state,'stale','recent retained rows are not current');
+  runtime.dashboard_retained=false;
+  const current=await pick({reviewed_ids:[editor.id]});
+  assert.deepEqual(current.candidate,{id:tabs.id,title:tabs.title,status:tabs.category});
+  assert.equal(current.state,'ready');
+  const brief=await rpcRaw('session_brief',{session_id:current.candidate.id});
+  assert.equal(brief.result.isError,true);assert.equal(brief.result.content[0].text,'session_not_found');
+  assert.equal((await pick({reviewed_ids:[editor.id,tabs.id]})).state,'exhausted','idle and historical titles cannot fill the queue');
+  assert.equal((await pick({directory:'/no-such-directory'})).state,'directory_absent');
+  assert.equal((await rpc('list_visible_sessions',{directory:'/no-such-directory'})).directory_match,false);
+  delete runtime.dashboard;
+  assert.deepEqual(await pick({}),{state:'unavailable',snapshot_state:'unavailable',snapshot_age_ms:null,candidate:null});
+ } finally {runtime=old;}
+});
+
+test('voice next applies live priority and carries exact IDs through a refreshed list',async()=>{
+ const old=runtime;
+ try {
+  const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
+  const row=(session_id,title,category,id='opencode:host:'+session_id)=>({...fixture.sessions[0],id,session_id,title,category});
+  const first=row('first','Shared title','needs_input'),second=row('second','Shared title','needs_input'),task=row('task','Task','task_done'),
+   stalled=row('stalled','Stall','working'),project=row('project','Project','project_done'),ordinary=row('ordinary','Normal tool','working');
+  runtime={available:true,partial:false,checked_at:Date.now(),statuses:[status('stalled',{health:'potentially_stalled'})],dashboard:{...fixture,captured_at:Date.now(),
+   sessions:[project,row('codex','Unsupported','needs_input','codex:host:codex'),task,first,stalled,second,ordinary,row('paused','Paused','paused'),row('scheduled','Scheduled','scheduled')]}};
+  const reviewed=[];
+  for(const expected of [first,second,task,stalled,project]) {
+   const result=await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed});
+   assert.deepEqual(result.candidate,{id:expected.id,title:expected.title,status:expected.category});
+   reviewed.push(expected.id);
+   runtime.dashboard.sessions=runtime.dashboard.sessions.filter(s=>s.id!==expected.id);
+  }
+  assert.equal((await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed})).state,'exhausted');
+  assert.match(SERVER_INSTRUCTIONS.slice(0,512),/Only state=ready names the next session/);
+ } finally {runtime=old;}
 });
 
 test('the 317-character quote survives a crowded overview, brief and history page',async()=>{

@@ -14,6 +14,30 @@
       }
     }
   },
+  "next_visible_session": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "directory": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4100
+      },
+      "reviewed_ids": {
+        "default": [],
+        "maxItems": 1000,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "required": [
+      "directory"
+    ]
+  },
   "list_artifacts": {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",

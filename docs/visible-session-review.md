@@ -14,7 +14,7 @@ missing, not an empty conversation. Tools, reasoning, blank text, reverted messa
 and staged generations are excluded.
 
 Scheduled and Paused are excluded by default, including their counts and context.
-Set `include_scheduled_and_paused=true` only when the owner asks to review those
+Set `include_scheduled_and_paused=true` only when the owner asks to see those
 sections. Hidden sessions are never included, even with that option. The option
 only expands the selection within the published UI set; it cannot reveal history.
 
@@ -56,9 +56,8 @@ The source UI's pause/schedule shelves remain associated with their directories.
 
 All returned counts and directories follow the directory and scheduled/paused
 selection. Raw dashboard
-copies, duplicate IDs and `review_ids` are deliberately absent. Array order is the
-review order. Review one directory before moving to another. Refresh with the same
-directory selection on "next", preserving the already-reviewed stable IDs.
+copies, duplicate IDs and `review_ids` are deliberately absent. Do not infer the
+next item from these arrays. Use the dedicated review tool below.
 
 ## Why the old counts differed
 
@@ -86,7 +85,8 @@ The old `list_sessions` also:
   background holds and history sync can arrive at different times.
 
 `list_sessions` remains a history/inventory lookup for compatibility. Its counts
-are not UI counts. Use `list_visible_sessions` for current counts and review.
+are not UI counts. Use `list_visible_sessions` for current counts and
+`next_visible_session` for the next review item.
 
 ## Exact scope
 
@@ -126,23 +126,32 @@ source retains the dashboard ID. A parked, blocked or closed
 dashboard can expire. This is not proof that its sessions are done.
 
 Internally, an exact capture must be untruncated and observed within 30 seconds
-while the Mac heartbeat is recent. Stale data produces one top-level warning;
-missing data returns null counts, not zero and not a history fallback. Native
-health is independently gated on fresh, available, non-partial runtime data.
-Freshness diagnostics remain internal rather than repeated on every voice row.
+while the Mac heartbeat is recent. The list returns a top-level `snapshot_state`
+and `snapshot_age_ms`. Stale or partial counts are last observed. A missing
+snapshot returns null counts, not zero and not a history fallback. A null
+preview means message context is unavailable, not that the session is absent.
+Only a fresh directory-scoped list can return a true or false `directory_match`.
+Native health is independently gated on fresh, available, non-partial runtime data.
 The local snapshot is bounded to 1,000 rows/groups and 100 KB; oversized snapshots
 expire rather than silently claiming exactness.
 
 ## One-at-a-time review
 
-1. Call `list_visible_sessions`. If `warning` is present, report its limitation.
-2. Choose a directory and follow array order: Needs Input first, Task Done second, Project Done last.
-   Normally skip Working. Fresh native evidence of a stall or pending decision
-   admits a Working row before Project Done. A long-running tool is not a stall.
-3. Read a brief for the first unreviewed supported ID. Explain that session only.
-   Ask its actual decision, if any, then stop speaking.
-4. On "next", refresh and skip already-reviewed or disappeared IDs.
-5. Do not ask whether to close after each review. Leave unfinished projects visible.
+1. Use `list_visible_sessions` for directory paths and counts. Report any limitation.
+2. Call `next_visible_session` with the exact directory path and the IDs already
+   reviewed. Call it again on every "next." It reads the current dashboard and
+   selects one paired OpenCode row: Needs Input, Task Done, Working with fresh
+   evidence of a stall or decision, then Project Done. It does not use previews
+   or query history to choose a row.
+3. Only `ready` supplies a candidate. Use its exact ID for `session_brief` and
+   its exact dashboard title when speaking. If the brief fails, say details are
+   unavailable for that candidate. Do not infer it disappeared or pick another.
+4. `unavailable` or a tool error means current order cannot be verified. Retry
+   once and then pause. Do not fall back to old rows, history or conversation
+   context. Only a fresh result can say `directory_absent` (no visible rows in
+   that directory) or `exhausted` (no more eligible rows in scope).
+5. Review one item. Ask its actual decision, if any, then stop. Do not ask
+   whether to close after each review. Leave unfinished projects visible.
    No completion category grants permission to hide, archive, close or send.
 
 ## Verification and rollout

@@ -43,8 +43,18 @@ const categoryCounts=z.record(z.string(),counter);
 const messageTruncation=object({truncated:z.literal(true),message_id:id,offset:counter});
 const voiceSession=z.object({id,title:z.string(),status:DashboardCategory,user:z.string().nullable(),agent:z.string().nullable(),user_truncation:messageTruncation.optional(),agent_truncation:messageTruncation.optional(),review:z.literal(true).optional()}).strict();
 const directoryGroup=z.object({path:z.string(),label:z.string(),counts:categoryCounts,sessions:z.array(voiceSession),working:z.array(voiceSession)}).strict();
+const nonCurrentSnapshot=z.enum(['stale','partial','unavailable']);
+const snapshotState=z.enum(['fresh',...nonCurrentSnapshot.options]);
+const reviewCandidate=object({id,title:z.string(),status:z.enum(['needs_input','task_done','working','project_done'])});
+const freshReview={snapshot_state:z.literal('fresh'),snapshot_age_ms:counter};
 export const toolOutputs={
-  list_visible_sessions:z.object({counts:categoryCounts.nullable(),directories:z.array(directoryGroup),warning:z.string().optional()}).strict(),
+  list_visible_sessions:object({snapshot_state:snapshotState,snapshot_age_ms:counter.nullable(),directory_match:z.boolean().nullable(),counts:categoryCounts.nullable(),directories:z.array(directoryGroup),warning:z.string().optional()}),
+  next_visible_session:z.discriminatedUnion('state',[
+    object({...freshReview,state:z.literal('ready'),candidate:reviewCandidate}),
+    object({...freshReview,state:z.literal('exhausted'),candidate:z.null()}),
+    object({...freshReview,state:z.literal('directory_absent'),candidate:z.null()}),
+    object({snapshot_state:nonCurrentSnapshot,snapshot_age_ms:counter.nullable(),state:z.literal('unavailable'),candidate:z.null()}),
+  ]),
   snapshot_diagnostics:z.object({state:z.enum(['fresh','stale','unavailable']),reasons:z.array(z.string()),checked_at:counter,runtime_stored_at:counter.nullable(),last_mac_seen_at:counter.nullable(),snapshot_captured_at:counter.nullable(),snapshot_stored_at:counter.nullable(),session_count:counter.nullable(),connector:SnapshotTrace.nullable()}).strict(),
   list_artifacts:extensible({artifacts:z.array(artifactMetadata)}),
   mac_presence:extensible({bridge:z.enum(['online','offline','unknown']),internet:z.enum(['reachable','unknown']),history_sync:z.enum(['fresh','stale','partial','unknown']),last_heartbeat_at:counter.nullable(),last_successful_sync_at:counter.nullable()}),

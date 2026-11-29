@@ -73,7 +73,8 @@ test('native-only writes retain the last dashboard for that source and mark it s
   }
   // A real empty list replaces the old one and restores fresh results.
   await gate.setRuntime('hash',{...native,dashboard:{...observed,captured_at:Date.now(),sessions:[],groups:[]}});
-  assert.deepEqual(await list({}),{counts:{total:0},directories:[]});
+  const empty=await list({});
+  assert.equal(empty.snapshot_state,'fresh');assert.deepEqual(empty.counts,{total:0});assert.deepEqual(empty.directories,[]);
 });
 test('only fresh stalled/decision Working rows join the review queue, before Project Done',()=>{
   for(const extra of [{health:'potentially_stalled'},{reason:'question'}]) {
@@ -195,7 +196,8 @@ test('voice response keeps UI membership and ordering without duplicate IDs, zer
   s.recent_messages=[{role:'user',text:'Ship the layout.'},{role:'assistant',text:'Deployed and verified.'}];
  }
  const result=voiceView(internal);
- assert.deepEqual(Object.keys(result),['counts','directories']);
+ assert.deepEqual(Object.keys(result),['snapshot_state','snapshot_age_ms','directory_match','counts','directories']);
+ assert.equal(result.snapshot_state,'fresh');assert.equal(result.snapshot_age_ms,1);assert.equal(result.directory_match,null);
  assert(!('scheduled' in result.counts));
  const work=result.directories.find(d=>d.path==='/work');
  assert.deepEqual(Object.keys(work),['path','label','counts','sessions','working']);
