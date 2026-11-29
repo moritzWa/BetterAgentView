@@ -2242,6 +2242,11 @@ impl App {
         }
     }
 
+    pub(crate) fn click_input_cursor(&mut self, cursor: usize) {
+        self.set_input_anchor(None);
+        self.place_input_cursor(cursor);
+    }
+
     fn place_input_cursor(&mut self, cursor: usize) {
         let inside = (cursor < self.picker_filter_text().len()).then_some(cursor);
         if self.picker_filter_active() {

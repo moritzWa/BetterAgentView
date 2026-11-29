@@ -1711,7 +1711,12 @@ pub fn run_dashboard(
                     }
                     Event::Mouse(mouse) => {
                         restore_selection = None;
-                        // The only clicks asked for: the speed buttons in the call's footer line.
+                        if mouse.kind == MouseEventKind::Down(MouseButton::Left) {
+                            if let Ok(area) = terminal.terminal.size() {
+                                needs_draw |= new_session_mouse(&mut app, area, mouse);
+                            }
+                        }
+                        // Voice speed buttons live in the footer.
                         let last_row = terminal
                             .terminal
                             .size()
@@ -1947,6 +1952,21 @@ fn dashboard_mouse(app: &mut App, mouse: crossterm::event::MouseEvent, hover: bo
         }
         _ => MouseEffect::None,
     }
+}
+
+fn new_session_mouse(
+    app: &mut App,
+    area: ratatui::layout::Rect,
+    mouse: crossterm::event::MouseEvent,
+) -> bool {
+    if mouse.kind != MouseEventKind::Down(MouseButton::Left) {
+        return false;
+    }
+    let Some(cursor) = ui::new_session_cursor_at(app, area, mouse.column, mouse.row) else {
+        return false;
+    };
+    app.click_input_cursor(cursor);
+    true
 }
 
 fn session_page_size_for_terminal(height: u16, usage_rows: usize) -> usize {
@@ -3667,8 +3687,7 @@ struct TerminalSession {
     keyboard_enhancement: bool,
     /// Last tab title written; native sessions overwrite it while they run.
     title: Option<String>,
-    /// Clicks are reported: only while a call with speed buttons is live, so
-    /// the terminal's own text selection works the rest of the time.
+    /// Whether the dashboard asks the terminal to report mouse events.
     mouse: bool,
 }
 
@@ -4215,6 +4234,64 @@ mod tests {
         );
         assert_eq!(app.overlay, Overlay::Composer(ComposerMode::NewSession));
         assert_eq!(app.input, "j");
+    }
+
+    #[test]
+    fn new_session_click_places_the_cursor_and_clears_the_selection() {
+        use ratatui::{backend::TestBackend, layout::Rect, Terminal};
+
+        let mut app = app();
+        app.start_new_session(None);
+        app.input = "first line\n\n界\tlast".into();
+        app.extend_input_selection(CursorMovement::LineStart);
+        assert!(app.input_selection().is_some());
+
+        let area = Rect::new(0, 0, 40, 24);
+        let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).unwrap();
+        terminal.draw(|frame| ui::render(frame, &app)).unwrap();
+        let (_, last_row) = terminal.get_cursor().unwrap();
+        let click = crossterm::event::MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: 6, // two cells for 界, four for the tab
+            row: last_row,
+            modifiers: KeyModifiers::NONE,
+        };
+        assert!(!new_session_mouse(
+            &mut app,
+            area,
+            crossterm::event::MouseEvent {
+                row: last_row + 1, // bottom border
+                ..click
+            }
+        ));
+        assert!(app.input_selection().is_some());
+        assert!(new_session_mouse(&mut app, area, click));
+        assert!(app.input_selection().is_none());
+        handle_key(
+            &mut app,
+            KeyEvent::new(KeyCode::Char('!'), KeyModifiers::NONE),
+        );
+        assert_eq!(app.input, "first line\n\n界\t!last");
+        assert!(new_session_mouse(
+            &mut app,
+            area,
+            crossterm::event::MouseEvent {
+                column: 30,
+                row: last_row - 1, // blank line
+                ..click
+            }
+        ));
+        assert_eq!(app.input_cursor(), "first line\n".len());
+        assert!(new_session_mouse(
+            &mut app,
+            area,
+            crossterm::event::MouseEvent {
+                column: 6, // after the prompt and four letters on the first row
+                row: last_row - 2,
+                ..click
+            }
+        ));
+        assert_eq!(app.input_cursor(), "firs".len());
     }
 
     #[test]

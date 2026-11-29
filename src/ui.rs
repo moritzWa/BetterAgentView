@@ -13,6 +13,9 @@ use crate::app::{
 use crate::domain::{AgentSession, Capability, Provider, SessionState};
 use crate::usage::Pace;
 
+const MIN_DASHBOARD_WIDTH: u16 = 32;
+const MIN_DASHBOARD_HEIGHT: u16 = 8;
+
 fn palette() -> crate::theme::Palette {
     crate::theme::active_palette()
 }
@@ -24,7 +27,7 @@ pub fn render(frame: &mut Frame<'_>, app: &App) {
         Block::default().style(Style::default().bg(palette().bg).fg(palette().fg)),
         area,
     );
-    if area.width < 32 || area.height < 8 {
+    if area.width < MIN_DASHBOARD_WIDTH || area.height < MIN_DASHBOARD_HEIGHT {
         let message = if area.width >= 21 && area.height >= 2 {
             vec![
                 Line::from("BetterAgentView needs"),
@@ -42,39 +45,7 @@ pub fn render(frame: &mut Frame<'_>, app: &App) {
         return;
     }
 
-    let composer_height = match app.overlay {
-        Overlay::Peek => (6 + input_line_count(&app.input).saturating_sub(1))
-            .min(10)
-            .min(area.height.saturating_sub(5)),
-        Overlay::Help => {
-            let help_lines = help_lines(app, area.width.saturating_sub(4) as usize).len() as u16;
-            (4 + help_lines).min(area.height.saturating_sub(5))
-        }
-        Overlay::HarnessPicker | Overlay::Composer(_) => composer_draft_layout(app, area.width)
-            .map_or(3, |layout| 2 + layout.visible_rows() as u16)
-            .min(area.height.saturating_sub(5)),
-        _ => 3,
-    };
-    let header_height =
-        header_height(area.height, app.usage.len()) + u16::from(app.update_available.is_some());
-    let queue_height = if app.overlay == Overlay::None {
-        let spare = area
-            .height
-            .saturating_sub(header_height + composer_height + 1 + MIN_LIST_ROWS);
-        queue_panel_height(app, spare)
-    } else {
-        0
-    };
-    let chunks = Layout::default()
-        .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Length(header_height),
-            Constraint::Min(1),
-            Constraint::Length(queue_height),
-            Constraint::Length(composer_height),
-            Constraint::Length(1),
-        ])
-        .split(area);
+    let chunks = dashboard_layout(app, area);
 
     render_header(frame, app, chunks[0]);
     render_session_list(frame, app, chunks[1]);
@@ -98,6 +69,44 @@ pub fn render(frame: &mut Frame<'_>, app: &App) {
     } else if app.overlay == Overlay::Usage {
         render_usage_popup(frame, app, area);
     }
+}
+
+fn dashboard_layout(app: &App, area: Rect) -> std::rc::Rc<[Rect]> {
+    let composer_height = match app.overlay {
+        Overlay::Peek => (6 + input_line_count(&app.input).saturating_sub(1))
+            .min(10)
+            .min(area.height.saturating_sub(5)),
+        Overlay::Help => {
+            let help_lines = help_lines(app, area.width.saturating_sub(4) as usize).len() as u16;
+            (4 + help_lines).min(area.height.saturating_sub(5))
+        }
+        Overlay::HarnessPicker | Overlay::Composer(_) => composer_draft_layout(app, area.width)
+            .map_or(3, |layout| {
+                2 + layout.visible_range(MAX_DRAFT_ROWS).len() as u16
+            })
+            .min(area.height.saturating_sub(5)),
+        _ => 3,
+    };
+    let header_height =
+        header_height(area.height, app.usage.len()) + u16::from(app.update_available.is_some());
+    let queue_height = if app.overlay == Overlay::None {
+        let spare = area
+            .height
+            .saturating_sub(header_height + composer_height + 1 + MIN_LIST_ROWS);
+        queue_panel_height(app, spare)
+    } else {
+        0
+    };
+    Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Length(header_height),
+            Constraint::Min(1),
+            Constraint::Length(queue_height),
+            Constraint::Length(composer_height),
+            Constraint::Length(1),
+        ])
+        .split(area)
 }
 
 /// Share of the way each color moves toward the background when a popup
@@ -1106,6 +1115,44 @@ fn render_bottom_panel(frame: &mut Frame<'_>, app: &App, area: Rect) {
     }
 }
 
+/// Resolve a click in the new-session editor to a byte offset in the draft.
+pub(crate) fn new_session_cursor_at(app: &App, area: Rect, x: u16, y: u16) -> Option<usize> {
+    if app.overlay != Overlay::Composer(ComposerMode::NewSession)
+        || area.width < MIN_DASHBOARD_WIDTH
+        || area.height < MIN_DASHBOARD_HEIGHT
+    {
+        return None;
+    }
+    let panel = dashboard_layout(app, area)[3];
+    if x < panel.left()
+        || x >= panel.right()
+        || y <= panel.top()
+        || y >= panel.bottom().saturating_sub(1)
+    {
+        return None;
+    }
+    let layout = composer_draft_layout(app, panel.width)?;
+    let visible = layout.visible_range(usize::from(panel.height.saturating_sub(2)));
+    let row = visible.start + usize::from(y - panel.top() - 1);
+    if row >= visible.end {
+        return None;
+    }
+    let bytes = &layout.source[row];
+    let target_column = usize::from(x - panel.left());
+    let mut column = if row == 0 {
+        display_width(NEW_SESSION_PREFIX)
+    } else {
+        0
+    };
+    for (offset, character) in app.input[bytes.clone()].char_indices() {
+        column += display_width(shown_draft_char(character, &mut [0; 4]));
+        if column > target_column {
+            return Some(bytes.start + offset);
+        }
+    }
+    Some(bytes.end)
+}
+
 fn render_composer(frame: &mut Frame<'_>, app: &App, area: Rect) {
     let renaming = matches!(app.overlay, Overlay::Composer(ComposerMode::Rename { .. }));
     let naming_migration = matches!(
@@ -1184,7 +1231,9 @@ fn render_composer(frame: &mut Frame<'_>, app: &App, area: Rect) {
         ));
     }
     let (prefix, content, editable) = match &app.overlay {
-        Overlay::Composer(ComposerMode::NewSession) => ("❯ ", app.input.as_str(), true),
+        Overlay::Composer(ComposerMode::NewSession) => {
+            (NEW_SESSION_PREFIX, app.input.as_str(), true)
+        }
         Overlay::HarnessPicker | Overlay::ModelPicker => ("❯ ", app.input.as_str(), false),
         Overlay::Composer(ComposerMode::Rename { .. }) => ("name ❯ ", app.input.as_str(), true),
         Overlay::Composer(ComposerMode::MigrationName { .. }) => {
@@ -1208,9 +1257,11 @@ fn render_composer(frame: &mut Frame<'_>, app: &App, area: Rect) {
         Style::default().fg(palette().dim)
     };
     let layout = composer_draft_layout(app, area.width);
+    let viewport_rows = usize::from(area.height.saturating_sub(2));
     let content_lines = if let Some(layout) = &layout {
-        let start = layout.visible_start();
-        layout.rows[start..start + layout.visible_rows()]
+        let visible = layout.visible_range(viewport_rows);
+        let start = visible.start;
+        layout.rows[visible]
             .iter()
             .enumerate()
             .map(|(index, line)| {
@@ -1259,8 +1310,8 @@ fn render_composer(frame: &mut Frame<'_>, app: &App, area: Rect) {
         ])]
     };
     frame.render_widget(Paragraph::new(content_lines).block(block), area);
-    if let Some(layout) = layout.filter(|_| editable) {
-        let row = (layout.cursor_row - layout.visible_start()) as u16;
+    if let Some(layout) = layout.filter(|_| editable && viewport_rows > 0) {
+        let row = (layout.cursor_row - layout.visible_range(viewport_rows).start) as u16;
         frame.set_cursor(
             (area.x + layout.cursor_column as u16).min(area.right().saturating_sub(1)),
             (area.y + 1 + row).min(area.bottom().saturating_sub(2)),
@@ -1379,6 +1430,15 @@ fn expand_input_tabs(line: &str) -> String {
 }
 
 const INPUT_TAB: &str = "    ";
+const NEW_SESSION_PREFIX: &str = "❯ ";
+
+fn shown_draft_char(character: char, buffer: &mut [u8; 4]) -> &str {
+    if character == '\t' {
+        INPUT_TAB
+    } else {
+        character.encode_utf8(buffer)
+    }
+}
 
 fn input_line_count(input: &str) -> u16 {
     input.split('\n').count().min(5) as u16
@@ -1391,6 +1451,8 @@ const MAX_DRAFT_ROWS: usize = 10;
 #[derive(Debug, Eq, PartialEq)]
 struct DraftLayout {
     rows: Vec<String>,
+    /// Byte range in the original draft for each visual row (not including newlines).
+    source: Vec<Range<usize>>,
     cursor_row: usize,
     /// Includes the prompt prefix on the first row.
     cursor_column: usize,
@@ -1399,12 +1461,10 @@ struct DraftLayout {
 }
 
 impl DraftLayout {
-    fn visible_start(&self) -> usize {
-        (self.cursor_row + 1).saturating_sub(MAX_DRAFT_ROWS)
-    }
-
-    fn visible_rows(&self) -> usize {
-        (self.rows.len() - self.visible_start()).min(MAX_DRAFT_ROWS)
+    fn visible_range(&self, viewport_rows: usize) -> Range<usize> {
+        let count = viewport_rows.min(MAX_DRAFT_ROWS);
+        let start = (self.cursor_row + 1).saturating_sub(count);
+        start..(start + count).min(self.rows.len())
     }
 }
 
@@ -1420,37 +1480,39 @@ fn layout_draft(
 ) -> DraftLayout {
     let limit = width.saturating_sub(1).max(prefix_width + 1);
     let mut rows = vec![String::new()];
+    let mut source = vec![0..0];
     let mut selected: Vec<Option<Range<usize>>> = vec![None];
     let mut column = prefix_width;
     let mut cursor_at = (0, prefix_width);
     for (line_index, line) in input.split('\n').enumerate() {
+        let line_start = line.as_ptr() as usize - input.as_ptr() as usize;
         if line_index > 0 {
             rows.push(String::new());
+            source.push(line_start..line_start);
             selected.push(None);
             column = 0;
         }
-        let line_start = line.as_ptr() as usize - input.as_ptr() as usize;
         for (offset, character) in line.char_indices() {
-            let shown = if character == '\t' {
-                INPUT_TAB.to_owned()
-            } else {
-                character.to_string()
-            };
-            let character_width = display_width(&shown);
+            let byte = line_start + offset;
+            let mut buffer = [0; 4];
+            let shown = shown_draft_char(character, &mut buffer);
+            let character_width = display_width(shown);
             if column + character_width > limit && column > 0 {
                 rows.push(String::new());
+                source.push(byte..byte);
                 selected.push(None);
                 column = 0;
             }
-            if line_start + offset == cursor {
+            if byte == cursor {
                 cursor_at = (rows.len() - 1, column);
             }
+            source.last_mut().expect("one entry per row").end = byte + character.len_utf8();
             let row = rows.last_mut().expect("rows is never empty");
             let shown_start = row.len();
-            row.push_str(&shown);
+            row.push_str(shown);
             if selection
                 .as_ref()
-                .is_some_and(|range| range.contains(&(line_start + offset)))
+                .is_some_and(|range| range.contains(&byte))
             {
                 let row_selected = selected.last_mut().expect("one entry per row");
                 let start = row_selected
@@ -1466,6 +1528,7 @@ fn layout_draft(
     }
     DraftLayout {
         rows,
+        source,
         cursor_row: cursor_at.0,
         cursor_column: cursor_at.1,
         selected,
@@ -1476,7 +1539,7 @@ fn composer_draft_layout(app: &App, width: u16) -> Option<DraftLayout> {
     let prefix = match &app.overlay {
         Overlay::Composer(ComposerMode::NewSession)
         | Overlay::HarnessPicker
-        | Overlay::ModelPicker => "❯ ",
+        | Overlay::ModelPicker => NEW_SESSION_PREFIX,
         Overlay::Composer(ComposerMode::Rename { .. } | ComposerMode::MigrationName { .. }) => {
             "name ❯ "
         }
@@ -3477,11 +3540,44 @@ mod tests {
         assert_eq!((at_end.cursor_row, at_end.cursor_column), (2, 2));
 
         let long = layout_draft(&"line\n".repeat(30), 0, None, 2, 40);
-        assert_eq!(long.visible_start(), 0);
-        assert_eq!(long.visible_rows(), MAX_DRAFT_ROWS);
+        assert_eq!(long.visible_range(MAX_DRAFT_ROWS), 0..MAX_DRAFT_ROWS);
         let bottom = layout_draft(&"line\n".repeat(30), 150, None, 2, 40);
         assert_eq!(bottom.cursor_row, 30);
-        assert_eq!(bottom.visible_start(), 30 + 1 - MAX_DRAFT_ROWS);
+        assert_eq!(
+            bottom.visible_range(MAX_DRAFT_ROWS).start,
+            30 + 1 - MAX_DRAFT_ROWS
+        );
+    }
+
+    #[test]
+    fn new_session_click_uses_the_drawn_wrapped_and_scrolled_rows() {
+        let mut app = App::new(SessionSnapshot {
+            sessions: vec![],
+            warnings: vec![],
+        });
+        app.start_new_session(None);
+        app.paste_input(&format!("{}tail", "a".repeat(29)));
+        let area = Rect::new(0, 0, 32, 24);
+        let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).unwrap();
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let (x, y) = terminal.get_cursor().unwrap();
+        assert_eq!(terminal.backend().buffer().get(1, y).symbol(), "a");
+        assert_eq!(new_session_cursor_at(&app, area, 1, y), Some(30));
+        assert_eq!(
+            new_session_cursor_at(&app, area, x + 5, y),
+            Some(app.input.len())
+        );
+
+        app.input = "line\n".repeat(15) + "tail";
+        let area = Rect::new(0, 0, 32, 10);
+        let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).unwrap();
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let (_, y) = terminal.get_cursor().unwrap();
+        assert_eq!(terminal.backend().buffer().get(1, y).symbol(), "a");
+        assert_eq!(new_session_cursor_at(&app, area, 1, y), Some(76));
+        assert_eq!(new_session_cursor_at(&app, area, 1, y - 1), Some(71));
+        app.overlay = Overlay::HarnessPicker;
+        assert_eq!(new_session_cursor_at(&app, area, 1, y - 1), None);
     }
 
     #[test]
