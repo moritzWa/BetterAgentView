@@ -28,6 +28,7 @@ on run argv
     set tabKey to item 4 of argv
     set expectedURL to item 5 of argv
     set bringForward to (item 6 of argv) is "yes"
+    set ownedOriginPrefix to item 7 of argv
     tell application id "com.google.Chrome"
         try
             set ownedWindow to window id windowKey
@@ -42,6 +43,7 @@ on run argv
         set isEmptyTab to (actualURL is "chrome://newtab/" or actualURL is "about:blank" or actualURL is "")
         considering case
             set sameURL to actualURL is expectedURL
+            set sameApp to (ownedOriginPrefix is not "" and actualURL starts with ownedOriginPrefix)
         end considering
         if operation is "navigate" or operation is "reload" then
             if operation is "reload" and sameURL then
@@ -56,7 +58,7 @@ on run argv
                 activate
             end if
         else if operation is "close" then
-            if not sameURL then return "gone"
+            if not sameURL and not sameApp then return "gone"
             close ownedTab
             if exists (tab id tabKey of window id windowKey) then error "Chrome did not close the private tab"
         else

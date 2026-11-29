@@ -84,7 +84,7 @@ enum Commands {
         #[arg(value_enum)]
         mode: ScopeMode,
     },
-    /// Route a local OpenCode HTML or SVG artifact from a shell open wrapper.
+    /// Route a local OpenCode artifact or loopback web app from a shell open wrapper.
     #[cfg(target_os = "macos")]
     OpenArtifact {
         #[arg(long)]
