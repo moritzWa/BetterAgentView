@@ -27,6 +27,8 @@ pub mod order;
 pub mod paused;
 pub mod perf_log;
 pub mod pi_supervisor;
+#[cfg(target_os = "macos")]
+pub mod private_artifacts;
 pub mod proc_info;
 pub mod process;
 pub mod queue;

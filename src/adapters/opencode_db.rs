@@ -17,6 +17,36 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use crate::perf;
 use crate::process::{CommandOutput, CommandRequest, CommandRunner};
 
+/// Use the originating session's directory, not shell cwd or artifact location.
+#[cfg(target_os = "macos")]
+pub(crate) fn artifact_session_directory(program: &str, id: &str) -> Result<PathBuf> {
+    let runner = DirectDbRunner::new(Arc::new(crate::process::ProcessRunner), program.to_owned());
+    let path = runner
+        .path()
+        .ok_or_else(|| anyhow!("OpenCode database not found"))?;
+    let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    db.busy_timeout(Duration::from_secs(1))?;
+    for (table, query) in [
+        ("session_v2", "SELECT directory FROM session_v2 WHERE id=?1"),
+        ("session", "SELECT directory FROM session WHERE id=?1"),
+    ] {
+        let exists: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?1)",
+            [table],
+            |row| row.get(0),
+        )?;
+        if exists {
+            if let Some(directory) = db
+                .query_row(query, [id], |row| row.get::<_, String>(0))
+                .optional()?
+            {
+                return Ok(PathBuf::from(directory));
+            }
+        }
+    }
+    bail!("originating OpenCode session was not found")
+}
+
 pub(super) struct DirectDbRunner {
     inner: Arc<dyn CommandRunner>,
     program: String,
