@@ -49,9 +49,9 @@ results and a warning. IDs do not change when filtering or switching UI views.
 Select a returned path rather than matching a spoken basename.
 
 Within each directory, `sessions` puts Needs Input first, Task Done next and Project
-Done last. `working` is separate and normally skipped. A fresh stalled/decision
-Working row gets `review:true`; discuss it before Project Done. Paused,
-scheduled and unconfirmed categories retain their labels and stay out of review.
+Done last. `working` is separate. A Working row in the review queue gets `review:true`.
+Idle and unknown rows retain their labels and can still be reviewed. Paused and
+Scheduled rows remain outside the default review.
 The source UI's pause/schedule shelves remain associated with their directories.
 
 All returned counts and directories follow the directory and scheduled/paused
@@ -138,25 +138,43 @@ expire rather than silently claiming exactness.
 ## One-at-a-time review
 
 1. Use `list_visible_sessions` for directory paths and counts. Report any limitation.
-2. Call `next_visible_session` with the exact directory path and the IDs already
-   reviewed. Call it again on every "next." It reads the current dashboard and
-   selects one paired OpenCode row: Needs Input, Task Done, Working with fresh
-   evidence of a stall or decision, then Project Done. It does not use previews
-   or query history to choose a row.
-3. Only `ready` supplies a candidate. Use its exact ID for `session_brief` and
+2. Call `next_visible_session` again on every “next.” Omit `directory` for a
+   whole-dashboard review. Pass an exact directory path only if the owner wants
+   that project. Keep the scope and accumulate exact `reviewed_ids` across calls,
+   including rows the owner asked to skip. Do not mark a row reviewed just because
+   the tool selected it. The client carries these IDs so a retry, new snapshot,
+   or Worker restart cannot advance the review by itself. There is no saved walk
+   to resume across voice chats unless the client retains the IDs.
+3. The queue handles Needs Input first, then Task Done and Project Done, then
+   Ready for Review, Working exceptions, and idle or unknown projects. Within a
+   tier, it groups by the dashboard’s project path. Idle does not mean waiting
+   or finished. A visible idle project can be next even with no native status.
+4. The queue defers linked children, standalone runs titled exactly `bench`
+   in a benchmark folder ending in `-bench` (or named `bench`), and sessions
+   explicitly titled as passive monitors or watchers. These are narrow title
+   hints, not proof of worker role or project state. A fresh native question,
+   approval, failure, or possible stall raises these rows. A generic reply flag
+   alone does not. Routine Working and unsupported providers are also counted
+   separately. Deferral does not change the dashboard list, and the owner can
+   still ask for an individual paired session by name.
+5. Only `ready` supplies a candidate. Use its exact ID for `session_brief` and
    its exact dashboard title when speaking. If the brief fails, say details are
    unavailable for that candidate. Do not infer it disappeared or pick another.
    A recent partial snapshot can confirm an exact included ID even though it
-   cannot confirm review order. The brief can read that row's synced history
+   cannot confirm review order. The brief can read that row’s synced history
    even if the top-level runtime inventory omits it. If the history is not
    synced, the brief returns the verified identity and no transcript.
-4. `unavailable` or a tool error means current order cannot be verified. Retry
-   once and then pause. Do not fall back to old rows, history or conversation
-   context. Only a fresh result can say `directory_absent` (no visible rows in
-   that directory) or `exhausted` (no more eligible rows in scope).
-5. Review one item. Ask its actual decision, if any, then stop. Do not ask
-   whether to close after each review. Leave unfinished projects visible.
-   No completion category grants permission to hide, archive, close or send.
+6. `unavailable` or a tool error means current order cannot be verified. Retry
+   once and then pause. Do not fall back to history, old rows or conversation
+   context. Only a fresh result can say `directory_absent` or `exhausted`. On
+   exhaustion, report the scope and nonzero deferred counts. The counters cover
+   the current snapshot: reviewed (including owner skips), remaining (including
+   the current candidate), and deferred. They do not prove that every other
+   session is waiting or done, and a scoped result says nothing about another
+   project. Hidden, Paused and Scheduled are outside the default scope.
+7. Review one item and stop. Ask its actual decision, if any. Do not ask whether
+   to close after each item. No completion or deferral grants permission to hide,
+   archive, close or send.
 
 ## Verification and rollout
 
@@ -165,8 +183,14 @@ compares its published data with the shared MCP fixture. It also checks filterin
 and collapse behavior against rendered text. The JS tests consume that same
 fixture, inject 381 historical done records, and verify unchanged UI counts,
 category separation, review order, stale/partial handling and Working exceptions.
+The November 29 regression also uploads a synthetic dashboard through the
+connector route and walks both idle projects through authenticated MCP calls.
+The six benchmark workers remain visible and appear in the deferred count.
 
-Rollout needs the updated Worker, installed connector and a restarted dashboard.
+Once dashboard snapshots are already working, this review policy needs only a
+Worker deployment and a refresh of the BetterAgentView tool list in ChatGPT.
+It does not change the connector or dashboard snapshot format. Initial rollout
+of dashboard snapshots needs an updated connector and a restarted dashboard.
 An old dashboard deliberately returns unavailable instead of an approximate set.
 Older strict Workers reject the optional dashboard field; the updated connector
 retries that validation rejection without it, preserving existing status sync.

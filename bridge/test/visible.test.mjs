@@ -17,7 +17,7 @@ test('MCP counts match the real rendered UI fixture, not 381 old done turns',()=
   assert.equal(result.counts.project_done,1);
   assert.equal(result.counts.idle,1);
   assert.deepEqual(result.dashboard,dashboard);
-  assert.deepEqual(result.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project']);
+  assert.deepEqual(result.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project','opencode:host:idle']);
 });
 test('collapsed and paged rows retain group totals but not displayed counts',()=>{
   const copy=structuredClone(runtime);copy.dashboard.sessions[2].listed=false;copy.dashboard.groups[2].listed=0;
@@ -76,11 +76,11 @@ test('native-only writes retain the last dashboard for that source and mark it s
   const empty=await list({});
   assert.equal(empty.snapshot_state,'fresh');assert.deepEqual(empty.counts,{total:0});assert.deepEqual(empty.directories,[]);
 });
-test('only fresh stalled/decision Working rows join the review queue, before Project Done',()=>{
+test('only fresh stalled/decision Working rows join the review queue, after completed work',()=>{
   for(const extra of [{health:'potentially_stalled'},{reason:'question'}]) {
     const r={...runtime,statuses:[{session_id:'working',...extra}]};
-    assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:task','opencode:host:working','opencode:host:project']);
-    assert.deepEqual(visibleView({...r,partial:true},{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project']);
+    assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project','opencode:host:working','opencode:host:idle']);
+    assert.deepEqual(visibleView({...r,partial:true},{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project','opencode:host:idle']);
   }
   assert.match(REVIEW_RULES,/Never ask whether to close/);
 });
@@ -152,14 +152,14 @@ test('directory grouping matches actual UI directory headers, counts, membership
   const work=result.directories.find(d=>d.path==='/work');
   assert.deepEqual(work.sessions.map(s=>s.category),['needs_input','task_done','idle']);
   assert.deepEqual(work.working.map(s=>s.id),['opencode:host:working']);
-  assert.deepEqual(work.review_ids,['opencode:host:needs','opencode:host:task']);
+  assert.deepEqual(work.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:idle']);
   assert.equal(work.sessions.find(s=>s.session_id==='task').directory,'/work/.claude/worktrees/feature');
 });
 test('directory selection accepts exact ID or project path, does not broaden UI filters or change IDs',()=>{
   for(const directory of ['cwd:/work','/work']) {
     const r=visibleView({...runtime,dashboard:directoryDashboard},{mac_seen_recently:true},100001,{directory});
     assert.equal(r.directories.length,1);assert.equal(r.counts.total,4);assert.equal(r.dashboard_counts.total,5);
-    assert.deepEqual(r.review_ids,['opencode:host:needs','opencode:host:task']);
+    assert.deepEqual(r.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:idle']);
     assert.deepEqual(r.directories[0].working.map(s=>s.id),['opencode:host:working']);
   }
   const filtered={...directoryDashboard,filter:'Needs test',sessions:directoryDashboard.sessions.filter(s=>s.session_id==='needs')};
@@ -169,7 +169,7 @@ test('directory selection accepts exact ID or project path, does not broaden UI 
 });
 test('a fresh stalled Working row is reviewed only in its selected directory',()=>{
   const r={...runtime,statuses:[{session_id:'working',health:'potentially_stalled'}]};
-  assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001,{directory:'/work'}).directories[0].review_ids,['opencode:host:needs','opencode:host:task','opencode:host:working']);
+  assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001,{directory:'/work'}).directories[0].review_ids,['opencode:host:needs','opencode:host:task','opencode:host:working','opencode:host:idle']);
   assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001,{directory:'/other'}).directories[0].review_ids,['opencode:host:project']);
 });
 

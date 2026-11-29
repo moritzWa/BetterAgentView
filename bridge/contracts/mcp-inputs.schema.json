@@ -19,12 +19,14 @@
     "type": "object",
     "properties": {
       "directory": {
+        "description": "Exact directory path from list_visible_sessions. Omit for whole-dashboard review.",
         "type": "string",
         "minLength": 1,
         "maxLength": 4100
       },
       "reviewed_ids": {
         "default": [],
+        "description": "Exact stable IDs already covered or skipped by the owner in this review. Pass the cumulative list on every next.",
         "maxItems": 1000,
         "type": "array",
         "items": {
@@ -33,10 +35,7 @@
           "maxLength": 200
         }
       }
-    },
-    "required": [
-      "directory"
-    ]
+    }
   },
   "list_artifacts": {
     "$schema": "http://json-schema.org/draft-07/schema#",
