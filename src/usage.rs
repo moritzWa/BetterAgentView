@@ -398,7 +398,10 @@ fn fetch_claude_accounts() -> Vec<Usage> {
     for (index, (service, profile)) in extras.into_iter().enumerate() {
         let label = match index {
             0 => "claude2",
-            _ => "claude3",
+            1 => "claude3",
+            2 => "claude4",
+            3 => "claude5",
+            _ => "claude6",
         };
         if let Some(usage) = fetch_claude_account(&service, label, Some(&profile)) {
             usages.push(usage);

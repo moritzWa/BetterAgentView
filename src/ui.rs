@@ -1735,13 +1735,16 @@ fn render_footer(frame: &mut Frame<'_>, app: &App, area: Rect) {
     );
 }
 
+/// Most subscription rows the header shows. Claude profiles plus Codex.
+const MAX_USAGE_ROWS: usize = 6;
+
 /// Title, one row per subscription, and a spare line above the session list.
-/// Two subscriptions keep the old 4-line header. A third needs the spare back.
+/// Two subscriptions keep the old 4-line header. Each further one adds a row.
 pub fn header_height(terminal_height: u16, usage_rows: usize) -> u16 {
     if terminal_height < 16 {
         return 2;
     }
-    4 + u16::from(usage_rows >= 3)
+    2 + usage_rows.clamp(2, MAX_USAGE_ROWS) as u16
 }
 
 /// Two concise subscription rows; very short terminals keep only the title.
@@ -1776,7 +1779,11 @@ fn render_usage(frame: &mut Frame<'_>, app: &App, area: Rect) {
 
 fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> Vec<String> {
     let mut labels = Vec::new();
-    for window in usages.iter().take(3).flat_map(|usage| &usage.windows) {
+    for window in usages
+        .iter()
+        .take(MAX_USAGE_ROWS)
+        .flat_map(|usage| &usage.windows)
+    {
         if !labels.contains(&window.label) {
             labels.push(window.label);
         }
@@ -1790,7 +1797,7 @@ fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> 
     for detail in 0..4 {
         let cells = usages
             .iter()
-            .take(3)
+            .take(MAX_USAGE_ROWS)
             .map(|usage| {
                 labels
                     .iter()
@@ -1850,7 +1857,7 @@ fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> 
             .collect::<Vec<_>>();
         let rows = usages
             .iter()
-            .take(3)
+            .take(MAX_USAGE_ROWS)
             .zip(cells)
             .map(|(usage, cells)| {
                 if let Some(warning) = usage.login_warning() {
@@ -5416,6 +5423,46 @@ mod tests {
         let rows = usage_header_rows(&usages, now, 120);
         assert_eq!(rows.len(), 3, "{rows:?}");
         assert!(rows[1].starts_with("claude2"), "{rows:?}");
+    }
+
+    #[test]
+    fn usage_header_shows_all_four_subscriptions_including_codex() {
+        let now = 1_000_000;
+        let window = crate::usage::Window {
+            label: "week",
+            percent: 12.0,
+            resets_at: Some(now + 3 * 86_400),
+        };
+        let usages =
+            ["claude", "claude2", "claude3", "codex"].map(|provider| crate::usage::Usage {
+                provider,
+                login_command: None,
+                windows: vec![window.clone()],
+            });
+        let rows = usage_header_rows(&usages, now, 120);
+        assert_eq!(rows.len(), 4, "{rows:?}");
+        assert!(rows[3].starts_with("codex"), "{rows:?}");
+        assert_eq!(header_height(40, 3), 5);
+        assert_eq!(header_height(40, 4), 6);
+        assert_eq!(header_height(40, 1), 4);
+
+        let mut app = App::new(SessionSnapshot::default());
+        app.usage = usages.to_vec();
+        let mut terminal = Terminal::new(TestBackend::new(120, 24)).unwrap();
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let buffer = terminal.backend().buffer();
+        let text = buffer
+            .content
+            .chunks(120)
+            .take(6)
+            .map(|row| row.iter().map(|cell| cell.symbol()).collect::<String>())
+            .collect::<Vec<_>>();
+        for provider in ["claude ", "claude2", "claude3", "codex"] {
+            assert!(
+                text.iter().any(|line| line.contains(provider)),
+                "{provider}: {text:?}"
+            );
+        }
     }
 
     #[test]
