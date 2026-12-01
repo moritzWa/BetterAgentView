@@ -136,7 +136,7 @@ test('spoken singular and plural names resolve the same title in both lookup too
    const brief=await rpc('session_brief',{query});
    assert.equal(brief.found,true,query);assert.equal(brief.session.session_id,id);
    const list=await rpc('list_sessions',{query,view:'all'});
-   assert.deepEqual(list.sessions.map(s=>s.session_id),[id]);
+   assert.deepEqual(list.sessions.filter(s=>!s.listing).map(s=>s.session_id),[id]);
   }
   for(const session_id of [id,'opencode:host:'+id]){
    assert.equal((await rpc('session_brief',{session_id})).session.session_id,id);

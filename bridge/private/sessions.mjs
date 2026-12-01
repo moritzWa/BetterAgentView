@@ -45,8 +45,14 @@ export async function listSessions({db,gate,principal},{status='all',view='recen
    }
    const actionable=new Set([...followIds,...askIds]);
    const attentionOf=row=>row.status==='needs_you'?'needs_you':followIds.has(row.session_id)?'follow_up':row.status==='done'&&!row.attention_assessed&&now-humanTime(row)<=SOON_MS?'review_last_reply':askIds.has(row.session_id)?'follow_up':'not_waiting';
-  let candidates=all.filter(s=>(!query||matchesQuery(s,query))&&(status==='all'||(status==='active'?busy(s)||reviewIds.has(s.session_id)||actionable.has(s.session_id):s.status===status)));
-  candidates.sort(byHuman);
+  // Paused and Scheduled dashboard rows are not in the live inventory. They join a named
+  // lookup or view="all", and hidden or older history joins a named lookup, labelled by `listing`.
+  const known=new Set(runtime.statuses.map(s=>s.session_id));
+  const offAll=await loadOffListInventory(tx,principal,{known,dashboard:runtime.dashboard,query,history:Boolean(query)});
+  const offList=query||view==='all'?offAll:[];
+  const offCounts={paused:offAll.filter(s=>s.listing==='paused').length,scheduled:offAll.filter(s=>s.listing==='scheduled').length};
+  let candidates=[...all,...offList].filter(s=>(!query||matchesQuery(s,query))&&(status==='all'||(status==='active'?busy(s)||reviewIds.has(s.session_id)||actionable.has(s.session_id):s.status===status)));
+  candidates.sort((a,b)=>Number(Boolean(a.listing))-Number(Boolean(b.listing))||byHuman(a,b));
   const totalMatching=candidates.length;
   // Cmd+K's human-recent set, plus recent busy/waiting rows. State-specific
   // queries cover every matching session, not just the default recent window.
@@ -57,7 +63,7 @@ export async function listSessions({db,gate,principal},{status='all',view='recen
    candidates=recent;
   }
   const order=s=>s.status==='needs_you'?0:status==='active'&&actionable.has(s.session_id)?1:rank[s.status]+1;
-   candidates.sort((a,b)=>(status==='active'?order(a)-order(b):rank[a.status]-rank[b.status])||byHuman(a,b));
+   candidates.sort((a,b)=>Number(Boolean(a.listing))-Number(Boolean(b.listing))||(status==='active'?order(a)-order(b):rank[a.status]-rank[b.status])||byHuman(a,b));
   const snapshot=await digest({source,query,status,view,rows:candidates.map(s=>[s.session_id,s.status,s.reason,s.updated_at,s.title,s.directory])});
   let start=0;if(after){const page=/^page2_([a-f0-9]{64})_([0-9]{1,6})$/.exec(after);if(!page||page[1]!==snapshot)throw new SyncError('session_list_changed_restart_pagination',409);start=Number(page[2]);if(start>candidates.length)throw new SyncError('invalid_page',400);}
   // Keep the existing excerpt sizes without repeating the latest messages.
@@ -76,7 +82,7 @@ export async function listSessions({db,gate,principal},{status='all',view='recen
    ) msg) AS recent_messages
    FROM av_sessions s WHERE s.owner_id=$1 AND s.device_id=$2 AND s.database_epoch=$3 AND s.session_id=ANY($4::text[])`,[...scope(principal),selected.map(s=>s.session_id),userBudget,assistantBudget])).rows:[];
   const contextById=new Map(contexts.map(c=>[c.session_id,c]));
-  const sessions=slim?selected.map(r=>({session_id:r.session_id,title:r.title,project_name:r.project_name,status:r.status,reason:r.reason??null,health:liveHealth(r.health,status_fresh),can_message:r.can_message,attention:attentionOf(r),...(nextAction.has(r.session_id)?{next_action:nextAction.get(r.session_id)}:{})})):selected.map(row=>{
+  const sessions=slim?selected.map(r=>({session_id:r.session_id,title:r.title,project_name:r.project_name,status:r.status,reason:r.reason??null,health:liveHealth(r.health,status_fresh),can_message:r.can_message,attention:attentionOf(r),...(r.listing?{listing:r.listing}:{}),...(nextAction.has(r.session_id)?{next_action:nextAction.get(r.session_id)}:{})})):selected.map(row=>{
    const {user_message_id,user_created_at,...session}=row,context=contextById.get(row.session_id)??{};
    const recent_messages=(context.recent_messages??[]).map(m=>contextMessage(m,m.role==='user'?userBudget:assistantBudget));
    const last_user_message=recent_messages.findLast(m=>m.role==='user')??null,last_assistant_message=recent_messages.findLast(m=>m.role==='assistant')??null;
@@ -95,7 +101,9 @@ export async function listSessions({db,gate,principal},{status='all',view='recen
     
    attention=buildDigest({rows:digestRows,followRows:followDone,tails,now,counts,statusFresh:status_fresh,freshness,statusObservedAt:runtime.checked_at,timing:{freshness_wait:waited,db_and_digest:Date.now()-started-waited}});
   }
-  return {...(attention?{digest:attention}:{}),sessions,source:sourceInfo,counts,counts_complete:!runtime.partial&&!runtime.truncated,active_counts_complete:!runtime.partial,counts_scope:runtime.truncated?'historical runtime inventory (truncated), NOT UI counts':'historical top-level paired inventory before query/filter/pagination, NOT the UI set; use list_visible_sessions',selection:view,status_filter:status,
+  return {...(attention?{digest:attention}:{}),sessions,source:sourceInfo,counts,counts_complete:!runtime.partial&&!runtime.truncated,active_counts_complete:!runtime.partial,counts_scope:(runtime.truncated?'historical runtime inventory (truncated), NOT UI counts':'historical top-level paired inventory before query/filter/pagination, NOT the UI set; use list_visible_sessions')+'. counts and counts_complete cover only live sessions: Paused, Scheduled-only and hidden sessions are outside them (see off_list).',
+   off_list:{rows_included:Boolean(query)||view==='all',paused:offCounts.paused,scheduled:offCounts.scheduled,history_only_searched:Boolean(query),
+    note:query||view==='all'?'Rows with listing=paused, scheduled or history_only are outside the live counts and have no tracked status. They are included here because the lookup was by name or view=all. history_only rows (hidden or older sessions) are searched by title only when query is set.':(offCounts.paused+offCounts.scheduled>0?`${offCounts.paused} paused and ${offCounts.scheduled} scheduled sessions are not in this list. To find one by name, pass query; to list them, pass view=all.`:'No paused or scheduled sessions outside this list. Hidden or older sessions are found only by query.')},selection:view,status_filter:status,
    total_matching:candidates.length,inventory_matching:totalMatching,shown:sessions.length,remaining_in_selection:Math.max(0,candidates.length-start-sessions.length),
    outside_selection:{total:outside.length,working:outside.filter(s=>s.status==='working').length,needs_you:outside.filter(s=>s.status==='needs_you').length},
    next_after:start+limit<candidates.length?`page2_${snapshot}_${start+limit}`:null,...freshness,status_observed_at:runtime.checked_at,status_fresh,...(slim?{}:{context_fresh:sessions.every(s=>s.context_fresh)}),partial:Boolean(runtime.partial),truncated:Boolean(runtime.truncated),
@@ -104,13 +112,15 @@ export async function listSessions({db,gate,principal},{status='all',view='recen
  });
 }
 
+const MIRROR_SQL=`SELECT s.session_id,s.state->>'title' AS title,s.state->>'archived' AS archived,s.state->>'deleted' AS deleted,s.cursor,s.synced_at,u.message_id AS user_message_id,u.created_at AS user_created_at
+   FROM av_sessions s LEFT JOIN LATERAL (SELECT message_id,created_at FROM av_messages m WHERE m.owner_id=s.owner_id AND m.device_id=s.device_id AND m.database_epoch=s.database_epoch AND m.session_id=s.session_id AND m.generation=s.generation AND m.role='user'
+    AND ((s.state->>'visible_before') IS NULL OR m.message_order<(s.state->>'visible_before')::bigint) ORDER BY m.message_order DESC LIMIT 1) u ON true
+   WHERE s.owner_id=$1 AND s.device_id=$2 AND s.database_epoch=$3 AND s.session_id=ANY($4::text[])`;
+
 /** Native rows joined with mirrored history, archived/deleted removed. Must run in a REPEATABLE READ transaction. */
 export async function loadInventory(tx,principal,runtime) {
  const byId=new Map(runtime.statuses.filter(s=>s.top_level!==false).map(s=>[s.session_id,s]));
-  const rows=(await tx.query(`SELECT s.session_id,s.state->>'title' AS title,s.state->>'archived' AS archived,s.state->>'deleted' AS deleted,s.cursor,s.synced_at,u.message_id AS user_message_id,u.created_at AS user_created_at
-   FROM av_sessions s LEFT JOIN LATERAL (SELECT message_id,created_at FROM av_messages m WHERE m.owner_id=s.owner_id AND m.device_id=s.device_id AND m.database_epoch=s.database_epoch AND m.session_id=s.session_id AND m.generation=s.generation AND m.role='user'
-    AND ((s.state->>'visible_before') IS NULL OR m.message_order<(s.state->>'visible_before')::bigint) ORDER BY m.message_order DESC LIMIT 1) u ON true
-   WHERE s.owner_id=$1 AND s.device_id=$2 AND s.database_epoch=$3 AND s.session_id=ANY($4::text[])`,[...scope(principal),[...byId.keys()]])).rows;
+  const rows=(await tx.query(MIRROR_SQL,[...scope(principal),[...byId.keys()]])).rows;
   const mirrored=new Map(rows.map(row=>[row.session_id,row]));
   const all=[...byId.values()].flatMap(native=>{
    const row=mirrored.get(native.session_id);if(row?.archived==='true'||row?.deleted==='true')return [];
@@ -119,6 +129,45 @@ export async function loadInventory(tx,principal,runtime) {
     return [{...(row?.cursor!==null&&row?.cursor!==undefined?committed:{session_id:native.session_id,title:'Session history is still syncing',cursor:null,synced_at:null}),...native,directory,project_name,mirrored:row?.cursor!==null&&row?.cursor!==undefined}];
   });
   return all;
+}
+
+const OFF_LIST_CAP=50;
+/**
+ * Sessions that exist but are outside the live top-level inventory: Paused and
+ * Scheduled dashboard rows (the live inventory drops paused ones), and, for a
+ * named lookup, mirrored history the owner hid or that is older than the
+ * inventory cap. They carry `listing` instead of a live status and are never
+ * counted in the live counts. Same authorization as search_history: the paired
+ * owner's own mirror. Must run in a REPEATABLE READ transaction.
+ * @param {{known:Set<string>,dashboard?:any,query?:string,ids?:string[],history?:boolean}} options
+ *   known: every session id the live runtime reported (children included).
+ */
+export async function loadOffListInventory(tx,principal,{known,dashboard=null,query='',ids=null,history=false}) {
+ const dash=new Map();
+ if(!ids)for(const d of dashboard?.sessions??[]){
+  if(!['paused','scheduled'].includes(d.category)||d.id!=='opencode:host:'+d.session_id||known.has(d.session_id)||dash.has(d.session_id))continue;
+  dash.set(d.session_id,d);
+ }
+ const wanted=new Set(dash.keys());
+ if(ids)for(const id of ids)if(!known.has(id))wanted.add(id);
+ let historyIds=new Set();
+ if(history&&query&&!ids) {
+  const titles=(await tx.query(`SELECT s.session_id,s.state->>'title' AS title FROM av_sessions s WHERE s.owner_id=$1 AND s.device_id=$2 AND s.database_epoch=$3 AND s.cursor IS NOT NULL AND (s.state->>'deleted')::boolean=false AND COALESCE(s.state->>'archived','false')<>'true' AND NOT s.session_id=ANY($4::text[])`,[...scope(principal),[...known,...dash.keys()]])).rows;
+  historyIds=new Set(titles.filter(t=>matchesQuery({title:t.title},query)).slice(0,OFF_LIST_CAP).map(t=>t.session_id));
+  for(const id of historyIds)wanted.add(id);
+ }
+ const mirrored=new Map(wanted.size?(await tx.query(MIRROR_SQL,[...scope(principal),[...wanted]])).rows.map(r=>[r.session_id,r]):[]);
+ return [...wanted].flatMap(session_id=>{
+  const row=mirrored.get(session_id),d=dash.get(session_id);
+  if(row?.archived==='true'||row?.deleted==='true')return [];
+  if(!row&&!d)return [];
+  const {archived,deleted,...committed}=row??{};
+  const isMirrored=row?.cursor!==null&&row?.cursor!==undefined;
+  const directory=d?.directory_path||d?.directory||null,project_name=directory?.split(/[\\/]/).filter(Boolean).at(-1)??directory;
+  return [{...(isMirrored?committed:{session_id,cursor:null,synced_at:null}),title:d?.title??row?.title??'Untitled session',session_id,
+   status:'unknown',completion:'unconfirmed',reason:null,updated_at:0,can_message:false,last_user_message_id:null,last_user_ms:0,top_level:true,attention_assessed:false,health:'unknown',
+   directory,project_name,mirrored:isMirrored,listing:d?.category??'history_only'}];
+ });
 }
 
 /** Tail of each session's latest assistant text, and whether it is newer than the latest user message. */

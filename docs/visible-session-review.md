@@ -88,6 +88,34 @@ The old `list_sessions` also:
 are not UI counts. Use `list_visible_sessions` for current counts and
 `next_visible_session` for the next review item.
 
+## Finding a session by name (Paused, Scheduled, hidden)
+
+The live inventory drops Paused and hidden sessions, so a title missing from
+`list_visible_sessions` or from `list_sessions` counts is not proof of absence
+(2026-12-01: "Draft dating texts and schedule dates" was Paused, found by
+`search_history` and by `list_visible_sessions(include_scheduled_and_paused)`, but
+not by `list_sessions(query="dating", view="all")`).
+
+Review queues and name lookups now have separate contracts:
+
+- Review (`list_visible_sessions`, `next_visible_session`, `list_sessions` without
+  `query`) keeps Paused and Scheduled out. `list_sessions` reports how many in
+  `off_list`, and its `counts` / `counts_complete` describe the live inventory only.
+- `list_sessions(view="all")` adds Paused and Scheduled dashboard rows.
+- `list_sessions(query)` and `session_brief(query)` also search the owner's own
+  history mirror by title (the same authorization as `search_history`), so hidden
+  and older sessions are found. An exact `session_brief(session_id)` still
+  requires a live or dashboard row; reach a hidden session by name, or `read_session`.
+- Such rows carry `listing` = `paused`, `scheduled` or `history_only`, status
+  `unknown`, `can_message=false` and no `send_params`. They never enter live counts.
+  Their status is not tracked, so say so rather than inferring running or done.
+- `session_brief(query)` treats live plus Paused/Scheduled as one pool and consults
+  hidden or older history only when that pool has no match, so an old hidden title
+  cannot make a current name ambiguous.
+- `search_history` matches message text, not titles.
+
+This is a Worker-only change. The connector wire format is unchanged.
+
 ## Exact scope
 
 The publisher walks `App::groups()`, the same groups the renderer uses. This
