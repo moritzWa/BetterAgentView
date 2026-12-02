@@ -4,12 +4,19 @@
     "type": "object",
     "properties": {
       "snapshot_state": {
-        "type": "string",
-        "enum": [
-          "fresh",
-          "stale",
-          "partial",
-          "unavailable"
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "fresh",
+              "stale",
+              "partial"
+            ]
+          },
+          {
+            "type": "string",
+            "const": "unavailable"
+          }
         ]
       },
       "snapshot_age_ms": {
@@ -151,6 +158,58 @@
                   "review": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "review_actions": {
+                    "type": "object",
+                    "properties": {
+                      "reply": {
+                        "type": "object",
+                        "properties": {
+                          "operation_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "status": {
+                            "$ref": "#/definitions/DeliveryStatus"
+                          }
+                        },
+                        "required": [
+                          "operation_id",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "visibility": {
+                        "type": "object",
+                        "properties": {
+                          "operation_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "action": {
+                            "$ref": "#/definitions/VisibilityAction"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "queued",
+                              "leased",
+                              "applied",
+                              "uncertain"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "operation_id",
+                          "action",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -244,6 +303,58 @@
                   "review": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "review_actions": {
+                    "type": "object",
+                    "properties": {
+                      "reply": {
+                        "type": "object",
+                        "properties": {
+                          "operation_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "status": {
+                            "$ref": "#/definitions/DeliveryStatus"
+                          }
+                        },
+                        "required": [
+                          "operation_id",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "visibility": {
+                        "type": "object",
+                        "properties": {
+                          "operation_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "action": {
+                            "$ref": "#/definitions/VisibilityAction"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "queued",
+                              "leased",
+                              "applied",
+                              "uncertain"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "operation_id",
+                          "action",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -293,6 +404,26 @@
           "paused",
           "unknown"
         ]
+      },
+      "DeliveryStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "leased",
+          "accepted",
+          "needs_confirmation",
+          "failed",
+          "expired",
+          "uncertain",
+          "cancelled"
+        ]
+      },
+      "VisibilityAction": {
+        "type": "string",
+        "enum": [
+          "hide",
+          "unhide"
+        ]
       }
     }
   },
@@ -304,16 +435,29 @@
         "properties": {
           "snapshot_state": {
             "type": "string",
-            "const": "fresh"
+            "enum": [
+              "fresh",
+              "stale",
+              "partial"
+            ]
           },
           "snapshot_age_ms": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "snapshot_partial": {
+            "type": "boolean"
+          },
           "directory": {
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "directory_match": {
+            "type": [
+              "boolean",
               "null"
             ]
           },
@@ -329,6 +473,26 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "held": {
+                "type": "object",
+                "properties": {
+                  "reply": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "visibility": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "reply",
+                  "visibility"
+                ],
+                "additionalProperties": false
               },
               "deferred": {
                 "type": "object",
@@ -366,6 +530,7 @@
             "required": [
               "reviewed",
               "remaining",
+              "held",
               "deferred"
             ],
             "additionalProperties": false
@@ -399,6 +564,58 @@
               },
               "directory": {
                 "type": "string"
+              },
+              "review_actions": {
+                "type": "object",
+                "properties": {
+                  "reply": {
+                    "type": "object",
+                    "properties": {
+                      "operation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "status": {
+                        "$ref": "#/definitions/DeliveryStatus"
+                      }
+                    },
+                    "required": [
+                      "operation_id",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "visibility": {
+                    "type": "object",
+                    "properties": {
+                      "operation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "action": {
+                        "$ref": "#/definitions/VisibilityAction"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "queued",
+                          "leased",
+                          "applied",
+                          "uncertain"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "operation_id",
+                      "action",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [
@@ -413,7 +630,9 @@
         "required": [
           "snapshot_state",
           "snapshot_age_ms",
+          "snapshot_partial",
           "directory",
+          "directory_match",
           "coverage",
           "state",
           "candidate"
@@ -425,16 +644,29 @@
         "properties": {
           "snapshot_state": {
             "type": "string",
-            "const": "fresh"
+            "enum": [
+              "fresh",
+              "stale",
+              "partial"
+            ]
           },
           "snapshot_age_ms": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "snapshot_partial": {
+            "type": "boolean"
+          },
           "directory": {
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "directory_match": {
+            "type": [
+              "boolean",
               "null"
             ]
           },
@@ -450,6 +682,26 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "held": {
+                "type": "object",
+                "properties": {
+                  "reply": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "visibility": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "reply",
+                  "visibility"
+                ],
+                "additionalProperties": false
               },
               "deferred": {
                 "type": "object",
@@ -487,6 +739,7 @@
             "required": [
               "reviewed",
               "remaining",
+              "held",
               "deferred"
             ],
             "additionalProperties": false
@@ -502,7 +755,9 @@
         "required": [
           "snapshot_state",
           "snapshot_age_ms",
+          "snapshot_partial",
           "directory",
+          "directory_match",
           "coverage",
           "state",
           "candidate"
@@ -521,6 +776,9 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "snapshot_partial": {
+            "type": "boolean"
+          },
           "state": {
             "type": "string",
             "const": "directory_absent"
@@ -532,6 +790,7 @@
         "required": [
           "snapshot_state",
           "snapshot_age_ms",
+          "snapshot_partial",
           "state",
           "candidate"
         ],
@@ -542,23 +801,10 @@
         "properties": {
           "snapshot_state": {
             "type": "string",
-            "enum": [
-              "stale",
-              "partial",
-              "unavailable"
-            ]
+            "const": "unavailable"
           },
           "snapshot_age_ms": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": "null"
           },
           "state": {
             "type": "string",
@@ -576,7 +822,29 @@
         ],
         "additionalProperties": false
       }
-    ]
+    ],
+    "definitions": {
+      "DeliveryStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "leased",
+          "accepted",
+          "needs_confirmation",
+          "failed",
+          "expired",
+          "uncertain",
+          "cancelled"
+        ]
+      },
+      "VisibilityAction": {
+        "type": "string",
+        "enum": [
+          "hide",
+          "unhide"
+        ]
+      }
+    }
   },
   "snapshot_diagnostics": {
     "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1253,10 +1521,6 @@
             "type": "boolean",
             "const": false
           },
-          "reason": {
-            "type": "string",
-            "const": "visible_row_unverified"
-          },
           "note": {
             "type": "string"
           }
@@ -1360,9 +1624,92 @@
               "additionalProperties": {}
             }
           },
+          "review_actions": {
+            "type": "object",
+            "properties": {
+              "reply": {
+                "type": "object",
+                "properties": {
+                  "operation_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "status": {
+                    "$ref": "#/definitions/DeliveryStatus"
+                  }
+                },
+                "required": [
+                  "operation_id",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              "visibility": {
+                "type": "object",
+                "properties": {
+                  "operation_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "action": {
+                    "$ref": "#/definitions/VisibilityAction"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "leased",
+                      "applied",
+                      "uncertain"
+                    ]
+                  }
+                },
+                "required": [
+                  "operation_id",
+                  "action",
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
           "data_age": {
             "type": "object",
             "properties": {
+              "snapshot_state": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "fresh",
+                      "stale",
+                      "partial"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "const": "unavailable"
+                  }
+                ]
+              },
+              "snapshot_age_ms": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "snapshot_partial": {
+                "type": "boolean"
+              },
               "status_fresh": {
                 "type": "boolean"
               },
@@ -1377,6 +1724,8 @@
               }
             },
             "required": [
+              "snapshot_state",
+              "snapshot_age_ms",
               "status_fresh",
               "context_fresh",
               "caveat"
@@ -1460,6 +1809,26 @@
           "scheduled",
           "paused",
           "unknown"
+        ]
+      },
+      "DeliveryStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "leased",
+          "accepted",
+          "needs_confirmation",
+          "failed",
+          "expired",
+          "uncertain",
+          "cancelled"
+        ]
+      },
+      "VisibilityAction": {
+        "type": "string",
+        "enum": [
+          "hide",
+          "unhide"
         ]
       },
       "ReadContext": {

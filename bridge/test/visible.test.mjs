@@ -29,7 +29,7 @@ test('no UI, stale UI, partial UI and old connector never fall back to history',
   assert.equal(missing.available,false);assert.equal(missing.counts,null);
   for(const r of [{...runtime,dashboard:{...dashboard,partial:true}},runtime]) {
     const result=visibleView(r,{mac_seen_recently:true},140001);
-    assert.equal(result.exact,false);assert.deepEqual(result.review_ids,[]);
+    assert.equal(result.exact,false);assert.equal(result.review_ids.length,4);
   }
 });
 test('native-only writes retain the last dashboard for that source and mark it stale',async()=>{
@@ -64,7 +64,7 @@ test('native-only writes retain the last dashboard for that source and mark it s
   assert.deepEqual(saved.dashboard,observed);
   assert.equal(saved.statuses[0].status,'working');
   assert.equal((await gate.runtime('d|other-epoch')).dashboard,undefined);
-  assert.deepEqual(visibleView(saved,{mac_seen_recently:true}).review_ids,[]);
+  assert.equal(visibleView(saved,{mac_seen_recently:true}).review_ids.length,4);
   for(const [args,total] of [[{},5],[{directory:'/work'},4]]) {
     const value=await list(args);
     assert.equal(value.counts.total,total);
@@ -130,12 +130,15 @@ test('cached visible list has a short wait, but first snapshot and other callers
 
 test('inventory stays UI-owned; history enrichment only queries the selected directory IDs',async()=>{
   const fresh={...runtime,checked_at:Date.now(),dashboard:{...dashboard,captured_at:Date.now()}};
-  let selected;
-  const db={query:async(sql,args)=>{assert.match(sql,/^SELECT /);assert.equal(selected,undefined,'one query suffices');selected=args;return {rows:[]};}};
+  const queries=[];
+  const db={query:async(sql,args)=>{assert.match(sql,/^(SELECT |WITH scoped AS)/);queries.push(args);return {rows:[]};}};
   const result=await listVisibleSessions({db,principal:{owner_id:'owner',device_id:'d',database_epoch:'e'},gate:{activity:async()=>({mac_seen_recently:true}),runtime:async()=>fresh}},{directory:'/work'});
   assert.equal(result.counts.total,4);
-  assert.deepEqual(selected.slice(0,3),['owner','d','e']);
-  assert.deepEqual(selected[3].sort(),['idle','needs','task','working']);
+  assert.equal(queries.length,2,'one outbox projection and one preview query');
+  for(const args of queries){
+    assert.deepEqual(args.slice(0,3),['owner','d','e']);
+    assert.deepEqual(args[3].sort(),['idle','needs','task','working']);
+  }
   assert(result.directories[0].sessions.every(s=>s.user===null&&s.agent===null));
   assert.match(result.warning,/context is unavailable/);
   assert(fresh.dashboard.sessions.every(s=>!('recent_messages' in s)));
@@ -196,7 +199,7 @@ test('voice response keeps UI membership and ordering without duplicate IDs, zer
   s.recent_messages=[{role:'user',text:'Ship the layout.'},{role:'assistant',text:'Deployed and verified.'}];
  }
  const result=voiceView(internal);
- assert.deepEqual(Object.keys(result),['snapshot_state','snapshot_age_ms','directory_match','counts','directories']);
+ assert.deepEqual(Object.keys(result),['snapshot_state','snapshot_age_ms','snapshot_partial','directory_match','counts','directories']);
  assert.equal(result.snapshot_state,'fresh');assert.equal(result.snapshot_age_ms,1);assert.equal(result.directory_match,null);
  assert(!('scheduled' in result.counts));
  const work=result.directories.find(d=>d.path==='/work');

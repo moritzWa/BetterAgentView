@@ -1,10 +1,11 @@
+import {reviewActions,reviewHold} from './outbox.mjs';
 import {DashboardSnapshot,SnapshotTrace} from '../contracts/contract.mjs';
 import {addVisibleContext} from './visible-context.mjs';
 import {reviewPlan} from './review-plan.mjs';
 import {voiceView} from './voice-view.mjs';
 
-export const REVIEW_RULES='For each review item, including "next", call next_visible_session. Keep the same scope and pass all exact IDs already covered or skipped at the owner’s request. Omit directory for a whole-dashboard review. Only state=ready supplies a candidate. Use its exact ID for session_brief and exact title in speech. If its brief fails, say details are unavailable for that candidate; do not infer it disappeared or pick a replacement. On exhausted, report the reviewed scope and nonzero deferred counts. Do not say the remaining sessions are all waiting or finished. For an unavailable result or error, retry once, then pause. Never substitute history or an earlier title. Never ask whether to close after each review or hide, archive, or close based on a completion label.';
-async function readVisibleView({gate,principal,timing},options) {
+export const REVIEW_RULES='For every review item, including "next", call next_visible_session with the same scope and all exact IDs already covered or skipped by the owner. Omit directory for the whole dashboard. Continue if the snapshot is stale or partial. Say how old the last-observed data is and do not present it as live. Only ready names a candidate. Use its exact ID for session_brief and its exact title in speech. If the brief lacks history, say so and do not substitute another item. Replies can be saved while the Mac is offline. Review holds are not proof of execution; if an action needs confirmation or is uncertain, explain the issue and do not resend automatically. On exhausted, report the scope and nonzero deferred and held counts. For stale or partial data, say no more items are known in that snapshot, not that the live dashboard is clear. A stale or partial directory match describes only the observed snapshot. If no usable snapshot exists or the tool errors, retry once then pause. Never substitute historical inventory. Never ask whether to close after each review or hide, archive, or close based on a completion label.';
+async function readVisibleView({db,gate,principal,timing},options) {
   const source=`${principal.device_id}|${principal.database_epoch}`;
   const freshness=await gate.activity(source,true,'runtime',{visible_list:true});
   const runtime=await (timing?timing.time('visible_snapshot',()=>gate.runtime(source)):gate.runtime(source));
@@ -13,6 +14,10 @@ async function readVisibleView({gate,principal,timing},options) {
   if(!view.exact)console.info('bridge_dashboard_read_not_fresh',{checked_at:now,reasons:snapshotReasons(runtime,freshness.mac_seen_recently,now)});
   if(view.available)timing?.note('visible_snapshot_age_ms',view.dashboard_age_ms);
   timing?.note('visible_snapshot_state',view.snapshot_state);
+  if(view.available) {
+    const rows=view.directories.flatMap(d=>[...d.sessions,...d.working]);
+    view.actions=await reviewActions(db,principal,rows,view.dashboard,now);
+  }
   return {view,runtime,freshness};
 }
 
@@ -31,21 +36,23 @@ export async function listVisibleSessions(deps,options) {
 export async function nextVisibleSession(deps,{directory,reviewed_ids}) {
   const {view}=await readVisibleView(deps,{directory});
   const snapshot_age_ms=view.dashboard_age_ms??null;
-  if(view.snapshot_state!=='fresh')return {state:'unavailable',snapshot_state:view.snapshot_state,snapshot_age_ms,candidate:null};
-  const fresh={snapshot_state:'fresh',snapshot_age_ms};
-  if(!view.directory_found)return {...fresh,state:'directory_absent',candidate:null};
+  if(!view.available)return {state:'unavailable',snapshot_state:'unavailable',snapshot_age_ms:null,candidate:null};
+  const snapshot={snapshot_state:view.snapshot_state,snapshot_age_ms,snapshot_partial:view.dashboard.partial};
+  if(view.exact&&!view.directory_found)return {...snapshot,snapshot_state:'fresh',state:'directory_absent',candidate:null};
   const reviewed=new Set(reviewed_ids);
-  const coverage={reviewed:0,remaining:0,deferred:{workers:0,monitors:0,routine_working:0,unsupported:0}};
+  const coverage={reviewed:0,remaining:0,held:{reply:0,visibility:0},deferred:{workers:0,monitors:0,routine_working:0,unsupported:0}};
   let candidate=null;
   for(const {row,deferral} of view.review_plan) {
+    const actions=view.actions.get(row.id),hold=reviewHold(actions);
     if(reviewed.has(row.id)&&deferral!=='unsupported')coverage.reviewed++;
+    else if(hold)coverage.held[hold]++;
     else if(deferral)coverage.deferred[deferral]++;
     else {
       coverage.remaining++;
-      candidate??={id:row.id,title:row.title,status:row.category,directory:row.directory_path};
+      candidate??={id:row.id,title:row.title,status:row.category,directory:row.directory_path,...(actions?{review_actions:actions}:{})};
     }
   }
-  const scope={...fresh,directory:directory??null,coverage};
+  const scope={...snapshot,directory:directory??null,directory_match:directory?view.directory_found:null,coverage};
   return candidate?{...scope,state:'ready',candidate}:{...scope,state:'exhausted',candidate:null};
 }
 
@@ -76,9 +83,9 @@ export async function snapshotDiagnostics(gate,principal) {
 }
 
 export function visibleView(runtime,freshness={},now=Date.now(),{directory,include_scheduled_and_paused=false}={}) {
-  const dashboard=runtime.dashboard?DashboardSnapshot.parse(runtime.dashboard):null;
+  const dashboard=runtime.dashboard?(DashboardSnapshot.safeParse(runtime.dashboard).data??null):null;
   const status_fresh=dashboardRecentlyObserved(runtime,freshness,now);
-  const exact=Boolean(status_fresh&&!dashboard.partial);
+  const exact=Boolean(dashboard&&status_fresh&&!dashboard.partial);
   const native_status_fresh=Boolean(runtime.available&&!runtime.partial&&freshness.mac_seen_recently&&runtime.checked_at>now-30_000);
   if(!dashboard)return {available:false,exact:false,snapshot_state:'unavailable',status_fresh:false,dashboard:null,counts:null,displayed_counts:null,directories:[],review_ids:[],note:'No live dashboard snapshot. Restart an updated Agent View dashboard if needed. The historical inventory is NOT a substitute for the displayed set.'};
   const categories=['needs_input','working','task_done','project_done','idle','ready_for_review','scheduled','paused','unknown'];
@@ -90,7 +97,7 @@ export function visibleView(runtime,freshness={},now=Date.now(),{directory,inclu
   const scoped=dashboard.sessions.filter(s=>!directory||s.directory_id===directory||s.directory_path===directory);
   const selected=scoped.filter(s=>include_scheduled_and_paused||!['scheduled','paused'].includes(s.category));
   const counts=count(selected),displayed_counts=count(selected,true);
-  const review_plan=exact?reviewPlan(selected,native_status_fresh?runtime.statuses:[]):[];
+  const review_plan=reviewPlan(selected,runtime.statuses??[],native_status_fresh);
   const review_ids=[],review_ids_by_directory=new Map();
   for(const {row,deferral} of review_plan) {
     if(deferral)continue;
@@ -112,11 +119,10 @@ export function visibleView(runtime,freshness={},now=Date.now(),{directory,inclu
   });
   return {available:true,exact,snapshot_state:!status_fresh?'stale':dashboard.partial?'partial':'fresh',status_fresh,native_status_fresh,dashboard,counts,displayed_counts,directories,review_ids,review_plan,dashboard_age_ms:Math.max(0,now-dashboard.captured_at),status_observed_at:runtime.checked_at,directory_filter:directory??null,directory_found:!directory||scoped.length>0,dashboard_counts:count(dashboard.sessions),
     counts_scope:'Current dashboard group membership after UI discovery, visibility and filters, intersected with directory selection. Group totals include collapsed and Show More rows. displayed_counts includes only expanded/paged rows, not viewport clipping. dashboard is the unmodified source snapshot; directories, counts and review_ids are the selected result.',
-    note:(exact?'':'Snapshot is stale or partial. Counts are last observed, not exact current counts; review is paused. ')+REVIEW_RULES};
+    note:(exact?'':'Snapshot is stale or partial. Counts are last observed, not exact current counts; review can continue from those rows. ')+REVIEW_RULES};
 }
 
-// A recent partial snapshot can confirm an explicitly included row, but it
-// cannot prove absence or review order. Those require a complete snapshot.
+// Capture freshness and completeness are separate from whether rows are usable.
 export function dashboardRecentlyObserved(runtime,freshness,now) {
   const captured=runtime.dashboard?.captured_at;
   return Boolean(!runtime.dashboard_retained&&freshness.mac_seen_recently&&runtime.checked_at>now-30_000&&captured>now-30_000&&captured<=now);

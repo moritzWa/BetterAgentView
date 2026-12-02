@@ -9,6 +9,62 @@ const where='owner_id=$1 AND device_id=$2 AND database_epoch=$3';
 const visibilityPrefix='visibility_agentvoice_';
 const isVisibility=column=>`starts_with(${column},'${visibilityPrefix}')`;
 
+// Read-only projection of the durable queue. It never changes delivery state.
+export async function reviewActions(db,principal,rows,dashboard,now=Date.now()) {
+  const ids=rows.filter(s=>s.id==='opencode:host:'+s.session_id).map(s=>s.session_id);
+  if(!ids.length)return new Map();
+  const {rows:actions}=await db.query(`WITH scoped AS (
+    SELECT q.*, ${isVisibility('q.message_id')} AS visibility,
+      CASE WHEN ${isVisibility('q.message_id')} THEN q.session_id ELSE 'opencode:host:'||q.session_id END AS target_id,
+      CASE WHEN expires_at<=$5 AND state IN ('queued','needs_confirmation') THEN 'expired'
+           WHEN expires_at<=$5 AND state='leased' THEN 'uncertain' ELSE state END AS status
+    FROM av_outbox q WHERE ${where} AND ((NOT ${isVisibility('q.message_id')} AND session_id=ANY($4::text[]))
+      OR (${isVisibility('q.message_id')} AND session_id=ANY($8::text[])))
+  ), latest AS (
+    SELECT DISTINCT ON (target_id,visibility) * FROM scoped
+    WHERE NOT visibility OR status IN ('queued','leased','accepted','uncertain')
+    ORDER BY target_id,visibility,
+      CASE WHEN NOT visibility AND status IN ('needs_confirmation','uncertain') THEN 0
+           WHEN NOT visibility AND status IN ('queued','leased') THEN 1 ELSE 2 END,
+      CASE WHEN NOT visibility AND status IN ('needs_confirmation','uncertain') THEN sequence END,
+      sequence DESC
+  )
+  SELECT q.target_id,q.operation_id,q.status,q.visibility,q.text AS action
+  FROM latest q
+  WHERE (q.visibility AND (q.status!='accepted' OR $7::boolean OR
+     COALESCE((q.receipt->>'acknowledged_at')::bigint,q.created_at)>=$6))
+    OR (NOT q.visibility AND (
+      q.status IN ('queued','leased','needs_confirmation','uncertain') OR
+      (q.status IN ('failed','expired','cancelled') AND (q.created_at>=$6 OR q.expires_at>$5)) OR
+      (q.status='accepted' AND (q.expires_at>$5 OR q.created_at>=$6) AND NOT EXISTS (
+        SELECT 1 FROM av_sessions s JOIN av_messages u USING (owner_id,device_id,database_epoch,session_id)
+        JOIN av_messages a ON a.owner_id=u.owner_id AND a.device_id=u.device_id AND a.database_epoch=u.database_epoch
+          AND a.session_id=u.session_id AND a.generation=u.generation
+        WHERE s.owner_id=q.owner_id AND s.device_id=q.device_id AND s.database_epoch=q.database_epoch
+          AND s.session_id=q.session_id AND NOT (s.state->>'deleted')::boolean AND u.generation=s.generation
+          AND u.message_id=q.message_id AND u.role='user' AND u.text=q.text AND a.role='assistant'
+          AND a.message_order>u.message_order AND btrim(a.text)!=''
+          AND ((s.state->>'visible_before') IS NULL OR a.message_order<(s.state->>'visible_before')::bigint)
+          AND q.created_at<=$6 AND a.updated_at<=$6
+      ))
+    ))`,[...scope(principal),ids,now,dashboard.captured_at,dashboard.partial,ids.map(id=>'opencode:host:'+id)]);
+  const byId=new Map();
+  for(const row of actions) {
+    const id=row.target_id;
+    if(!byId.has(id))byId.set(id,{});
+    const info=byId.get(id);
+    if(row.visibility)info.visibility={operation_id:row.operation_id,action:row.action,status:row.status==='accepted'?'applied':row.status};
+    else info.reply={operation_id:row.operation_id,status:row.status};
+  }
+  return byId;
+}
+
+export function reviewHold(actions) {
+  if(actions?.visibility?.action==='hide'&&['queued','leased','applied'].includes(actions.visibility.status))return 'visibility';
+  if(['queued','leased','accepted'].includes(actions?.reply?.status))return 'reply';
+  return null;
+}
+
 export class Outbox {
   constructor(db,gate,defer) { this.db=db;this.gate=gate;this.defer=defer; }
   send(principal,args) {return this.enqueue(principal,args);}
@@ -82,8 +138,8 @@ export class Outbox {
     if(!['accepted','needs_confirmation','failed'].includes(status))throw new SyncError('invalid_receipt',400);
     const result=await this.db.transaction(async tx=>{
       await requireGrant(tx,principal,{audience:'sync',scope:'messages:deliver',lock:true});
-      return tx.query(`UPDATE av_outbox SET state=$6,receipt=$7 WHERE ${where} AND operation_id=$4 AND message_id=$5 AND state IN ('leased','needs_confirmation','uncertain','expired',$6) RETURNING *`,
-        [...scope(principal),operation_id,message_id,status,JSON.stringify({message_id,status})]);
+      return tx.query(`UPDATE av_outbox SET state=$6,receipt=$7::jsonb || jsonb_build_object('acknowledged_at', CASE WHEN state=$6 THEN COALESCE((receipt->>'acknowledged_at')::bigint,$8::bigint) ELSE $8::bigint END) WHERE ${where} AND operation_id=$4 AND message_id=$5 AND state IN ('leased','needs_confirmation','uncertain','expired',$6) RETURNING *`,
+        [...scope(principal),operation_id,message_id,status,JSON.stringify({message_id,status}),Date.now()]);
     });
     if(!result.rows.length)throw new SyncError('receipt_conflict');
     await this.gate.signalReceipt(`${principal.device_id}|${principal.database_epoch}`,operation_id);
