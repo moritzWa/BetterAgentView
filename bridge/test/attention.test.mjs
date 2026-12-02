@@ -185,8 +185,9 @@ test('server instructions put mode rules in the first 512 characters, and the ne
  assert(byName.session_brief.annotations.readOnlyHint);assert.equal(byName.send_session_message.annotations.readOnlyHint,false);
  assert(byName.list_visible_sessions.annotations.readOnlyHint);assert(byName.next_visible_session.annotations.readOnlyHint);
  assert.match(head,/Review idle projects too/);
+ assert.match(head,/Keep reviewing stale or partial snapshots/);
  assert.match(byName.next_visible_session.description,/completed work, then other projects including idle/);
- assert.match(byName.next_visible_session.description,/report nonzero deferred counts/);
+ assert.match(byName.next_visible_session.description,/nonzero deferred and held counts/);
  assert(byName.list_sessions.description.includes('digest.say'));assert(byName.read_session.description.includes('session_brief'));
 });
 
@@ -210,7 +211,7 @@ test('actual MCP tool returns the UI render fixture, not the historical inventor
  } finally { runtime=old; }
 });
 
-test('voice next refuses the 11-minute-old list even with 46 rows and a plausible prior title',async()=>{
+test('voice next reviews an 11-minute-old list without substituting history',async()=>{
  const old=runtime;
  try {
   const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
@@ -225,12 +226,14 @@ test('voice next refuses the 11-minute-old list even with 46 rows and a plausibl
   assert(list.directories[0].sessions.filter(s=>s.status==='idle').every(s=>s.user===null&&s.agent===null));
   assert(!JSON.stringify(list).includes('Kepler Context'));
   const pick=args=>rpc('next_visible_session',{directory:'/work',...args});
-  for(const args of [{reviewed_ids:[editor.id]},{directory:'/no-such-directory'}]) {
-   const waiting=await pick(args);
-   assert.equal(waiting.state,'unavailable');assert.equal(waiting.snapshot_state,'stale');assert.equal(waiting.candidate,null);
-  }
+  assert.equal((await pick({})).candidate.id,editor.id);
+  const stale=await pick({reviewed_ids:[editor.id]});
+  assert.equal(stale.snapshot_state,'stale');assert.equal(stale.candidate.id,tabs.id);
+  const unknown=await pick({directory:'/no-such-directory'});
+  assert.equal(unknown.state,'exhausted');assert.equal(unknown.snapshot_state,'stale');assert.equal(unknown.directory_match,false);
   runtime.dashboard.captured_at=Date.now();runtime.dashboard.partial=true;
-  assert.deepEqual(await pick({}).then(({snapshot_age_ms,...v})=>v),{state:'unavailable',snapshot_state:'partial',candidate:null});
+  const partial=await pick({});
+  assert.equal(partial.snapshot_state,'partial');assert.equal(partial.snapshot_partial,true);assert.equal(partial.candidate.id,editor.id);
   runtime.dashboard.partial=false;runtime.dashboard_retained=true;
   assert.equal((await pick({})).snapshot_state,'stale','recent retained rows are not current');
   runtime.dashboard_retained=false;
@@ -275,7 +278,7 @@ test('exact brief reads the listed row even when a recent partial dashboard disa
   assert.equal(withoutNative.data_age.status_fresh,false);assert.equal(withoutNative.session.can_message,false);
   runtime.dashboard_retained=true;
   const retained=await rpc('session_brief',{session_id:id});
-  assert.equal(retained.found,false);assert.equal(retained.reason,'visible_row_unverified');assert.equal(retained.transcript,undefined);
+  assert.equal(retained.found,true);assert.equal(retained.data_age.snapshot_state,'stale');assert.equal(retained.transcript.at(-1).text,'Reviewed the change.');assert(retained.send_params);
   runtime.dashboard_retained=false;runtime.dashboard.sessions=[];
   const hidden=await rpcRaw('session_brief',{session_id:id});
   assert.equal(hidden.result.isError,true);assert.equal(hidden.result.content[0].text,'session_not_found');
@@ -303,7 +306,7 @@ test('voice next applies live priority and carries exact IDs through a refreshed
    runtime.dashboard.sessions=runtime.dashboard.sessions.filter(s=>s.id!==expected.id);
   }
   assert.equal((await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed})).state,'exhausted');
-  assert.match(SERVER_INSTRUCTIONS.slice(0,512),/Only state=ready names the next session/);
+  assert.match(SERVER_INSTRUCTIONS.slice(0,512),/ready candidate’s exact ID/);
  } finally {runtime=old;}
 });
 
@@ -351,7 +354,7 @@ test('Nov 29 review covers both idle projects before exhaustion and reports defe
   }
   const end=await rpc('next_visible_session',{reviewed_ids:[...reviewed_ids,diagram.id,'opencode:host:no-longer-visible']});
   assert.equal(end.state,'exhausted');assert.equal(end.candidate,null);
-  assert.deepEqual(end.coverage,{reviewed:5,remaining:0,deferred:{workers:6,monitors:1,routine_working:1,unsupported:1}});
+  assert.deepEqual(end.coverage,{reviewed:5,remaining:0,held:{reply:0,visibility:0},deferred:{workers:6,monitors:1,routine_working:1,unsupported:1}});
   // No deferral changes visibility; a fresh, real decision raises even a worker.
   runtime.statuses[0].reason='approval';
   assert.equal((await rpc('next_visible_session',{reviewed_ids})).candidate.id,workers[0].id);

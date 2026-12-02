@@ -41,21 +41,22 @@ const enqueue=object({enqueued:z.literal(true),operation_id:id,say_to_owner:z.st
 const visibility=object({operation_id:id,session_id:id,action:VisibilityAction,status:z.enum(['queued','applied','failed','expired','uncertain']),say_to_owner:z.string()});
 const categoryCounts=z.record(z.string(),counter);
 const messageTruncation=object({truncated:z.literal(true),message_id:id,offset:counter});
-const voiceSession=z.object({id,title:z.string(),status:DashboardCategory,user:z.string().nullable(),agent:z.string().nullable(),user_truncation:messageTruncation.optional(),agent_truncation:messageTruncation.optional(),review:z.literal(true).optional()}).strict();
+const reviewActions=object({reply:object({operation_id:id,status:DeliveryStatus}).optional(),visibility:object({operation_id:id,action:VisibilityAction,status:z.enum(['queued','leased','applied','uncertain'])}).optional()});
+const voiceSession=z.object({id,title:z.string(),status:DashboardCategory,user:z.string().nullable(),agent:z.string().nullable(),user_truncation:messageTruncation.optional(),agent_truncation:messageTruncation.optional(),review:z.literal(true).optional(),review_actions:reviewActions.optional()}).strict();
 const directoryGroup=z.object({path:z.string(),label:z.string(),counts:categoryCounts,sessions:z.array(voiceSession),working:z.array(voiceSession)}).strict();
-const nonCurrentSnapshot=z.enum(['stale','partial','unavailable']);
-const snapshotState=z.enum(['fresh',...nonCurrentSnapshot.options]);
-const reviewCandidate=object({id,title:z.string(),status:DashboardCategory.exclude(['scheduled','paused']),directory:z.string()});
-const reviewCoverage=object({reviewed:counter,remaining:counter,deferred:object({workers:counter,monitors:counter,routine_working:counter,unsupported:counter})});
-const freshReview={snapshot_state:z.literal('fresh'),snapshot_age_ms:counter};
-const reviewScope={...freshReview,directory:z.string().nullable(),coverage:reviewCoverage};
+const usableSnapshot=z.enum(['fresh','stale','partial']);
+const snapshotState=usableSnapshot.or(z.literal('unavailable'));
+const reviewCandidate=object({id,title:z.string(),status:DashboardCategory.exclude(['scheduled','paused']),directory:z.string(),review_actions:reviewActions.optional()});
+const reviewCoverage=object({reviewed:counter,remaining:counter,held:object({reply:counter,visibility:counter}),deferred:object({workers:counter,monitors:counter,routine_working:counter,unsupported:counter})});
+const reviewSnapshot={snapshot_state:usableSnapshot,snapshot_age_ms:counter,snapshot_partial:z.boolean()};
+const reviewScope={...reviewSnapshot,directory:z.string().nullable(),directory_match:z.boolean().nullable(),coverage:reviewCoverage};
 export const toolOutputs={
   list_visible_sessions:object({snapshot_state:snapshotState,snapshot_age_ms:counter.nullable(),directory_match:z.boolean().nullable(),counts:categoryCounts.nullable(),directories:z.array(directoryGroup),warning:z.string().optional()}),
   next_visible_session:z.discriminatedUnion('state',[
     object({...reviewScope,state:z.literal('ready'),candidate:reviewCandidate}),
     object({...reviewScope,state:z.literal('exhausted'),candidate:z.null()}),
-    object({...freshReview,state:z.literal('directory_absent'),candidate:z.null()}),
-    object({snapshot_state:nonCurrentSnapshot,snapshot_age_ms:counter.nullable(),state:z.literal('unavailable'),candidate:z.null()}),
+    object({...reviewSnapshot,snapshot_state:z.literal('fresh'),state:z.literal('directory_absent'),candidate:z.null()}),
+    object({snapshot_state:z.literal('unavailable'),snapshot_age_ms:z.null(),state:z.literal('unavailable'),candidate:z.null()}),
   ]),
   snapshot_diagnostics:z.object({state:z.enum(['fresh','stale','unavailable']),reasons:z.array(z.string()),checked_at:counter,runtime_stored_at:counter.nullable(),last_mac_seen_at:counter.nullable(),snapshot_captured_at:counter.nullable(),snapshot_stored_at:counter.nullable(),session_count:counter.nullable(),connector:SnapshotTrace.nullable()}).strict(),
   list_artifacts:extensible({artifacts:z.array(artifactMetadata)}),
@@ -63,7 +64,7 @@ export const toolOutputs={
   new_since_last_check:extensible({available:z.boolean(),changes:z.array(extensible({session_id:id,change:z.enum(['needs_you','finished']),reason:Reason.nullable()})),note:z.string()}),
   list_sessions:z.union([extensible({sessions:z.array(row).length(0),counts:z.null(),partial:z.literal(true),status_fresh:z.literal(false),note:z.string()}),extensible({sessions:z.array(row),counts:extensible({total:counter,working:counter,needs_you:counter,done:counter,scheduled:counter,unknown:counter}),status_fresh:z.boolean(),status_observed_at:counter.nullable(),next_after:z.string().nullable(),...freshness})]),
   session_health:z.union([extensible({found:z.literal(false),health:z.literal('unknown'),health_live:z.literal(false),note:z.string()}),extensible({found:z.literal(true),session_id:id,status:Status,health:Health,health_live:z.boolean()})]),
-  session_brief:z.union([extensible({found:z.literal(false),reason:z.literal('visible_row_unverified').optional(),note:z.string()}),extensible({found:z.literal(true),history_state:z.enum(['available','unavailable']),session:row.extend({dashboard_status:DashboardCategory.optional()}),transcript:z.array(message),data_age:extensible({status_fresh:z.boolean(),context_fresh:z.boolean(),caveat:z.string().nullable()}),send_params:object({session_id:id,base_cursor:counter,context:ReadContext}).nullable()})]),
+  session_brief:z.union([extensible({found:z.literal(false),note:z.string()}),extensible({found:z.literal(true),history_state:z.enum(['available','unavailable']),session:row.extend({dashboard_status:DashboardCategory.optional()}),transcript:z.array(message),review_actions:reviewActions.optional(),data_age:extensible({snapshot_state:snapshotState,snapshot_age_ms:counter.nullable(),snapshot_partial:z.boolean().optional(),status_fresh:z.boolean(),context_fresh:z.boolean(),caveat:z.string().nullable()}),send_params:object({session_id:id,base_cursor:counter,context:ReadContext}).nullable()})]),
   search_history:extensible({matches:z.array(extensible({session_id:id,message_id:id,role:z.enum(['user','assistant']),excerpt:z.string(),excerpt_offset:counter})),...freshness}),
   read_session:extensible({messages:z.array(message),cursor:counter,context:ReadContext,page_kind:z.enum(['older','newer','latest']),next_after:counter.nullable(),next_before:counter.nullable(),...freshness}),
   read_message:extensible({message_id:id,role:z.enum(['user','assistant']),text:z.string(),offset:counter,next_offset:counter.nullable(),...freshness}),

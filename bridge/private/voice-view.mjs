@@ -1,3 +1,4 @@
+import {reviewHold} from './outbox.mjs';
 import {ageText} from './attention.mjs';
 import {fullMessageReference} from './excerpt.mjs';
 
@@ -10,7 +11,7 @@ export function voiceView(view) {
   const age=ageText(view.dashboard_age_ms);
   warnings.push(`UI snapshot is stale or partial; counts are last observed${age?` (${age} ago)`:''}.`);
  }
- if(!view.exact)warnings.push('Current review order and absence cannot be verified.');
+ if(view.available&&!view.exact)warnings.push('Live order and absence cannot be verified. Review can continue from the last observed rows.');
  else if(view.directory_found===false)warnings.push('No visible directory matches that path in the current dashboard scope.');
  const review=new Set(view.review_ids??[]);
  const rows=view.directories.flatMap(d=>[...d.sessions,...d.working]);
@@ -18,15 +19,17 @@ export function voiceView(view) {
  if(rows.some(s=>s.context_state&&!['available','budget_limited'].includes(s.context_state)))warnings.push('Some message context is unavailable; use session_brief for the selected session.');
  else if(rows.some(s=>s.context_fresh===false))warnings.push('Recent messages may lag the Mac; check session_brief before acting.');
  const session=s=>{
+  const actions=view.actions?.get(s.id);
   const user=s.recent_messages?.find(m=>m.role==='user');
   const agent=s.recent_messages?.find(m=>m.role==='assistant');
   return {id:s.id,title:s.title,status:s.category,user:user?.text??null,agent:agent?.text??null,
    ...(user?.truncated?{user_truncation:fullMessageReference(user.message_id)}:{}),
    ...(agent?.truncated?{agent_truncation:fullMessageReference(agent.message_id)}:{}),
-   ...(s.category==='working'&&review.has(s.id)?{review:true}:{}),
+   ...(actions?{review_actions:actions}:{}),
+   ...(s.category==='working'&&review.has(s.id)&&!reviewHold(actions)?{review:true}:{}),
   };
  };
- return {snapshot_state:view.snapshot_state,snapshot_age_ms:view.dashboard_age_ms??null,
+ return {snapshot_state:view.snapshot_state,snapshot_age_ms:view.dashboard_age_ms??null,...(view.available?{snapshot_partial:view.dashboard.partial}:{}),
   directory_match:view.exact&&view.directory_filter!==null?view.directory_found:null,
   counts:nonzero(view.counts),directories:view.directories.map(d=>({
   path:d.path,label:d.label,counts:nonzero(d.counts),

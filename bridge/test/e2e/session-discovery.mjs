@@ -1,4 +1,4 @@
-/** Deployed Worker check for named-session discovery of Paused and hidden sessions.
+/** Deployed Worker check for named discovery and last-observed dashboard review.
  * Synthetic cloud-only source like tool-contracts.mjs; tokens are revoked and rows removed on every exit path.
  */
 import assert from 'node:assert/strict';
@@ -17,8 +17,9 @@ async function post(path,token,body){
  const response=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{authorization:`Bearer ${token}`}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(35_000)});
  if(!response.ok)throw new Error(`Fixture HTTP ${response.status} at ${path}`);return response.json();
 }
-const refresh=()=>refreshChain=refreshChain.then(async()=>{await post('/v1/connector/checked',writer,{});await post('/v1/connector/runtime',writer,{available:true,partial:false,truncated:false,statuses,
- dashboard:{dashboard_id:'dashboard:'+device,captured_at:Date.now(),terminal_title:'discovery fixture',filter:'',view:'status',partial:false,groups:[{key:'state:Idle',label:'Idle',total:1,listed:1},{key:'state:paused',label:'Paused',total:1,listed:1}],sessions:[row(LIVE,'idle','/fixtures/live'),row(PAUSED,'paused','/Users/m')]}});});
+const publish=captured_at=>post('/v1/connector/runtime',writer,{available:true,partial:false,truncated:false,statuses,
+ dashboard:{dashboard_id:'dashboard:'+device,captured_at,terminal_title:'discovery fixture',filter:'',view:'status',partial:false,groups:[{key:'state:Idle',label:'Idle',total:1,listed:1},{key:'state:paused',label:'Paused',total:1,listed:1}],sessions:[row(LIVE,'idle','/fixtures/live'),row(PAUSED,'paused','/Users/m')]}});
+const refresh=()=>refreshChain=refreshChain.then(async()=>{await post('/v1/connector/checked',writer,{});await publish(Date.now());});
 async function rpc(name,args){
  if(failedRefresh)throw failedRefresh;
  const response=await fetch(base+'/mcp',{method:'POST',headers:{authorization:`Bearer ${reader}`,'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}}),signal:AbortSignal.timeout(35_000)});
@@ -50,7 +51,20 @@ try{
  const brief=await rpc('session_brief',{query:'dating texts'});
  assert.equal(brief.found,true);assert.equal(brief.session.session_id,PAUSED[0]);assert.equal(brief.session.listing,'paused');assert.equal(brief.send_params,null);
  const recent=await rpc('list_sessions',{});assert(!ids(recent).includes(PAUSED[0]));assert.equal(recent.off_list.paused,1);
- console.log('SESSION DISCOVERY PASS on the deployed Worker.');
+ clearInterval(timer);timer=null;await refreshChain;
+ await publish(Date.now()-11*60_000);
+ const next=await rpc('next_visible_session',{});
+ assert.equal(next.snapshot_state,'stale');assert.equal(next.candidate.id,'opencode:host:'+LIVE[0]);
+ const stale=await rpc('session_brief',{session_id:next.candidate.id});
+ assert.equal(stale.data_age.snapshot_state,'stale');assert(stale.send_params);
+ const reply={...stale.send_params,operation_id:'stale_review_fixture',text:'Synthetic review reply. Do not run a model.'};
+ const saved=await rpc('send_session_message',reply);
+ assert.equal(saved.enqueued,true);assert.equal((await rpc('send_session_message',reply)).message_id,saved.message_id);
+ const remaining=await rpc('next_visible_session',{});
+ assert.equal(remaining.state,'exhausted');assert.equal(remaining.snapshot_state,'stale');assert.equal(remaining.coverage.held.reply,1);
+ const status=await rpc('message_status',{operation_id:reply.operation_id});
+ assert.equal(status.status,'queued');assert.equal(status.delivery_confirmed,false);
+ console.log('SESSION DISCOVERY AND STALE REVIEW PASS on the deployed Worker.');
 }catch(error){console.error(error.message);process.exitCode=1;}
 finally{
  if(timer)clearInterval(timer);await refreshChain.catch(()=>{});

@@ -7,11 +7,12 @@ review list, not a copy of the debugger.
 
 ## Directory-by-directory review
 
-Each session has only `id`, `title`, `status`, `user` and `agent`. `user` is the
+Each session has `id`, `title`, `status`, `user` and `agent`. `user` is the
 latest user message; `agent` is the latest assistant reply. Consecutive assistant
 progress updates cannot crowd the user request out. Null text means context is
 missing, not an empty conversation. Tools, reasoning, blank text, reverted messages
-and staged generations are excluded.
+and staged generations are excluded. A row can also have a message truncation
+reference, a Working exception flag, or review_actions from the Neon outbox.
 
 Scheduled and Paused are excluded by default, including their counts and context.
 Set `include_scheduled_and_paused=true` only when the owner asks to see those
@@ -155,7 +156,8 @@ dashboard can expire. This is not proof that its sessions are done.
 
 Internally, an exact capture must be untruncated and observed within 30 seconds
 while the Mac heartbeat is recent. The list returns a top-level `snapshot_state`
-and `snapshot_age_ms`. Stale or partial counts are last observed. A missing
+and `snapshot_age_ms`. `snapshot_partial` marks an incomplete capture even when stale.
+Stale or partial counts are last observed. A missing
 snapshot returns null counts, not zero and not a history fallback. A null
 preview means message context is unavailable, not that the session is absent.
 Only a fresh directory-scoped list can return a true or false `directory_match`.
@@ -188,21 +190,40 @@ expire rather than silently claiming exactness.
 5. Only `ready` supplies a candidate. Use its exact ID for `session_brief` and
    its exact dashboard title when speaking. If the brief fails, say details are
    unavailable for that candidate. Do not infer it disappeared or pick another.
-   A recent partial snapshot can confirm an exact included ID even though it
-   cannot confirm review order. The brief can read that row’s synced history
-   even if the top-level runtime inventory omits it. If the history is not
-   synced, the brief returns the verified identity and no transcript.
-6. `unavailable` or a tool error means current order cannot be verified. Retry
-   once and then pause. Do not fall back to history, old rows or conversation
-   context. Only a fresh result can say `directory_absent` or `exhausted`. On
-   exhaustion, report the scope and nonzero deferred counts. The counters cover
-   the current snapshot: reviewed (including owner skips), remaining (including
-   the current candidate), and deferred. They do not prove that every other
-   session is waiting or done, and a scoped result says nothing about another
-   project. Hidden, Paused and Scheduled are outside the default scope.
+   A stale or partial snapshot can identify an included row. The brief uses its
+   synced history even if the top-level runtime inventory omits it. If history
+   has not synced, the brief returns the last-observed identity without a
+   transcript or safe reply context.
+6. Keep reviewing when the snapshot is stale or partial. Say how old it is and
+   do not describe its counts, status or scope as live. If no usable snapshot
+   exists, or the tool errors, retry once and then pause. Never substitute
+   historical inventory. On exhaustion, report scope and nonzero deferred or
+   held counts. For stale or partial results, say there are no more known items
+   in that snapshot. Only a fresh result can confirm a directory is absent. A
+   scoped result says nothing about another project.
 7. Review one item and stop. Ask its actual decision, if any. Do not ask whether
    to close after each item. No completion or deferral grants permission to hide,
    archive, close or send.
+
+## Replies and hides while offline
+
+The Worker saves an authorized reply to the Neon outbox without waiting for the
+Mac. It does not add the reply to the transcript or change the observed status.
+List and brief show recent outbox actions separately. The queue skips rows with
+queued or admitted replies, and rows with queued or applied hides. These holds
+survive a new MCP chat without relying on its reviewed IDs. Counts still describe
+the published dashboard. An unhide cannot add a row until the dashboard finds it.
+
+On reconnect, the existing connector leases the same operations with stable
+message IDs. It checks that the context the owner read still matches before
+admission. If the context changed, the item can return with needs_confirmation;
+read the new context before proposing a replacement. An ambiguous delivery is
+not permission to resend. An accepted receipt means OpenCode admitted the prompt
+into its queue, not that it ran. A later dashboard capture and a newer synced
+assistant message after the exact admitted input can reopen a row for review.
+Only message_status reports confirmed execution. Applied hides defer to a later
+complete dashboard capture. The connector's existing 24-hour expiry still applies
+to undelivered work; the review does not renew it or retry writes on its own.
 
 ## Verification and rollout
 
@@ -211,6 +232,8 @@ compares its published data with the shared MCP fixture. It also checks filterin
 and collapse behavior against rendered text. The JS tests consume that same
 fixture, inject 381 historical done records, and verify unchanged UI counts,
 category separation, review order, stale/partial handling and Working exceptions.
+The offline route test exercises MCP, the outbox SQL and connector routes across
+a simulated disconnect, retry, changed-context conflict and reconnect.
 The November 29 regression also uploads a synthetic dashboard through the
 connector route and walks both idle projects through authenticated MCP calls.
 The six benchmark workers remain visible and appear in the deferred count.

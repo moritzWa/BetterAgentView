@@ -332,7 +332,11 @@ test('connector upload to MCP review walks idle projects across directories',asy
   };
   const row=(session_id,title,category,path)=>({session_id,id:'opencode:host:'+session_id,title,category,provider:'OpenCode',
     directory:path,directory_id:'cwd:'+path,directory_path:path,directory_label:path,group_key:'cwd:'+path,listed:false});
-  const diagram=row('ses_fixture','diagram benchmark planning','idle','/work/diagram-bench');
+  const diagram=row('ses_diagram_review','diagram benchmark planning','idle','/work/diagram-bench');
+  const store=new SyncStore(db),writer=await store.authenticate(writerToken,'sync');
+  await store.apply(writer,{version:1,batch_id:'diagram-review-baseline',session_id:diagram.session_id,kind:'baseline',from:0,through:10,
+    upload_id:'diagram-review-gen',chunk:0,complete:true,session:{...state,title:diagram.title},
+    messages:[{id:'diagram-review-input',role:'user',order:1,created_at:1,updated_at:1,text:'Penguin canary visible text'}],delete_ids:[]});
   const paper=row('ses_paper','digitalization-paper-with-mahir','idle','/work/digitalization');
   const workers=Array.from({length:6},(_,i)=>row('ses_worker'+i,'bench','needs_input',diagram.directory_path));
   await post('/v1/connector/checked',writerToken,{});
@@ -349,4 +353,126 @@ test('connector upload to MCP review walks idle projects across directories',asy
   const end=await rpc('next_visible_session',{reviewed_ids:[first.candidate.id,second.candidate.id]});
   assert.equal(end.state,'exhausted');assert.equal(end.coverage.remaining,0);assert.equal(end.coverage.deferred.workers,6);
   assert.equal((await rpc('list_visible_sessions',{})).counts.total,8);
+});
+
+// No Mac or production credentials. Drive real MCP and connector HTTP routes,
+// Durable Object state, and the Neon SQL against isolated PostgreSQL (PGlite).
+test('offline dashboard review queues replies and hides, then reconciles across reconnect',async()=>{
+  const local=new PGlite();
+  try {
+    for(const schema of ['../sync/schema.sql','../private/schema.sql'])await local.exec(await readFile(new URL(schema,import.meta.url),'utf8'));
+    const clock=Date.now(),old=clock-11*60_000,source='offline-device|offline-epoch';
+    const memory=storage(),object=new WakeGate({storage:memory});
+    const isolatedNamespace={idFromName:x=>x,get:()=>({fetch:(url,init)=>object.fetch(new Request(url,init))})};
+    const isolatedEnv={...env,GATE:isolatedNamespace};
+    const app=application({database:async()=>({query:(...args)=>local.query(...args),transaction:fn=>local.transaction(fn),close:async()=>{}})});
+    await local.query('INSERT INTO av_owner_source VALUES ($1,$2,$3)',[OWNER,'offline-device','offline-epoch']);
+    for(const [token,audience,scopes] of [[writerToken,'sync','history:sync messages:deliver'],[readerToken,'read','history:read messages:send']])await local.query(
+      'INSERT INTO av_credentials (token_hash,owner_id,device_id,database_epoch,audience,expires_at,scopes) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+      [await digest(token),OWNER,'offline-device','offline-epoch',audience,clock+3600_000,scopes]);
+    await gateClient(isolatedNamespace,OWNER).enroll({token_hash:await digest(writerToken),owner_id:OWNER,device_id:'offline-device',database_epoch:'offline-epoch',expires_at:clock+3600_000});
+    const post=async(path,token,body)=>{
+      const response=await app.fetch(req(path,{method:'POST',headers:{authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify(body)}),isolatedEnv);
+      const data=await response.json();assert.equal(response.status,200,JSON.stringify(data));return data;
+    };
+    const rpc=async(name,args={})=>{
+      const {result}=await post('/mcp',readerToken,{jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}});
+      assert(!result.isError,result.content[0].text);return JSON.parse(result.content[0].text);
+    };
+    const sync=(path,body={})=>post(path,writerToken,body);
+    const row=(session_id,title,category,path)=>({session_id,id:'opencode:host:'+session_id,title,category,provider:'OpenCode',
+      directory:path,directory_id:'cwd:'+path,directory_path:path,directory_label:path,group_key:'cwd:'+path,listed:true});
+    const a=row('offline_a','Offline answer','needs_input','/work/a');
+    const b=row('offline_b','Offline context conflict','needs_input','/work/b');
+    const c=row('offline_c','Offline hide','task_done','/work/c');
+    const d=row('offline_d','Offline skip','project_done','/work/c');
+    const paused=row('offline_paused','Paused example','paused','/work/c');
+    const scheduled=row('offline_scheduled','Scheduled example','scheduled','/work/c');
+    const hidden=row('offline_hidden','Hidden example','task_done','/work/c');
+    const turn=(id,role,order,text,at=old)=>({id,role,order,text,created_at:at,updated_at:at});
+    const upload=(r,kind,through,messages)=>sync('/v1/sync/batches',{
+      version:1,batch_id:r.session_id+'_'+through,session_id:r.session_id,kind,from:kind==='baseline'?0:10,through,
+      ...(kind==='baseline'?{upload_id:r.session_id+'_gen',chunk:0,complete:true}:{}),
+      session:{...state,title:r.title},messages,delete_ids:[],
+    });
+    for(const r of [a,b,c,d,hidden])await upload(r,'baseline',10,[turn('user_initial','user',1,'Investigate the fixture.'),turn('agent_initial','assistant',2,'Which option should I use?')]);
+    const publish=(sessions,captured_at,available=true)=>sync('/v1/connector/runtime',{available,partial:false,statuses:[],dashboard:{
+      dashboard_id:'offline-dashboard',captured_at,terminal_title:'Agent View',filter:'',view:'directory',partial:false,sessions,groups:[],
+    }});
+    assert.equal((await rpc('next_visible_session')).state,'unavailable');
+    assert.equal((await rpc('list_visible_sessions')).counts,null);
+    await publish([d,c,a,b,paused,scheduled],old,false);
+    // Backdate heartbeat and sync metadata as if the connector has been gone for 11 minutes.
+    const runtimeKey='runtime_meta:'+source;
+    await memory.put({['last_seen:'+source]:old,['checked:'+source]:old,['runtime_checked:'+source]:old,
+      [runtimeKey]:{...await memory.get(runtimeKey),checked_at:old,dashboard_stored_at:old}});
+    assert.equal((await rpc('mac_presence')).bridge,'offline');
+    const list=await rpc('list_visible_sessions');
+    assert.equal(list.snapshot_state,'stale');assert(list.snapshot_age_ms>=11*60_000);
+    assert.equal(list.counts.total,4);assert.equal(list.counts.needs_input,2);
+    assert.deepEqual(new Set(list.directories.flatMap(g=>g.sessions.map(row=>row.id))),new Set([a.id,b.id,c.id,d.id]));
+    assert.equal((await rpc('list_visible_sessions',{include_scheduled_and_paused:true})).counts.total,6);
+    const next=reviewed_ids=>rpc('next_visible_session',{reviewed_ids});
+    assert.equal((await next([])).candidate.id,a.id);
+    const brief=await rpc('session_brief',{session_id:a.id});
+    assert.equal(brief.data_age.snapshot_state,'stale');assert.equal(brief.data_age.status_fresh,false);
+    assert.equal(brief.transcript.at(-1).text,'Which option should I use?');assert(brief.send_params);
+    assert.equal((await rpc('session_brief',{query:a.title})).session.session_id,a.session_id);
+    const replyA={...brief.send_params,operation_id:'offline_send_a',text:'Use option A.'};
+    const save=await rpc('send_session_message',replyA);
+    assert.equal(save.enqueued,true);
+    assert.equal((await rpc('send_session_message',replyA)).message_id,save.message_id);
+    const queuedBrief=await rpc('session_brief',{session_id:a.id});
+    assert.equal(queuedBrief.review_actions.reply.status,'queued');
+    assert(!queuedBrief.transcript.some(m=>m.text===replyA.text),'optimistic state is not native history');
+    assert.equal((await rpc('message_status',{operation_id:replyA.operation_id})).delivery_confirmed,false);
+    assert.equal((await next([])).candidate.id,b.id,'durable overlay does not depend on client reviewed IDs');
+    const briefB=await rpc('session_brief',{session_id:b.id});
+    const replyB={...briefB.send_params,operation_id:'offline_send_b',text:'Use option B.'};
+    await rpc('send_session_message',replyB);
+    assert.equal((await next([])).candidate.id,c.id);
+    const hide={session_id:c.id,operation_id:'offline_hide_c'};
+    assert.equal((await rpc('hide_session',hide)).status,'queued');
+    assert.equal((await next([])).candidate.id,d.id);
+    const reviewed=[d.id];
+    const end=await next(reviewed);
+    assert.equal(end.state,'exhausted');assert.equal(end.snapshot_state,'stale');
+    assert.deepEqual(end.coverage.held,{reply:2,visibility:1});assert.equal(end.coverage.reviewed,1);
+    // The desktop edited the second question before reconnecting. The first
+    // reply is still valid. Lose its first lease response and retry that lease.
+    await upload(b,'delta',20,[turn('agent_initial','assistant',2,'Different question after an edit.',Date.now())]);
+    await sync('/v1/connector/checked');
+    await publish([d,c,a,b,paused,scheduled],Date.now());
+    const lease=()=>sync('/v1/connector/lease?session_visibility=1');
+    const ack=({operation_id,message_id})=>sync('/v1/connector/ack',{operation_id,message_id,status:'accepted'});
+    const first=(await lease()).message;
+    assert.equal(first.operation_id,replyA.operation_id);assert.equal(first.message_id,save.message_id);assert.equal(first.text,replyA.text);
+    await local.query('UPDATE av_outbox SET lease_until=0 WHERE operation_id=$1',[replyA.operation_id]);
+    assert.deepEqual((await lease()).message,first);
+    await ack(first);await ack(first);
+    const admitted=await rpc('message_status',{operation_id:replyA.operation_id});
+    assert.equal(admitted.status,'accepted');assert.equal(admitted.delivery_confirmed,false);assert.equal(admitted.completion_confirmed,false);
+    assert.equal((await lease()).message.needs_confirmation,replyB.operation_id);
+    const hideLease=(await lease()).visibility;assert.equal(hideLease.operation_id,hide.operation_id);
+    await ack(hideLease);await ack(hideLease);
+    assert.equal((await lease()).message,null);
+    const conflict=await next(reviewed);
+    assert.equal(conflict.candidate.id,b.id);assert.equal(conflict.candidate.review_actions.reply.status,'needs_confirmation');
+    assert.deepEqual(conflict.coverage.held,{reply:1,visibility:1});
+    assert.equal((await rpc('session_visibility_status',{operation_id:hide.operation_id})).status,'applied');
+    // Native history catches up. That is distinct from an ACK or a completed agent turn.
+    const observed=Date.now();
+    const turns=[turn(first.message_id,'user',3,first.text,observed),turn('agent_follow_up','assistant',4,'Option A was used. Shall I continue?',observed)];
+    await upload(a,'delta',20,turns);await upload(a,'delta',20,turns);
+    assert.equal((await rpc('message_status',{operation_id:replyA.operation_id})).input_in_history,true);
+    assert.equal((await next([...reviewed,b.id])).state,'exhausted','new history cannot update an older dashboard');
+    await publish([d,{...a,category:'task_done'},b,paused,scheduled],Date.now());
+    const reconciled=await next([...reviewed,b.id]);
+    assert.equal(reconciled.snapshot_state,'fresh');assert.equal(reconciled.candidate.id,a.id);
+    assert.equal(reconciled.candidate.status,'task_done');assert.equal(reconciled.candidate.review_actions,undefined);
+    assert.deepEqual(reconciled.coverage.held,{reply:0,visibility:0});assert.equal(reconciled.coverage.reviewed,2);
+    const transcript=(await rpc('session_brief',{session_id:a.id})).transcript;
+    assert.equal(transcript.filter(m=>m.message_id===first.message_id).length,1);
+    assert.equal(transcript.at(-1).text,turns[1].text);
+  } finally {await local.close();}
 });
