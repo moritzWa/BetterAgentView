@@ -2567,7 +2567,7 @@ fn running_shell_entries(listed: &Value) -> Vec<(String, String)> {
 /// still running. A restart cancels it like a shell, and it has no command text
 /// to show, so the id stands in.
 fn running_codemode_entries(listed: &Value) -> Vec<(String, String)> {
-    listed["data"]
+    listed
         .as_array()
         .into_iter()
         .flatten()
@@ -4592,17 +4592,17 @@ mod tests {
 
     #[test]
     fn running_code_mode_scripts_are_listed_with_their_session() {
-        let listed = serde_json::json!({"data": [
+        let listed = serde_json::json!([
             {"kind": "codemode", "id": "cm_a", "sessionID": "ses_a", "status": "running"},
             {"kind": "codemode", "id": "cm_b", "sessionID": "ses_b", "status": "completed"},
             {"kind": "shell", "id": "sh_c", "sessionID": "ses_c", "status": "running"},
             {"kind": "codemode", "id": "cm_d", "status": "running"},
-        ]});
+        ]);
         assert_eq!(
             super::running_codemode_entries(&listed),
             [("ses_a".to_string(), "Code Mode script cm_a".to_string())]
         );
-        assert!(super::running_codemode_entries(&serde_json::json!([])).is_empty());
+        assert!(super::running_codemode_entries(&serde_json::json!({})).is_empty());
     }
 
     #[test]
