@@ -1,5 +1,5 @@
 use std::borrow::Cow;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
@@ -499,6 +499,11 @@ pub struct App {
     picker_search: RefCell<Option<crate::picker_search::PickerSearch>>,
     /// Picker text ranks for the current filter, so one keystroke ranks each row once.
     text_rank_cache: RefCell<Option<TextRankCache>>,
+    /// Bumped wherever something the picker's rows depend on changes, so
+    /// `hidden_choices` computes its order once per change, not per call.
+    picker_epoch: Cell<u64>,
+    choices_cache: RefCell<Option<ChoicesCache>>,
+    choices_computed: Cell<u64>,
     pub models_loading: bool,
     pub models_provider: Option<Provider>,
     pub models_error: Option<String>,
@@ -646,6 +651,9 @@ impl App {
             indexed_matches: RefCell::new(None),
             picker_search: RefCell::new(None),
             text_rank_cache: RefCell::new(None),
+            picker_epoch: Cell::new(0),
+            choices_cache: RefCell::new(None),
+            choices_computed: Cell::new(0),
             hidden_filter: String::new(),
             hidden_selection: 0,
             hidden_picker_rows: HIDDEN_PICKER_PAGE_SIZE,
@@ -1280,6 +1288,7 @@ impl App {
         self.restorable.clear();
         self.transcripts_lower.clear();
         self.text_rank_cache.replace(None);
+        self.touch_picker();
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         self.notice = None;
@@ -3027,6 +3036,7 @@ impl App {
             self.pasted = Default::default();
         }
         self.work_only = enabled;
+        self.touch_picker();
         self.notice = None;
         self.pending_removal = None;
         self.rebuild_group_cache();
@@ -3426,6 +3436,7 @@ impl App {
         self.restorable.clear();
         self.transcripts_lower.clear();
         self.text_rank_cache.replace(None);
+        self.touch_picker();
         self.open_candidates.clear();
         if loading {
             let mut open = self
@@ -3456,6 +3467,8 @@ impl App {
         self.hidden_picker_from_composer =
             self.overlay == Overlay::Composer(ComposerMode::NewSession);
         self.overlay = Overlay::HiddenPicker;
+        self.touch_picker();
+        self.warm_picker_search();
     }
 
     /// Merge saved provider sessions into the open picker, after the hidden
@@ -3504,6 +3517,7 @@ impl App {
             self.restorable.insert(session.id.clone(), session);
         }
         self.text_rank_cache.replace(None);
+        self.touch_picker();
         self.hidden_candidates.extend(added);
         // CLI hides can contain only an ID. Refresh their display metadata
         // from provider history, including titles renamed since the hide.
@@ -3536,8 +3550,7 @@ impl App {
 
     pub fn set_history_index(&mut self, index: Option<crate::history_index::HistoryIndex>) {
         let selected = self
-            .hidden_choices()
-            .get(self.hidden_selection)
+            .hidden_choice_at(self.hidden_selection)
             .map(|r| r.id.clone());
         if let Some(index) = index {
             if !self.history_indices.contains(&index) {
@@ -3552,6 +3565,7 @@ impl App {
             search.forget();
         }
         self.text_rank_cache.replace(None);
+        self.touch_picker();
         self.restorable_text_loading =
             !self.history_indices.is_empty() && !self.history_index_ready;
         if self.overlay == Overlay::HiddenPicker && !self.restorable_loading {
@@ -3562,7 +3576,7 @@ impl App {
         // ahead of it, rather than letting Enter act on a different row.
         self.reconcile_hidden_selection();
         if let Some(id) = selected {
-            if let Some(position) = self.hidden_choices().iter().position(|r| r.id == id) {
+            if let Some(position) = self.hidden_choice_position(&id) {
                 self.hidden_selection = position;
             }
         }
@@ -3629,32 +3643,47 @@ impl App {
         };
         crate::perf!(
             "picker-search",
-            "{:?} answered in {:?}: {} sessions",
+            "{:?} {} in {:?}: {} sessions",
             done.needle,
+            if done.complete { "answered" } else { "first answer" },
             done.elapsed,
             done.matches.len()
         );
         let selected = self
-            .hidden_choices()
-            .get(self.hidden_selection)
+            .hidden_choice_at(self.hidden_selection)
             .map(|record| record.id.clone());
         *self.indexed_matches.borrow_mut() = Some((done.needle, done.matches));
         self.text_rank_cache.replace(None);
+        self.touch_picker();
         self.reconcile_hidden_selection();
         if let Some(id) = selected {
-            if let Some(position) = self.hidden_choices().iter().position(|r| r.id == id) {
+            if let Some(position) = self.hidden_choice_position(&id) {
                 self.hidden_selection = position;
             }
         }
         true
     }
 
+    pub fn has_history_indices(&self) -> bool {
+        !self.history_indices.is_empty()
+    }
+
+    /// Read the index files ahead of the first search, so typing in the
+    /// picker does not wait on the disk. Cheap to call repeatedly.
+    pub fn warm_picker_search(&self) {
+        if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+            if !self.history_indices.is_empty() {
+                search.warm(&self.history_indices);
+            }
+        }
+    }
+
     /// Whether a search the picker asked for has not come back yet.
     pub fn picker_search_pending(&self) -> bool {
-        let completed = self.indexed_matches.borrow();
-        self.picker_search.borrow().as_ref().is_some_and(|search| {
-            search.is_pending(completed.as_ref().map(|(needle, _)| needle.as_str()))
-        })
+        self.picker_search
+            .borrow()
+            .as_ref()
+            .is_some_and(|search| search.awaiting_final())
     }
 
     /// The text the picker's rows currently answer. It is the typed filter,
@@ -3691,7 +3720,7 @@ impl App {
     /// Every row the picker can offer, before filtering.
     pub fn picker_candidate_count(&self) -> usize {
         if self.work_only {
-            return self.hidden_choices().len();
+            return self.hidden_choice_count();
         }
         self.open_candidates.len() + self.hidden_candidates.len()
     }
@@ -3705,31 +3734,115 @@ impl App {
     /// first, then rows whose recent message text alone matches. Within
     /// each, sessions the list already shows come first.
     pub fn hidden_choices(&self) -> Vec<&HiddenSessionRecord> {
+        self.with_choice_order(|order| {
+            order
+                .iter()
+                .map(|&position| self.candidate_at(position))
+                .collect()
+        })
+    }
+
+    pub fn hidden_choice_count(&self) -> usize {
+        self.with_choice_order(<[usize]>::len)
+    }
+
+    pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {
+        self.with_choice_order(|order| order.get(index).map(|&position| self.candidate_at(position)))
+    }
+
+    fn hidden_choice_position(&self, id: &str) -> Option<usize> {
+        self.with_choice_order(|order| {
+            order
+                .iter()
+                .position(|&position| self.candidate_at(position).id == id)
+        })
+    }
+
+    /// Something the picker's rows depend on changed.
+    fn touch_picker(&self) {
+        self.picker_epoch.set(self.picker_epoch.get() + 1);
+    }
+
+    /// How many times the picker's row order was computed (not read from
+    /// the memo), for tests and the perf log.
+    pub fn picker_choices_computed(&self) -> u64 {
+        self.choices_computed.get()
+    }
+
+    /// Open candidates first, then the hidden and saved ones: the sequence
+    /// `ChoicesCache::order` indexes into.
+    fn candidate_at(&self, position: usize) -> &HiddenSessionRecord {
+        match self.open_candidates.get(position) {
+            Some(record) => record,
+            None => &self.hidden_candidates[position - self.open_candidates.len()],
+        }
+    }
+
+    /// Run `read` on the picker's row order. The order is computed when the
+    /// filter or anything it depends on changed since the last call, and
+    /// reused otherwise: the picker asks several times per frame, and with
+    /// thousands of saved sessions each computation is milliseconds.
+    fn with_choice_order<R>(&self, read: impl FnOnce(&[usize]) -> R) -> R {
         let needle = self.picker_needle();
-        let needle = needle.as_str();
+        let key = ChoicesKey {
+            needle,
+            epoch: self.picker_epoch.get(),
+            work_only: self.work_only,
+            sizes: (
+                self.open_candidates.len(),
+                self.hidden_candidates.len(),
+                self.restorable.len(),
+                self.transcripts_lower.len(),
+                self.hidden_ids.len(),
+            ),
+        };
+        {
+            let cache = self.choices_cache.borrow();
+            if let Some(cache) = cache.as_ref().filter(|cache| cache.key == key) {
+                return read(&cache.order);
+            }
+        }
+        let started = Instant::now();
+        let order = self.compute_choice_order(&key.needle);
+        self.choices_computed.set(self.choices_computed.get() + 1);
+        crate::perf!(
+            "picker-choices",
+            "{:?}: {} of {} rows in {:?}",
+            key.needle,
+            order.len(),
+            key.sizes.0 + key.sizes.1,
+            started.elapsed()
+        );
+        let result = read(&order);
+        *self.choices_cache.borrow_mut() = Some(ChoicesCache { key, order });
+        result
+    }
+
+    fn compute_choice_order(&self, needle: &str) -> Vec<usize> {
         let (mut by_label, mut by_text): (Vec<_>, Vec<_>) = self
             .open_candidates
             .iter()
             .chain(&self.hidden_candidates)
-            .filter(|record| {
+            .enumerate()
+            .filter(|(_, record)| {
                 !self.work_only
                     || self
                         .picker_cwd(&record.id)
                         .is_some_and(|cwd| self.work_roots.contains(cwd))
             })
-            .filter_map(|record| {
-                if needle.is_empty() || self.label_matches(record, &needle) {
-                    Some((record, None))
+            .filter_map(|(position, record)| {
+                if needle.is_empty() || self.label_matches(record, needle) {
+                    Some((position, record, None))
                 } else {
-                    self.text_rank(&record.id, &needle)
-                        .map(|rank| (record, Some(rank)))
+                    self.text_rank(&record.id, needle)
+                        .map(|rank| (position, record, Some(rank)))
                 }
             })
-            .partition(|(_, rank)| rank.is_none());
+            .partition(|(_, _, rank)| rank.is_none());
         // A session where the words sit together outranks one that only
         // mentions each word somewhere; a whole word outranks a partial one.
         // Equal ranks put the more recently active session first.
-        by_text.sort_by_key(|(record, rank)| {
+        by_text.sort_by_key(|(_, record, rank)| {
             (*rank, std::cmp::Reverse(self.picker_activity_ms(record)))
         });
         if needle.is_empty() {
@@ -3738,15 +3851,16 @@ impl App {
                 let score = |record: &HiddenSessionRecord| {
                     opens.score(&record.id, self.picker_activity_ms(record), now_ms)
                 };
-                by_label.sort_by(|(left, _), (right, _)| score(right).total_cmp(&score(left)));
+                by_label.sort_by(|(_, left, _), (_, right, _)| score(right).total_cmp(&score(left)));
             }
         }
         by_label.extend(by_text);
-        by_label.into_iter().map(|(record, _)| record).collect()
+        by_label.into_iter().map(|(position, _, _)| position).collect()
     }
 
     pub fn set_search_opens(&mut self, opens: crate::search_opens::SearchOpens) {
         self.search_opens = Some(opens);
+        self.touch_picker();
     }
 
     /// When the session last saw activity: its provider update time, else
@@ -3863,7 +3977,7 @@ impl App {
     }
 
     pub fn move_hidden_selection(&mut self, delta: isize) {
-        let len = self.hidden_choices().len();
+        let len = self.hidden_choice_count();
         if len == 0 {
             self.hidden_selection = 0;
             return;
@@ -3879,7 +3993,7 @@ impl App {
     }
 
     pub fn move_hidden_page(&mut self, delta: isize) {
-        let len = self.hidden_choices().len();
+        let len = self.hidden_choice_count();
         if len == 0 {
             self.hidden_selection = 0;
             return;
@@ -3890,12 +4004,12 @@ impl App {
     }
 
     fn reconcile_hidden_selection(&mut self) {
-        let len = self.hidden_choices().len();
+        let len = self.hidden_choice_count();
         self.hidden_selection = self.hidden_selection.min(len.saturating_sub(1));
     }
 
     fn confirm_hidden_selection(&mut self) -> AppAction {
-        let Some(record) = self.hidden_choices().get(self.hidden_selection).cloned() else {
+        let Some(record) = self.hidden_choice_at(self.hidden_selection).cloned() else {
             return AppAction::None;
         };
         let session_id = record.id.clone();
@@ -3917,6 +4031,7 @@ impl App {
         self.restorable.clear();
         self.transcripts_lower.clear();
         self.text_rank_cache.replace(None);
+        self.touch_picker();
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         if open {
@@ -4957,6 +5072,20 @@ fn contains_ascii_lowercase(haystack: &str, needle: &str) -> bool {
         || haystack
             .windows(needle.len())
             .any(|window| window.eq_ignore_ascii_case(needle))
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct ChoicesKey {
+    needle: String,
+    epoch: u64,
+    work_only: bool,
+    sizes: (usize, usize, usize, usize, usize),
+}
+
+#[derive(Debug)]
+struct ChoicesCache {
+    key: ChoicesKey,
+    order: Vec<usize>,
 }
 
 #[derive(Debug)]

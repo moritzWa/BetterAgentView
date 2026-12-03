@@ -312,6 +312,197 @@ fn fts_query(needle: &str) -> String {
         .join(" AND ")
 }
 
+/// Rows of the first answer: wait for this many candidates...
+const PARTIAL_MIN_ROWS: usize = 100;
+/// ...and this many distinct sessions (what the picker shows)...
+const PARTIAL_SESSIONS: usize = 10;
+/// ...but never read more than this many rows before answering...
+const PARTIAL_MAX_ROWS: usize = 1000;
+/// ...or wait this long once something matched.
+const PARTIAL_AFTER: Duration = Duration::from_millis(30);
+
+/// A reusable read-only connection to one index file.
+pub struct Searcher {
+    db: Connection,
+    v2: bool,
+}
+
+impl Searcher {
+    /// Whether the file has the v2 schema (trigram, no positions), searched
+    /// with `LIKE`, rather than the old one, searched with `MATCH`.
+    pub fn is_v2(&self) -> bool {
+        self.v2
+    }
+}
+
+fn is_v2_schema(db: &Connection) -> bool {
+    db.query_row(
+        "SELECT sql FROM sqlite_master WHERE name='messages_fts'",
+        [],
+        |row| row.get::<_, String>(0),
+    )
+    .optional()
+    .ok()
+    .flatten()
+    .is_some_and(|sql| sql.contains("detail"))
+}
+
+/// What rows a candidate query keeps.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Filter {
+    /// `LIKE '%term%'` for each term, narrowed by the trigram index.
+    Like(Vec<String>),
+    /// Only wildcards and short stretches are left: nothing for the index to
+    /// narrow, so documents are read newest first and checked for this text.
+    Scan(String),
+}
+
+/// The filter for rows containing `text`. LIKE has two wildcards, so the
+/// literal stretches between them stand in for the text: containing every
+/// stretch of at least three characters is a superset of containing the text.
+fn contains_filter(text: &str) -> Filter {
+    let mut terms: Vec<String> = Vec::new();
+    for run in text.split(['%', '_']).filter(|run| run.chars().count() >= 3) {
+        if !terms.iter().any(|term| term == run) {
+            terms.push(run.to_owned());
+        }
+    }
+    if terms.is_empty() {
+        return Filter::Scan(text.to_owned());
+    }
+    terms.sort_by_key(|term| std::cmp::Reverse(term.chars().count()));
+    Filter::Like(terms)
+}
+
+/// A single long word spelled as two words has at most this many splits
+/// before it is covered by two looser filters instead of one per split.
+const MAX_SPLIT_FILTERS: usize = 8;
+
+/// Candidate filters for the ASCII-lowercase needle: every row `text_hit_lower`
+/// can accept passes at least one. SQLite's LIKE ignores ASCII case the same
+/// way the ranking does. Words under three characters never reach SQL, as a
+/// two-character term makes SQLite read the whole index; the ranking still
+/// sees them.
+///
+/// Several words: each word's inflection stem ("archive" is "archiv"), which
+/// every spelling of it and the joined compound ("archivlicht") contain.
+/// One long word also matches written as two ("archiv licht"): one filter
+/// for the word, one for each split. Otherwise the needle itself.
+fn candidate_filters(lowered: &str) -> Vec<Filter> {
+    let trimmed = lowered.trim();
+    let tokens: Vec<&str> = trimmed
+        .split_whitespace()
+        .filter(|token| token.chars().count() >= 3)
+        .collect();
+    match tokens.as_slice() {
+        [token] if !split_forms(token).is_empty() => {
+            let mut filters = vec![contains_filter(trimmed)];
+            let forms = split_forms(token);
+            if forms.len() <= MAX_SPLIT_FILTERS {
+                filters.extend(forms.iter().map(|form| contains_filter(form)));
+            } else {
+                // Every split keeps the first four and the last four
+                // characters, and either the first half or the second.
+                let chars: Vec<char> = token.chars().collect();
+                let half = chars.len() / 2;
+                let part = |range: std::ops::Range<usize>| chars[range].iter().collect::<String>();
+                let ends = (part(0..4), part(chars.len() - 4..chars.len()));
+                for pair in [
+                    [ends.0.clone(), part(half..chars.len())],
+                    [part(0..half), ends.1.clone()],
+                ] {
+                    let mut terms = Vec::new();
+                    for piece in &pair {
+                        if let Filter::Like(found) = contains_filter(piece) {
+                            terms.extend(found);
+                        }
+                    }
+                    filters.push(if terms.is_empty() {
+                        Filter::Scan(token.to_string())
+                    } else {
+                        Filter::Like(terms)
+                    });
+                }
+            }
+            filters.dedup();
+            filters
+        }
+        [] | [_] => vec![contains_filter(trimmed)],
+        tokens => {
+            let mut terms: Vec<String> = Vec::new();
+            for token in tokens {
+                if let Filter::Like(found) = contains_filter(inflection_stem(token).unwrap_or(token)) {
+                    for term in found {
+                        if !terms.contains(&term) {
+                            terms.push(term);
+                        }
+                    }
+                }
+            }
+            if terms.is_empty() {
+                return vec![Filter::Scan(trimmed.to_owned())];
+            }
+            terms.sort_by_key(|term| std::cmp::Reverse(term.chars().count()));
+            vec![Filter::Like(terms)]
+        }
+    }
+}
+
+/// The candidate queries and their parameters (the row limit is the last one).
+fn candidate_queries(
+    v2: bool,
+    needle: &str,
+    lowered: &str,
+    limit: i64,
+) -> Vec<(String, Vec<rusqlite::types::Value>)> {
+    use rusqlite::types::Value;
+    if !v2 {
+        return vec![(
+            "SELECT d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
+             FROM messages_fts JOIN documents d ON d.id = messages_fts.rowid
+             WHERE messages_fts MATCH ?1
+             ORDER BY messages_fts.rowid DESC
+             LIMIT ?2"
+                .to_owned(),
+            vec![Value::Text(fts_query(needle)), Value::Integer(limit)],
+        )];
+    }
+    candidate_filters(lowered)
+        .into_iter()
+        .map(|filter| match filter {
+            Filter::Scan(text) => (
+                "SELECT d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
+                 FROM documents d WHERE instr(lower(d.text), ?1) > 0
+                 ORDER BY d.id DESC LIMIT ?2"
+                    .to_owned(),
+                vec![Value::Text(text), Value::Integer(limit)],
+            ),
+            Filter::Like(terms) => {
+                let conditions: Vec<String> = (1..=terms.len())
+                    .map(|n| format!("f.text LIKE ?{n}"))
+                    .collect();
+                let mut values: Vec<Value> = terms
+                    .iter()
+                    .map(|term| Value::Text(format!("%{term}%")))
+                    .collect();
+                values.push(Value::Integer(limit));
+                (
+                    format!(
+                        "SELECT d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
+                         FROM messages_fts f JOIN documents d ON d.id = f.rowid
+                         WHERE {}
+                         ORDER BY f.rowid DESC
+                         LIMIT ?{}",
+                        conditions.join(" AND "),
+                        terms.len() + 1
+                    ),
+                    values,
+                )
+            }
+        })
+        .collect()
+}
+
 fn inflection_stem(token: &str) -> Option<&str> {
     for suffix in ["tion", "ing", "ion", "es", "ed", "se", "s", "e", "d"] {
         if let Some(stem) = token.strip_suffix(suffix) {
@@ -356,6 +547,34 @@ pub struct MessageMatch {
     pub matched: MessageExcerpt,
     pub after: Vec<MessageExcerpt>,
 }
+
+const TABLES: &str = "
+    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, updated TEXT NOT NULL, root TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS documents (id INTEGER PRIMARY KEY, source TEXT NOT NULL, root TEXT NOT NULL, text TEXT NOT NULL, message_id TEXT, created_ms INTEGER, role TEXT);";
+
+/// Schema version 2: a trigram index without positions or sizes, a third of
+/// the size of the old one. Queries use `LIKE`, which the index narrows and
+/// the table text verifies; nothing here supports `MATCH` on a phrase or bm25.
+const FTS_TABLE: &str = "
+    CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(text, content='documents', content_rowid='id', tokenize='trigram', detail='none', columnsize=0);";
+
+const TRIGGERS: &str = "
+    CREATE TRIGGER IF NOT EXISTS documents_ai AFTER INSERT ON documents BEGIN
+      INSERT INTO messages_fts(rowid, text) VALUES (new.id, new.text);
+    END;
+    CREATE TRIGGER IF NOT EXISTS documents_ad AFTER DELETE ON documents BEGIN
+      INSERT INTO messages_fts(messages_fts, rowid, text) VALUES ('delete', old.id, old.text);
+    END;";
+
+const INDEXES: &str = "
+    CREATE INDEX IF NOT EXISTS documents_source ON documents(source);
+    CREATE INDEX IF NOT EXISTS documents_message ON documents(source,message_id,id);
+    CREATE INDEX IF NOT EXISTS documents_root ON documents(root);";
+
+/// Sessions changed in one refresh that count as a large import, after which
+/// the index is merged into one segment.
+const LARGE_IMPORT_SESSIONS: usize = 300;
 
 /// Dropping the dashboard stops the timer and interrupts an in-flight scan,
 /// including early error returns from terminal setup or event handling.
@@ -431,8 +650,17 @@ impl Drop for Worker {
     fn drop(&mut self) {
         self.cancelled.store(true, Ordering::Relaxed);
         let _ = self.stop.send(());
+        // An index rebuild or merge is a single uninterruptible SQLite step.
+        // Leave it behind rather than hang the exit; its unfinished file is
+        // a `.tmp` that the next start deletes.
         if let Some(thread) = self.thread.take() {
-            let _ = thread.join();
+            let deadline = Instant::now() + Duration::from_secs(2);
+            while !thread.is_finished() && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            if thread.is_finished() {
+                let _ = thread.join();
+            }
         }
     }
 }
@@ -440,17 +668,37 @@ impl Drop for Worker {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct HistoryIndex {
     source: PathBuf,
+    /// The current (v2) index file. Refreshes only ever write here.
     path: PathBuf,
+    /// The previous schema's file, searched until `path` has been built from it.
+    legacy: Option<PathBuf>,
     provider: Option<crate::file_history::FileProvider>,
 }
 
 impl HistoryIndex {
+    /// The file searches read: the v2 index once it exists, until then the
+    /// previous schema's file, which keeps answering while v2 is built.
     pub fn path(&self) -> &Path {
-        &self.path
+        match &self.legacy {
+            Some(legacy) if !self.path.exists() && legacy.exists() => legacy,
+            _ => &self.path,
+        }
+    }
+
+    /// Whether searches read the v2 file (as opposed to the old one, while
+    /// v2 is being built).
+    pub fn uses_v2(&self) -> bool {
+        self.legacy.is_none() || self.path.exists()
+    }
+
+    /// Whether the index file left over from the previous schema may be
+    /// deleted: v2 exists, so nothing searches it any more.
+    pub fn legacy_file(&self) -> Option<&Path> {
+        self.legacy.as_deref().filter(|legacy| legacy.exists())
     }
 
     fn next_refresh_in(&self) -> Duration {
-        let last = read_only(&self.path).ok().and_then(|db| {
+        let last = read_only(self.path()).ok().and_then(|db| {
             db.query_row("SELECT value FROM meta WHERE key='refreshed'", [], |r| {
                 r.get::<_, u64>(0)
             })
@@ -470,7 +718,7 @@ impl HistoryIndex {
     }
 
     pub fn is_ready(&self) -> bool {
-        read_only(&self.path).ok().is_some_and(|db| {
+        read_only(self.path()).ok().is_some_and(|db| {
             db.query_row("SELECT value FROM meta WHERE key='refreshed'", [], |r| {
                 r.get::<_, i64>(0)
             })
@@ -487,24 +735,27 @@ impl HistoryIndex {
                 (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
             });
         let state = crate::adapters::default_opencode_ownership_path()?;
-        let path = state.with_file_name(format!("history-search-{hash:016x}.db"));
+        let path = state.with_file_name(format!("history-search-v2-{hash:016x}.db"));
+        let legacy = state.with_file_name(format!("history-search-{hash:016x}.db"));
         Ok(Self {
             source,
             path,
+            legacy: Some(legacy),
             provider: None,
         })
     }
 
     pub fn for_files(provider: crate::file_history::FileProvider, home: PathBuf) -> Result<Self> {
         let mut index = Self::for_source(home)?;
-        let name = index
-            .path
-            .file_name()
-            .context("index has no file name")?
-            .to_string_lossy();
-        index.path = index
-            .path
-            .with_file_name(format!("{}-{name}", provider.key()));
+        let prefixed = |path: &Path| -> Result<PathBuf> {
+            let name = path
+                .file_name()
+                .context("index has no file name")?
+                .to_string_lossy();
+            Ok(path.with_file_name(format!("{}-{name}", provider.key())))
+        };
+        index.legacy = index.legacy.as_deref().map(prefixed).transpose()?;
+        index.path = prefixed(&index.path)?;
         index.provider = Some(provider);
         Ok(index)
     }
@@ -516,7 +767,7 @@ impl HistoryIndex {
         if !self.is_ready() {
             return Ok(Vec::new());
         }
-        let db = read_only(&self.path)?;
+        let db = read_only(self.path())?;
         let mut q = db.prepare("SELECT id, name, cwd, max(updated_ms) FROM file_catalog GROUP BY id ORDER BY max(updated_ms) DESC")?;
         let rows = q.query_map([], |r| {
             let id: String = r.get(0)?;
@@ -541,106 +792,127 @@ impl HistoryIndex {
     /// "Never respond in a thread Archie". Hits carry a rank; the caller
     /// orders them.
     pub fn search(&self, needle: &str) -> Result<BTreeMap<String, SearchHit>> {
-        if needle.trim().chars().count() < 3 || !self.path.exists() {
+        if needle.trim().chars().count() < 3 || !self.path().exists() {
             return Ok(BTreeMap::new());
         }
-        let db = read_only(&self.path)?;
-        db.busy_timeout(Duration::from_millis(50))?;
-        Ok(self.search_on(&db, needle, &|| false)?.unwrap_or_default())
+        let searcher = self.open_searcher(Arc::new(AtomicBool::new(false)))?;
+        Ok(self
+            .search_on(&searcher, needle, &|| false)?
+            .unwrap_or_default())
     }
 
     /// Open a read-only connection a long-lived searcher can reuse across
-    /// queries, so only the first query pays for opening the file. SQLite
-    /// polls `interrupted` while it runs and abandons the query once it is true.
-    pub fn open_searcher(&self, interrupted: Arc<AtomicBool>) -> Result<Connection> {
-        let db = read_only(&self.path)?;
+    /// queries, so only the first query pays for opening the file and the
+    /// page cache stays warm. SQLite polls `interrupted` while it runs and
+    /// abandons the query once it is true; that is only a hint, callers
+    /// still check their own generation.
+    pub fn open_searcher(&self, interrupted: Arc<AtomicBool>) -> Result<Searcher> {
+        let db = read_only(self.path())?;
         db.busy_timeout(Duration::from_millis(50))?;
-        db.progress_handler(
-            2000,
-            Some(move || interrupted.load(Ordering::Relaxed)),
-        );
-        Ok(db)
+        db.execute_batch("PRAGMA cache_size=-65536; PRAGMA query_only=1;")?;
+        db.progress_handler(2000, Some(move || interrupted.load(Ordering::Relaxed)));
+        let v2 = is_v2_schema(&db);
+        Ok(Searcher { db, v2 })
     }
 
     /// `search` on a connection the caller keeps. `cancelled` is polled
     /// inside SQLite and between rows; `None` means the search was abandoned.
     pub fn search_on(
         &self,
-        db: &Connection,
+        searcher: &Searcher,
         needle: &str,
         cancelled: &(dyn Fn() -> bool + Sync),
+    ) -> Result<Option<BTreeMap<String, SearchHit>>> {
+        self.search_progressive(searcher, needle, cancelled, &mut |_| {})
+    }
+
+    /// `search_on` that also reports a first answer as soon as the newest
+    /// rows have filled the picker (about ten sessions, or a hundred to a
+    /// thousand rows, or a few dozen milliseconds), while the rest of the
+    /// candidates are still being ranked. The returned map is the final one.
+    pub fn search_progressive(
+        &self,
+        searcher: &Searcher,
+        needle: &str,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        on_partial: &mut dyn FnMut(&BTreeMap<String, SearchHit>),
     ) -> Result<Option<BTreeMap<String, SearchHit>>> {
         if needle.trim().chars().count() < 3 {
             return Ok(Some(BTreeMap::new()));
         }
         let started = Instant::now();
         let lowered = needle.trim().to_ascii_lowercase();
-        let mut statement = db.prepare(
-            "SELECT d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
-             FROM messages_fts JOIN documents d ON d.id = messages_fts.rowid
-             WHERE messages_fts MATCH ?1
-             ORDER BY messages_fts.rowid DESC
-             LIMIT ?2",
-        )?;
-        let rows = statement.query_map(params![fts_query(needle), SEARCH_CANDIDATES], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, i64>(2)?,
-            ))
-        })?;
+        let queries = candidate_queries(searcher.v2, needle, &lowered, SEARCH_CANDIDATES);
         let mut best: BTreeMap<String, SearchHit> = BTreeMap::new();
         let mut scanned = 0;
-        for row in rows {
-            if cancelled() {
-                return Ok(None);
-            }
-            let (root, text, created_ms) = match row {
-                Err(rusqlite::Error::SqliteFailure(error, _))
-                    if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+        let mut partial_sent = false;
+        for (sql, values) in queries {
+            let mut statement = searcher.db.prepare_cached(&sql)?;
+            let mut rows = statement.query(rusqlite::params_from_iter(values))?;
+            loop {
+                if cancelled() {
+                    return Ok(None);
+                }
+                let row = match rows.next() {
+                    Err(rusqlite::Error::SqliteFailure(error, _))
+                        if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                    {
+                        return Ok(None)
+                    }
+                    row => row?,
+                };
+                let Some(row) = row else {
+                    break;
+                };
+                let root: String = row.get(0)?;
+                let text: String = row.get(1)?;
+                let created_ms: i64 = row.get(2)?;
+                scanned += 1;
+                let lower = text.to_ascii_lowercase();
+                if let Some(hit) = text_hit_lower(&lower, &lowered) {
+                    let id = if self.provider.is_some() {
+                        root
+                    } else {
+                        format!("opencode:host:{root}")
+                    };
+                    let rank = hit.rank();
+                    let replace = match best.get(&id) {
+                        None => true,
+                        Some(previous) => {
+                            rank < previous.rank()
+                                || (rank == previous.rank() && created_ms > previous.created_ms)
+                        }
+                    };
+                    if replace {
+                        best.insert(
+                            id,
+                            SearchHit {
+                                snippet: window(&text, hit.start, hit.end),
+                                distance: hit.distance,
+                                partial: hit.partial,
+                                created_ms,
+                            },
+                        );
+                    }
+                }
+                if !partial_sent
+                    && ((scanned >= PARTIAL_MIN_ROWS
+                        && (best.len() >= PARTIAL_SESSIONS || scanned >= PARTIAL_MAX_ROWS))
+                        || (!best.is_empty() && started.elapsed() >= PARTIAL_AFTER))
                 {
-                    return Ok(None)
+                    partial_sent = true;
+                    on_partial(&best);
                 }
-                row => row?,
-            };
-            scanned += 1;
-            let lower = text.to_ascii_lowercase();
-            let Some(hit) = text_hit_lower(&lower, &lowered) else {
-                continue;
-            };
-            let id = if self.provider.is_some() {
-                root
-            } else {
-                format!("opencode:host:{root}")
-            };
-            let rank = hit.rank();
-            let replace = match best.get(&id) {
-                None => true,
-                Some(previous) => {
-                    rank < previous.rank()
-                        || (rank == previous.rank() && created_ms > previous.created_ms)
-                }
-            };
-            if !replace {
-                continue;
             }
-            best.insert(
-                id,
-                SearchHit {
-                    snippet: window(&text, hit.start, hit.end),
-                    distance: hit.distance,
-                    partial: hit.partial,
-                    created_ms,
-                },
-            );
         }
         crate::perf!(
             "history-search",
-            "{:?} {:?}: {} candidates, {} sessions",
+            "{:?} {:?}: {} candidates, {} sessions{}",
             needle,
             started.elapsed(),
             scanned,
-            best.len()
+            best.len(),
+            if searcher.v2 { "" } else { " (legacy index)" }
         );
         Ok(Some(best))
     }
@@ -668,46 +940,90 @@ impl HistoryIndex {
         recent: bool,
         limit: usize,
     ) -> Result<Vec<MessageMatch>> {
-        if self.provider.is_some() || !self.path.exists() || limit == 0 {
+        if self.provider.is_some() || !self.path().exists() || limit == 0 {
             return Ok(Vec::new());
         }
-        let quoted: Vec<String> = words
+        let kept: Vec<&String> = words
             .iter()
             .filter(|word| word.chars().count() >= 3)
-            .map(|word| format!("\"{}\"", word.replace('"', "\"\"")))
             .collect();
-        if quoted.is_empty() {
+        if kept.is_empty() {
             return Ok(Vec::new());
         }
-        let any = quoted.join(" OR ");
-        let all = quoted.join(" AND ");
-        let mut db = read_only(&self.path)?;
+        let mut db = read_only(self.path())?;
         db.busy_timeout(Duration::from_millis(50))?;
+        let v2 = is_v2_schema(&db);
         let tx = db.transaction()?;
         let root = session.strip_prefix("opencode:host:").unwrap_or(session);
+        // The v2 index has no word positions or sizes, so no phrase match
+        // and no bm25. One session's documents are few: filter them by
+        // substring and put the whole phrase first, newest next.
         let order = if recent {
             "d.created_ms DESC, d.id DESC"
+        } else if v2 {
+            "CASE WHEN instr(lower(d.text),?3)>0 THEN 0 ELSE 1 END,
+             d.created_ms DESC,d.id DESC"
         } else {
             "CASE WHEN instr(lower(d.text),?3)>0 THEN 0 ELSE 1 END,
              bm25(messages_fts),d.created_ms DESC,d.id DESC"
         };
-        let sql = format!(
-            "SELECT d.id,d.source,d.message_id,d.role,d.created_ms,d.text
-             FROM messages_fts JOIN documents d ON d.id=messages_fts.rowid
-             WHERE messages_fts MATCH ?1 AND d.root=?2 AND d.message_id IS NOT NULL
-             ORDER BY {order} LIMIT ?4"
-        );
+        // Pass one: every word. Pass two: any word.
+        let queries: Vec<(String, Vec<rusqlite::types::Value>)> = [" AND ", " OR "]
+            .iter()
+            .map(|joiner| {
+                use rusqlite::types::Value;
+                let (condition, extra): (String, Vec<Value>) = if v2 {
+                    let condition = (0..kept.len())
+                        .map(|n| format!("d.text LIKE ?{} ESCAPE '\\'", n + 5))
+                        .collect::<Vec<_>>()
+                        .join(joiner);
+                    let patterns = kept
+                        .iter()
+                        .map(|word| Value::Text(format!("%{}%", escape_like(word))))
+                        .collect();
+                    (format!("({condition})"), patterns)
+                } else {
+                    let quoted: Vec<String> = kept
+                        .iter()
+                        .map(|word| format!("\"{}\"", word.replace('"', "\"\"")))
+                        .collect();
+                    (
+                        "messages_fts MATCH ?5".to_owned(),
+                        vec![Value::Text(quoted.join(joiner))],
+                    )
+                };
+                let from = if v2 {
+                    "documents d"
+                } else {
+                    "messages_fts JOIN documents d ON d.id=messages_fts.rowid"
+                };
+                let sql = format!(
+                    "SELECT d.id,d.source,d.message_id,d.role,d.created_ms,d.text
+                     FROM {from}
+                     WHERE {condition} AND d.root=?2 AND d.message_id IS NOT NULL
+                     ORDER BY {order} LIMIT ?4"
+                );
+                (sql, extra)
+            })
+            .collect();
         type Row = (i64, String, String, String, Option<u64>, String);
         let phrase = words.join(" ");
         let mut rows: Vec<Row> = Vec::new();
         // Messages with every word first; the looser match only fills the rest.
-        for (pass, query) in [&all, &any].into_iter().enumerate() {
-            if rows.len() >= limit || (pass == 1 && quoted.len() == 1) {
+        for (pass, (sql, extra)) in queries.iter().enumerate() {
+            if rows.len() >= limit || (pass == 1 && kept.len() == 1) {
                 break;
             }
-            let mut statement = tx.prepare(&sql)?;
+            let mut statement = tx.prepare(sql)?;
+            let mut values: Vec<rusqlite::types::Value> = vec![
+                rusqlite::types::Value::Null,
+                root.to_owned().into(),
+                phrase.clone().into(),
+                ((limit * 4 + 8) as i64).into(),
+            ];
+            values.extend(extra.iter().cloned());
             let found = statement.query_map(
-                params![query, root, phrase, (limit * 4 + 8) as i64],
+                rusqlite::params_from_iter(values),
                 |row| {
                     Ok((
                         row.get::<_, i64>(0)?,
@@ -808,6 +1124,22 @@ impl HistoryIndex {
             }
             Err(error) => return Err(error.into()),
         };
+        if let Some(legacy) = self.legacy.as_deref().filter(|_| !self.path.exists()) {
+            if legacy.exists() {
+                // Searches keep using the old file until v2 is complete.
+                match self.migrate(legacy, &cancelled) {
+                    Ok(finished) => return Ok(finished),
+                    Err(error) if cancelled.load(Ordering::Relaxed) => {
+                        crate::perf!("history-index", "migration cancelled: {error:#}");
+                        return Ok(false);
+                    }
+                    Err(error) => crate::perf!(
+                        "history-index",
+                        "migration failed, indexing from scratch: {error:#}"
+                    ),
+                }
+            }
+        }
         let mut options = std::fs::OpenOptions::new();
         options.create(true).write(true).truncate(false);
         #[cfg(unix)]
@@ -826,19 +1158,10 @@ impl HistoryIndex {
             }
             Err(error) => return Err(error.into()),
         };
-        tx.execute_batch(
-            "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
-             CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, updated TEXT NOT NULL, root TEXT NOT NULL);
-             CREATE TABLE IF NOT EXISTS documents (id INTEGER PRIMARY KEY, source TEXT NOT NULL, root TEXT NOT NULL, text TEXT NOT NULL, message_id TEXT, created_ms INTEGER, role TEXT);
-             CREATE INDEX IF NOT EXISTS documents_source ON documents(source);
-             CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(text, content='documents', content_rowid='id', tokenize='trigram');
-             CREATE TRIGGER IF NOT EXISTS documents_ai AFTER INSERT ON documents BEGIN
-               INSERT INTO messages_fts(rowid, text) VALUES (new.id, new.text);
-             END;
-             CREATE TRIGGER IF NOT EXISTS documents_ad AFTER DELETE ON documents BEGIN
-               INSERT INTO messages_fts(messages_fts, rowid, text) VALUES ('delete', old.id, old.text);
-             END;",
-        )?;
+        tx.execute_batch(TABLES)?;
+        tx.execute_batch(FTS_TABLE)?;
+        tx.execute_batch(TRIGGERS)?;
+        tx.execute_batch("CREATE INDEX IF NOT EXISTS documents_source ON documents(source);")?;
         let columns = tx
             .prepare("PRAGMA table_info(documents)")?
             .query_map([], |row| row.get::<_, String>(1))?
@@ -891,13 +1214,14 @@ impl HistoryIndex {
         let stop = cancelled.clone();
         tx.progress_handler(1000, Some(move || stop.load(Ordering::Relaxed)));
         if let Some(provider) = self.provider {
-            self.refresh_files(&tx, provider, &cancelled)?;
+            let changed = self.refresh_files(&tx, provider, &cancelled)?;
             let finished = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
             tx.execute(
                 "INSERT OR REPLACE INTO meta VALUES ('refreshed', ?1)",
                 [finished],
             )?;
             tx.commit()?;
+            maintain_fts(&db, changed >= LARGE_IMPORT_SESSIONS);
             return Ok(true);
         }
         // The setup above is committed. From here every session is its own
@@ -1066,6 +1390,9 @@ impl HistoryIndex {
                 }
             }
             changed += 1;
+            if changed % 25 == 0 {
+                maintain_fts(&db, false);
+            }
             // Yield between sessions rather than competing continuously with
             // interactive work, especially during the one-time backfill.
             std::thread::sleep(Duration::from_millis(5));
@@ -1075,6 +1402,7 @@ impl HistoryIndex {
             "INSERT OR REPLACE INTO meta VALUES ('refreshed', ?1)",
             [finished],
         )?;
+        maintain_fts(&db, changed >= LARGE_IMPORT_SESSIONS);
         crate::perf!("history-index", "updated_sessions={changed}");
         Ok(true)
     }
@@ -1084,7 +1412,8 @@ impl HistoryIndex {
         tx: &rusqlite::Transaction<'_>,
         provider: crate::file_history::FileProvider,
         cancelled: &AtomicBool,
-    ) -> Result<()> {
+    ) -> Result<usize> {
+        let mut changed = 0;
         tx.execute_batch("CREATE TABLE IF NOT EXISTS file_catalog (source TEXT PRIMARY KEY, id TEXT NOT NULL, name TEXT NOT NULL, cwd TEXT NOT NULL, updated_ms INTEGER NOT NULL);")?;
         let versions = {
             let mut q = tx.prepare("SELECT id, updated FROM sessions")?;
@@ -1112,6 +1441,7 @@ impl HistoryIndex {
             if versions.get(&source) == Some(&version) {
                 continue;
             }
+            changed += 1;
             tx.execute("DELETE FROM documents WHERE source=?1", [&source])?;
             tx.execute("DELETE FROM file_catalog WHERE source=?1", [&source])?;
             let session = crate::file_history::read_session(
@@ -1152,8 +1482,186 @@ impl HistoryIndex {
             )?;
             std::thread::sleep(Duration::from_millis(5));
         }
-        Ok(())
+        Ok(changed)
     }
+
+    /// Build the v2 index next to the old one and move it into place. The old
+    /// file is only read, and keeps answering searches until the rename. The
+    /// caller holds the cross-instance writer lease, so no other process is
+    /// building: a `.tmp` file found here is the leftover of one that died.
+    /// `Ok(false)` means cancelled; nothing is left behind.
+    fn migrate(&self, legacy: &Path, cancelled: &Arc<AtomicBool>) -> Result<bool> {
+        let tmp = sidecar(&self.path, ".tmp");
+        remove_database(&tmp);
+        let started = Instant::now();
+        let built = self.build_from_legacy(legacy, &tmp, cancelled);
+        match built {
+            Ok(true) => {
+                if self.path.exists() {
+                    remove_database(&tmp);
+                    return Ok(false);
+                }
+                std::fs::rename(&tmp, &self.path)?;
+                let old_bytes: u64 = ["", "-wal", "-shm"]
+                    .iter()
+                    .filter_map(|suffix| std::fs::metadata(sidecar(legacy, suffix)).ok())
+                    .map(|meta| meta.len())
+                    .sum();
+                let new_bytes = std::fs::metadata(&self.path).map_or(0, |meta| meta.len());
+                crate::perf!(
+                    "history-index",
+                    "migrated to v2 in {:?}: {} MB (the old index {} is {} MB and can be deleted)",
+                    started.elapsed(),
+                    new_bytes / 1_000_000,
+                    legacy.display(),
+                    old_bytes / 1_000_000
+                );
+                Ok(true)
+            }
+            Ok(false) => {
+                remove_database(&tmp);
+                Ok(false)
+            }
+            Err(error) => {
+                remove_database(&tmp);
+                Err(error)
+            }
+        }
+    }
+
+    fn build_from_legacy(
+        &self,
+        legacy: &Path,
+        tmp: &Path,
+        cancelled: &Arc<AtomicBool>,
+    ) -> Result<bool> {
+        let phase = |name: &str, since: Instant| {
+            crate::perf!("history-index", "migration {name}: {:?}", since.elapsed());
+        };
+        let db = Connection::open_with_flags(
+            tmp,
+            OpenFlags::SQLITE_OPEN_READ_WRITE
+                | OpenFlags::SQLITE_OPEN_CREATE
+                | OpenFlags::SQLITE_OPEN_URI
+                | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )?;
+        // This file is not live until the rename, so a crash only loses it.
+        db.execute_batch(
+            "PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA cache_size=-65536;",
+        )?;
+        let stop = cancelled.clone();
+        db.progress_handler(1000, Some(move || stop.load(Ordering::Relaxed)));
+        db.execute_batch(TABLES)?;
+        let uri = format!("file:{}?mode=ro", encode_uri_path(legacy));
+        db.execute("ATTACH DATABASE ?1 AS old", [uri])?;
+        let columns: Vec<String> = db
+            .prepare("PRAGMA old.table_info(documents)")?
+            .query_map([], |row| row.get::<_, String>(1))?
+            .collect::<rusqlite::Result<_>>()?;
+        let step = Instant::now();
+        // A cache from before message ids is rebuilt from scratch anyway.
+        if columns.iter().any(|column| column == "message_id") {
+            db.execute_batch(
+                "INSERT INTO main.documents(id,source,root,text,message_id,created_ms,role)
+                 SELECT id,source,root,text,message_id,created_ms,role FROM old.documents ORDER BY id;
+                 INSERT INTO main.sessions SELECT id,updated,root FROM old.sessions;
+                 INSERT OR REPLACE INTO main.meta SELECT key,value FROM old.meta;",
+            )?;
+            let catalog: bool = db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM old.sqlite_master WHERE type='table' AND name='file_catalog')",
+                [],
+                |row| row.get(0),
+            )?;
+            if catalog {
+                db.execute_batch(FILE_CATALOG)?;
+                db.execute_batch("INSERT INTO main.file_catalog SELECT source,id,name,cwd,updated_ms FROM old.file_catalog;")?;
+            }
+        }
+        phase("copied documents", step);
+        db.execute_batch("DETACH DATABASE old;")?;
+        if cancelled.load(Ordering::Relaxed) {
+            return Ok(false);
+        }
+        let step = Instant::now();
+        db.execute_batch(FTS_TABLE)?;
+        db.execute_batch("INSERT INTO messages_fts(messages_fts) VALUES('rebuild');")?;
+        phase("built the text index", step);
+        if cancelled.load(Ordering::Relaxed) {
+            return Ok(false);
+        }
+        let step = Instant::now();
+        db.execute_batch(INDEXES)?;
+        db.execute_batch(TRIGGERS)?;
+        db.execute_batch("INSERT INTO messages_fts(messages_fts) VALUES('optimize');")?;
+        phase("optimized", step);
+        db.execute_batch("PRAGMA journal_mode=WAL;")?;
+        drop(db);
+        Ok(!cancelled.load(Ordering::Relaxed))
+    }
+}
+
+/// Keep the text index at a few segments: a little merging after each batch of
+/// changes, and a full merge once a large import has finished. Segments pile
+/// up otherwise (the old index had 25 and was nine times the size of its text).
+/// Bounded: this runs on the refresh thread, which holds the write lock.
+fn maintain_fts(db: &Connection, optimize: bool) {
+    let started = Instant::now();
+    let total_changes = |db: &Connection| db.query_row("SELECT total_changes()", [], |r| r.get::<_, i64>(0));
+    for _ in 0..4 {
+        if started.elapsed() > Duration::from_millis(40) {
+            break;
+        }
+        let Ok(before) = total_changes(db) else {
+            return;
+        };
+        if db
+            .execute(
+                "INSERT INTO messages_fts(messages_fts, rank) VALUES('merge', 200)",
+                [],
+            )
+            .is_err()
+        {
+            return;
+        }
+        if total_changes(db).is_ok_and(|after| after == before + 1) {
+            break;
+        }
+    }
+    if optimize {
+        let step = Instant::now();
+        let _ = db.execute(
+            "INSERT INTO messages_fts(messages_fts) VALUES('optimize')",
+            [],
+        );
+        crate::perf!("history-index", "optimized the text index in {:?}", step.elapsed());
+    }
+}
+
+const FILE_CATALOG: &str = "CREATE TABLE IF NOT EXISTS file_catalog (source TEXT PRIMARY KEY, id TEXT NOT NULL, name TEXT NOT NULL, cwd TEXT NOT NULL, updated_ms INTEGER NOT NULL);";
+
+/// `path` with `suffix` appended to the file name.
+fn sidecar(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(suffix);
+    PathBuf::from(name)
+}
+
+fn remove_database(path: &Path) {
+    for suffix in ["", "-wal", "-shm", "-journal"] {
+        let _ = std::fs::remove_file(sidecar(path, suffix));
+    }
+}
+
+/// A file path for a `file:` URI.
+fn encode_uri_path(path: &Path) -> String {
+    let mut out = String::new();
+    for byte in path.to_string_lossy().bytes() {
+        match byte {
+            b'%' | b'?' | b'#' | b' ' | 0x80..=0xFF => out.push_str(&format!("%{byte:02X}")),
+            _ => out.push(byte as char),
+        }
+    }
+    out
 }
 
 /// Replaces one session's documents. The caller owns the transaction, so a
@@ -1318,6 +1826,18 @@ fn match_excerpt(text: &str, words: &[String]) -> String {
     )
 }
 
+/// `text` as the literal of a `LIKE ... ESCAPE '\\'` pattern.
+fn escape_like(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        if matches!(ch, '%' | '_' | '\\') {
+            out.push('\\');
+        }
+        out.push(ch);
+    }
+    out
+}
+
 fn read_only(path: &Path) -> Result<Connection> {
     Ok(Connection::open_with_flags(
         path,
@@ -1364,6 +1884,7 @@ pub(crate) mod tests {
         let index = HistoryIndex {
             source,
             path: dir.path().join("index.db"),
+            legacy: None,
             provider: None,
         };
         (dir, index)
@@ -1942,6 +2463,7 @@ pub(crate) mod tests {
         let other = HistoryIndex {
             source: index.source.clone(),
             path: index.path.with_file_name("claude-index.db"),
+            legacy: None,
             provider: Some(crate::file_history::FileProvider::Claude),
         };
         assert!(!refresh(&index));
@@ -2086,6 +2608,7 @@ pub(crate) mod tests {
             let index = HistoryIndex {
                 source: home,
                 path: dir.path().join("index.db"),
+                legacy: None,
                 provider: Some(provider),
             };
             refresh(&index);
@@ -2126,6 +2649,504 @@ pub(crate) mod tests {
         }
     }
 
+    /// Documents added straight to a v2 index (after `refresh` made it).
+    fn add_documents(index: &HistoryIndex, docs: &[(&str, &str, i64)]) {
+        let db = Connection::open(index.path()).unwrap();
+        for (root, text, created) in docs {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,?2,'m',?3,'user')",
+                params![root, text, created],
+            )
+            .unwrap();
+        }
+    }
+
+    fn matched(index: &HistoryIndex, needle: &str) -> Vec<String> {
+        index.search(needle).unwrap().into_keys().collect()
+    }
+
+    const LEGACY_SCHEMA: &str = "
+        CREATE TABLE meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
+        CREATE TABLE sessions (id TEXT PRIMARY KEY, updated TEXT NOT NULL, root TEXT NOT NULL);
+        CREATE TABLE documents (id INTEGER PRIMARY KEY, source TEXT NOT NULL, root TEXT NOT NULL, text TEXT NOT NULL, message_id TEXT, created_ms INTEGER, role TEXT);
+        CREATE INDEX documents_source ON documents(source);
+        CREATE VIRTUAL TABLE messages_fts USING fts5(text, content='documents', content_rowid='id', tokenize='trigram');
+        CREATE TRIGGER documents_ai AFTER INSERT ON documents BEGIN
+          INSERT INTO messages_fts(rowid, text) VALUES (new.id, new.text);
+        END;
+        CREATE TRIGGER documents_ad AFTER DELETE ON documents BEGIN
+          INSERT INTO messages_fts(messages_fts, rowid, text) VALUES ('delete', old.id, old.text);
+        END;";
+
+    /// An index file as the previous version wrote it, for the fixture's
+    /// source sessions plus extra documents.
+    fn legacy_file(path: &Path, extra: &[(&str, &str, i64)]) {
+        let db = Connection::open(path).unwrap();
+        db.execute_batch("PRAGMA journal_mode=WAL;").unwrap();
+        db.execute_batch(LEGACY_SCHEMA).unwrap();
+        db.execute_batch(
+            "INSERT INTO meta VALUES ('refreshed', 1), ('tool_text_version', 2);
+             INSERT INTO sessions VALUES ('ses_chat','1:1','ses_chat'), ('child','1:1','ses_chat');
+             INSERT INTO documents(id,source,root,text,message_id,created_ms,role) VALUES
+               (5,'ses_chat','ses_chat','retry the flaky Upload test, understand-leads and 100% literal','p1',1,'user'),
+               (900,'child','ses_chat','child conversation','p4',4,'user');",
+        )
+        .unwrap();
+        for (n, (root, text, created)) in extra.iter().enumerate() {
+            db.execute("INSERT INTO sessions VALUES (?1,'0',?1)", [root]).unwrap();
+            db.execute(
+                "INSERT INTO documents(id,source,root,text,message_id,created_ms,role) VALUES (?1,?2,?2,?3,'m',?4,'user')",
+                params![1000 + 7 * n as i64, root, text, created],
+            )
+            .unwrap();
+        }
+    }
+
+    const MIGRATION_DOCS: &[(&str, &str, i64)] = &[
+        ("s_licht", "Das Archivlicht Projekt: Bibliothek digitalisieren", 10),
+        ("s_split", "the archiv licht scans arrived, archive licht too", 20),
+        ("s_word", "Archivlicht und archive Archivlicht", 30),
+        ("s_upper", "ARCHIVLICHT IN CAPITALS and ÖFFENTLICHES Wohl", 31),
+        ("s_umlaut", "öffentliches Interesse an Öffentliches", 32),
+        ("s_lead", "the leads came in, lead generation, misleading", 40),
+        ("s_flaky", "flaky test in the upload step; test was flaky", 41),
+        ("s_percent", "cost 100% of budget, 50_000 rows, a_b_c, snake_case", 42),
+        ("s_quote", "He said \"hello\" and it's fine; don't", 43),
+        ("s_open", "opencode a thing; open code later; opencode agentview", 44),
+        ("s_market", "we go to market, then go home to market", 45),
+        ("s_long", "the very-long-identifier-name-with-parts and very long identifier name with parts", 46),
+        ("s_resp", "Never respond in a thread Archie; responding is Archie's job", 47),
+    ];
+
+    const MIGRATION_NEEDLES: &[&str] = &[
+        "archivlicht",
+        "archiv licht",
+        "archive licht",
+        "archiv lich",
+        "lead",
+        "flaky test",
+        "upload",
+        "opencode a",
+        "opencode",
+        "go to market",
+        "a b c",
+        "öffentliches",
+        "Öffentliches",
+        "100%",
+        "50_000",
+        "a_b_c",
+        "snake_case",
+        "\"hello\"",
+        "it's",
+        "very-long-identifier-name-with-parts",
+        "very long identifier name with parts",
+        "verylongidentifiernamewithparts",
+        "respond archie",
+        "%%%",
+        "zzz nothing",
+    ];
+
+    /// Segments of the text index, from the structure record: a 4-byte
+    /// cookie, then varints for the levels and for the segments.
+    fn fts_segments(db: &Connection) -> u64 {
+        let block: Vec<u8> = db
+            .query_row("SELECT block FROM messages_fts_data WHERE id=10", [], |r| r.get(0))
+            .unwrap();
+        let mut at = 4;
+        let mut varint = || {
+            let mut value = 0u64;
+            loop {
+                let byte = block[at];
+                at += 1;
+                value = (value << 7) | u64::from(byte & 0x7f);
+                if byte & 0x80 == 0 {
+                    return value;
+                }
+            }
+        };
+        let _levels = varint();
+        varint()
+    }
+
+    #[test]
+    fn candidate_filters_keep_every_literal_stretch_and_drop_short_words() {
+        let like = |terms: &[&str]| Filter::Like(terms.iter().map(|t| t.to_string()).collect());
+        assert_eq!(candidate_filters("kepler"), vec![like(&["kepler"])]);
+        // A needle with short words is still one phrase for the index.
+        assert_eq!(candidate_filters("go to market"), vec![like(&["go to market"])]);
+        assert_eq!(candidate_filters("a b c"), vec![like(&["a b c"])]);
+        // Words under three characters are not index terms in a multi-word needle.
+        assert_eq!(candidate_filters("ab archivlicht cd")[0], like(&["ab archivlicht cd"]));
+        assert_eq!(
+            candidate_filters("archive licht"),
+            vec![like(&["archiv", "licht"])]
+        );
+        // LIKE wildcards split the text; each long stretch must be present.
+        assert_eq!(candidate_filters("100% literal"), vec![like(&["literal", "100"])]);
+        assert_eq!(candidate_filters("100%literal")[0], like(&["literal", "100"]));
+        assert_eq!(candidate_filters("a_b_c"), vec![Filter::Scan("a_b_c".into())]);
+        assert_eq!(candidate_filters("50_000"), vec![like(&["000"])]);
+        assert_eq!(candidate_filters("5_0_00"), vec![Filter::Scan("5_0_00".into())]);
+        assert_eq!(candidate_filters("%%%"), vec![Filter::Scan("%%%".into())]);
+        // One long word is also looked for written as two.
+        assert_eq!(
+            candidate_filters("archivlicht"),
+            vec![
+                like(&["archivlicht"]),
+                like(&["arch ivlicht"]),
+                like(&["archi vlicht"]),
+                like(&["archiv licht"]),
+                like(&["archivl icht"]),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_very_long_word_is_covered_by_two_looser_filters_not_dozens_of_splits() {
+        let filters = candidate_filters("abcdefghijklmnopqrstuvwx");
+        assert_eq!(filters.len(), 3);
+        assert_eq!(filters[0], Filter::Like(vec!["abcdefghijklmnopqrstuvwx".into()]));
+    }
+
+    #[test]
+    fn v2_search_is_exact_for_wildcards_quotes_and_non_ascii_needles() {
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        add_documents(&index, MIGRATION_DOCS);
+        let db = Connection::open(index.path()).unwrap();
+        let sql: String = db
+            .query_row(
+                "SELECT sql FROM sqlite_master WHERE name='messages_fts'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(sql.contains("detail='none'") && sql.contains("columnsize=0"), "{sql}");
+        let roots = |needle: &str| {
+            matched(&index, needle)
+                .into_iter()
+                .map(|id| id.trim_start_matches("opencode:host:").to_owned())
+                .collect::<Vec<_>>()
+        };
+        // % and _ in the needle are literal characters, not wildcards.
+        assert_eq!(roots("100%"), ["s_percent", "ses_chat"]);
+        assert_eq!(roots("100% of"), ["s_percent"]);
+        assert_eq!(roots("50_000"), ["s_percent"]);
+        assert_eq!(roots("snake_case"), ["s_percent"]);
+        assert_eq!(roots("a_b_c"), ["s_percent"]);
+        assert!(roots("50x000").is_empty(), "_ must not match any character");
+        assert!(roots("budget%rows").is_empty(), "% must not match any run");
+        assert!(roots("%%%").is_empty());
+        // Quotes bind as parameters.
+        assert_eq!(roots("\"hello\""), ["s_quote"]);
+        assert_eq!(roots("it's"), ["s_quote"]);
+        assert_eq!(roots("he said \"hello\" and it's"), ["s_quote"]);
+        assert!(roots("'; DROP TABLE documents; --").is_empty());
+        // ASCII case is folded on both sides; other characters match as typed.
+        assert!(roots("archivlicht").contains(&"s_upper".to_owned()));
+        assert!(roots("ARCHIVLICHT").contains(&"s_licht".to_owned()));
+        // Ö is not ASCII, so it is not folded to ö; the letters after it are.
+        assert_eq!(roots("Öffentliches"), ["s_umlaut", "s_upper"]);
+        assert_eq!(roots("ÖFFENTLICHES"), ["s_umlaut", "s_upper"]);
+        assert_eq!(roots("öffentliches"), ["s_umlaut"]);
+        assert_eq!(roots("interesse an Öffentliches"), ["s_umlaut"]);
+        // One word as two, and two as one.
+        let compounds = roots("archiv licht");
+        for expected in ["s_licht", "s_split", "s_word", "s_upper"] {
+            assert!(compounds.contains(&expected.to_owned()), "{compounds:?}");
+        }
+        assert!(roots("archivlicht").contains(&"s_split".to_owned()));
+        // The very long identifier works whether typed joined or split.
+        assert_eq!(roots("verylongidentifiernamewithparts"), Vec::<String>::new());
+        assert_eq!(roots("very-long-identifier-name-with-parts"), ["s_long"]);
+        assert_eq!(roots("very long identifier name with parts"), ["s_long"]);
+    }
+
+    #[test]
+    fn v2_search_stops_at_the_candidate_limit_with_the_newest_rows() {
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        let db = Connection::open(index.path()).unwrap();
+        for n in 0..(SEARCH_CANDIDATES + 40) {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,'common marker text',NULL,?2,'user')",
+                params![format!("r{n:05}"), n],
+            )
+            .unwrap();
+        }
+        let found = index.search("common marker").unwrap();
+        assert_eq!(found.len(), SEARCH_CANDIDATES as usize);
+        assert!(found.contains_key("opencode:host:r03039"), "newest included");
+        assert!(!found.contains_key("opencode:host:r00039"), "oldest left out");
+    }
+
+    #[test]
+    fn search_answers_early_with_a_subset_and_then_completely() {
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        let db = Connection::open(index.path()).unwrap();
+        for n in 0..400 {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,'common marker text',NULL,?2,'user')",
+                params![format!("r{n:05}"), n],
+            )
+            .unwrap();
+        }
+        let searcher = index.open_searcher(Arc::new(AtomicBool::new(false))).unwrap();
+        assert!(searcher.is_v2());
+        let mut partials: Vec<BTreeMap<String, SearchHit>> = Vec::new();
+        let finished = index
+            .search_progressive(&searcher, "common marker", &|| false, &mut |first| {
+                partials.push(first.clone())
+            })
+            .unwrap()
+            .unwrap();
+        assert_eq!(partials.len(), 1, "one early answer");
+        assert_eq!(partials[0].len(), PARTIAL_MIN_ROWS, "the newest rows, as many as asked for first");
+        assert_eq!(finished.len(), 400);
+        assert!(partials[0].keys().all(|id| finished.contains_key(id)));
+        assert!(partials[0].contains_key("opencode:host:r00399"));
+        // A search abandoned by its caller returns nothing.
+        let cancelled = index
+            .search_on(&searcher, "common marker", &|| true)
+            .unwrap();
+        assert!(cancelled.is_none());
+        // Few rows: the whole answer needs no early one.
+        let mut early = 0;
+        index
+            .search_progressive(&searcher, "flaky Upload", &|| false, &mut |_| early += 1)
+            .unwrap();
+        assert_eq!(early, 0);
+    }
+
+    #[test]
+    fn migration_builds_v2_from_the_old_index_with_identical_results() {
+        let (dir, mut index) = fixture();
+        let legacy = dir.path().join("old.db");
+        legacy_file(&legacy, MIGRATION_DOCS);
+        index.legacy = Some(legacy.clone());
+        index.path = dir.path().join("v2.db");
+        // Until v2 exists, searches read the old file.
+        assert_eq!(index.path(), legacy);
+        assert!(!index.uses_v2());
+        let old_searcher = index.open_searcher(Arc::new(AtomicBool::new(false))).unwrap();
+        assert!(!old_searcher.is_v2());
+        let old_answers: Vec<_> = MIGRATION_NEEDLES
+            .iter()
+            .map(|needle| {
+                format!(
+                    "{:?}",
+                    index.search_on(&old_searcher, needle, &|| false).unwrap()
+                )
+            })
+            .collect();
+        let old_documents: Vec<(i64, String, String)> = Connection::open(&legacy)
+            .unwrap()
+            .prepare("SELECT id, root, text FROM documents ORDER BY id")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        let old_bytes = std::fs::read(&legacy).unwrap();
+        // A leftover of a build that died is thrown away.
+        std::fs::write(sidecar(&index.path, ".tmp"), b"half a database").unwrap();
+
+        assert!(refresh(&index), "the migration finished");
+
+        assert!(index.path.exists() && index.uses_v2());
+        assert!(!sidecar(&index.path, ".tmp").exists());
+        assert_eq!(index.path(), index.path.as_path());
+        assert!(index.legacy_file().is_some(), "the old file is left for the user to delete");
+        assert_eq!(std::fs::read(&legacy).unwrap(), old_bytes, "the old file is never written");
+        let new_documents: Vec<(i64, String, String)> = Connection::open(index.path())
+            .unwrap()
+            .prepare("SELECT id, root, text FROM documents ORDER BY id")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert_eq!(new_documents, old_documents, "same documents under the same ids");
+        let db = Connection::open(index.path()).unwrap();
+        let mode: String = db.query_row("PRAGMA journal_mode", [], |r| r.get(0)).unwrap();
+        assert_eq!(mode, "wal");
+        assert_eq!(fts_segments(&db), 1, "optimized");
+        let searcher = index.open_searcher(Arc::new(AtomicBool::new(false))).unwrap();
+        assert!(searcher.is_v2());
+        for (needle, old) in MIGRATION_NEEDLES.iter().zip(&old_answers) {
+            let new = format!("{:?}", index.search_on(&searcher, needle, &|| false).unwrap());
+            assert_eq!(&new, old, "needle {needle:?}");
+        }
+        // The incremental refresh resumes from the copied sessions: nothing
+        // is reindexed, so a source that no longer parses is not read.
+        Connection::open(&index.source)
+            .unwrap()
+            .execute("UPDATE part SET data='not json' WHERE id='p1'", [])
+            .unwrap();
+        make_due(&index);
+        assert!(refresh(&index));
+        assert_eq!(index.search("child conversation").unwrap().len(), 1);
+        assert_eq!(index.search("flaky Upload").unwrap().len(), 1);
+        // Sessions the source does not have are dropped, as before.
+        assert!(index.search("archivlicht").unwrap().is_empty());
+        // And the index keeps taking changes: new text is searchable at once.
+        Connection::open(&index.source)
+            .unwrap()
+            .execute(
+                "INSERT INTO part(id, session_id, time_created, data) VALUES ('p9','child',9,'{\"type\":\"text\",\"text\":\"freshly typed words\"}')",
+                [],
+            )
+            .unwrap();
+        Connection::open(&index.source)
+            .unwrap()
+            .execute("UPDATE event_sequence SET seq=2 WHERE aggregate_id='child'", [])
+            .unwrap();
+        make_due(&index);
+        assert!(refresh(&index));
+        assert_eq!(index.search("freshly typed").unwrap().len(), 1);
+    }
+
+    #[test]
+    fn migration_that_cannot_read_the_old_file_indexes_from_scratch() {
+        let (dir, mut index) = fixture();
+        let legacy = dir.path().join("old.db");
+        std::fs::write(&legacy, b"this is not a database").unwrap();
+        index.legacy = Some(legacy);
+        index.path = dir.path().join("v2.db");
+        assert!(refresh(&index));
+        assert!(!sidecar(&index.path, ".tmp").exists());
+        assert_eq!(index.search("flaky Upload").unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_cancelled_migration_leaves_the_old_index_and_no_partial_file() {
+        let (dir, mut index) = fixture();
+        let legacy = dir.path().join("old.db");
+        legacy_file(&legacy, MIGRATION_DOCS);
+        index.legacy = Some(legacy.clone());
+        index.path = dir.path().join("v2.db");
+        let cancelled = Arc::new(AtomicBool::new(true));
+        assert!(!index.refresh(cancelled.clone()).unwrap());
+        assert!(!index.path.exists());
+        assert!(!sidecar(&index.path, ".tmp").exists());
+        // Cancelled partway through the build, not before it.
+        let tmp = sidecar(&index.path, ".tmp");
+        let result = index.build_from_legacy(&legacy, &tmp, &cancelled);
+        remove_database(&tmp);
+        assert!(matches!(result, Err(_) | Ok(false)));
+        assert!(!index.path.exists());
+        assert_eq!(index.path(), legacy);
+        assert_eq!(index.search("archivlicht").unwrap().len(), 4);
+    }
+
+    #[test]
+    fn another_dashboards_migration_lease_stops_a_second_build() {
+        let (dir, mut index) = fixture();
+        let legacy = dir.path().join("old.db");
+        legacy_file(&legacy, MIGRATION_DOCS);
+        index.legacy = Some(legacy.clone());
+        index.path = dir.path().join("v2.db");
+        let mut lease =
+            Connection::open(index.path.with_file_name("history-refresh-lock.db")).unwrap();
+        let _writer = lease
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .unwrap();
+        assert!(!refresh(&index));
+        assert!(!index.path.exists() && !sidecar(&index.path, ".tmp").exists());
+        assert_eq!(index.search("archivlicht").unwrap().len(), 4);
+    }
+
+    #[test]
+    fn file_history_indices_migrate_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let legacy = dir.path().join("claude-history-search-0123.db");
+        {
+            let db = Connection::open(&legacy).unwrap();
+            db.execute_batch(LEGACY_SCHEMA).unwrap();
+            db.execute_batch(
+                "CREATE TABLE file_catalog (source TEXT PRIMARY KEY, id TEXT NOT NULL, name TEXT NOT NULL, cwd TEXT NOT NULL, updated_ms INTEGER NOT NULL);
+                 INSERT INTO file_catalog VALUES ('/h/a.jsonl','abc','A name','/work',5);
+                 INSERT INTO sessions VALUES ('/h/a.jsonl','10:20','claude:host:abc');
+                 INSERT INTO documents(id,source,root,text) VALUES (3,'/h/a.jsonl','claude:host:abc','file based transcript text');
+                 INSERT INTO meta VALUES ('refreshed', 1);",
+            )
+            .unwrap();
+        }
+        let index = HistoryIndex {
+            source: dir.path().join("home"),
+            path: dir.path().join("claude-history-search-v2-0123.db"),
+            legacy: Some(legacy),
+            provider: Some(crate::file_history::FileProvider::Claude),
+        };
+        assert_eq!(index.file_sessions().unwrap().len(), 1);
+        std::fs::create_dir_all(&index.source).unwrap();
+        assert!(refresh(&index));
+        assert!(index.uses_v2());
+        let sessions = index.file_sessions().unwrap();
+        assert_eq!(sessions.len(), 1);
+        assert_eq!(sessions[0].id, "claude:host:abc");
+        assert!(index.search("transcript text").unwrap().contains_key("claude:host:abc"));
+    }
+
+    #[test]
+    fn maintenance_merges_the_many_small_segments_a_busy_index_collects() {
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        let db = Connection::open(index.path()).unwrap();
+        db.execute_batch(
+            "INSERT INTO messages_fts(messages_fts, rank) VALUES('automerge', 0);
+             INSERT INTO messages_fts(messages_fts, rank) VALUES('crisismerge', 1000);",
+        )
+            .unwrap();
+        for n in 0..120 {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,?2,NULL,?3,'user')",
+                params![format!("r{n}"), format!("segment filler number {n} marker"), n],
+            )
+            .unwrap();
+        }
+        let before = fts_segments(&db);
+        assert!(before > 60, "{before}");
+        let started = Instant::now();
+        maintain_fts(&db, false);
+        let step = started.elapsed();
+        let merged = fts_segments(&db);
+        assert!(merged < before, "{merged} < {before}");
+        assert!(step < Duration::from_millis(500), "{step:?}");
+        maintain_fts(&db, true);
+        assert_eq!(fts_segments(&db), 1);
+        assert_eq!(index.search("filler number 7 marker").unwrap().len(), 120);
+        assert_eq!(index.search("filler number 7 marker").unwrap().len(), 120);
+    }
+
+    #[test]
+    fn matching_messages_reads_literal_words_from_the_v2_index() {
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        let db = Connection::open(index.path()).unwrap();
+        db.execute(
+            "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES ('ses_x','ses_x','budget 100% done in snake_case','mx',5,'user')",
+            [],
+        )
+        .unwrap();
+        let hit = |words: &[&str]| {
+            index
+                .matching_messages(
+                    "opencode:host:ses_x",
+                    &words.iter().map(|w| w.to_string()).collect::<Vec<_>>(),
+                    false,
+                    3,
+                )
+                .unwrap()
+                .len()
+        };
+        assert_eq!(hit(&["100%", "snake_case"]), 1);
+        assert_eq!(hit(&["100%", "zzzz"]), 1, "any word fills the rest");
+        assert_eq!(hit(&["10_%"]), 0, "wildcards are literal");
+        assert_eq!(hit(&["Snake_Case"]), 1);
+    }
+
     #[test]
     #[ignore = "read-only real history benchmark into a temp index; set AGENTVIEW_INDEX_SOURCE and AGENTVIEW_INDEX_SECONDS"]
     fn real_history_backfill_throughput() {
@@ -2139,6 +3160,7 @@ pub(crate) mod tests {
         let index = HistoryIndex {
             source,
             path: dir.path().join("index.db"),
+            legacy: None,
             provider: None,
         };
         let cancelled = Arc::new(AtomicBool::new(false));
@@ -2185,6 +3207,7 @@ pub(crate) mod tests {
         let index = HistoryIndex {
             source: path.clone(),
             path,
+            legacy: None,
             provider: None,
         };
         for query in [
