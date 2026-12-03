@@ -389,6 +389,7 @@ pub fn run_dashboard(
         control.launch_targets(),
     );
     app.load_directory_groups()?;
+    app.enable_async_picker_search();
     app.start_loading();
     if control.provider_io_enabled() && crate::onboarding::take_first_task().unwrap_or(false) {
         app.start_new_session(None);
@@ -699,6 +700,9 @@ pub fn run_dashboard(
         }
         while let Ok(index) = history_index_rx.try_recv() {
             app.set_history_index(Some(index));
+            needs_draw = true;
+        }
+        if app.poll_picker_search() {
             needs_draw = true;
         }
         let mut completed_launch_needs_refresh = false;
@@ -1141,6 +1145,8 @@ pub fn run_dashboard(
         };
         let poll = if pending_open.is_some() {
             DEFERRED_OPEN_POLL
+        } else if app.picker_search_pending() {
+            Duration::from_millis(4)
         } else {
             Duration::from_millis(50)
         };
