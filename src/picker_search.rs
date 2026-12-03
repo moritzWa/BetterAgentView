@@ -211,7 +211,10 @@ fn read_ahead(path: &std::path::Path, stop: &AtomicBool, started: Instant) -> u6
     let Ok(mut file) = std::fs::File::open(path) else {
         return 0;
     };
-    if file.metadata().map_or(true, |meta| meta.len() > WARM_MAX_BYTES) {
+    if file
+        .metadata()
+        .map_or(true, |meta| meta.len() > WARM_MAX_BYTES)
+    {
         return 0;
     }
     let mut buffer = vec![0u8; WARM_CHUNK];
@@ -283,7 +286,13 @@ fn run(
                 Message::Prime {
                     generation,
                     indices,
-                } => prime(&mut connections, &indices, generation, &latest, &interrupted),
+                } => prime(
+                    &mut connections,
+                    &indices,
+                    generation,
+                    &latest,
+                    &interrupted,
+                ),
                 Message::Search(mut request) => {
                     while let Ok(newer) = requests.try_recv() {
                         match newer {
@@ -394,5 +403,108 @@ pub fn merge(into: &mut Matches, found: Matches) {
                 into.insert(id, hit);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::AtomicBool;
+
+    fn index_with_documents(count: usize) -> (tempfile::TempDir, HistoryIndex) {
+        let (dir, index) = crate::history_index::tests::fixture();
+        assert!(index.refresh(Arc::new(AtomicBool::new(false))).unwrap());
+        let db = rusqlite::Connection::open(index.path()).unwrap();
+        for n in 0..count {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,'common marker text',NULL,?2,'user')",
+                rusqlite::params![format!("r{n:05}"), n as i64],
+            )
+            .unwrap();
+        }
+        (dir, index)
+    }
+
+    fn wait_for_final(search: &mut PickerSearch) -> Vec<Done> {
+        let mut seen = Vec::new();
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while Instant::now() < deadline {
+            if let Some(done) = search.poll() {
+                let complete = done.complete;
+                seen.push(done);
+                if complete {
+                    return seen;
+                }
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        panic!("no complete answer");
+    }
+
+    #[test]
+    fn a_first_answer_arrives_before_the_complete_one_and_is_a_subset_of_it() {
+        let (_dir, index) = index_with_documents(600);
+        let mut search = PickerSearch::start();
+        search.request("common marker", &[index]);
+        assert!(search.awaiting_final());
+        let seen = wait_for_final(&mut search);
+        let last = seen.last().unwrap();
+        assert!(last.complete && last.needle == "common marker");
+        assert_eq!(last.matches.len(), 600);
+        assert!(!search.awaiting_final());
+        assert!(!search.is_pending(Some("common marker")));
+        // Polling returns the newest answer, so the early one may be skipped
+        // when the UI was slow; when seen it is smaller and in the final.
+        for early in seen.iter().filter(|done| !done.complete) {
+            assert!(early.matches.len() < last.matches.len());
+            assert!(early.matches.keys().all(|id| last.matches.contains_key(id)));
+        }
+    }
+
+    #[test]
+    fn only_the_newest_request_is_answered() {
+        let (_dir, index) = index_with_documents(50);
+        let mut search = PickerSearch::start();
+        search.request("common marker", std::slice::from_ref(&index));
+        search.request("flaky Upload", std::slice::from_ref(&index));
+        let seen = wait_for_final(&mut search);
+        let last = seen.last().unwrap();
+        assert_eq!(last.needle, "flaky Upload");
+        assert_eq!(last.matches.len(), 1);
+        assert!(seen.iter().all(|done| done.needle == "flaky Upload"));
+    }
+
+    #[test]
+    fn warming_reads_the_file_then_primes_and_does_not_block_a_search() {
+        let (_dir, index) = index_with_documents(200);
+        let mut search = PickerSearch::start();
+        search.warm(std::slice::from_ref(&index));
+        search.request("common marker", std::slice::from_ref(&index));
+        let seen = wait_for_final(&mut search);
+        assert_eq!(seen.last().unwrap().matches.len(), 200);
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while search.warming.load(Ordering::SeqCst) && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(!search.warming.load(Ordering::SeqCst));
+        // Repeated asks within the interval are ignored.
+        let first = search.last_warm;
+        search.warm(&[index]);
+        assert_eq!(search.last_warm, first);
+    }
+
+    #[test]
+    fn read_ahead_counts_the_bytes_and_stops_when_told() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("file");
+        std::fs::write(&path, vec![7u8; 3 << 20]).unwrap();
+        let stop = AtomicBool::new(false);
+        assert_eq!(read_ahead(&path, &stop, Instant::now()), 3 << 20);
+        stop.store(true, Ordering::Relaxed);
+        assert_eq!(read_ahead(&path, &stop, Instant::now()), 0);
+        assert_eq!(
+            read_ahead(&dir.path().join("missing"), &stop, Instant::now()),
+            0
+        );
     }
 }

@@ -3645,7 +3645,11 @@ impl App {
             "picker-search",
             "{:?} {} in {:?}: {} sessions",
             done.needle,
-            if done.complete { "answered" } else { "first answer" },
+            if done.complete {
+                "answered"
+            } else {
+                "first answer"
+            },
             done.elapsed,
             done.matches.len()
         );
@@ -3747,7 +3751,11 @@ impl App {
     }
 
     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {
-        self.with_choice_order(|order| order.get(index).map(|&position| self.candidate_at(position)))
+        self.with_choice_order(|order| {
+            order
+                .get(index)
+                .map(|&position| self.candidate_at(position))
+        })
     }
 
     fn hidden_choice_position(&self, id: &str) -> Option<usize> {
@@ -3851,11 +3859,15 @@ impl App {
                 let score = |record: &HiddenSessionRecord| {
                     opens.score(&record.id, self.picker_activity_ms(record), now_ms)
                 };
-                by_label.sort_by(|(_, left, _), (_, right, _)| score(right).total_cmp(&score(left)));
+                by_label
+                    .sort_by(|(_, left, _), (_, right, _)| score(right).total_cmp(&score(left)));
             }
         }
         by_label.extend(by_text);
-        by_label.into_iter().map(|(position, _, _)| position).collect()
+        by_label
+            .into_iter()
+            .map(|(position, _, _)| position)
+            .collect()
     }
 
     pub fn set_search_opens(&mut self, opens: crate::search_opens::SearchOpens) {
@@ -6119,6 +6131,105 @@ mod tests {
         assert_eq!(app.hidden_choices().len(), 1);
     }
 
+    fn app_with_saved_sessions(count: usize) -> App {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(Vec::new());
+        let sessions = (0..count)
+            .map(|n| {
+                restorable(
+                    &format!("ses_{n:06}"),
+                    &format!("project {} task number {n}", n % 97),
+                    &format!("/work/proj{}/sub{}", n % 50, n % 7),
+                    n as u64,
+                )
+            })
+            .collect();
+        app.add_restorable_sessions(sessions, &[]);
+        app
+    }
+
+    #[test]
+    fn picker_rows_are_ordered_once_per_change_not_once_per_call() {
+        let mut app = app_with_saved_sessions(15_000);
+        let computed = |app: &App| app.picker_choices_computed();
+        let base = computed(&app);
+        // A frame asks several times; none of them computes again.
+        for _ in 0..10 {
+            assert_eq!(app.hidden_choices().len(), 15_000);
+            assert_eq!(app.hidden_choice_count(), 15_000);
+            assert!(app.hidden_choice_at(0).is_some());
+        }
+        assert_eq!(computed(&app) - base, 0);
+        // Typing a character recomputes once, however many times it is read.
+        app.hidden_filter.push_str("pro");
+        let started = Instant::now();
+        assert_eq!(app.hidden_choices().len(), 15_000);
+        let typed = started.elapsed();
+        for _ in 0..10 {
+            app.hidden_choices();
+            app.hidden_choice_count();
+        }
+        assert_eq!(computed(&app) - base, 1);
+        let started = Instant::now();
+        for _ in 0..10 {
+            app.hidden_choices();
+        }
+        let repeated = started.elapsed() / 10;
+        eprintln!("15k sessions: typed character {typed:?}, repeated call {repeated:?}");
+        // Debug builds are an order of magnitude slower than the 5 ms
+        // release target; this only catches a recompute on every call.
+        assert!(
+            repeated < typed / 4 || repeated < Duration::from_millis(3),
+            "{repeated:?} vs {typed:?}"
+        );
+        app.hidden_filter.push('j');
+        assert_eq!(app.hidden_choices().len(), 15_000);
+        assert_eq!(computed(&app) - base, 2);
+        // A needle no label has falls through to the message text of every row.
+        app.hidden_filter = "zzqx".into();
+        let started = Instant::now();
+        assert_eq!(app.hidden_choice_count(), 0);
+        eprintln!(
+            "15k sessions: needle matching no label {:?}",
+            started.elapsed()
+        );
+        app.hidden_filter = "proj".into();
+        assert_eq!(app.hidden_choice_count(), 15_000);
+        let recomputes = computed(&app) - base;
+        assert_eq!(recomputes, 4);
+        // Selecting, paging and re-reading the same filter never recompute.
+        app.move_hidden_selection(1);
+        app.move_hidden_page(1);
+        assert_eq!(computed(&app) - base, 4);
+        // New rows or a different scope are picked up.
+        app.hidden_filter.clear();
+        app.restorable_loading = true;
+        app.add_restorable_sessions(
+            vec![restorable("ses_extra", "late arrival", "/work", 5)],
+            &[],
+        );
+        assert_eq!(app.hidden_choice_count(), 15_001);
+        assert_eq!(computed(&app) - base, 5);
+        app.hidden_filter = "late arr".into();
+        assert_eq!(app.hidden_choices()[0].id, "opencode:host:ses_extra");
+    }
+
+    #[test]
+    fn picker_order_is_unchanged_by_memoizing_and_follows_a_new_search_opens_ranking() {
+        let mut app = app_with_saved_sessions(200);
+        let before: Vec<String> = app.hidden_choices().iter().map(|r| r.id.clone()).collect();
+        let dir = tempfile::tempdir().unwrap();
+        let mut opens = crate::search_opens::SearchOpens::load(dir.path().join("opens.json"));
+        opens.record("opencode:host:ses_000003", now_ms()).unwrap();
+        app.set_search_opens(opens);
+        let after: Vec<String> = app.hidden_choices().iter().map(|r| r.id.clone()).collect();
+        assert_ne!(
+            before, after,
+            "the memo is dropped when the ranking inputs change"
+        );
+        assert_eq!(after[0], "opencode:host:ses_000003");
+    }
+
     #[test]
     fn async_picker_search_keeps_the_previous_rows_until_the_new_answer_arrives() {
         let (_dir, index) = crate::history_index::tests::fixture();
@@ -6143,7 +6254,10 @@ mod tests {
         assert!(app.picker_search_pending());
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         while !app.poll_picker_search() {
-            assert!(std::time::Instant::now() < deadline, "no answer from worker");
+            assert!(
+                std::time::Instant::now() < deadline,
+                "no answer from worker"
+            );
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
         assert!(!app.picker_search_pending());
@@ -6164,7 +6278,10 @@ mod tests {
         assert_eq!(ids(&app), vec!["opencode:host:ses_chat"]);
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         while !app.poll_picker_search() {
-            assert!(std::time::Instant::now() < deadline, "no answer from worker");
+            assert!(
+                std::time::Instant::now() < deadline,
+                "no answer from worker"
+            );
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
         assert!(ids(&app).is_empty(), "answer for \"uploadx\" replaces it");

@@ -17,6 +17,13 @@ and released versions are intended to follow Semantic Versioning.
 - `Ctrl+G` with nothing typed ranks sessions by how often you opened them from
   the picker, weighted by recent activity, instead of by last update alone.
 - The `Ctrl+G` popup grays out the dashboard behind it.
+- `Ctrl+G` message search runs off the UI thread against a new, much smaller
+  text index (`history-search-v2-*.db`, about a seventh of the old size, with
+  no word positions). The first answer appears within milliseconds and is
+  replaced by the full one. On first start the new index is built in the
+  background from the old one, which keeps answering until it is done; the old
+  `history-search-<hash>.db` files are then unused and can be deleted.
+  Voice and MCP message lookups no longer rank by bm25.
 
 ### Fixed
 
