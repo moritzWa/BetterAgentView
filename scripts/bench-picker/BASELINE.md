@@ -12,7 +12,7 @@ Run: `scripts/bench-picker/run.sh --label baseline --repeats 2` (cold, warm1, wa
   Slowest keys are the 3rd to 6th character of a query and the backspaces back through them
   ("arc", "archi", "archiv lic": 300 to 950 ms inside agentview's history search, 3000 candidates).
 * **Typing at 60-120 ms per key**: p50 97 ms, p95 1394 ms, max 4280 ms (420 keys). When a search takes
-  longer than the gap between keys, the UI thread is blocked and keys queue: 38 to 68% of keystrokes
+  longer than the gap between keys, the UI thread is blocked and keys queue: 29 to 68% of keystrokes
   were only answered by a later frame ("coalesced"). Run-to-run spread is large: pass p95 was 350 ms,
   3713 ms and 1333 ms for cold, warm1 and warm2, so compare a fix against ALL passes (and against the
   noise), not one pass.
