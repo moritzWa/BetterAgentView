@@ -1618,7 +1618,7 @@ impl OpenCodeSupervisor {
         let pending_path = self.state_dir.join(RESTART_PENDING_FILE);
         let mut unresumed = Vec::new();
         for turn in pending {
-            if record.api == ApiVersion::V2 && service_file_env().is_some() {
+            if record.api == ApiVersion::V2 && service_file_env().is_some() && !turn.shells_only {
                 // Managed V2 boot already resumes durable execution claims,
                 // including children and interrupted tools. Injecting another
                 // `continue` leaves a duplicate steer queued behind that turn.
@@ -1693,6 +1693,7 @@ impl OpenCodeSupervisor {
                     model_id: None,
                     variant: None,
                     stopped_shells: Vec::new(),
+                    shells_only: false,
                 });
             }
         }
@@ -1746,15 +1747,21 @@ impl OpenCodeSupervisor {
         pending: &mut Vec<InterruptedTurn>,
         awaiting_input: &[String],
     ) -> Result<()> {
-        if record.api != ApiVersion::V2 || service_file_env().is_some() {
+        if record.api != ApiVersion::V2 {
             return Ok(());
         }
+        let service_mode = service_file_env().is_some();
         for (id, (cwd, commands)) in self.running_shell_commands(record) {
             // A question or permission prompt is reported to the user instead.
             if awaiting_input.contains(&id) {
                 continue;
             }
             if let Some(turn) = pending.iter_mut().find(|turn| turn.id == id) {
+                // A managed boot resumes this running turn itself, with its
+                // interrupted tools.
+                if service_mode {
+                    continue;
+                }
                 for command in commands {
                     if !turn.stopped_shells.contains(&command) {
                         turn.stopped_shells.push(command);
@@ -1787,6 +1794,7 @@ impl OpenCodeSupervisor {
                 model_id: None,
                 variant: None,
                 stopped_shells: commands,
+                shells_only: service_mode,
             };
             v2_turn_settings(&mut turn, &session);
             pending.push(turn);
@@ -2428,6 +2436,10 @@ struct InterruptedTurn {
     /// which ones to start again.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     stopped_shells: Vec<String>,
+    /// The turn had already ended, so a managed boot has no claim to resume.
+    /// Only the notice about the stopped shells is sent, not `continue`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    shells_only: bool,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -2620,12 +2632,26 @@ fn interrupted_turn(id: String, cwd: PathBuf, messages: &Value) -> InterruptedTu
         id,
         cwd,
         stopped_shells: Vec::new(),
+        shells_only: false,
     }
 }
 
 fn resume_prompt_body(turn: &InterruptedTurn) -> Value {
     let text = if turn.stopped_shells.is_empty() {
         RESUME_PROMPT.to_owned()
+    } else if turn.shells_only {
+        let shells = turn
+            .stopped_shells
+            .iter()
+            .map(|command| format!("- `{command}`"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        format!(
+            "The OpenCode server restarted and stopped these background shells you started, \
+             so you will not be notified when they finish:\n{shells}\n\n\
+             Start again any you still need (as background shells) and carry on. If none \
+             matter any more, end your turn without doing anything."
+        )
     } else {
         let shells = turn
             .stopped_shells
@@ -4733,6 +4759,26 @@ mod tests {
             body.unwrap(),
             serde_json::json!({"text":"continue","_settings":{"agent":"build","model":{"id":"m","providerID":"p","variant":"high"}}})
         );
+    }
+
+    #[test]
+    fn an_idle_session_whose_shells_were_stopped_gets_the_notice_without_continue() {
+        let mut turn =
+            super::interrupted_turn("ses_a".into(), "/work".into(), &serde_json::json!([]));
+        turn.stopped_shells = vec!["make deploy".into()];
+        let text = |turn: &super::InterruptedTurn| {
+            super::resume_prompt_body(turn)["parts"][0]["text"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        };
+        assert!(text(&turn).starts_with("continue\n\n"));
+        turn.shells_only = true;
+        let notice = text(&turn);
+        assert!(notice.starts_with("The OpenCode server restarted"));
+        assert!(notice.contains("- `make deploy`"));
+        let saved = serde_json::to_value(&turn).unwrap();
+        assert_eq!(saved["shellsOnly"], true);
     }
 
     #[test]
