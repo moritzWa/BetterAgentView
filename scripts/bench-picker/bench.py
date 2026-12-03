@@ -127,7 +127,7 @@ def shows(p, expect):
     if expect is None:
         return True
     line = p[1].split("\n")[1] if "\n" in p[1] else ""
-    return ("type a name" in line) if expect == "" else (expect in line)
+    return ("type a name" in line) if expect == "" else (expect.strip() in line)
 
 
 def settle(tmux, expect=None, quiet=0.5, limit=60.0, want_popup=True):
