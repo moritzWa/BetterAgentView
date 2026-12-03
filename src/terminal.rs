@@ -509,6 +509,7 @@ pub fn run_dashboard(
     let mut running_sessions = BTreeMap::<Provider, BTreeSet<String>>::new();
     let mut classifier_labels = turn_labels.as_ref().map_or(0, |labels| labels());
     let mut needs_draw = true;
+    let mut picker_warmed = false;
     let mut input_burst = InputBurst::default();
     let mut event_reader = MetaArrowReader::default();
     schedule_refresh(
@@ -1124,6 +1125,10 @@ pub fn run_dashboard(
             terminal.set_title(&ui::terminal_title(&app));
             crate::native_session::note_dashboard_drawn();
             needs_draw = false;
+            if first_draw_logged && !picker_warmed && app.has_history_indices() {
+                picker_warmed = true;
+                app.warm_picker_search();
+            }
             if !first_draw_logged {
                 first_draw_logged = true;
                 crate::perf!(
