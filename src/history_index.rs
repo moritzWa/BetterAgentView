@@ -362,7 +362,10 @@ enum Filter {
 /// stretch of at least three characters is a superset of containing the text.
 fn contains_filter(text: &str) -> Filter {
     let mut terms: Vec<String> = Vec::new();
-    for run in text.split(['%', '_']).filter(|run| run.chars().count() >= 3) {
+    for run in text
+        .split(['%', '_'])
+        .filter(|run| run.chars().count() >= 3)
+    {
         if !terms.iter().any(|term| term == run) {
             terms.push(run.to_owned());
         }
@@ -431,7 +434,9 @@ fn candidate_filters(lowered: &str) -> Vec<Filter> {
         tokens => {
             let mut terms: Vec<String> = Vec::new();
             for token in tokens {
-                if let Filter::Like(found) = contains_filter(inflection_stem(token).unwrap_or(token)) {
+                if let Filter::Like(found) =
+                    contains_filter(inflection_stem(token).unwrap_or(token))
+                {
                     for term in found {
                         if !terms.contains(&term) {
                             terms.push(term);
@@ -1022,19 +1027,16 @@ impl HistoryIndex {
                 ((limit * 4 + 8) as i64).into(),
             ];
             values.extend(extra.iter().cloned());
-            let found = statement.query_map(
-                rusqlite::params_from_iter(values),
-                |row| {
-                    Ok((
-                        row.get::<_, i64>(0)?,
-                        row.get::<_, String>(1)?,
-                        row.get::<_, String>(2)?,
-                        row.get::<_, String>(3)?,
-                        row.get::<_, Option<u64>>(4)?,
-                        row.get::<_, String>(5)?,
-                    ))
-                },
-            )?;
+            let found = statement.query_map(rusqlite::params_from_iter(values), |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, String>(3)?,
+                    row.get::<_, Option<u64>>(4)?,
+                    row.get::<_, String>(5)?,
+                ))
+            })?;
             for row in found {
                 let row = row?;
                 if rows.iter().all(|seen| seen.2 != row.2) {
@@ -1606,7 +1608,8 @@ impl HistoryIndex {
 /// Bounded: this runs on the refresh thread, which holds the write lock.
 fn maintain_fts(db: &Connection, optimize: bool) {
     let started = Instant::now();
-    let total_changes = |db: &Connection| db.query_row("SELECT total_changes()", [], |r| r.get::<_, i64>(0));
+    let total_changes =
+        |db: &Connection| db.query_row("SELECT total_changes()", [], |r| r.get::<_, i64>(0));
     for _ in 0..4 {
         if started.elapsed() > Duration::from_millis(40) {
             break;
@@ -1633,7 +1636,11 @@ fn maintain_fts(db: &Connection, optimize: bool) {
             "INSERT INTO messages_fts(messages_fts) VALUES('optimize')",
             [],
         );
-        crate::perf!("history-index", "optimized the text index in {:?}", step.elapsed());
+        crate::perf!(
+            "history-index",
+            "optimized the text index in {:?}",
+            step.elapsed()
+        );
     }
 }
 
@@ -2693,7 +2700,8 @@ pub(crate) mod tests {
         )
         .unwrap();
         for (n, (root, text, created)) in extra.iter().enumerate() {
-            db.execute("INSERT INTO sessions VALUES (?1,'0',?1)", [root]).unwrap();
+            db.execute("INSERT INTO sessions VALUES (?1,'0',?1)", [root])
+                .unwrap();
             db.execute(
                 "INSERT INTO documents(id,source,root,text,message_id,created_ms,role) VALUES (?1,?2,?2,?3,'m',?4,'user')",
                 params![1000 + 7 * n as i64, root, text, created],
@@ -2703,19 +2711,55 @@ pub(crate) mod tests {
     }
 
     const MIGRATION_DOCS: &[(&str, &str, i64)] = &[
-        ("s_licht", "Das Archivlicht Projekt: Bibliothek digitalisieren", 10),
-        ("s_split", "the archiv licht scans arrived, archive licht too", 20),
+        (
+            "s_licht",
+            "Das Archivlicht Projekt: Bibliothek digitalisieren",
+            10,
+        ),
+        (
+            "s_split",
+            "the archiv licht scans arrived, archive licht too",
+            20,
+        ),
         ("s_word", "Archivlicht und archive Archivlicht", 30),
-        ("s_upper", "ARCHIVLICHT IN CAPITALS and ÖFFENTLICHES Wohl", 31),
+        (
+            "s_upper",
+            "ARCHIVLICHT IN CAPITALS and ÖFFENTLICHES Wohl",
+            31,
+        ),
         ("s_umlaut", "öffentliches Interesse an Öffentliches", 32),
-        ("s_lead", "the leads came in, lead generation, misleading", 40),
-        ("s_flaky", "flaky test in the upload step; test was flaky", 41),
-        ("s_percent", "cost 100% of budget, 50_000 rows, a_b_c, snake_case", 42),
+        (
+            "s_lead",
+            "the leads came in, lead generation, misleading",
+            40,
+        ),
+        (
+            "s_flaky",
+            "flaky test in the upload step; test was flaky",
+            41,
+        ),
+        (
+            "s_percent",
+            "cost 100% of budget, 50_000 rows, a_b_c, snake_case",
+            42,
+        ),
         ("s_quote", "He said \"hello\" and it's fine; don't", 43),
-        ("s_open", "opencode a thing; open code later; opencode agentview", 44),
+        (
+            "s_open",
+            "opencode a thing; open code later; opencode agentview",
+            44,
+        ),
         ("s_market", "we go to market, then go home to market", 45),
-        ("s_long", "the very-long-identifier-name-with-parts and very long identifier name with parts", 46),
-        ("s_resp", "Never respond in a thread Archie; responding is Archie's job", 47),
+        (
+            "s_long",
+            "the very-long-identifier-name-with-parts and very long identifier name with parts",
+            46,
+        ),
+        (
+            "s_resp",
+            "Never respond in a thread Archie; responding is Archie's job",
+            47,
+        ),
     ];
 
     const MIGRATION_NEEDLES: &[&str] = &[
@@ -2750,7 +2794,9 @@ pub(crate) mod tests {
     /// cookie, then varints for the levels and for the segments.
     fn fts_segments(db: &Connection) -> u64 {
         let block: Vec<u8> = db
-            .query_row("SELECT block FROM messages_fts_data WHERE id=10", [], |r| r.get(0))
+            .query_row("SELECT block FROM messages_fts_data WHERE id=10", [], |r| {
+                r.get(0)
+            })
             .unwrap();
         let mut at = 4;
         let mut varint = || {
@@ -2773,20 +2819,38 @@ pub(crate) mod tests {
         let like = |terms: &[&str]| Filter::Like(terms.iter().map(|t| t.to_string()).collect());
         assert_eq!(candidate_filters("kepler"), vec![like(&["kepler"])]);
         // A needle with short words is still one phrase for the index.
-        assert_eq!(candidate_filters("go to market"), vec![like(&["go to market"])]);
+        assert_eq!(
+            candidate_filters("go to market"),
+            vec![like(&["go to market"])]
+        );
         assert_eq!(candidate_filters("a b c"), vec![like(&["a b c"])]);
         // Words under three characters are not index terms in a multi-word needle.
-        assert_eq!(candidate_filters("ab archivlicht cd")[0], like(&["ab archivlicht cd"]));
+        assert_eq!(
+            candidate_filters("ab archivlicht cd")[0],
+            like(&["ab archivlicht cd"])
+        );
         assert_eq!(
             candidate_filters("archive licht"),
             vec![like(&["archiv", "licht"])]
         );
         // LIKE wildcards split the text; each long stretch must be present.
-        assert_eq!(candidate_filters("100% literal"), vec![like(&["literal", "100"])]);
-        assert_eq!(candidate_filters("100%literal")[0], like(&["literal", "100"]));
-        assert_eq!(candidate_filters("a_b_c"), vec![Filter::Scan("a_b_c".into())]);
+        assert_eq!(
+            candidate_filters("100% literal"),
+            vec![like(&["literal", "100"])]
+        );
+        assert_eq!(
+            candidate_filters("100%literal")[0],
+            like(&["literal", "100"])
+        );
+        assert_eq!(
+            candidate_filters("a_b_c"),
+            vec![Filter::Scan("a_b_c".into())]
+        );
         assert_eq!(candidate_filters("50_000"), vec![like(&["000"])]);
-        assert_eq!(candidate_filters("5_0_00"), vec![Filter::Scan("5_0_00".into())]);
+        assert_eq!(
+            candidate_filters("5_0_00"),
+            vec![Filter::Scan("5_0_00".into())]
+        );
         assert_eq!(candidate_filters("%%%"), vec![Filter::Scan("%%%".into())]);
         // One long word is also looked for written as two.
         assert_eq!(
@@ -2805,7 +2869,10 @@ pub(crate) mod tests {
     fn a_very_long_word_is_covered_by_two_looser_filters_not_dozens_of_splits() {
         let filters = candidate_filters("abcdefghijklmnopqrstuvwx");
         assert_eq!(filters.len(), 3);
-        assert_eq!(filters[0], Filter::Like(vec!["abcdefghijklmnopqrstuvwx".into()]));
+        assert_eq!(
+            filters[0],
+            Filter::Like(vec!["abcdefghijklmnopqrstuvwx".into()])
+        );
     }
 
     #[test]
@@ -2821,7 +2888,10 @@ pub(crate) mod tests {
                 |r| r.get(0),
             )
             .unwrap();
-        assert!(sql.contains("detail='none'") && sql.contains("columnsize=0"), "{sql}");
+        assert!(
+            sql.contains("detail='none'") && sql.contains("columnsize=0"),
+            "{sql}"
+        );
         let roots = |needle: &str| {
             matched(&index, needle)
                 .into_iter()
@@ -2857,7 +2927,10 @@ pub(crate) mod tests {
         }
         assert!(roots("archivlicht").contains(&"s_split".to_owned()));
         // The very long identifier works whether typed joined or split.
-        assert_eq!(roots("verylongidentifiernamewithparts"), Vec::<String>::new());
+        assert_eq!(
+            roots("verylongidentifiernamewithparts"),
+            Vec::<String>::new()
+        );
         assert_eq!(roots("very-long-identifier-name-with-parts"), ["s_long"]);
         assert_eq!(roots("very long identifier name with parts"), ["s_long"]);
     }
@@ -2876,8 +2949,14 @@ pub(crate) mod tests {
         }
         let found = index.search("common marker").unwrap();
         assert_eq!(found.len(), SEARCH_CANDIDATES as usize);
-        assert!(found.contains_key("opencode:host:r03039"), "newest included");
-        assert!(!found.contains_key("opencode:host:r00039"), "oldest left out");
+        assert!(
+            found.contains_key("opencode:host:r03039"),
+            "newest included"
+        );
+        assert!(
+            !found.contains_key("opencode:host:r00039"),
+            "oldest left out"
+        );
     }
 
     #[test]
@@ -2892,7 +2971,9 @@ pub(crate) mod tests {
             )
             .unwrap();
         }
-        let searcher = index.open_searcher(Arc::new(AtomicBool::new(false))).unwrap();
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
         assert!(searcher.is_v2());
         let mut partials: Vec<BTreeMap<String, SearchHit>> = Vec::new();
         let finished = index
@@ -2902,7 +2983,11 @@ pub(crate) mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(partials.len(), 1, "one early answer");
-        assert_eq!(partials[0].len(), PARTIAL_MIN_ROWS, "the newest rows, as many as asked for first");
+        assert_eq!(
+            partials[0].len(),
+            PARTIAL_MIN_ROWS,
+            "the newest rows, as many as asked for first"
+        );
         assert_eq!(finished.len(), 400);
         assert!(partials[0].keys().all(|id| finished.contains_key(id)));
         assert!(partials[0].contains_key("opencode:host:r00399"));
@@ -2929,7 +3014,9 @@ pub(crate) mod tests {
         // Until v2 exists, searches read the old file.
         assert_eq!(index.path(), legacy);
         assert!(!index.uses_v2());
-        let old_searcher = index.open_searcher(Arc::new(AtomicBool::new(false))).unwrap();
+        let old_searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
         assert!(!old_searcher.is_v2());
         let old_answers: Vec<_> = MIGRATION_NEEDLES
             .iter()
@@ -2957,8 +3044,15 @@ pub(crate) mod tests {
         assert!(index.path.exists() && index.uses_v2());
         assert!(!sidecar(&index.path, ".tmp").exists());
         assert_eq!(index.path(), index.path.as_path());
-        assert!(index.legacy_file().is_some(), "the old file is left for the user to delete");
-        assert_eq!(std::fs::read(&legacy).unwrap(), old_bytes, "the old file is never written");
+        assert!(
+            index.legacy_file().is_some(),
+            "the old file is left for the user to delete"
+        );
+        assert_eq!(
+            std::fs::read(&legacy).unwrap(),
+            old_bytes,
+            "the old file is never written"
+        );
         let new_documents: Vec<(i64, String, String)> = Connection::open(index.path())
             .unwrap()
             .prepare("SELECT id, root, text FROM documents ORDER BY id")
@@ -2967,15 +3061,25 @@ pub(crate) mod tests {
             .unwrap()
             .collect::<rusqlite::Result<_>>()
             .unwrap();
-        assert_eq!(new_documents, old_documents, "same documents under the same ids");
+        assert_eq!(
+            new_documents, old_documents,
+            "same documents under the same ids"
+        );
         let db = Connection::open(index.path()).unwrap();
-        let mode: String = db.query_row("PRAGMA journal_mode", [], |r| r.get(0)).unwrap();
+        let mode: String = db
+            .query_row("PRAGMA journal_mode", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(mode, "wal");
         assert_eq!(fts_segments(&db), 1, "optimized");
-        let searcher = index.open_searcher(Arc::new(AtomicBool::new(false))).unwrap();
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
         assert!(searcher.is_v2());
         for (needle, old) in MIGRATION_NEEDLES.iter().zip(&old_answers) {
-            let new = format!("{:?}", index.search_on(&searcher, needle, &|| false).unwrap());
+            let new = format!(
+                "{:?}",
+                index.search_on(&searcher, needle, &|| false).unwrap()
+            );
             assert_eq!(&new, old, "needle {needle:?}");
         }
         // The incremental refresh resumes from the copied sessions: nothing
@@ -3000,7 +3104,10 @@ pub(crate) mod tests {
             .unwrap();
         Connection::open(&index.source)
             .unwrap()
-            .execute("UPDATE event_sequence SET seq=2 WHERE aggregate_id='child'", [])
+            .execute(
+                "UPDATE event_sequence SET seq=2 WHERE aggregate_id='child'",
+                [],
+            )
             .unwrap();
         make_due(&index);
         assert!(refresh(&index));
@@ -3086,7 +3193,10 @@ pub(crate) mod tests {
         let sessions = index.file_sessions().unwrap();
         assert_eq!(sessions.len(), 1);
         assert_eq!(sessions[0].id, "claude:host:abc");
-        assert!(index.search("transcript text").unwrap().contains_key("claude:host:abc"));
+        assert!(index
+            .search("transcript text")
+            .unwrap()
+            .contains_key("claude:host:abc"));
     }
 
     #[test]
@@ -3098,7 +3208,7 @@ pub(crate) mod tests {
             "INSERT INTO messages_fts(messages_fts, rank) VALUES('automerge', 0);
              INSERT INTO messages_fts(messages_fts, rank) VALUES('crisismerge', 1000);",
         )
-            .unwrap();
+        .unwrap();
         for n in 0..120 {
             db.execute(
                 "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,?2,NULL,?3,'user')",
@@ -3145,6 +3255,84 @@ pub(crate) mod tests {
         assert_eq!(hit(&["100%", "zzzz"]), 1, "any word fills the rest");
         assert_eq!(hit(&["10_%"]), 0, "wildcards are literal");
         assert_eq!(hit(&["Snake_Case"]), 1);
+    }
+
+    #[test]
+    #[ignore = "real-data picker benchmark on a COPY of an old-schema index; set AGENTVIEW_PICKER_BENCH_OLD_DB"]
+    fn real_picker_index_benchmark() {
+        let old = PathBuf::from(std::env::var_os("AGENTVIEW_PICKER_BENCH_OLD_DB").unwrap());
+        assert!(
+            !old.to_string_lossy().contains("/.local/state/agentview"),
+            "benchmark a copy, never the live index"
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let index = HistoryIndex {
+            source: dir.path().join("no-source.db"),
+            path: dir.path().join("v2.db"),
+            legacy: Some(old.clone()),
+            provider: None,
+        };
+        let queries = [
+            "archivlicht",
+            "archiv licht",
+            "lead",
+            "error",
+            "the",
+            "kepler",
+            "opencode agentview",
+        ];
+        let time = |label: &str, index: &HistoryIndex, searcher: &Searcher| {
+            for needle in queries {
+                let mut line = format!("{label:>7} {needle:<20}");
+                for round in 0..3 {
+                    let started = Instant::now();
+                    let mut first = None;
+                    let found = index
+                        .search_progressive(searcher, needle, &|| false, &mut |_| {
+                            first = Some(started.elapsed());
+                        })
+                        .unwrap()
+                        .unwrap();
+                    let total = started.elapsed();
+                    line.push_str(&format!(
+                        " | r{round} stage1 {:>7.2?} final {:>8.2?} ({} sessions)",
+                        first.unwrap_or(total),
+                        total,
+                        found.len()
+                    ));
+                }
+                println!("{line}");
+            }
+        };
+        let flag = Arc::new(AtomicBool::new(false));
+        let searcher = index.open_searcher(flag.clone()).unwrap();
+        assert!(
+            !searcher.is_v2(),
+            "the benchmark input must be an old-schema index"
+        );
+        let old_bytes = std::fs::metadata(&old).unwrap().len();
+        println!("old index: {} MB", old_bytes / 1_000_000);
+        time("old", &index, &searcher);
+        drop(searcher);
+        let started = Instant::now();
+        let finished = index.refresh(flag.clone()).unwrap();
+        println!(
+            "migration: {:?}, finished={finished}, v2 index {} MB",
+            started.elapsed(),
+            std::fs::metadata(&index.path).map_or(0, |meta| meta.len() / 1_000_000)
+        );
+        assert!(finished && index.uses_v2());
+        let searcher = index.open_searcher(flag).unwrap();
+        time("v2", &index, &searcher);
+        let started = Instant::now();
+        let db = Connection::open(index.path()).unwrap();
+        let before = fts_segments(&db);
+        maintain_fts(&db, false);
+        println!(
+            "merge step {:?}: segments {before} -> {}",
+            started.elapsed(),
+            fts_segments(&db)
+        );
     }
 
     #[test]
