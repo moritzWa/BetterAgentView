@@ -495,6 +495,8 @@ pub struct App {
     history_indices: Vec<crate::history_index::HistoryIndex>,
     history_index_ready: bool,
     indexed_matches: RefCell<Option<(String, BTreeMap<String, crate::history_index::SearchHit>)>>,
+    /// Picker text ranks for the current filter, so one keystroke ranks each row once.
+    text_rank_cache: RefCell<Option<TextRankCache>>,
     pub models_loading: bool,
     pub models_provider: Option<Provider>,
     pub models_error: Option<String>,
@@ -640,6 +642,7 @@ impl App {
             history_indices: Vec::new(),
             history_index_ready: false,
             indexed_matches: RefCell::new(None),
+            text_rank_cache: RefCell::new(None),
             hidden_filter: String::new(),
             hidden_selection: 0,
             hidden_picker_rows: HIDDEN_PICKER_PAGE_SIZE,
@@ -1273,6 +1276,7 @@ impl App {
         self.open_candidates.clear();
         self.restorable.clear();
         self.transcripts_lower.clear();
+        self.text_rank_cache.replace(None);
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         self.notice = None;
@@ -3418,6 +3422,7 @@ impl App {
         self.hidden_candidates = records;
         self.restorable.clear();
         self.transcripts_lower.clear();
+        self.text_rank_cache.replace(None);
         self.open_candidates.clear();
         if loading {
             let mut open = self
@@ -3495,6 +3500,7 @@ impl App {
             }
             self.restorable.insert(session.id.clone(), session);
         }
+        self.text_rank_cache.replace(None);
         self.hidden_candidates.extend(added);
         // CLI hides can contain only an ID. Refresh their display metadata
         // from provider history, including titles renamed since the hide.
@@ -3539,6 +3545,7 @@ impl App {
         }
         self.history_index_ready = self.history_indices.iter().all(|index| index.is_ready());
         *self.indexed_matches.borrow_mut() = None;
+        self.text_rank_cache.replace(None);
         self.restorable_text_loading =
             !self.history_indices.is_empty() && !self.history_index_ready;
         if self.overlay == Overlay::HiddenPicker && !self.restorable_loading {
@@ -3555,7 +3562,14 @@ impl App {
         }
     }
 
-    fn indexed_snippet(&self, id: &str, needle: &str) -> Option<String> {
+    /// Search every history index once per filter and keep the best hit per
+    /// session; `read` then looks up one session's hit.
+    fn indexed_hit<R>(
+        &self,
+        id: &str,
+        needle: &str,
+        read: impl FnOnce(&crate::history_index::SearchHit) -> R,
+    ) -> Option<R> {
         if self.history_indices.is_empty() {
             return None;
         }
@@ -3567,7 +3581,7 @@ impl App {
                     Ok(found) => {
                         for (id, hit) in found {
                             match matches.get(&id) {
-                                Some(previous) if previous.distance <= hit.distance => {}
+                                Some(previous) if previous.rank() <= hit.rank() => {}
                                 _ => {
                                     matches.insert(id, hit);
                                 }
@@ -3579,7 +3593,11 @@ impl App {
             }
             *cached = Some((needle.to_owned(), matches));
         }
-        cached.as_ref()?.1.get(id).map(|hit| hit.snippet.clone())
+        cached.as_ref()?.1.get(id).map(read)
+    }
+
+    fn indexed_snippet(&self, id: &str, needle: &str) -> Option<String> {
+        self.indexed_hit(id, needle, |hit| hit.snippet.clone())
     }
 
     /// Whether a picker row is in the local hidden registry, as opposed to a
@@ -3618,19 +3636,19 @@ impl App {
             })
             .filter_map(|record| {
                 if needle.is_empty() || self.label_matches(record, &needle) {
-                    Some((record, true))
-                } else if self.indexed_snippet(&record.id, &needle).is_some()
-                    || self.transcript_hit(&record.id, &needle).is_some()
-                {
-                    Some((record, false))
+                    Some((record, None))
                 } else {
-                    None
+                    self.text_rank(&record.id, &needle)
+                        .map(|rank| (record, Some(rank)))
                 }
             })
-            .partition(|(_, label)| *label);
+            .partition(|(_, rank)| rank.is_none());
         // A session where the words sit together outranks one that only
-        // mentions each word somewhere. Equal distances keep list order.
-        by_text.sort_by_key(|(record, _)| self.text_distance(&record.id, &needle));
+        // mentions each word somewhere; a whole word outranks a partial one.
+        // Equal ranks put the more recently active session first.
+        by_text.sort_by_key(|(record, rank)| {
+            (*rank, std::cmp::Reverse(self.picker_activity_ms(record)))
+        });
         if needle.is_empty() {
             if let Some(opens) = &self.search_opens {
                 let now_ms = self.picker_now_ms;
@@ -3667,46 +3685,63 @@ impl App {
         self.session_by_id(id).map(|session| session.cwd.as_path())
     }
 
+    /// `needle` must be ASCII-lowercase.
     fn label_matches(&self, record: &HiddenSessionRecord, needle: &str) -> bool {
         record
             .name
             .as_deref()
-            .is_some_and(|name| name.to_ascii_lowercase().contains(needle))
+            .is_some_and(|name| contains_ascii_lowercase(name, needle))
             || record
                 .provider
                 .as_ref()
-                .is_some_and(|provider| provider.label().to_ascii_lowercase().contains(needle))
-            || record.id.to_ascii_lowercase().contains(needle)
-            || self
-                .picker_cwd(&record.id)
-                .is_some_and(|cwd| cwd.to_string_lossy().to_ascii_lowercase().contains(needle))
+                .is_some_and(|provider| contains_ascii_lowercase(provider.label(), needle))
+            || contains_ascii_lowercase(&record.id, needle)
+            || self.picker_cwd(&record.id).is_some_and(|cwd| {
+                cwd.to_str().map_or_else(
+                    || contains_ascii_lowercase(&cwd.to_string_lossy(), needle),
+                    |cwd| contains_ascii_lowercase(cwd, needle),
+                )
+            })
     }
 
     /// Message-text match for a row the index did not answer. Needles shorter
     /// than three characters match nearly every transcript, so they never
     /// search it.
     fn transcript_hit(&self, id: &str, needle: &str) -> Option<crate::history_index::TextHit> {
-        crate::history_index::text_hit(self.transcripts_lower.get(id)?, needle)
+        crate::history_index::text_hit_lower(self.transcripts_lower.get(id)?, needle)
     }
 
-    fn text_distance(&self, id: &str, needle: &str) -> u32 {
-        self.indexed_distance(id, needle)
-            .or_else(|| self.transcript_hit(id, needle).map(|hit| hit.distance))
-            .unwrap_or(u32::MAX)
-    }
-
-    fn indexed_distance(&self, id: &str, needle: &str) -> Option<u32> {
-        if self.history_indices.is_empty() {
-            return None;
+    /// How well a row's message text matches `needle` (ASCII-lowercase): the
+    /// index's answer, else the loaded transcript. Computed once per row and filter.
+    fn text_rank(&self, id: &str, needle: &str) -> Option<crate::history_index::TextRank> {
+        let shape = (
+            self.hidden_candidates.len(),
+            self.open_candidates.len(),
+            self.transcripts_lower.len(),
+        );
+        {
+            let mut cache = self.text_rank_cache.borrow_mut();
+            let stale = cache
+                .as_ref()
+                .is_none_or(|cache| cache.needle != needle || cache.shape != shape);
+            if stale {
+                *cache = Some(TextRankCache {
+                    needle: needle.to_owned(),
+                    shape,
+                    ranks: HashMap::new(),
+                });
+            }
+            if let Some(rank) = cache.as_ref().and_then(|cache| cache.ranks.get(id)) {
+                return *rank;
+            }
         }
-        // Fill the snippet cache, then read the rank stored beside it.
-        self.indexed_snippet(id, needle);
-        self.indexed_matches
-            .borrow()
-            .as_ref()?
-            .1
-            .get(id)
-            .map(|hit| hit.distance)
+        let rank = self
+            .indexed_hit(id, needle, |hit| hit.rank())
+            .or_else(|| self.transcript_hit(id, needle).map(|hit| hit.rank()));
+        if let Some(cache) = self.text_rank_cache.borrow_mut().as_mut() {
+            cache.ranks.insert(id.to_owned(), rank);
+        }
+        rank
     }
 
     /// Whether the filter is long enough to search message text, which gives
@@ -3735,10 +3770,13 @@ impl App {
     ) -> Option<(String, Option<std::ops::Range<usize>>)> {
         let needle = self.hidden_filter.to_ascii_lowercase();
         if let Some(text) = self.indexed_snippet(id, &needle) {
-            return present_snippet(&text, &needle, width);
+            return present_snippet(&text, &text.to_ascii_lowercase(), &needle, width);
         }
         let text = &self.restorable.get(id)?.transcript;
-        present_snippet(text, &needle, width)
+        match self.transcripts_lower.get(id) {
+            Some(lower) => present_snippet(text, lower, &needle, width),
+            None => present_snippet(text, &text.to_ascii_lowercase(), &needle, width),
+        }
     }
 
     pub fn move_hidden_selection(&mut self, delta: isize) {
@@ -3795,6 +3833,7 @@ impl App {
         self.open_candidates.clear();
         self.restorable.clear();
         self.transcripts_lower.clear();
+        self.text_rank_cache.replace(None);
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         if open {
@@ -4827,6 +4866,23 @@ pub(crate) fn project_group_path(path: &std::path::Path) -> PathBuf {
         .unwrap_or_else(|| path.to_path_buf())
 }
 
+/// Whether `haystack` contains `needle` ignoring ASCII case; `needle` is
+/// already lowercase. Unlike `to_ascii_lowercase().contains`, no allocation.
+fn contains_ascii_lowercase(haystack: &str, needle: &str) -> bool {
+    let (haystack, needle) = (haystack.as_bytes(), needle.as_bytes());
+    needle.is_empty()
+        || haystack
+            .windows(needle.len())
+            .any(|window| window.eq_ignore_ascii_case(needle))
+}
+
+#[derive(Debug)]
+struct TextRankCache {
+    needle: String,
+    shape: (usize, usize, usize),
+    ranks: HashMap<String, Option<crate::history_index::TextRank>>,
+}
+
 pub(crate) fn abbreviate_home(path: &std::path::Path) -> String {
     std::env::var_os("HOME")
         .map(PathBuf::from)
@@ -4836,13 +4892,16 @@ pub(crate) fn abbreviate_home(path: &std::path::Path) -> String {
 }
 
 /// Window `text` around its match for `needle`, and the byte range of that
-/// match inside the flattened snippet when it survived the cut.
+/// match inside the flattened snippet when it survived the cut. `lower` is
+/// `text` ASCII-lowercased, kept by the caller so a redraw does not lowercase
+/// a transcript of hundreds of kilobytes.
 fn present_snippet(
     text: &str,
+    lower: &str,
     needle: &str,
     width: usize,
 ) -> Option<(String, Option<std::ops::Range<usize>>)> {
-    let hit = crate::history_index::text_hit(text, needle)?;
+    let hit = crate::history_index::text_hit_lower(lower, needle)?;
     let len = hit.end.saturating_sub(hit.start).max(1);
     let snippet = snippet_around(text, hit.start, len, width);
     let range = crate::history_index::text_hit(&snippet, needle).map(|hit| hit.start..hit.end);
@@ -5934,6 +5993,44 @@ mod tests {
             .unwrap();
         assert_eq!(short, "…e flaky upload test be…");
         assert_eq!(&short[range.unwrap()], "upload");
+    }
+
+    #[test]
+    fn restore_picker_ranks_compound_hits_first_and_drops_word_insides() {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(Vec::new());
+        let mut junk = restorable("ses_junk", "Interviews", "/work/a", 99);
+        junk.transcript = "Archiv Pflichtfeld, kostenpflichtig, ermöglicht öffentliches".into();
+        let mut old = restorable("ses_old", "Plan", "/work/b", 10);
+        old.transcript = "the Archivlicht library project".into();
+        let mut new = restorable("ses_new", "Logo", "/work/c", 50);
+        new.transcript = "Archivlicht needs a logo".into();
+        let mut leads = restorable("ses_plural", "Sales", "/work/d", 80);
+        leads.transcript = "the leads list".into();
+        let mut lead = restorable("ses_single", "Sales2", "/work/e", 20);
+        lead.transcript = "the lead list".into();
+        app.add_restorable_sessions(vec![junk, old, new, leads, lead], &[]);
+        let ids = |app: &App| {
+            app.hidden_choices()
+                .iter()
+                .map(|record| record.id.clone())
+                .collect::<Vec<_>>()
+        };
+
+        for character in "archive licht".chars() {
+            app.push_input(character);
+        }
+        assert_eq!(
+            ids(&app),
+            ["opencode:host:ses_new", "opencode:host:ses_old"]
+        );
+
+        app.hidden_filter = "lead".into();
+        assert_eq!(
+            ids(&app),
+            ["opencode:host:ses_single", "opencode:host:ses_plural"],
+            "a whole word outranks a longer word that starts with it"
+        );
     }
 
     #[test]

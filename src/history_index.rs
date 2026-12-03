@@ -11,6 +11,12 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use anyhow::{bail, Context, Result};
 use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 
+/// Full-text candidates read per query, newest indexed first. A rare query has
+/// fewer, so nothing is dropped; a very common word keeps the most recent
+/// documents instead of an arbitrary prefix. (Ordering by bm25 instead costs
+/// 300 ms on common words and favors the shortest documents.)
+const SEARCH_CANDIDATES: i64 = 3000;
+
 pub const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
 
 /// Bump when the indexed content changes, so unchanged sessions are reindexed.
@@ -18,11 +24,49 @@ pub const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
 const TOOL_TEXT_VERSION: i64 = 2;
 
 /// A picker text match. `distance` is the span of the tightest cluster of
-/// the query words; zero means the query itself appears as a substring.
+/// the query words; zero means the query itself, or its compound spelling
+/// ("archive licht" for "Archivlicht"), appears as written.
 #[derive(Clone, Debug)]
 pub struct SearchHit {
     pub snippet: String,
     pub distance: u32,
+    /// Some matched word only starts with, or inflects, the query word.
+    pub partial: bool,
+    pub created_ms: i64,
+}
+
+impl SearchHit {
+    /// Smaller sorts first: phrase, then tight cluster, then whole words.
+    pub fn rank(&self) -> TextRank {
+        TextRank::new(self.distance, self.partial)
+    }
+}
+
+/// Ordering of picker text matches; ties fall to the caller's recency.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct TextRank {
+    tier: u8,
+    partial: bool,
+    distance: u32,
+}
+
+impl TextRank {
+    pub fn new(distance: u32, partial: bool) -> Self {
+        // Spans of a few words apart are as good as each other; only a
+        // clearly looser cluster ranks lower, so recency can break ties.
+        let tier = match distance {
+            0 => 0,
+            1..=60 => 1,
+            61..=200 => 2,
+            201..=1000 => 3,
+            _ => 4,
+        };
+        Self {
+            tier,
+            partial,
+            distance,
+        }
+    }
 }
 
 /// Byte span of a match inside the text `text_hit` was given.
@@ -31,6 +75,13 @@ pub(crate) struct TextHit {
     pub start: usize,
     pub end: usize,
     pub distance: u32,
+    pub partial: bool,
+}
+
+impl TextHit {
+    pub fn rank(&self) -> TextRank {
+        TextRank::new(self.distance, self.partial)
+    }
 }
 
 /// Find `needle` in `text`. ASCII case folding keeps the returned offsets
@@ -40,51 +91,129 @@ pub(crate) fn text_hit(text: &str, needle: &str) -> Option<TextHit> {
     if needle.chars().count() < 3 {
         return None;
     }
-    let text = text.to_ascii_lowercase();
-    if let Some(start) = text.find(&needle) {
-        return Some(TextHit {
-            start,
-            end: start + needle.len(),
-            distance: 0,
-        });
+    text_hit_lower(&text.to_ascii_lowercase(), &needle)
+}
+
+/// `text_hit` for a text and needle that are already ASCII-lowercase.
+pub(crate) fn text_hit_lower(text: &str, needle: &str) -> Option<TextHit> {
+    let needle = needle.trim();
+    if needle.chars().count() < 3 {
+        return None;
+    }
+    if let Some(hit) = phrase_hit(text, needle) {
+        return Some(hit);
     }
     let tokens: Vec<&str> = needle
         .split_whitespace()
         .filter(|token| token.chars().count() >= 3)
         .collect();
     if tokens.len() < 2 {
-        return None;
+        return tokens.first().and_then(|token| {
+            split_forms(token)
+                .iter()
+                .find_map(|form| phrase_hit(text, form))
+        });
     }
-    let hits: Vec<Vec<(usize, usize)>> =
-        tokens.iter().map(|token| word_hits(&text, token)).collect();
+    if let Some(hit) = compound_forms(&tokens)
+        .iter()
+        .find_map(|form| phrase_hit(text, form))
+    {
+        return Some(hit);
+    }
+    let hits: Vec<Vec<(usize, usize, bool)>> =
+        tokens.iter().map(|token| word_hits(text, token)).collect();
     if hits.iter().any(|group| group.is_empty()) {
         return None;
     }
     tightest(&hits)
 }
 
-fn word_hits(text: &str, token: &str) -> Vec<(usize, usize)> {
-    let bytes = text.as_bytes();
+/// `form` as a substring, preferring an occurrence that is not inside a
+/// longer word.
+fn phrase_hit(text: &str, form: &str) -> Option<TextHit> {
+    let mut first = None;
+    for (start, _) in text.match_indices(form) {
+        let end = start + form.len();
+        let whole = !text[..start]
+            .chars()
+            .next_back()
+            .is_some_and(char::is_alphanumeric)
+            && !text[end..]
+                .chars()
+                .next()
+                .is_some_and(char::is_alphanumeric);
+        let hit = TextHit {
+            start,
+            end,
+            distance: 0,
+            partial: !whole,
+        };
+        if whole {
+            return Some(hit);
+        }
+        first.get_or_insert(hit);
+    }
+    first
+}
+
+/// The words joined the way a compound is spelled, with and without the
+/// inflection of the leading words: "archive licht" is "archivlicht".
+fn compound_forms(tokens: &[&str]) -> Vec<String> {
+    let raw = tokens.concat();
+    let mut stemmed = String::new();
+    for (index, token) in tokens.iter().enumerate() {
+        if index + 1 < tokens.len() {
+            stemmed.push_str(inflection_stem(token).unwrap_or(token));
+        } else {
+            stemmed.push_str(token);
+        }
+    }
+    let mut forms = vec![raw];
+    if stemmed != forms[0] {
+        forms.push(stemmed);
+    }
+    forms
+}
+
+/// A single long word read as two words: "archivlicht" is "archiv licht".
+fn split_forms(token: &str) -> Vec<String> {
+    let chars: Vec<char> = token.chars().collect();
+    if chars.len() < 8 {
+        return Vec::new();
+    }
+    (4..=chars.len() - 4)
+        .map(|at| {
+            let left: String = chars[..at].iter().collect();
+            let right: String = chars[at..].iter().collect();
+            format!("{left} {right}")
+        })
+        .collect()
+}
+
+/// Words of `text` that match `token`, with whether each is exactly the token.
+fn word_hits(text: &str, token: &str) -> Vec<(usize, usize, bool)> {
     let mut hits = Vec::new();
-    let mut index = 0;
-    while index < bytes.len() {
-        if !bytes[index].is_ascii_alphanumeric() {
-            index += 1;
-            continue;
-        }
-        let start = index;
-        while index < bytes.len() && bytes[index].is_ascii_alphanumeric() {
-            index += 1;
-        }
-        if word_matches(token, &text[start..index]) {
-            hits.push((start, index));
+    let mut word_start: Option<usize> = None;
+    for (index, ch) in text
+        .char_indices()
+        .chain(std::iter::once((text.len(), ' ')))
+    {
+        if ch.is_alphanumeric() {
+            word_start.get_or_insert(index);
+        } else if let Some(start) = word_start.take() {
+            let word = &text[start..index];
+            if word_matches(token, word) {
+                hits.push((start, index, word == token));
+            }
         }
     }
     hits
 }
 
+/// A word matches a query word when it starts with it ("lead" finds
+/// "leads", "licht" does not find "ermöglicht") or is a close inflection.
 fn word_matches(query: &str, word: &str) -> bool {
-    if word.contains(query) {
+    if word.starts_with(query) {
         return true;
     }
     let query_stem = stem(query);
@@ -92,11 +221,12 @@ fn word_matches(query: &str, word: &str) -> bool {
     if query_stem == word_stem {
         return true;
     }
-    let shared = query_stem
-        .bytes()
-        .zip(word_stem.bytes())
+    let shared: usize = query_stem
+        .chars()
+        .zip(word_stem.chars())
         .take_while(|(left, right)| left == right)
-        .count();
+        .map(|(ch, _)| ch.len_utf8())
+        .sum();
     shared >= 5 && is_inflection(&query_stem[shared..]) && is_inflection(&word_stem[shared..])
 }
 
@@ -118,15 +248,16 @@ fn is_inflection(rest: &str) -> bool {
     )
 }
 
-fn tightest(groups: &[Vec<(usize, usize)>]) -> Option<TextHit> {
+fn tightest(groups: &[Vec<(usize, usize, bool)>]) -> Option<TextHit> {
     let mut best: Option<TextHit> = None;
-    for &(origin_start, origin_end) in &groups[0] {
+    for &(origin_start, origin_end, origin_whole) in &groups[0] {
         let mut span_start = origin_start;
         let mut span_end = origin_end;
+        let mut partial = !origin_whole;
         let mut ok = true;
         let origin_mid = origin_start + (origin_end - origin_start) / 2;
         for group in &groups[1..] {
-            let Some(&(start, end)) = group.iter().min_by_key(|(start, end)| {
+            let Some(&(start, end, whole)) = group.iter().min_by_key(|(start, end, _)| {
                 let mid = start + (end - start) / 2;
                 mid.abs_diff(origin_mid)
             }) else {
@@ -135,73 +266,50 @@ fn tightest(groups: &[Vec<(usize, usize)>]) -> Option<TextHit> {
             };
             span_start = span_start.min(start);
             span_end = span_end.max(end);
+            partial |= !whole;
         }
         if !ok {
             continue;
         }
         let distance = (span_end - span_start) as u32;
-        if !best.as_ref().is_some_and(|hit| distance >= hit.distance) {
-            best = Some(TextHit {
-                start: span_start,
-                end: span_end,
-                distance,
-            });
+        let candidate = TextHit {
+            start: span_start,
+            end: span_end,
+            distance,
+            partial,
+        };
+        if !best
+            .as_ref()
+            .is_some_and(|hit| candidate.rank() >= hit.rank())
+        {
+            best = Some(candidate);
         }
     }
     best
 }
 
+/// Trigram candidates for `needle`: a superset of what `text_hit` accepts, so
+/// SQLite narrows the search and Rust decides. Each word is cut to its
+/// inflection stem ("archive" is "archiv"), which every spelling of it
+/// contains. A compound ("archivlicht") contains every stem too, so the AND
+/// finds it. A single long word also matches when written as two.
 fn fts_query(needle: &str) -> String {
     let tokens: Vec<&str> = needle
         .split_whitespace()
         .filter(|token| token.chars().count() >= 3)
         .collect();
     if tokens.len() < 2 {
-        return quote_fts(needle);
+        let mut forms = vec![quote_fts(needle)];
+        if let Some(token) = tokens.first() {
+            forms.extend(split_forms(token).iter().map(|form| quote_fts(form)));
+        }
+        return forms.join(" OR ");
     }
     tokens
         .iter()
-        .map(|token| {
-            let forms = query_forms(token);
-            if forms.len() == 1 {
-                quote_fts(&forms[0])
-            } else {
-                format!(
-                    "({})",
-                    forms
-                        .iter()
-                        .map(|form| quote_fts(form))
-                        .collect::<Vec<_>>()
-                        .join(" OR ")
-                )
-            }
-        })
+        .map(|token| quote_fts(inflection_stem(token).unwrap_or(token)))
         .collect::<Vec<_>>()
         .join(" AND ")
-}
-
-fn query_forms(token: &str) -> Vec<String> {
-    let mut forms = BTreeSet::new();
-    forms.insert(token.to_string());
-    let Some(stem) = inflection_stem(token) else {
-        return vec![token.to_string()];
-    };
-    for suffix in ["d", "se", "s", "es", "ed", "ing", "e"] {
-        let form = format!("{stem}{suffix}");
-        if form.chars().count() < 5 {
-            continue;
-        }
-        forms.insert(form.clone());
-        if suffix == "d" {
-            for extra in ["s", "ed", "ing"] {
-                let verb = format!("{form}{extra}");
-                if verb.chars().count() >= 5 {
-                    forms.insert(verb);
-                }
-            }
-        }
-    }
-    forms.into_iter().collect()
 }
 
 fn inflection_stem(token: &str) -> Option<&str> {
@@ -423,28 +531,40 @@ impl HistoryIndex {
 
     /// Case-insensitive text match. One word is a substring, so "lead" still
     /// finds "leads". Several words match when each word, or a close
-    /// inflection of it, appears anywhere in the text. The hit is the
+    /// inflection of it, starts a word in the text, or when they appear
+    /// joined ("archive licht" finds "Archivlicht"). The hit is the
     /// tightest cluster, not the exact phrase: "archie response" finds
-    /// "Never respond in a thread Archie".
+    /// "Never respond in a thread Archie". Hits carry a rank; the caller
+    /// orders them.
     pub fn search(&self, needle: &str) -> Result<BTreeMap<String, SearchHit>> {
         if needle.trim().chars().count() < 3 || !self.path.exists() {
             return Ok(BTreeMap::new());
         }
+        let started = Instant::now();
         let db = read_only(&self.path)?;
         db.busy_timeout(Duration::from_millis(50))?;
+        let lowered = needle.trim().to_ascii_lowercase();
         let mut statement = db.prepare(
-            "SELECT d.root, substr(d.text, 1, 20000)
+            "SELECT d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
              FROM messages_fts JOIN documents d ON d.id = messages_fts.rowid
              WHERE messages_fts MATCH ?1
-             LIMIT 400",
+             ORDER BY messages_fts.rowid DESC
+             LIMIT ?2",
         )?;
-        let rows = statement.query_map(params![fts_query(needle)], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        let rows = statement.query_map(params![fts_query(needle), SEARCH_CANDIDATES], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, i64>(2)?,
+            ))
         })?;
-        let mut best = BTreeMap::new();
+        let mut best: BTreeMap<String, SearchHit> = BTreeMap::new();
+        let mut scanned = 0;
         for row in rows {
-            let (root, text) = row?;
-            let Some(hit) = text_hit(&text, needle) else {
+            let (root, text, created_ms) = row?;
+            scanned += 1;
+            let lower = text.to_ascii_lowercase();
+            let Some(hit) = text_hit_lower(&lower, &lowered) else {
                 continue;
             };
             let id = if self.provider.is_some() {
@@ -452,9 +572,14 @@ impl HistoryIndex {
             } else {
                 format!("opencode:host:{root}")
             };
-            let replace = !best
-                .get(&id)
-                .is_some_and(|previous: &SearchHit| hit.distance >= previous.distance);
+            let rank = hit.rank();
+            let replace = match best.get(&id) {
+                None => true,
+                Some(previous) => {
+                    rank < previous.rank()
+                        || (rank == previous.rank() && created_ms > previous.created_ms)
+                }
+            };
             if !replace {
                 continue;
             }
@@ -463,9 +588,19 @@ impl HistoryIndex {
                 SearchHit {
                     snippet: window(&text, hit.start, hit.end),
                     distance: hit.distance,
+                    partial: hit.partial,
+                    created_ms,
                 },
             );
         }
+        crate::perf!(
+            "history-search",
+            "{:?} {:?}: {} candidates, {} sessions",
+            needle,
+            started.elapsed(),
+            scanned,
+            best.len()
+        );
         Ok(best)
     }
 
@@ -1485,6 +1620,59 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn multi_word_search_matches_word_starts_and_compounds_not_word_insides() {
+        let (_dir, index) = fixture();
+        let db = Connection::open(&index.source).unwrap();
+        db.execute_batch(
+            "INSERT INTO session VALUES ('ses_junk', NULL, 9), ('ses_compound', NULL, 2), ('ses_spaced', NULL, 3), ('ses_old', NULL, 1);
+             INSERT INTO part(id, session_id, time_created, data) VALUES
+               ('pj', 'ses_junk', 1, '{\"type\":\"text\",\"text\":\"Das Archiv Pflichtfeld ist kostenpflichtig und ermöglicht öffentliches Lesen.\"}'),
+               ('pc', 'ses_compound', 1, '{\"type\":\"text\",\"text\":\"Plan for Archivlicht, the library digitization project.\"}'),
+               ('ps', 'ses_spaced', 1, '{\"type\":\"text\",\"text\":\"The archiv licht project needs a logo.\"}'),
+               ('po', 'ses_old', 1, '{\"type\":\"text\",\"text\":\"Das Archiv bei Tageslicht.\"}');",
+        )
+        .unwrap();
+        assert!(refresh(&index));
+        let found = index.search("archive licht").unwrap();
+        assert!(
+            !found.contains_key("opencode:host:ses_junk"),
+            "licht inside ermöglicht is not a word start: {found:?}"
+        );
+        assert!(
+            !found.contains_key("opencode:host:ses_old"),
+            "licht at the end of Tageslicht is not a word start: {found:?}"
+        );
+        let compound = found
+            .get("opencode:host:ses_compound")
+            .expect("Archivlicht is the compound of archive licht");
+        assert_eq!(compound.distance, 0);
+        assert!(compound.snippet.contains("Archivlicht"));
+        assert!(found["opencode:host:ses_spaced"].distance < 20);
+        let reverse = index.search("archivlicht").unwrap();
+        assert!(reverse.contains_key("opencode:host:ses_compound"));
+        assert!(
+            reverse.contains_key("opencode:host:ses_spaced"),
+            "{reverse:?}"
+        );
+    }
+
+    #[test]
+    fn text_hit_prefers_word_starts_and_reads_compounds_both_ways() {
+        assert!(text_hit("ermöglicht das archiv", "archive licht").is_none());
+        assert!(text_hit("kostenpflichtig archiv", "archiv licht").is_none());
+        let hit = text_hit("see archivlicht now", "archive licht").unwrap();
+        assert_eq!(hit.distance, 0);
+        assert_eq!(&"see archivlicht now"[hit.start..hit.end], "archivlicht");
+        let hit = text_hit("see archiv licht now", "archivlicht").unwrap();
+        assert_eq!(hit.distance, 0);
+        let hit = text_hit("licht und dann archiv", "archiv licht").unwrap();
+        assert!(hit.distance > 0);
+        let word = text_hit("two leads here", "lead").unwrap();
+        let exact = text_hit("one lead here", "lead").unwrap();
+        assert!(word.partial && !exact.partial);
+    }
+
+    #[test]
     fn old_text_only_index_is_upgraded_even_when_it_was_just_refreshed() {
         let (_dir, index) = fixture();
         let db = Connection::open(&index.path).unwrap();
@@ -1946,6 +2134,50 @@ pub(crate) mod tests {
         );
         for query in ["Testphase", "brokerage", "Taurat"] {
             println!("{query}: {:?}", index.search(query).map(|m| m.len()));
+        }
+    }
+
+    #[test]
+    #[ignore = "read-only search timing on an existing index; set AGENTVIEW_INDEX_DB"]
+    fn real_history_search_timing() {
+        let path = PathBuf::from(std::env::var_os("AGENTVIEW_INDEX_DB").unwrap());
+        let index = HistoryIndex {
+            source: path.clone(),
+            path,
+            provider: None,
+        };
+        for query in [
+            "archive licht",
+            "archive lich",
+            "archivlicht",
+            "lead",
+            "the",
+            "error",
+            "flaky test",
+        ] {
+            for round in 0..2 {
+                let start = Instant::now();
+                let found = index.search(query).unwrap();
+                let mut top: Vec<_> = found.iter().collect();
+                top.sort_by_key(|(_, hit)| (hit.rank(), std::cmp::Reverse(hit.created_ms)));
+                println!(
+                    "{query:?} round {round}: {:?}, {} sessions, first {:?}",
+                    start.elapsed(),
+                    found.len(),
+                    top.iter()
+                        .take(4)
+                        .map(|(_, hit)| (
+                            hit.distance,
+                            hit.partial,
+                            hit.snippet
+                                .chars()
+                                .filter(|c| !c.is_control())
+                                .take(90)
+                                .collect::<String>()
+                        ))
+                        .collect::<Vec<_>>()
+                );
+            }
         }
     }
 
