@@ -1835,6 +1835,16 @@ impl OpenCodeSupervisor {
                     .push(command);
             }
         }
+        // Code Mode scripts are server jobs, not shells, and are listed globally.
+        if let Ok(listed) = self.request_json(record, "GET", "/experimental/job", None) {
+            for (session, command) in running_codemode_entries(&listed) {
+                shells
+                    .entry(session)
+                    .or_insert_with(|| (PathBuf::from("/"), Vec::new()))
+                    .1
+                    .push(command);
+            }
+        }
         shells
     }
 
@@ -2553,6 +2563,24 @@ fn running_shell_entries(listed: &Value) -> Vec<(String, String)> {
 /// The marker must lead the real command. Agents usually write
 /// `cd <dir> && AGENTVIEW_SHELL_PURPOSE=service cmd`, so leading `cd` steps
 /// and other env assignments are skipped; anything else ends the search.
+/// `(session, description)` for each Code Mode script in a job listing that is
+/// still running. A restart cancels it like a shell, and it has no command text
+/// to show, so the id stands in.
+fn running_codemode_entries(listed: &Value) -> Vec<(String, String)> {
+    listed["data"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|job| job["kind"] == "codemode" && job["status"] == "running")
+        .filter_map(|job| {
+            Some((
+                job["sessionID"].as_str()?.to_owned(),
+                format!("Code Mode script {}", job["id"].as_str()?),
+            ))
+        })
+        .collect()
+}
+
 fn is_service_shell(command: &str) -> bool {
     for segment in command.split("&&") {
         let mut words = segment.split_whitespace().peekable();
@@ -2647,7 +2675,7 @@ fn resume_prompt_body(turn: &InterruptedTurn) -> Value {
             .collect::<Vec<_>>()
             .join("\n");
         format!(
-            "The OpenCode server restarted and stopped these background shells you started, \
+            "The OpenCode server restarted and stopped these background shells and scripts you started, \
              so you will not be notified when they finish:\n{shells}\n\n\
              Start again any you still need (as background shells) and carry on. If none \
              matter any more, end your turn without doing anything."
@@ -2661,7 +2689,7 @@ fn resume_prompt_body(turn: &InterruptedTurn) -> Value {
             .join("\n");
         format!(
             "{RESUME_PROMPT}\n\nThe OpenCode server restarted and stopped these background \
-             shells you started, so you will not be notified when they finish:\n{shells}\n\n\
+             shells and scripts you started, so you will not be notified when they finish:\n{shells}\n\n\
              Start again any you still need (as background shells) and carry on. If none \
              matter any more, end your turn without doing anything."
         )
@@ -4560,6 +4588,21 @@ mod tests {
             ]
         );
         assert!(super::running_shell_entries(&serde_json::json!({})).is_empty());
+    }
+
+    #[test]
+    fn running_code_mode_scripts_are_listed_with_their_session() {
+        let listed = serde_json::json!({"data": [
+            {"kind": "codemode", "id": "cm_a", "sessionID": "ses_a", "status": "running"},
+            {"kind": "codemode", "id": "cm_b", "sessionID": "ses_b", "status": "completed"},
+            {"kind": "shell", "id": "sh_c", "sessionID": "ses_c", "status": "running"},
+            {"kind": "codemode", "id": "cm_d", "status": "running"},
+        ]});
+        assert_eq!(
+            super::running_codemode_entries(&listed),
+            [("ses_a".to_string(), "Code Mode script cm_a".to_string())]
+        );
+        assert!(super::running_codemode_entries(&serde_json::json!([])).is_empty());
     }
 
     #[test]
