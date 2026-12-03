@@ -1,0 +1,37 @@
+diff --git a/src/history_index.rs b/src/history_index.rs
+index 20cf89a..46e0f1e 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -741,7 +741,9 @@ impl HistoryIndex {
+     /// The timestamp and source-session versions commit with the index, so a
+     /// cancelled/interrupted refresh cannot incorrectly mark stale data fresh.
+     pub fn refresh(&self, cancelled: Arc<AtomicBool>) -> Result<bool> {
+-        if cancelled.load(Ordering::Relaxed) {
++        // BENCH ONLY (branch bench/picker-latency, never ship): scripts/bench-picker
++        // runs against a frozen copy of a real index whose OpenCode source is a stub.
++        if cancelled.load(Ordering::Relaxed) || std::env::var_os("AGENTVIEW_BENCH_NO_REFRESH").is_some() {
+             return Ok(false);
+         }
+         std::fs::create_dir_all(self.path.parent().context("history index has no parent")?)?;
+diff --git a/src/terminal.rs b/src/terminal.rs
+index b603133..fa0c102 100644
+--- a/src/terminal.rs
++++ b/src/terminal.rs
+@@ -1116,7 +1116,17 @@ pub fn run_dashboard(
+         }
+         if needs_draw {
+             watchdog::set_phase(watchdog::Phase::Draw);
++            // BENCH ONLY (branch bench/picker-latency, never ship): picker frame cost.
++            let bench_draw_started = Instant::now();
+             terminal.terminal.draw(|frame| ui::render(frame, &app))?;
++            if app.overlay == Overlay::HiddenPicker {
++                crate::perf!(
++                    "picker-draw",
++                    "filter={:?} ms={:.2}",
++                    app.hidden_filter,
++                    bench_draw_started.elapsed().as_secs_f64() * 1000.0
++                );
++            }
+             terminal.set_title(&ui::terminal_title(&app));
+             crate::native_session::note_dashboard_drawn();
+             needs_draw = false;

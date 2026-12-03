@@ -32,5 +32,7 @@ for pass in cold warm1 warm2; do
   cua sandbox exec --timeout 0 "$NAME" -- "python3 ~/bench-picker/bench.py --label $LABEL-$pass --repeats $REPEATS"
 done
 mkdir -p "$HERE/results"
-cua sandbox cp "$SPACE:/home/cua/bench/results" "$HERE/" 2>/dev/null || true
+for pass in cold warm1 warm2; do
+  for f in "$LABEL-$pass.json" "perf-$LABEL-$pass.log"; do cua sandbox cp "$SPACE:/home/cua/bench/results/$f" "$HERE/results/$f" >/dev/null; done
+done
 echo "results in $HERE/results"

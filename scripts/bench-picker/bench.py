@@ -25,7 +25,6 @@ SESSION = "bench"
 TL = "╭┌┏╔"
 BL = "╰└┗╚"
 TR = "╮┐┓╗"
-AGE = re.compile(r"\b\d+[smhdwy]\b|\bnow\b")
 
 
 class Tmux:
@@ -115,7 +114,9 @@ def popup(lines):
             break
     if right is None or bottom is None:
         return None
-    body = [AGE.sub("~", ln[j0:right + 1]).rstrip() for ln in lines[i0:bottom + 1]]
+    # Rows are compared by their first 24 characters (whitespace collapsed): the age column ticks
+    # over, which shifts padding and where a long name is cut, but never the start of the row.
+    body = [re.sub(r"\s+", " ", ln[j0 + 1:right]).strip()[:24] for ln in lines[i0:bottom + 1]]
     return bottom - i0 + 1, "\n".join(body)
 
 
@@ -318,7 +319,7 @@ def main():
         t0 = time.perf_counter()
         tmux.send(args.queries[0][0], literal=True)
         settle(tmux, expect=args.queries[0][0], quiet=0.5, limit=120)
-        result["first_key_settle_ms"] = (time.perf_counter() - t0) * 1000.0
+        result["first_key_settle_ms"] = (settle.first_seen - t0) * 1000.0
         tmux.send("BSpace")
         settle(tmux, expect="")
         targets, iso_first = calibrate(tmux, args.queries)
