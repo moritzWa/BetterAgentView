@@ -741,7 +741,9 @@ impl HistoryIndex {
     /// The timestamp and source-session versions commit with the index, so a
     /// cancelled/interrupted refresh cannot incorrectly mark stale data fresh.
     pub fn refresh(&self, cancelled: Arc<AtomicBool>) -> Result<bool> {
-        if cancelled.load(Ordering::Relaxed) {
+        // BENCH ONLY (branch bench/picker-latency, never ship): scripts/bench-picker
+        // runs against a frozen copy of a real index whose OpenCode source is a stub.
+        if cancelled.load(Ordering::Relaxed) || std::env::var_os("AGENTVIEW_BENCH_NO_REFRESH").is_some() {
             return Ok(false);
         }
         std::fs::create_dir_all(self.path.parent().context("history index has no parent")?)?;

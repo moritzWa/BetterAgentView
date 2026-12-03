@@ -1116,7 +1116,17 @@ pub fn run_dashboard(
         }
         if needs_draw {
             watchdog::set_phase(watchdog::Phase::Draw);
+            // BENCH ONLY (branch bench/picker-latency, never ship): picker frame cost.
+            let bench_draw_started = Instant::now();
             terminal.terminal.draw(|frame| ui::render(frame, &app))?;
+            if app.overlay == Overlay::HiddenPicker {
+                crate::perf!(
+                    "picker-draw",
+                    "filter={:?} ms={:.2}",
+                    app.hidden_filter,
+                    bench_draw_started.elapsed().as_secs_f64() * 1000.0
+                );
+            }
             terminal.set_title(&ui::terminal_title(&app));
             crate::native_session::note_dashboard_drawn();
             needs_draw = false;
