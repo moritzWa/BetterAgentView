@@ -445,6 +445,10 @@ pub struct HistoryIndex {
 }
 
 impl HistoryIndex {
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
     fn next_refresh_in(&self) -> Duration {
         let last = read_only(&self.path).ok().and_then(|db| {
             db.query_row("SELECT value FROM meta WHERE key='refreshed'", [], |r| {
@@ -540,9 +544,36 @@ impl HistoryIndex {
         if needle.trim().chars().count() < 3 || !self.path.exists() {
             return Ok(BTreeMap::new());
         }
-        let started = Instant::now();
         let db = read_only(&self.path)?;
         db.busy_timeout(Duration::from_millis(50))?;
+        Ok(self.search_on(&db, needle, &|| false)?.unwrap_or_default())
+    }
+
+    /// Open a read-only connection a long-lived searcher can reuse across
+    /// queries, so only the first query pays for opening the file. SQLite
+    /// polls `interrupted` while it runs and abandons the query once it is true.
+    pub fn open_searcher(&self, interrupted: Arc<AtomicBool>) -> Result<Connection> {
+        let db = read_only(&self.path)?;
+        db.busy_timeout(Duration::from_millis(50))?;
+        db.progress_handler(
+            2000,
+            Some(move || interrupted.load(Ordering::Relaxed)),
+        );
+        Ok(db)
+    }
+
+    /// `search` on a connection the caller keeps. `cancelled` is polled
+    /// inside SQLite and between rows; `None` means the search was abandoned.
+    pub fn search_on(
+        &self,
+        db: &Connection,
+        needle: &str,
+        cancelled: &(dyn Fn() -> bool + Sync),
+    ) -> Result<Option<BTreeMap<String, SearchHit>>> {
+        if needle.trim().chars().count() < 3 {
+            return Ok(Some(BTreeMap::new()));
+        }
+        let started = Instant::now();
         let lowered = needle.trim().to_ascii_lowercase();
         let mut statement = db.prepare(
             "SELECT d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
@@ -561,7 +592,17 @@ impl HistoryIndex {
         let mut best: BTreeMap<String, SearchHit> = BTreeMap::new();
         let mut scanned = 0;
         for row in rows {
-            let (root, text, created_ms) = row?;
+            if cancelled() {
+                return Ok(None);
+            }
+            let (root, text, created_ms) = match row {
+                Err(rusqlite::Error::SqliteFailure(error, _))
+                    if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                {
+                    return Ok(None)
+                }
+                row => row?,
+            };
             scanned += 1;
             let lower = text.to_ascii_lowercase();
             let Some(hit) = text_hit_lower(&lower, &lowered) else {
@@ -601,7 +642,7 @@ impl HistoryIndex {
             scanned,
             best.len()
         );
-        Ok(best)
+        Ok(Some(best))
     }
 
     /// One actual matching message and its adjacent messages, from the same

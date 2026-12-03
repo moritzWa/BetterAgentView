@@ -495,6 +495,8 @@ pub struct App {
     history_indices: Vec<crate::history_index::HistoryIndex>,
     history_index_ready: bool,
     indexed_matches: RefCell<Option<(String, BTreeMap<String, crate::history_index::SearchHit>)>>,
+    /// Runs the picker's message-text search off the UI thread when set.
+    picker_search: RefCell<Option<crate::picker_search::PickerSearch>>,
     /// Picker text ranks for the current filter, so one keystroke ranks each row once.
     text_rank_cache: RefCell<Option<TextRankCache>>,
     pub models_loading: bool,
@@ -642,6 +644,7 @@ impl App {
             history_indices: Vec::new(),
             history_index_ready: false,
             indexed_matches: RefCell::new(None),
+            picker_search: RefCell::new(None),
             text_rank_cache: RefCell::new(None),
             hidden_filter: String::new(),
             hidden_selection: 0,
@@ -3545,6 +3548,9 @@ impl App {
         }
         self.history_index_ready = self.history_indices.iter().all(|index| index.is_ready());
         *self.indexed_matches.borrow_mut() = None;
+        if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+            search.forget();
+        }
         self.text_rank_cache.replace(None);
         self.restorable_text_loading =
             !self.history_indices.is_empty() && !self.history_index_ready;
@@ -3574,6 +3580,15 @@ impl App {
             return None;
         }
         let mut cached = self.indexed_matches.borrow_mut();
+        if self.picker_search.borrow().is_some() {
+            // The worker fills the cache; the UI thread never queries.
+            return cached
+                .as_ref()
+                .filter(|(query, _)| query.as_str() == needle)?
+                .1
+                .get(id)
+                .map(read);
+        }
         if cached.as_ref().map(|(query, _)| query.as_str()) != Some(needle) {
             let mut matches: BTreeMap<String, crate::history_index::SearchHit> = BTreeMap::new();
             for index in &self.history_indices {
@@ -3594,6 +3609,73 @@ impl App {
             *cached = Some((needle.to_owned(), matches));
         }
         cached.as_ref()?.1.get(id).map(read)
+    }
+
+    /// Search message text on a worker thread from now on, so typing never
+    /// waits for the index.
+    pub fn enable_async_picker_search(&mut self) {
+        *self.picker_search.borrow_mut() = Some(crate::picker_search::PickerSearch::start());
+    }
+
+    /// Take a finished search into the picker. `true` when the rows changed.
+    pub fn poll_picker_search(&mut self) -> bool {
+        let done = self
+            .picker_search
+            .borrow_mut()
+            .as_mut()
+            .and_then(|search| search.poll());
+        let Some(done) = done else {
+            return false;
+        };
+        crate::perf!(
+            "picker-search",
+            "{:?} answered in {:?}: {} sessions",
+            done.needle,
+            done.elapsed,
+            done.matches.len()
+        );
+        let selected = self
+            .hidden_choices()
+            .get(self.hidden_selection)
+            .map(|record| record.id.clone());
+        *self.indexed_matches.borrow_mut() = Some((done.needle, done.matches));
+        self.text_rank_cache.replace(None);
+        self.reconcile_hidden_selection();
+        if let Some(id) = selected {
+            if let Some(position) = self.hidden_choices().iter().position(|r| r.id == id) {
+                self.hidden_selection = position;
+            }
+        }
+        true
+    }
+
+    /// Whether a search the picker asked for has not come back yet.
+    pub fn picker_search_pending(&self) -> bool {
+        let completed = self.indexed_matches.borrow();
+        self.picker_search.borrow().as_ref().is_some_and(|search| {
+            search.is_pending(completed.as_ref().map(|(needle, _)| needle.as_str()))
+        })
+    }
+
+    /// The text the picker's rows currently answer. It is the typed filter,
+    /// except that while a text search is still running the previous answer
+    /// stays on screen instead of an empty or half-filtered list.
+    fn picker_needle(&self) -> String {
+        let typed = self.hidden_filter.to_ascii_lowercase();
+        let mut search = self.picker_search.borrow_mut();
+        let Some(search) = search.as_mut() else {
+            return typed;
+        };
+        if self.history_indices.is_empty() || typed.trim().chars().count() < 3 {
+            return typed;
+        }
+        search.request(&typed, &self.history_indices);
+        match self.indexed_matches.borrow().as_ref() {
+            Some((answered, _)) if *answered != typed && search.is_pending(Some(answered)) => {
+                answered.clone()
+            }
+            _ => typed,
+        }
     }
 
     fn indexed_snippet(&self, id: &str, needle: &str) -> Option<String> {
@@ -3623,7 +3705,8 @@ impl App {
     /// first, then rows whose recent message text alone matches. Within
     /// each, sessions the list already shows come first.
     pub fn hidden_choices(&self) -> Vec<&HiddenSessionRecord> {
-        let needle = self.hidden_filter.to_ascii_lowercase();
+        let needle = self.picker_needle();
+        let needle = needle.as_str();
         let (mut by_label, mut by_text): (Vec<_>, Vec<_>) = self
             .open_candidates
             .iter()
@@ -3747,7 +3830,7 @@ impl App {
     /// Whether the filter is long enough to search message text, which gives
     /// picker rows a second line for the matching text.
     pub fn hidden_filter_searches_text(&self) -> bool {
-        self.hidden_filter.trim().chars().count() >= 3
+        self.picker_needle().trim().chars().count() >= 3
     }
 
     /// Picker rows per page for `lines` of result space: half as many while
@@ -3768,7 +3851,7 @@ impl App {
         id: &str,
         width: usize,
     ) -> Option<(String, Option<std::ops::Range<usize>>)> {
-        let needle = self.hidden_filter.to_ascii_lowercase();
+        let needle = self.picker_needle();
         if let Some(text) = self.indexed_snippet(id, &needle) {
             return present_snippet(&text, &text.to_ascii_lowercase(), &needle, width);
         }
@@ -5905,6 +5988,57 @@ mod tests {
         assert_eq!(app.hidden_choices().len(), 1);
         app.hidden_filter = "ses_hidden".into();
         assert_eq!(app.hidden_choices().len(), 1);
+    }
+
+    #[test]
+    fn async_picker_search_keeps_the_previous_rows_until_the_new_answer_arrives() {
+        let (_dir, index) = crate::history_index::tests::fixture();
+        index
+            .refresh(std::sync::Arc::new(std::sync::atomic::AtomicBool::new(
+                false,
+            )))
+            .unwrap();
+        let mut app = app_with(Vec::new());
+        app.enable_async_picker_search();
+        app.set_history_index(Some(index));
+        app.open_restore_picker(Vec::new());
+        app.add_restorable_sessions(
+            vec![restorable("ses_chat", "Picker polish", "/work/a", 90)],
+            &[],
+        );
+        for character in "upload".chars() {
+            app.push_input(character);
+        }
+        // The first read only asks; the UI thread never queries the index.
+        assert!(app.hidden_choices().is_empty());
+        assert!(app.picker_search_pending());
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while !app.poll_picker_search() {
+            assert!(std::time::Instant::now() < deadline, "no answer from worker");
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        assert!(!app.picker_search_pending());
+        let ids = |app: &App| {
+            app.hidden_choices()
+                .iter()
+                .map(|record| record.id.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(ids(&app), vec!["opencode:host:ses_chat"]);
+        assert!(app
+            .hidden_snippet_for("opencode:host:ses_chat", 60)
+            .is_some());
+
+        // A longer query is pending; the rows for "upload" stay meanwhile.
+        app.push_input('x');
+        assert!(app.picker_search_pending());
+        assert_eq!(ids(&app), vec!["opencode:host:ses_chat"]);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while !app.poll_picker_search() {
+            assert!(std::time::Instant::now() < deadline, "no answer from worker");
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        assert!(ids(&app).is_empty(), "answer for \"uploadx\" replaces it");
     }
 
     #[test]
