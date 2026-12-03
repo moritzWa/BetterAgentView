@@ -1142,6 +1142,12 @@ impl HistoryIndex {
                 }
             }
         }
+        // BENCH ONLY (branch bench/picker-latency-fix, never ship): scripts/bench-picker
+        // runs against a frozen copy of a real index whose source is a stub. The
+        // old-to-v2 migration above still runs; only the source-diff refresh is skipped.
+        if std::env::var_os("AGENTVIEW_BENCH_NO_REFRESH").is_some() {
+            return Ok(false);
+        }
         let mut options = std::fs::OpenOptions::new();
         options.create(true).write(true).truncate(false);
         #[cfg(unix)]
@@ -3255,6 +3261,83 @@ pub(crate) mod tests {
         assert_eq!(hit(&["100%", "zzzz"]), 1, "any word fills the rest");
         assert_eq!(hit(&["10_%"]), 0, "wildcards are literal");
         assert_eq!(hit(&["Snake_Case"]), 1);
+    }
+
+    // BENCH ONLY (branch bench/picker-latency-fix, never ship): old index vs the v2
+    // file the real app migrated from it. AGENTVIEW_BENCH_OLD_DB, AGENTVIEW_BENCH_V2_DB.
+    #[test]
+    #[ignore = "real-data equivalence of old and v2 index; set AGENTVIEW_BENCH_OLD_DB and AGENTVIEW_BENCH_V2_DB"]
+    fn bench_old_vs_v2_equivalence() {
+        let old = PathBuf::from(std::env::var_os("AGENTVIEW_BENCH_OLD_DB").unwrap());
+        let v2 = PathBuf::from(std::env::var_os("AGENTVIEW_BENCH_V2_DB").unwrap());
+        let dir = tempfile::tempdir().unwrap();
+        let old_index = HistoryIndex {
+            source: dir.path().join("no-source.db"),
+            path: dir.path().join("absent-v2.db"),
+            legacy: Some(old.clone()),
+            provider: None,
+        };
+        let new_index = HistoryIndex {
+            source: dir.path().join("no-source.db"),
+            path: v2,
+            legacy: Some(old),
+            provider: None,
+        };
+        let order = |found: &BTreeMap<String, SearchHit>| {
+            let mut rows: Vec<_> = found.iter().collect();
+            rows.sort_by(|a, b| {
+                a.1.rank()
+                    .cmp(&b.1.rank())
+                    .then(b.1.created_ms.cmp(&a.1.created_ms))
+                    .then(a.0.cmp(b.0))
+            });
+            rows.into_iter().map(|(id, _)| id.clone()).collect::<Vec<_>>()
+        };
+        for needle in [
+            "archivlicht",
+            "archiv licht",
+            "lead",
+            "error",
+            "the",
+            "kepler",
+            "opencode agentview",
+        ] {
+            let a = old_index.search(needle).unwrap();
+            let b = new_index.search(needle).unwrap();
+            let only_old: Vec<_> = a.keys().filter(|id| !b.contains_key(*id)).collect();
+            let only_new: Vec<_> = b.keys().filter(|id| !a.contains_key(*id)).collect();
+            let (oa, ob) = (order(&a), order(&b));
+            let top = |o: &Vec<String>| o.iter().take(10).cloned().collect::<Vec<_>>();
+            let same_rank = a
+                .iter()
+                .filter(|(id, hit)| b.get(*id).is_some_and(|other| other.rank() == hit.rank()))
+                .count();
+            let same_snippet = a
+                .iter()
+                .filter(|(id, hit)| b.get(*id).is_some_and(|other| other.snippet == hit.snippet))
+                .count();
+            println!(
+                "EQ {needle:<20} old={} v2={} only_old={} only_v2={} same_rank={} same_snippet={} top10_equal={} order_equal={}",
+                a.len(),
+                b.len(),
+                only_old.len(),
+                only_new.len(),
+                same_rank,
+                same_snippet,
+                top(&oa) == top(&ob),
+                oa == ob
+            );
+            if top(&oa) != top(&ob) {
+                println!("   old top10: {:?}\n   v2  top10: {:?}", top(&oa), top(&ob));
+            }
+            if !only_old.is_empty() || !only_new.is_empty() {
+                println!(
+                    "   only_old (first 5): {:?}\n   only_v2 (first 5): {:?}",
+                    only_old.iter().take(5).collect::<Vec<_>>(),
+                    only_new.iter().take(5).collect::<Vec<_>>()
+                );
+            }
+        }
     }
 
     #[test]

@@ -700,7 +700,13 @@ pub fn run_dashboard(
             needs_draw = true;
         }
         while let Ok(index) = history_index_rx.try_recv() {
+            let bench_index_started = Instant::now();
             app.set_history_index(Some(index));
+            crate::perf!(
+                "bench-set-index",
+                "total_ms={:.1}",
+                bench_index_started.elapsed().as_secs_f64() * 1000.0
+            );
             needs_draw = true;
         }
         if app.poll_picker_search() {
@@ -1121,7 +1127,17 @@ pub fn run_dashboard(
         }
         if needs_draw {
             watchdog::set_phase(watchdog::Phase::Draw);
+            // BENCH ONLY (branch bench/picker-latency-fix, never ship): picker frame cost.
+            let bench_draw_started = Instant::now();
             terminal.terminal.draw(|frame| ui::render(frame, &app))?;
+            if app.overlay == Overlay::HiddenPicker {
+                crate::perf!(
+                    "picker-draw",
+                    "filter={:?} ms={:.2}",
+                    app.hidden_filter,
+                    bench_draw_started.elapsed().as_secs_f64() * 1000.0
+                );
+            }
             terminal.set_title(&ui::terminal_title(&app));
             crate::native_session::note_dashboard_drawn();
             needs_draw = false;
@@ -3952,7 +3968,26 @@ mod watchdog {
         epoch().elapsed().as_millis() as u64
     }
 
+    // BENCH ONLY (branch bench/picker-latency-fix, never ship): every stretch of the
+    // dashboard loop that was not waiting for input and lasted 8 ms or more.
+    static BUSY_FROM_US: AtomicU64 = AtomicU64::new(0);
+
     pub fn set_phase(phase: Phase) {
+        let us = epoch().elapsed().as_micros() as u64 + 1;
+        let previous = PHASE.load(Ordering::Relaxed);
+        if phase as u8 == Phase::Wait as u8 {
+            let from = BUSY_FROM_US.swap(0, Ordering::Relaxed);
+            if from != 0 && us - from >= 8_000 && previous != Phase::Front as u8 {
+                crate::perf!(
+                    "bench-busy",
+                    "ms={:.1} last_phase={}",
+                    (us - from) as f64 / 1000.0,
+                    NAMES[previous as usize]
+                );
+            }
+        } else if previous == Phase::Wait as u8 {
+            BUSY_FROM_US.store(us, Ordering::Relaxed);
+        }
         PHASE.store(phase as u8, Ordering::Relaxed);
         TICK_MS.store(now_ms(), Ordering::Relaxed);
     }

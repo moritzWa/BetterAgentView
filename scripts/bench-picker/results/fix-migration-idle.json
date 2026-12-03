@@ -1,0 +1,5936 @@
+{
+ "label": "fix-migration-idle",
+ "binary": "/home/cua/agentview/target/release/agentview",
+ "mode": "migration",
+ "cols": 160,
+ "rows": 50,
+ "queries": [
+  "archivlicht",
+  "archiv licht",
+  "lead",
+  "error",
+  "the"
+ ],
+ "launch_wall_ms": 1796340387664,
+ "startup_s": 0.6541534859998137,
+ "state_files_at_start": {
+  "claude-history-search-88ccc742ba945d29.db": 1040384,
+  "claude-history-search-v2-88ccc742ba945d29.db.tmp": 303104,
+  "codex-history-search-e40aabef3a78e99e.db": 599371776,
+  "history-search-49ae3dbe0efe6393.db": 7738990592
+ },
+ "state_before": {
+  "claude-history-search-88ccc742ba945d29.db": 1040384,
+  "claude-history-search-v2-88ccc742ba945d29.db.tmp": 303104,
+  "codex-history-search-e40aabef3a78e99e.db": 599371776,
+  "history-search-49ae3dbe0efe6393.db": 7738990592
+ },
+ "legacy_files": [
+  "claude-history-search-88ccc742ba945d29.db",
+  "codex-history-search-e40aabef3a78e99e.db",
+  "history-search-49ae3dbe0efe6393.db"
+ ],
+ "picker_opened_ms_after_start": 1276,
+ "rounds": [
+  {
+   "iso": [
+    {
+     "query": "archivlicht",
+     "step": 0,
+     "kind": "type",
+     "key": "a",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340448945,
+     "latency_ms": 94.22555200035276,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 1,
+     "kind": "type",
+     "key": "r",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340449542,
+     "latency_ms": 37.09669700037921,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 2,
+     "kind": "type",
+     "key": "c",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340450081,
+     "latency_ms": 129.33765100024175,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 3,
+     "kind": "type",
+     "key": "h",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340450711,
+     "latency_ms": 49.56475099970703,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 4,
+     "kind": "type",
+     "key": "i",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340451261,
+     "latency_ms": 88.62361299998156,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 5,
+     "kind": "type",
+     "key": "v",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340451850,
+     "latency_ms": 69.67451600030472,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 6,
+     "kind": "type",
+     "key": "l",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340452422,
+     "latency_ms": 738.6152170001878,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 7,
+     "kind": "type",
+     "key": "i",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340453676,
+     "latency_ms": 357.5493029993595,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 8,
+     "kind": "type",
+     "key": "c",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340454533,
+     "latency_ms": 419.8482199999489,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 9,
+     "kind": "type",
+     "key": "h",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340455456,
+     "latency_ms": 13.076555999759876,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 10,
+     "kind": "type",
+     "key": "t",
+     "state": "archivlicht",
+     "popup_rows": 23,
+     "t_ms": 1796340455974,
+     "latency_ms": 12.915356999656069,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 11,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340456491,
+     "latency_ms": 10.293311000168615,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 12,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340457002,
+     "latency_ms": 776.9403249994866,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 13,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340458283,
+     "latency_ms": 707.7066060001016,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 14,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340459491,
+     "latency_ms": 183.318586000496,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 15,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340460175,
+     "latency_ms": 43.24915600045642,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 16,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340460719,
+     "latency_ms": 64.08767500033719,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 17,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340461283,
+     "latency_ms": 22.303744000055303,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 18,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340461807,
+     "latency_ms": 513.7788450001608,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 19,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340462822,
+     "latency_ms": 4.765955000038957,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 20,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340463328,
+     "latency_ms": 5.6911070005298825,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 21,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "",
+     "popup_rows": 23,
+     "t_ms": 1796340463834,
+     "latency_ms": 8.162956999512971,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    }
+   ],
+   "slow": [],
+   "finished_at_round_start": false
+  },
+  {
+   "iso": [
+    {
+     "query": "archivlicht",
+     "step": 0,
+     "kind": "type",
+     "key": "a",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340524245,
+     "latency_ms": 41.84323800018319,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 1,
+     "kind": "type",
+     "key": "r",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340524791,
+     "latency_ms": 29.0825579995726,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 2,
+     "kind": "type",
+     "key": "c",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340525320,
+     "latency_ms": 42.54160999971646,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 3,
+     "kind": "type",
+     "key": "h",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340525868,
+     "latency_ms": 98.53221800040046,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 4,
+     "kind": "type",
+     "key": "i",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340526466,
+     "latency_ms": 93.51519699976052,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 5,
+     "kind": "type",
+     "key": "v",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340527062,
+     "latency_ms": 87.8849459995763,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 6,
+     "kind": "type",
+     "key": "l",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340527657,
+     "latency_ms": 177.3985640002138,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 7,
+     "kind": "type",
+     "key": "i",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340528336,
+     "latency_ms": 608.8973559999431,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 8,
+     "kind": "type",
+     "key": "c",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340529445,
+     "latency_ms": 8.937753999816778,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 9,
+     "kind": "type",
+     "key": "h",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340529955,
+     "latency_ms": 11.656714999844553,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 10,
+     "kind": "type",
+     "key": "t",
+     "state": "archivlicht",
+     "popup_rows": 23,
+     "t_ms": 1796340530469,
+     "latency_ms": 10.900799999944866,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 11,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340530988,
+     "latency_ms": 10.814238999955705,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 12,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340531499,
+     "latency_ms": 25.825992000136466,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 13,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340532035,
+     "latency_ms": 355.2307969994217,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 14,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340532893,
+     "latency_ms": 281.6245429994524,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 15,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340533675,
+     "latency_ms": 77.93354900059057,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 16,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340534257,
+     "latency_ms": 126.84537999939494,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 17,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340534886,
+     "latency_ms": 163.42026099937357,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 18,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340535550,
+     "latency_ms": 71.3777390001269,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 19,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340536126,
+     "latency_ms": 35.026642000048014,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 20,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340536663,
+     "latency_ms": 22.959569000704505,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 21,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "",
+     "popup_rows": 23,
+     "t_ms": 1796340537191,
+     "latency_ms": 37.148716999581666,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    }
+   ],
+   "slow": [],
+   "finished_at_round_start": false
+  },
+  {
+   "iso": [
+    {
+     "query": "archivlicht",
+     "step": 0,
+     "kind": "type",
+     "key": "a",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340597762,
+     "latency_ms": 37.213349000012386,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 1,
+     "kind": "type",
+     "key": "r",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340598301,
+     "latency_ms": 26.65411199996015,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 2,
+     "kind": "type",
+     "key": "c",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340598828,
+     "latency_ms": 86.83014400048705,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 3,
+     "kind": "type",
+     "key": "h",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340599419,
+     "latency_ms": 88.62879600019369,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 4,
+     "kind": "type",
+     "key": "i",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340600011,
+     "latency_ms": 112.20862200025294,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 5,
+     "kind": "type",
+     "key": "v",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340600627,
+     "latency_ms": 85.6003660001079,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 6,
+     "kind": "type",
+     "key": "l",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340601216,
+     "latency_ms": 399.34553100010817,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 7,
+     "kind": "type",
+     "key": "i",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340602118,
+     "latency_ms": 19.807606000540545,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 8,
+     "kind": "type",
+     "key": "c",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340602644,
+     "latency_ms": 13.491282999893883,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 9,
+     "kind": "type",
+     "key": "h",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340603163,
+     "latency_ms": 26.572947000204294,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 10,
+     "kind": "type",
+     "key": "t",
+     "state": "archivlicht",
+     "popup_rows": 23,
+     "t_ms": 1796340603692,
+     "latency_ms": 7.821993000106886,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 11,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340604211,
+     "latency_ms": 14.626268000029086,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 12,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340604726,
+     "latency_ms": 27.645315999507147,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 13,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340605264,
+     "latency_ms": 126.9649229998322,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 14,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340605933,
+     "latency_ms": 78.70977699985815,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 15,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340606522,
+     "latency_ms": 125.86538899995503,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 16,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340607151,
+     "latency_ms": 113.3304049999424,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 17,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340607766,
+     "latency_ms": 117.62757299948134,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 18,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340608383,
+     "latency_ms": 108.66584599989437,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 19,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340608997,
+     "latency_ms": 29.71326599981694,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 20,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340609527,
+     "latency_ms": 26.55431499988481,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 21,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "",
+     "popup_rows": 23,
+     "t_ms": 1796340610064,
+     "latency_ms": 29.7447729999476,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    }
+   ],
+   "slow": [],
+   "finished_at_round_start": false
+  },
+  {
+   "iso": [
+    {
+     "query": "archivlicht",
+     "step": 0,
+     "kind": "type",
+     "key": "a",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340670613,
+     "latency_ms": 14.17375799974252,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 1,
+     "kind": "type",
+     "key": "r",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340671129,
+     "latency_ms": 6.114392999734264,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 2,
+     "kind": "type",
+     "key": "c",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340671635,
+     "latency_ms": 29.170300000259886,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 3,
+     "kind": "type",
+     "key": "h",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340672167,
+     "latency_ms": 47.622356999454496,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 4,
+     "kind": "type",
+     "key": "i",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340672719,
+     "latency_ms": 65.87334199957695,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 5,
+     "kind": "type",
+     "key": "v",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340673285,
+     "latency_ms": 49.71440900044399,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 6,
+     "kind": "type",
+     "key": "l",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340673838,
+     "latency_ms": 572.6685899999211,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 7,
+     "kind": "type",
+     "key": "i",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340674911,
+     "latency_ms": 442.3947710001812,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 8,
+     "kind": "type",
+     "key": "c",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340675855,
+     "latency_ms": 253.4528259993749,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 9,
+     "kind": "type",
+     "key": "h",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340676609,
+     "latency_ms": 587.9195289999188,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 10,
+     "kind": "type",
+     "key": "t",
+     "state": "archivlicht",
+     "popup_rows": 23,
+     "t_ms": 1796340677698,
+     "latency_ms": 660.6298179995065,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 11,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340678859,
+     "latency_ms": 278.52262099986547,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 12,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340679637,
+     "latency_ms": 145.92762500069512,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 13,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340680284,
+     "latency_ms": 98.48356500060618,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 14,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340680882,
+     "latency_ms": 68.44872999954532,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 15,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340681452,
+     "latency_ms": 108.39829800079315,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 16,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340682060,
+     "latency_ms": 223.09929899984127,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 17,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340682785,
+     "latency_ms": 69.9930270002369,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 18,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340683357,
+     "latency_ms": 283.9637280003444,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 19,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340684141,
+     "latency_ms": 29.532111000662553,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 20,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340684671,
+     "latency_ms": 5.354879999686091,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 21,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "",
+     "popup_rows": 23,
+     "t_ms": 1796340685176,
+     "latency_ms": 14.365947999976925,
+     "matches_first_pass": true,
+     "phase": "during-migration"
+    }
+   ],
+   "slow": [],
+   "finished_at_round_start": false
+  },
+  {
+   "iso": [
+    {
+     "query": "archivlicht",
+     "step": 0,
+     "kind": "type",
+     "key": "a",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340745694,
+     "latency_ms": 2.420105999590305,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 1,
+     "kind": "type",
+     "key": "r",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340746197,
+     "latency_ms": 4.536605000794225,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 2,
+     "kind": "type",
+     "key": "c",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340746702,
+     "latency_ms": 170.6538680000449,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 3,
+     "kind": "type",
+     "key": "h",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340747373,
+     "latency_ms": 115.4535580008087,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 4,
+     "kind": "type",
+     "key": "i",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340747990,
+     "latency_ms": 580.5903749997015,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 5,
+     "kind": "type",
+     "key": "v",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340749071,
+     "latency_ms": 165.57951800041337,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 6,
+     "kind": "type",
+     "key": "l",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340749737,
+     "latency_ms": 41.88526200050546,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 7,
+     "kind": "type",
+     "key": "i",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340750279,
+     "latency_ms": 35.105601999930514,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 8,
+     "kind": "type",
+     "key": "c",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340750815,
+     "latency_ms": 35.588765000284184,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 9,
+     "kind": "type",
+     "key": "h",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340751350,
+     "latency_ms": 58.15830799929245,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 10,
+     "kind": "type",
+     "key": "t",
+     "state": "archivlicht",
+     "popup_rows": 23,
+     "t_ms": 1796340751909,
+     "latency_ms": 50.99590800000442,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 11,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340752460,
+     "latency_ms": 56.18419799975527,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 12,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340753016,
+     "latency_ms": 46.44539499986422,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 13,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340753563,
+     "latency_ms": 36.56652700010454,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 14,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340754100,
+     "latency_ms": 35.17625199947361,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 15,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340754635,
+     "latency_ms": 179.46387800020602,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 16,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340755316,
+     "latency_ms": 116.68491599994013,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 17,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340755936,
+     "latency_ms": 412.37937599998986,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 18,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340756849,
+     "latency_ms": 159.64513800008717,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 19,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340757509,
+     "latency_ms": 4.147122999711428,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 20,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340758013,
+     "latency_ms": 10.195981999459036,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 21,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "",
+     "popup_rows": 23,
+     "t_ms": 1796340758524,
+     "latency_ms": 9.724943999572133,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    }
+   ],
+   "slow": [],
+   "finished_at_round_start": false
+  },
+  {
+   "iso": [
+    {
+     "query": "archivlicht",
+     "step": 0,
+     "kind": "type",
+     "key": "a",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340819037,
+     "latency_ms": 16.338532000190753,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 1,
+     "kind": "type",
+     "key": "r",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340819555,
+     "latency_ms": 10.466411999914271,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 2,
+     "kind": "type",
+     "key": "c",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340820067,
+     "latency_ms": 111.42965999988519,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 3,
+     "kind": "type",
+     "key": "h",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340820679,
+     "latency_ms": 44.53436599942506,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 4,
+     "kind": "type",
+     "key": "i",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340821225,
+     "latency_ms": 88.58534999944823,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 5,
+     "kind": "type",
+     "key": "v",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340821814,
+     "latency_ms": 888.5870459998841,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 6,
+     "kind": "type",
+     "key": "l",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340823204,
+     "latency_ms": 1213.1038940005965,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 7,
+     "kind": "type",
+     "key": "i",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340824919,
+     "latency_ms": 111.81884100005846,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 8,
+     "kind": "type",
+     "key": "c",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340825531,
+     "latency_ms": 192.26947700008168,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 9,
+     "kind": "type",
+     "key": "h",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340826225,
+     "latency_ms": 193.89152399980958,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 10,
+     "kind": "type",
+     "key": "t",
+     "state": "archivlicht",
+     "popup_rows": 23,
+     "t_ms": 1796340826920,
+     "latency_ms": 186.30060499981482,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 11,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlich",
+     "popup_rows": 23,
+     "t_ms": 1796340827607,
+     "latency_ms": 172.6229659998353,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 12,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivlic",
+     "popup_rows": 23,
+     "t_ms": 1796340828280,
+     "latency_ms": 8.078939999904833,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 13,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivli",
+     "popup_rows": 23,
+     "t_ms": 1796340828792,
+     "latency_ms": 9.169916000246303,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 14,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archivl",
+     "popup_rows": 23,
+     "t_ms": 1796340829302,
+     "latency_ms": 2.654526000696933,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 15,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archiv",
+     "popup_rows": 23,
+     "t_ms": 1796340829807,
+     "latency_ms": 100.29109000060998,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 16,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "archi",
+     "popup_rows": 23,
+     "t_ms": 1796340830409,
+     "latency_ms": 66.25620599970716,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 17,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arch",
+     "popup_rows": 23,
+     "t_ms": 1796340830980,
+     "latency_ms": 72.23902899932,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 18,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "arc",
+     "popup_rows": 23,
+     "t_ms": 1796340831552,
+     "latency_ms": 104.59774700029811,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 19,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "ar",
+     "popup_rows": 23,
+     "t_ms": 1796340832159,
+     "latency_ms": 17.422818999875744,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 20,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "a",
+     "popup_rows": 23,
+     "t_ms": 1796340832677,
+     "latency_ms": 17.13974100039195,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    },
+    {
+     "query": "archivlicht",
+     "step": 21,
+     "kind": "backspace",
+     "key": "BSpace",
+     "state": "",
+     "popup_rows": 23,
+     "t_ms": 1796340833204,
+     "latency_ms": 2624.33602100009,
+     "matches_first_pass": true,
+     "phase": "after-migration"
+    }
+   ],
+   "slow": [],
+   "finished_at_round_start": true
+  }
+ ],
+ "migration_finished_ms": 1796340707709,
+ "migration_wall_s": 320.045,
+ "samples": [
+  {
+   "t_ms": 1796340388329,
+   "rss_kb": 28540,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db.tmp": 303104
+   }
+  },
+  {
+   "t_ms": 1796340391378,
+   "rss_kb": 129320,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db.tmp": 130854912
+   }
+  },
+  {
+   "t_ms": 1796340394385,
+   "rss_kb": 130068,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db.tmp": 186048512
+   }
+  },
+  {
+   "t_ms": 1796340397391,
+   "rss_kb": 130068,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db.tmp": 186048512
+   }
+  },
+  {
+   "t_ms": 1796340400396,
+   "rss_kb": 130068,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db.tmp": 186048512
+   }
+  },
+  {
+   "t_ms": 1796340403400,
+   "rss_kb": 130068,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db.tmp": 186048512
+   }
+  },
+  {
+   "t_ms": 1796340406402,
+   "rss_kb": 130068,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db.tmp": 186048512
+   }
+  },
+  {
+   "t_ms": 1796340409422,
+   "rss_kb": 130068,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db.tmp": 186048512
+   }
+  },
+  {
+   "t_ms": 1796340412426,
+   "rss_kb": 130068,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db.tmp": 217690112
+   }
+  },
+  {
+   "t_ms": 1796340415437,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 9822208
+   }
+  },
+  {
+   "t_ms": 1796340418441,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 496992256
+   }
+  },
+  {
+   "t_ms": 1796340421449,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 723357696
+   }
+  },
+  {
+   "t_ms": 1796340424461,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 915308544
+   }
+  },
+  {
+   "t_ms": 1796340427477,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 915308544
+   }
+  },
+  {
+   "t_ms": 1796340430535,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 915308544
+   }
+  },
+  {
+   "t_ms": 1796340433545,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 915308544
+   }
+  },
+  {
+   "t_ms": 1796340436548,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 915308544
+   }
+  },
+  {
+   "t_ms": 1796340439559,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 915308544
+   }
+  },
+  {
+   "t_ms": 1796340442574,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 915308544
+   }
+  },
+  {
+   "t_ms": 1796340445577,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 915308544
+   }
+  },
+  {
+   "t_ms": 1796340448626,
+   "rss_kb": 149192,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 960000000
+   }
+  },
+  {
+   "t_ms": 1796340451739,
+   "rss_kb": 158308,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 960352256
+   }
+  },
+  {
+   "t_ms": 1796340454752,
+   "rss_kb": 171656,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 960888832
+   }
+  },
+  {
+   "t_ms": 1796340457807,
+   "rss_kb": 172928,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 961048576
+   }
+  },
+  {
+   "t_ms": 1796340460861,
+   "rss_kb": 182728,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 961441792
+   }
+  },
+  {
+   "t_ms": 1796340463877,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 962375680
+   }
+  },
+  {
+   "t_ms": 1796340466886,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 964001792
+   }
+  },
+  {
+   "t_ms": 1796340469888,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 996397056
+   }
+  },
+  {
+   "t_ms": 1796340472894,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 997625856
+   }
+  },
+  {
+   "t_ms": 1796340475895,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 999063552
+   }
+  },
+  {
+   "t_ms": 1796340478898,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1000271872
+   }
+  },
+  {
+   "t_ms": 1796340481902,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1035255808
+   }
+  },
+  {
+   "t_ms": 1796340484927,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1036337152
+   }
+  },
+  {
+   "t_ms": 1796340487935,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1038807040
+   }
+  },
+  {
+   "t_ms": 1796340490947,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1038807040
+   }
+  },
+  {
+   "t_ms": 1796340493994,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1038807040
+   }
+  },
+  {
+   "t_ms": 1796340497180,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1038807040
+   }
+  },
+  {
+   "t_ms": 1796340500287,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1062252544
+   }
+  },
+  {
+   "t_ms": 1796340503329,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1077002240
+   }
+  },
+  {
+   "t_ms": 1796340507183,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1077002240
+   }
+  },
+  {
+   "t_ms": 1796340510146,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1077604352
+   }
+  },
+  {
+   "t_ms": 1796340513159,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1078886400
+   }
+  },
+  {
+   "t_ms": 1796340516209,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1081729024
+   }
+  },
+  {
+   "t_ms": 1796340519226,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1085652992
+   }
+  },
+  {
+   "t_ms": 1796340522232,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1090715648
+   }
+  },
+  {
+   "t_ms": 1796340525242,
+   "rss_kb": 198484,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1091526656
+   }
+  },
+  {
+   "t_ms": 1796340528332,
+   "rss_kb": 211324,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1092612096
+   }
+  },
+  {
+   "t_ms": 1796340531356,
+   "rss_kb": 215628,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1094287360
+   }
+  },
+  {
+   "t_ms": 1796340534531,
+   "rss_kb": 217492,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1095499776
+   }
+  },
+  {
+   "t_ms": 1796340538028,
+   "rss_kb": 226624,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1096171520
+   }
+  },
+  {
+   "t_ms": 1796340541044,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1096499200
+   }
+  },
+  {
+   "t_ms": 1796340544063,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1097244672
+   }
+  },
+  {
+   "t_ms": 1796340547175,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1097519104
+   }
+  },
+  {
+   "t_ms": 1796340550312,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1097781248
+   }
+  },
+  {
+   "t_ms": 1796340553379,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1098051584
+   }
+  },
+  {
+   "t_ms": 1796340556586,
+   "rss_kb": 227712,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1098350592
+   }
+  },
+  {
+   "t_ms": 1796340559717,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1099776000
+   }
+  },
+  {
+   "t_ms": 1796340562763,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1100967936
+   }
+  },
+  {
+   "t_ms": 1796340565786,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1102127104
+   }
+  },
+  {
+   "t_ms": 1796340568803,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1111715840
+   }
+  },
+  {
+   "t_ms": 1796340571827,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1113632768
+   }
+  },
+  {
+   "t_ms": 1796340574853,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1113817088
+   }
+  },
+  {
+   "t_ms": 1796340577890,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1113903104
+   }
+  },
+  {
+   "t_ms": 1796340580944,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1114300416
+   }
+  },
+  {
+   "t_ms": 1796340583966,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1115013120
+   }
+  },
+  {
+   "t_ms": 1796340586969,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1115623424
+   }
+  },
+  {
+   "t_ms": 1796340589973,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1116246016
+   }
+  },
+  {
+   "t_ms": 1796340592980,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1116737536
+   }
+  },
+  {
+   "t_ms": 1796340596007,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1117188096
+   }
+  },
+  {
+   "t_ms": 1796340599035,
+   "rss_kb": 227632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1152798720
+   }
+  },
+  {
+   "t_ms": 1796340602114,
+   "rss_kb": 238604,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1152798720
+   }
+  },
+  {
+   "t_ms": 1796340605312,
+   "rss_kb": 241072,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1152798720
+   }
+  },
+  {
+   "t_ms": 1796340608859,
+   "rss_kb": 241984,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1152925696
+   }
+  },
+  {
+   "t_ms": 1796340612054,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1153175552
+   }
+  },
+  {
+   "t_ms": 1796340615082,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1153466368
+   }
+  },
+  {
+   "t_ms": 1796340618123,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1153863680
+   }
+  },
+  {
+   "t_ms": 1796340621187,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1154678784
+   }
+  },
+  {
+   "t_ms": 1796340624191,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1155338240
+   }
+  },
+  {
+   "t_ms": 1796340627203,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1191931904
+   }
+  },
+  {
+   "t_ms": 1796340630211,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1192554496
+   }
+  },
+  {
+   "t_ms": 1796340633226,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1192767488
+   }
+  },
+  {
+   "t_ms": 1796340636258,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1193160704
+   }
+  },
+  {
+   "t_ms": 1796340639286,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1193795584
+   }
+  },
+  {
+   "t_ms": 1796340642295,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1194196992
+   }
+  },
+  {
+   "t_ms": 1796340645301,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1194389504
+   }
+  },
+  {
+   "t_ms": 1796340648311,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1231069184
+   }
+  },
+  {
+   "t_ms": 1796340651314,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1232900096
+   }
+  },
+  {
+   "t_ms": 1796340654317,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1238155264
+   }
+  },
+  {
+   "t_ms": 1796340657338,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1238155264
+   }
+  },
+  {
+   "t_ms": 1796340660351,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1239691264
+   }
+  },
+  {
+   "t_ms": 1796340663368,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1241632768
+   }
+  },
+  {
+   "t_ms": 1796340666392,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1243742208
+   }
+  },
+  {
+   "t_ms": 1796340669398,
+   "rss_kb": 251632,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1247240192
+   }
+  },
+  {
+   "t_ms": 1796340672402,
+   "rss_kb": 255588,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1249275904
+   }
+  },
+  {
+   "t_ms": 1796340675474,
+   "rss_kb": 279280,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1250435072
+   }
+  },
+  {
+   "t_ms": 1796340678514,
+   "rss_kb": 283988,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1252446208
+   }
+  },
+  {
+   "t_ms": 1796340681533,
+   "rss_kb": 283988,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1253941248
+   }
+  },
+  {
+   "t_ms": 1796340684568,
+   "rss_kb": 285932,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1258958848
+   }
+  },
+  {
+   "t_ms": 1796340687592,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1263427584
+   }
+  },
+  {
+   "t_ms": 1796340690597,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1266511872
+   }
+  },
+  {
+   "t_ms": 1796340693601,
+   "rss_kb": 312056,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1311752192
+   }
+  },
+  {
+   "t_ms": 1796340696604,
+   "rss_kb": 312056,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1381634048
+   }
+  },
+  {
+   "t_ms": 1796340699610,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1410670592
+   }
+  },
+  {
+   "t_ms": 1796340702627,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1410682880
+   }
+  },
+  {
+   "t_ms": 1796340705630,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db.tmp": 1410682880
+   }
+  },
+  {
+   "t_ms": 1796340708633,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340711636,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340714641,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340717643,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340720646,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340723648,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340726652,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340729655,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340732660,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340735664,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340738667,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340741673,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340744676,
+   "rss_kb": 289520,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340747678,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340750682,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340753686,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340756691,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340759695,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340762698,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340765703,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340768706,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340771708,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340774711,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340777734,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340780740,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340783745,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340786750,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340789764,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340792772,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340795803,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340798813,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340801826,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340804839,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340807845,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340810848,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340813851,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340816854,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340819867,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340822883,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340825916,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340829018,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340832143,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796340835282,
+   "rss_kb": 289524,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 7738990592,
+    "codex-history-search-e40aabef3a78e99e.db": 599371776,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  }
+ ],
+ "state_after": {
+  "claude-history-search-88ccc742ba945d29.db": 1040384,
+  "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+  "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+  "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+  "codex-history-search-e40aabef3a78e99e.db": 599371776,
+  "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+  "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+  "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+  "history-search-49ae3dbe0efe6393.db": 7738990592,
+  "history-search-v2-49ae3dbe0efe6393.db": 1410682880,
+  "history-search-v2-49ae3dbe0efe6393.db-shm": 32768,
+  "history-search-v2-49ae3dbe0efe6393.db-wal": 0
+ },
+ "iso_all": [
+  {
+   "query": "archivlicht",
+   "step": 0,
+   "kind": "type",
+   "key": "a",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340448945,
+   "latency_ms": 94.22555200035276,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 1,
+   "kind": "type",
+   "key": "r",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340449542,
+   "latency_ms": 37.09669700037921,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 2,
+   "kind": "type",
+   "key": "c",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340450081,
+   "latency_ms": 129.33765100024175,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 3,
+   "kind": "type",
+   "key": "h",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340450711,
+   "latency_ms": 49.56475099970703,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 4,
+   "kind": "type",
+   "key": "i",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340451261,
+   "latency_ms": 88.62361299998156,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 5,
+   "kind": "type",
+   "key": "v",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340451850,
+   "latency_ms": 69.67451600030472,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 6,
+   "kind": "type",
+   "key": "l",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340452422,
+   "latency_ms": 738.6152170001878,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 7,
+   "kind": "type",
+   "key": "i",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340453676,
+   "latency_ms": 357.5493029993595,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 8,
+   "kind": "type",
+   "key": "c",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340454533,
+   "latency_ms": 419.8482199999489,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 9,
+   "kind": "type",
+   "key": "h",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340455456,
+   "latency_ms": 13.076555999759876,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 10,
+   "kind": "type",
+   "key": "t",
+   "state": "archivlicht",
+   "popup_rows": 23,
+   "t_ms": 1796340455974,
+   "latency_ms": 12.915356999656069,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 11,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340456491,
+   "latency_ms": 10.293311000168615,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 12,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340457002,
+   "latency_ms": 776.9403249994866,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 13,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340458283,
+   "latency_ms": 707.7066060001016,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 14,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340459491,
+   "latency_ms": 183.318586000496,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 15,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340460175,
+   "latency_ms": 43.24915600045642,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 16,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340460719,
+   "latency_ms": 64.08767500033719,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 17,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340461283,
+   "latency_ms": 22.303744000055303,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 18,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340461807,
+   "latency_ms": 513.7788450001608,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 19,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340462822,
+   "latency_ms": 4.765955000038957,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 20,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340463328,
+   "latency_ms": 5.6911070005298825,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 21,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "",
+   "popup_rows": 23,
+   "t_ms": 1796340463834,
+   "latency_ms": 8.162956999512971,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 0,
+   "kind": "type",
+   "key": "a",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340524245,
+   "latency_ms": 41.84323800018319,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 1,
+   "kind": "type",
+   "key": "r",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340524791,
+   "latency_ms": 29.0825579995726,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 2,
+   "kind": "type",
+   "key": "c",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340525320,
+   "latency_ms": 42.54160999971646,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 3,
+   "kind": "type",
+   "key": "h",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340525868,
+   "latency_ms": 98.53221800040046,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 4,
+   "kind": "type",
+   "key": "i",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340526466,
+   "latency_ms": 93.51519699976052,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 5,
+   "kind": "type",
+   "key": "v",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340527062,
+   "latency_ms": 87.8849459995763,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 6,
+   "kind": "type",
+   "key": "l",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340527657,
+   "latency_ms": 177.3985640002138,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 7,
+   "kind": "type",
+   "key": "i",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340528336,
+   "latency_ms": 608.8973559999431,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 8,
+   "kind": "type",
+   "key": "c",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340529445,
+   "latency_ms": 8.937753999816778,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 9,
+   "kind": "type",
+   "key": "h",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340529955,
+   "latency_ms": 11.656714999844553,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 10,
+   "kind": "type",
+   "key": "t",
+   "state": "archivlicht",
+   "popup_rows": 23,
+   "t_ms": 1796340530469,
+   "latency_ms": 10.900799999944866,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 11,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340530988,
+   "latency_ms": 10.814238999955705,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 12,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340531499,
+   "latency_ms": 25.825992000136466,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 13,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340532035,
+   "latency_ms": 355.2307969994217,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 14,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340532893,
+   "latency_ms": 281.6245429994524,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 15,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340533675,
+   "latency_ms": 77.93354900059057,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 16,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340534257,
+   "latency_ms": 126.84537999939494,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 17,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340534886,
+   "latency_ms": 163.42026099937357,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 18,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340535550,
+   "latency_ms": 71.3777390001269,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 19,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340536126,
+   "latency_ms": 35.026642000048014,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 20,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340536663,
+   "latency_ms": 22.959569000704505,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 21,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "",
+   "popup_rows": 23,
+   "t_ms": 1796340537191,
+   "latency_ms": 37.148716999581666,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 0,
+   "kind": "type",
+   "key": "a",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340597762,
+   "latency_ms": 37.213349000012386,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 1,
+   "kind": "type",
+   "key": "r",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340598301,
+   "latency_ms": 26.65411199996015,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 2,
+   "kind": "type",
+   "key": "c",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340598828,
+   "latency_ms": 86.83014400048705,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 3,
+   "kind": "type",
+   "key": "h",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340599419,
+   "latency_ms": 88.62879600019369,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 4,
+   "kind": "type",
+   "key": "i",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340600011,
+   "latency_ms": 112.20862200025294,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 5,
+   "kind": "type",
+   "key": "v",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340600627,
+   "latency_ms": 85.6003660001079,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 6,
+   "kind": "type",
+   "key": "l",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340601216,
+   "latency_ms": 399.34553100010817,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 7,
+   "kind": "type",
+   "key": "i",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340602118,
+   "latency_ms": 19.807606000540545,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 8,
+   "kind": "type",
+   "key": "c",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340602644,
+   "latency_ms": 13.491282999893883,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 9,
+   "kind": "type",
+   "key": "h",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340603163,
+   "latency_ms": 26.572947000204294,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 10,
+   "kind": "type",
+   "key": "t",
+   "state": "archivlicht",
+   "popup_rows": 23,
+   "t_ms": 1796340603692,
+   "latency_ms": 7.821993000106886,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 11,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340604211,
+   "latency_ms": 14.626268000029086,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 12,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340604726,
+   "latency_ms": 27.645315999507147,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 13,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340605264,
+   "latency_ms": 126.9649229998322,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 14,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340605933,
+   "latency_ms": 78.70977699985815,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 15,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340606522,
+   "latency_ms": 125.86538899995503,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 16,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340607151,
+   "latency_ms": 113.3304049999424,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 17,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340607766,
+   "latency_ms": 117.62757299948134,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 18,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340608383,
+   "latency_ms": 108.66584599989437,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 19,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340608997,
+   "latency_ms": 29.71326599981694,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 20,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340609527,
+   "latency_ms": 26.55431499988481,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 21,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "",
+   "popup_rows": 23,
+   "t_ms": 1796340610064,
+   "latency_ms": 29.7447729999476,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 0,
+   "kind": "type",
+   "key": "a",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340670613,
+   "latency_ms": 14.17375799974252,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 1,
+   "kind": "type",
+   "key": "r",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340671129,
+   "latency_ms": 6.114392999734264,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 2,
+   "kind": "type",
+   "key": "c",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340671635,
+   "latency_ms": 29.170300000259886,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 3,
+   "kind": "type",
+   "key": "h",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340672167,
+   "latency_ms": 47.622356999454496,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 4,
+   "kind": "type",
+   "key": "i",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340672719,
+   "latency_ms": 65.87334199957695,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 5,
+   "kind": "type",
+   "key": "v",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340673285,
+   "latency_ms": 49.71440900044399,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 6,
+   "kind": "type",
+   "key": "l",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340673838,
+   "latency_ms": 572.6685899999211,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 7,
+   "kind": "type",
+   "key": "i",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340674911,
+   "latency_ms": 442.3947710001812,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 8,
+   "kind": "type",
+   "key": "c",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340675855,
+   "latency_ms": 253.4528259993749,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 9,
+   "kind": "type",
+   "key": "h",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340676609,
+   "latency_ms": 587.9195289999188,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 10,
+   "kind": "type",
+   "key": "t",
+   "state": "archivlicht",
+   "popup_rows": 23,
+   "t_ms": 1796340677698,
+   "latency_ms": 660.6298179995065,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 11,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340678859,
+   "latency_ms": 278.52262099986547,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 12,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340679637,
+   "latency_ms": 145.92762500069512,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 13,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340680284,
+   "latency_ms": 98.48356500060618,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 14,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340680882,
+   "latency_ms": 68.44872999954532,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 15,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340681452,
+   "latency_ms": 108.39829800079315,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 16,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340682060,
+   "latency_ms": 223.09929899984127,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 17,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340682785,
+   "latency_ms": 69.9930270002369,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 18,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340683357,
+   "latency_ms": 283.9637280003444,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 19,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340684141,
+   "latency_ms": 29.532111000662553,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 20,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340684671,
+   "latency_ms": 5.354879999686091,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 21,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "",
+   "popup_rows": 23,
+   "t_ms": 1796340685176,
+   "latency_ms": 14.365947999976925,
+   "matches_first_pass": true,
+   "phase": "during-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 0,
+   "kind": "type",
+   "key": "a",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340745694,
+   "latency_ms": 2.420105999590305,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 1,
+   "kind": "type",
+   "key": "r",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340746197,
+   "latency_ms": 4.536605000794225,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 2,
+   "kind": "type",
+   "key": "c",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340746702,
+   "latency_ms": 170.6538680000449,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 3,
+   "kind": "type",
+   "key": "h",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340747373,
+   "latency_ms": 115.4535580008087,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 4,
+   "kind": "type",
+   "key": "i",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340747990,
+   "latency_ms": 580.5903749997015,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 5,
+   "kind": "type",
+   "key": "v",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340749071,
+   "latency_ms": 165.57951800041337,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 6,
+   "kind": "type",
+   "key": "l",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340749737,
+   "latency_ms": 41.88526200050546,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 7,
+   "kind": "type",
+   "key": "i",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340750279,
+   "latency_ms": 35.105601999930514,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 8,
+   "kind": "type",
+   "key": "c",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340750815,
+   "latency_ms": 35.588765000284184,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 9,
+   "kind": "type",
+   "key": "h",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340751350,
+   "latency_ms": 58.15830799929245,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 10,
+   "kind": "type",
+   "key": "t",
+   "state": "archivlicht",
+   "popup_rows": 23,
+   "t_ms": 1796340751909,
+   "latency_ms": 50.99590800000442,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 11,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340752460,
+   "latency_ms": 56.18419799975527,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 12,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340753016,
+   "latency_ms": 46.44539499986422,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 13,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340753563,
+   "latency_ms": 36.56652700010454,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 14,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340754100,
+   "latency_ms": 35.17625199947361,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 15,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340754635,
+   "latency_ms": 179.46387800020602,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 16,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340755316,
+   "latency_ms": 116.68491599994013,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 17,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340755936,
+   "latency_ms": 412.37937599998986,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 18,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340756849,
+   "latency_ms": 159.64513800008717,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 19,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340757509,
+   "latency_ms": 4.147122999711428,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 20,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340758013,
+   "latency_ms": 10.195981999459036,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 21,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "",
+   "popup_rows": 23,
+   "t_ms": 1796340758524,
+   "latency_ms": 9.724943999572133,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 0,
+   "kind": "type",
+   "key": "a",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340819037,
+   "latency_ms": 16.338532000190753,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 1,
+   "kind": "type",
+   "key": "r",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340819555,
+   "latency_ms": 10.466411999914271,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 2,
+   "kind": "type",
+   "key": "c",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340820067,
+   "latency_ms": 111.42965999988519,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 3,
+   "kind": "type",
+   "key": "h",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340820679,
+   "latency_ms": 44.53436599942506,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 4,
+   "kind": "type",
+   "key": "i",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340821225,
+   "latency_ms": 88.58534999944823,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 5,
+   "kind": "type",
+   "key": "v",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340821814,
+   "latency_ms": 888.5870459998841,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 6,
+   "kind": "type",
+   "key": "l",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340823204,
+   "latency_ms": 1213.1038940005965,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 7,
+   "kind": "type",
+   "key": "i",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340824919,
+   "latency_ms": 111.81884100005846,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 8,
+   "kind": "type",
+   "key": "c",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340825531,
+   "latency_ms": 192.26947700008168,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 9,
+   "kind": "type",
+   "key": "h",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340826225,
+   "latency_ms": 193.89152399980958,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 10,
+   "kind": "type",
+   "key": "t",
+   "state": "archivlicht",
+   "popup_rows": 23,
+   "t_ms": 1796340826920,
+   "latency_ms": 186.30060499981482,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 11,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlich",
+   "popup_rows": 23,
+   "t_ms": 1796340827607,
+   "latency_ms": 172.6229659998353,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 12,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivlic",
+   "popup_rows": 23,
+   "t_ms": 1796340828280,
+   "latency_ms": 8.078939999904833,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 13,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796340828792,
+   "latency_ms": 9.169916000246303,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 14,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796340829302,
+   "latency_ms": 2.654526000696933,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 15,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796340829807,
+   "latency_ms": 100.29109000060998,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 16,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796340830409,
+   "latency_ms": 66.25620599970716,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 17,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796340830980,
+   "latency_ms": 72.23902899932,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 18,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796340831552,
+   "latency_ms": 104.59774700029811,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 19,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796340832159,
+   "latency_ms": 17.422818999875744,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 20,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796340832677,
+   "latency_ms": 17.13974100039195,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  },
+  {
+   "query": "archivlicht",
+   "step": 21,
+   "kind": "backspace",
+   "key": "BSpace",
+   "state": "",
+   "popup_rows": 23,
+   "t_ms": 1796340833204,
+   "latency_ms": 2624.33602100009,
+   "matches_first_pass": true,
+   "phase": "after-migration"
+  }
+ ],
+ "slow_all": [],
+ "iso_all:during-migration": {
+  "all": {
+   "n": 88,
+   "p50": 69.83377150027081,
+   "p95": 601.5551165499347,
+   "max": 776.9403249994866
+  },
+  "type": {
+   "n": 44,
+   "p50": 67.77392899994084,
+   "p95": 605.7506819499395,
+   "max": 738.6152170001878
+  },
+  "backspace": {
+   "n": 44,
+   "p50": 70.6853830001819,
+   "p95": 489.99663780005017,
+   "max": 776.9403249994866
+  },
+  "q:archivlicht": {
+   "n": 88,
+   "p50": 69.83377150027081,
+   "p95": 601.5551165499347,
+   "max": 776.9403249994866
+  },
+  "timeouts": 0,
+  "coalesced": 0,
+  "popup_rows": {
+   "min": 23,
+   "max": 23,
+   "distinct": [
+    23
+   ],
+   "changes": 0,
+   "keystrokes": 88
+  }
+ },
+ "iso_all:after-migration": {
+  "all": {
+   "n": 44,
+   "p50": 62.207256999499805,
+   "p95": 842.3875453498572,
+   "max": 2624.33602100009
+  },
+  "type": {
+   "n": 22,
+   "p50": 100.00750499966671,
+   "p95": 873.1872124498748,
+   "max": 1213.1038940005965
+  },
+  "backspace": {
+   "n": 22,
+   "p50": 51.314796499809745,
+   "p95": 400.7336011000005,
+   "max": 2624.33602100009
+  },
+  "q:archivlicht": {
+   "n": 44,
+   "p50": 62.207256999499805,
+   "p95": 842.3875453498572,
+   "max": 2624.33602100009
+  },
+  "timeouts": 0,
+  "coalesced": 0,
+  "popup_rows": {
+   "min": 23,
+   "max": 23,
+   "distinct": [
+    23
+   ],
+   "changes": 0,
+   "keystrokes": 44
+  }
+ },
+ "final_screen": [
+  "   \u25cb \u25cb   BetterAgentView v0.3.0",
+  "  \u25cb \u25cf \u25cb",
+  "   \u25cb \u25cb",
+  "",
+  "Needs input",
+  " Sessions that have a question or need your decision land here",
+  "",
+  "Working",
+  " Sessions your coding agents are actively working on",
+  "",
+  "Completed",
+  " Finished sessions wait here for you to review",
+  "",
+  "Hand off a substanti\u250c find session \u00b7 15020 of 15020 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510",
+  "/onboarding copies a\u2502 type a name, folder, ID, or words from the chat                                                                      \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmphipjctwy    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpvqze545s    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpywz0y0lg    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpkm4vh5wu    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpzd77tb_x    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpxdvbys3c    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmphnt987p_    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpx_vfkt2y    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpfivgkafw    8h \u2502",
+  "                    \u2502 \u203a <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmp3nlqlpfl    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpylw8tpkm    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpzslycetu    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpabypo_qm    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpw9zhm7im    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmp35e9j80g    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmp96m3gmqr    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpco2fdu6g    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpnr72etlu    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpscz_kha4    8h \u2502",
+  "                    \u2502   <environment_context> <cwd>/var/folde\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/tmpiovrtm_e    8h \u2502",
+  "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+  "\u276f describe a task \u00b7 /help for commands",
+  "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+  "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc close"
+ ],
+ "observed_popup_heights": {
+  "0": 132,
+  "23": 77146
+ },
+ "perf_summary": {
+  "history_search_legacy": 22,
+  "history_search_v2": 212,
+  "first_answer_ms": {
+   "n": 107,
+   "p50": 39.932892,
+   "p95": 558.7086416,
+   "max": 1852.24653
+  },
+  "answered_ms": {
+   "n": 48,
+   "p50": 153.909133,
+   "p95": 1224.0409296999997,
+   "max": 3133.725267
+  },
+  "choices_ms": {
+   "n": 275,
+   "p50": 11.024075,
+   "p95": 43.79506630000002,
+   "max": 140.030911
+  },
+  "busy_ms": {
+   "n": 336,
+   "p50": 18.05,
+   "p95": 219.05,
+   "max": 2806.7
+  },
+  "busy_phases": {
+   "draw": 216,
+   "preview": 120
+  },
+  "migrated": [
+   {
+    "t_ms": 1796340388417,
+    "text": "migrated to v2 in 223.014099ms: 0 MB (the old index /home/cua/.local/state/agentview/claude-history-search-88ccc742ba945d29.db is 1 MB and can be deleted)"
+   },
+   {
+    "t_ms": 1796340414983,
+    "text": "migrated to v2 in 26.556959609s: 250 MB (the old index /home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db is 599 MB and can be deleted)"
+   },
+   {
+    "t_ms": 1796340707709,
+    "text": "migrated to v2 in 292.824327325s: 1410 MB (the old index /home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db is 7738 MB and can be deleted)"
+   }
+  ],
+  "migration_failed": [],
+  "phases": [
+   {
+    "t_ms": 1796340388274,
+    "text": "migration copied documents: 45.600055ms"
+   },
+   {
+    "t_ms": 1796340388394,
+    "text": "migration built the text index: 119.891717ms"
+   },
+   {
+    "t_ms": 1796340388412,
+    "text": "migration optimized: 18.322722ms"
+   },
+   {
+    "t_ms": 1796340391798,
+    "text": "migration copied documents: 3.368243371s"
+   },
+   {
+    "t_ms": 1796340412532,
+    "text": "migration built the text index: 20.732856079s"
+   },
+   {
+    "t_ms": 1796340414978,
+    "text": "migration optimized: 2.446389199s"
+   },
+   {
+    "t_ms": 1796340422658,
+    "text": "migration copied documents: 7.672183876s"
+   },
+   {
+    "t_ms": 1796340692517,
+    "text": "migration built the text index: 269.958399838s"
+   },
+   {
+    "t_ms": 1796340707698,
+    "text": "migration optimized: 15.180598382s"
+   }
+  ],
+  "primed": [],
+  "read_ahead": [],
+  "draw": {
+   "n": 337,
+   "p50": 1.36,
+   "p95": 5.849999999999996,
+   "max": 39.36
+  },
+  "dashboard_stalls": [
+   {
+    "t_ms": 1796340829583,
+    "name": "dashboard-stall",
+    "text": "phase=updates for=1608ms"
+   },
+   {
+    "t_ms": 1796340829834,
+    "name": "dashboard-stall-end",
+    "text": "stalled=1849ms"
+   },
+   {
+    "t_ms": 1796340834595,
+    "name": "dashboard-stall",
+    "text": "phase=updates for=1597ms"
+   },
+   {
+    "t_ms": 1796340835850,
+    "name": "dashboard-stall-end",
+    "text": "stalled=2829ms"
+   }
+  ]
+ },
+ "internal_picker_draw_ms": {
+  "n": 337,
+  "p50": 1.36,
+  "p95": 5.849999999999996,
+  "max": 39.36
+ }
+}
