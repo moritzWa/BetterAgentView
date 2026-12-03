@@ -44,6 +44,14 @@ impl WorkViewStore {
     /// Serialize concurrent global-hotkey invocations on Unix. The lock is
     /// released by the kernel even if a caller crashes.
     pub fn toggle(&self) -> Result<bool> {
+        self.with_lock(|| {
+            let enabled = !self.read()?;
+            self.set(enabled)?;
+            Ok(enabled)
+        })
+    }
+
+    pub fn with_lock<T>(&self, action: impl FnOnce() -> Result<T>) -> Result<T> {
         let parent = self.0.parent().context("state path has no parent")?;
         if !parent.exists() {
             fs::create_dir_all(parent)?;
@@ -68,10 +76,9 @@ impl WorkViewStore {
                 return Err(std::io::Error::last_os_error().into());
             }
         }
-        let enabled = !self.read()?;
-        self.set(enabled)?;
+        let result = action();
         drop(lock);
-        Ok(enabled)
+        result
     }
 
     pub fn watch_native(&self, enabled: bool) {
