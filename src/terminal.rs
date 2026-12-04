@@ -266,11 +266,14 @@ enum RestorableJob {
         Box<crate::app::PickerInventorySeed>,
     ),
     Retire(Box<crate::app::PreparedPickerInventory>),
+    Fallback(u64, Box<crate::app::PreparedPickerInventory>, Vec<String>),
     Catalog(crate::history_index::HistoryIndex),
 }
 
 enum RestorableUpdate {
+    #[cfg(test)]
     Initial(u64, Vec<RestorableSession>, Vec<String>),
+    Fallback(u64, Vec<RestorableSession>, Vec<String>),
     Prepared(u64, Box<crate::app::PreparedPickerInventory>, Vec<String>),
     Catalog(Vec<RestorableSession>),
 }
@@ -291,6 +294,7 @@ struct InitialRestorables {
 #[derive(Default)]
 struct PendingRestorables {
     prepared: Option<(u64, Box<crate::app::PreparedPickerInventory>, Vec<String>)>,
+    fallback: Option<(u64, Box<crate::app::PreparedPickerInventory>, Vec<String>)>,
     retired: VecDeque<Box<crate::app::PreparedPickerInventory>>,
     initial: Option<InitialRestorables>,
     catalog: VecDeque<RestorableSession>,
@@ -304,7 +308,7 @@ impl PendingRestorables {
                     "picker-inventory-received",
                     "generation={} rows={}",
                     generation,
-                    prepared.fallback.len()
+                    prepared.source_len()
                 );
                 if app.overlay != Overlay::HiddenPicker
                     || generation != app.picker_load_generation()
@@ -320,6 +324,21 @@ impl PendingRestorables {
                     self.retired.push_back(old);
                 }
             }
+            RestorableUpdate::Fallback(generation, sessions, errors) => {
+                if app.overlay == Overlay::HiddenPicker
+                    && generation == app.picker_load_generation()
+                    && app.restorable_loading
+                {
+                    // Preserve Catalog messages that followed the original
+                    // Prepared update while fallback was materialized off-UI.
+                    self.initial = Some(InitialRestorables {
+                        generation,
+                        sessions: sessions.into_iter(),
+                        errors,
+                    });
+                }
+            }
+            #[cfg(test)]
             RestorableUpdate::Initial(generation, sessions, errors) => {
                 if app.overlay == Overlay::HiddenPicker
                     && generation == app.picker_load_generation()
@@ -356,12 +375,10 @@ impl PendingRestorables {
                 self.initial = None;
                 app.finish_restorable_load(&errors);
             } else if current {
-                // A live catalog/snapshot update won the race. Preserve it and
-                // hydrate only missing Initial rows through the bounded route.
-                let sessions = std::mem::take(&mut prepared.fallback);
-                let newer_catalog = std::mem::take(&mut self.catalog);
-                self.receive(app, RestorableUpdate::Initial(generation, sessions, errors));
-                self.catalog = newer_catalog;
+                // Reconstruct raw rows on the worker, not by extracting a
+                // 15k B-tree on the UI thread. Input remains live meanwhile.
+                self.fallback = Some((generation, prepared, errors));
+                return false;
             }
             self.retired.push_back(prepared);
             if adopted {
@@ -398,6 +415,12 @@ impl PendingRestorables {
         }
         let batch = self.catalog.len().min(64);
         app.merge_catalog_batch(self.catalog.drain(..batch)) > 0
+    }
+
+    fn take_fallback_job(&mut self) -> Option<RestorableJob> {
+        self.fallback.take().map(|(generation, prepared, errors)| {
+            RestorableJob::Fallback(generation, prepared, errors)
+        })
     }
 
     fn input_poll_delay(&self, pending_open: bool, picker_pending: bool) -> Duration {
@@ -472,14 +495,19 @@ impl RestorableWorker {
             while let Ok(job) = requests.recv() {
                 match job {
                     RestorableJob::List(generation, indices, seed) => {
+                        let list_started = Instant::now();
                         let (sessions, mut errors) = control.restorable_sessions();
+                        let control_elapsed = list_started.elapsed();
                         let mut sessions: BTreeMap<_, _> =
                             sessions.into_iter().map(|s| (s.id.clone(), s)).collect();
+                        let catalogs_started = Instant::now();
                         for index in indices {
                             if let Err(error) = catalogs.update(&index) {
                                 errors.push(error.to_string());
                             }
                         }
+                        let catalogs_elapsed = catalogs_started.elapsed();
+                        let union_started = Instant::now();
                         // Keep catalogs already learned by this worker even if a
                         // just-created index was absent from the UI's List request.
                         for (_, _, catalog) in &catalogs.entries {
@@ -489,13 +517,21 @@ impl RestorableWorker {
                                     .or_insert_with(|| session.clone());
                             }
                         }
+                        let sessions = sessions.into_values().collect::<Vec<_>>();
+                        crate::perf!("picker-inventory-list", "generation={} rows={} control={:?} catalogs={:?} union={:?} total={:?}",
+                            generation, sessions.len(), control_elapsed, catalogs_elapsed, union_started.elapsed(), list_started.elapsed());
                         let _ = results.send(RestorableUpdate::Prepared(
                             generation,
-                            Box::new(seed.prepare(sessions.into_values().collect())),
+                            Box::new(seed.prepare(sessions)),
                             errors,
                         ));
                     }
                     RestorableJob::Retire(prepared) => drop(prepared),
+                    RestorableJob::Fallback(generation, prepared, errors) => {
+                        let sessions = (*prepared).into_fallback();
+                        let _ =
+                            results.send(RestorableUpdate::Fallback(generation, sessions, errors));
+                    }
                     RestorableJob::Catalog(index) => match catalogs.update(&index) {
                         Ok(changed) if !changed.is_empty() => {
                             let _ = results.send(RestorableUpdate::Catalog(changed));
@@ -970,6 +1006,9 @@ pub fn run_dashboard(
             restorable_pending.receive(&app, update);
         }
         needs_draw |= restorable_pending.tick(&mut app);
+        if let Some(job) = restorable_pending.take_fallback_job() {
+            restorable_worker.send(job);
+        }
         for retired in restorable_pending.retired.drain(..) {
             restorable_worker.send(RestorableJob::Retire(retired));
         }
@@ -4384,6 +4423,23 @@ mod tests {
             ),
         );
         pending.receive(&app, RestorableUpdate::Catalog(vec![queued_session(2001)]));
+        assert!(!pending.tick_with_budget(&mut app, || false));
+        assert!(
+            pending.initial.is_none(),
+            "no UI extraction of the prepared B-tree"
+        );
+        let RestorableJob::Fallback(generation, prepared, errors) =
+            pending.take_fallback_job().unwrap()
+        else {
+            panic!("expected worker fallback job");
+        };
+        let sessions = std::thread::spawn(move || (*prepared).into_fallback())
+            .join()
+            .unwrap();
+        pending.receive(
+            &app,
+            RestorableUpdate::Fallback(generation, sessions, errors),
+        );
         assert!(pending.tick_with_budget(&mut app, || false));
         assert!(app.picker_candidate_count() <= 65);
         assert!(app.restorable_loading);
@@ -4408,9 +4464,64 @@ mod tests {
             RestorableUpdate::Prepared(old_generation, Box::new(stale), Vec::new()),
         );
         assert!(pending.prepared.is_none());
-        assert_eq!(pending.retired.len(), 2);
+        assert_eq!(pending.retired.len(), 1);
         assert!(!pending.tick(&mut app));
         assert_eq!(app.picker_candidate_count(), 0);
+    }
+
+    #[test]
+    fn materialized_fallback_is_generation_guarded_and_never_overwrites_typed_input() {
+        use super::*;
+        for reopen in [false, true] {
+            let mut app = App::new(SessionSnapshot::default());
+            app.open_restore_picker(Vec::new());
+            let prepared = app
+                .picker_inventory_seed()
+                .prepare((0..130).map(queued_session).collect());
+            // Real inventory mutation rejects the prepared seed.
+            app.merge_catalog_batch(vec![queued_session(999)].into_iter());
+            let mut pending = PendingRestorables::default();
+            pending.receive(
+                &app,
+                RestorableUpdate::Prepared(
+                    app.picker_load_generation(),
+                    Box::new(prepared),
+                    vec!["provider error".into()],
+                ),
+            );
+            assert!(!pending.tick(&mut app));
+            let RestorableJob::Fallback(generation, prepared, errors) =
+                pending.take_fallback_job().unwrap()
+            else {
+                panic!("expected worker fallback job");
+            };
+            if reopen {
+                app.open_restore_picker(Vec::new());
+            }
+            app.hidden_filter = "typed while preparing".into();
+            app.work_only = true;
+            let sessions = std::thread::spawn(move || (*prepared).into_fallback())
+                .join()
+                .unwrap();
+            pending.receive(
+                &app,
+                RestorableUpdate::Fallback(generation, sessions, errors),
+            );
+            assert_eq!(app.hidden_filter, "typed while preparing");
+            assert!(app.work_only);
+            if reopen {
+                assert!(pending.initial.is_none());
+                assert_eq!(app.picker_candidate_count(), 0);
+                assert!(app.restorable_loading);
+            } else {
+                while pending.initial.is_some() {
+                    pending.tick(&mut app);
+                }
+                assert!(!app.restorable_loading);
+                assert_eq!(app.picker_candidate_count(), 131);
+                assert!(app.notice.as_deref().unwrap().contains("provider error"));
+            }
+        }
     }
 
     #[test]

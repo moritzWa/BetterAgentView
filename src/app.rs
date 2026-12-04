@@ -428,15 +428,63 @@ pub(crate) struct PreparedPickerInventory {
     labels: Option<(u64, Vec<String>)>,
     retired_text: Option<TextRankCache>,
     retired_choices: Option<ChoicesCache>,
-    /// Retained off-thread for bounded hydration if the seed was superseded.
-    pub(crate) fallback: Vec<RestorableSession>,
+    /// Accepted rows are owned by seed.restorable, not cloned just in case
+    /// the seed loses a race. Only rejected/duplicate originals stay separate.
+    fallback: Vec<InitialInventoryRow>,
+}
+
+enum InitialInventoryRow {
+    Stored(String),
+    Original(Box<RestorableSession>),
+}
+
+impl PreparedPickerInventory {
+    pub(crate) fn source_len(&self) -> usize {
+        self.fallback.len()
+    }
+
+    /// Runs on the inventory worker after a rejected seed. Reconstruct the
+    /// exact original input order, including skipped and duplicate rows.
+    pub(crate) fn into_fallback(mut self) -> Vec<RestorableSession> {
+        self.fallback
+            .into_iter()
+            .map(|row| match row {
+                InitialInventoryRow::Stored(id) => self
+                    .seed
+                    .restorable
+                    .remove(&id)
+                    .expect("accepted Initial row is owned by its prepared inventory"),
+                InitialInventoryRow::Original(row) => *row,
+            })
+            .collect()
+    }
 }
 
 impl PickerInventorySeed {
     pub(crate) fn prepare(mut self, sessions: Vec<RestorableSession>) -> PreparedPickerInventory {
         let started = Instant::now();
-        for session in &sessions {
+        let mut labels = Vec::with_capacity(self.open.len() + self.hidden.len() + sessions.len());
+        // Existing rows need no provider-catalog lookup. An open row's cwd
+        // comes from the snapshot until provider metadata supersedes it.
+        labels.extend(self.open.iter().map(|record| {
+            let cwd = self
+                .restorable
+                .get(&record.id)
+                .map(|s| s.cwd.as_path())
+                .or_else(|| self.snapshot_cwds.get(&record.id).map(PathBuf::as_path));
+            picker_label_haystack(record, cwd)
+        }));
+        labels.extend(self.hidden.iter().map(|record| {
+            picker_label_haystack(
+                record,
+                self.restorable.get(&record.id).map(|s| s.cwd.as_path()),
+            )
+        }));
+        let base_labels = started.elapsed();
+        let mut fallback = Vec::with_capacity(sessions.len());
+        for session in sessions {
             if self.restorable.contains_key(&session.id) {
+                fallback.push(InitialInventoryRow::Original(Box::new(session)));
                 continue;
             }
             let position = self.positions.get(&session.id).copied();
@@ -444,6 +492,7 @@ impl PickerInventorySeed {
                 && !self.hidden_ids.contains(&session.id)
                 && self.snapshot_cwds.contains_key(&session.id)
             {
+                fallback.push(InitialInventoryRow::Original(Box::new(session)));
                 continue;
             }
             if !session.transcript.is_empty() {
@@ -452,67 +501,68 @@ impl PickerInventorySeed {
             }
             match position {
                 Some((open, position)) => {
+                    let physical = if open {
+                        position
+                    } else {
+                        self.open.len() + position
+                    };
                     let rows = if open {
                         &mut self.open
                     } else {
                         &mut self.hidden
                     };
-                    rows[position].name = Some(session.name.clone());
-                    rows[position].provider = Some(session.provider.clone());
+                    let record = &mut rows[position];
+                    record.name = Some(session.name.clone());
+                    record.provider = Some(session.provider.clone());
+                    labels[physical] = picker_label_haystack(record, Some(&session.cwd));
                 }
                 None => {
                     self.positions
                         .insert(session.id.clone(), (false, self.hidden.len()));
-                    self.hidden.push(HiddenSessionRecord {
+                    let record = HiddenSessionRecord {
                         id: session.id.clone(),
                         provider: Some(session.provider.clone()),
                         name: Some(session.name.clone()),
                         hidden_at_ms: session.updated_at_ms,
-                    });
+                    };
+                    // Metadata and physical position are already in hand. Do
+                    // not walk both B-trees again to rebuild all 15k labels.
+                    labels.push(picker_label_haystack(&record, Some(&session.cwd)));
+                    self.hidden.push(record);
                 }
             }
-            self.restorable.insert(session.id.clone(), session.clone());
+            fallback.push(InitialInventoryRow::Stored(session.id.clone()));
+            self.restorable.insert(session.id.clone(), session);
         }
-        let merged = started.elapsed();
-        let labels_started = Instant::now();
-        let labels = self
-            .open
-            .iter()
-            .chain(&self.hidden)
-            .map(|record| {
-                let cwd = self
-                    .restorable
-                    .get(&record.id)
-                    .map(|s| s.cwd.as_path())
-                    .or_else(|| {
-                        self.positions
-                            .get(&record.id)
-                            .filter(|(open, _)| *open)
-                            .and_then(|_| self.snapshot_cwds.get(&record.id).map(PathBuf::as_path))
-                    });
-                picker_label_haystack(record, cwd)
-            })
-            .collect();
         crate::perf!(
             "picker-inventory-prepare",
-            "rows={} took={:?} merge={:?} labels={:?}",
+            "rows={} took={:?} base_labels={:?} merge_and_labels={:?}",
             self.open.len() + self.hidden.len(),
             started.elapsed(),
-            merged,
-            labels_started.elapsed()
+            base_labels,
+            started.elapsed().saturating_sub(base_labels)
         );
         PreparedPickerInventory {
             seed: self,
             labels: Some((0, labels)),
             retired_text: None,
             retired_choices: None,
-            fallback: sessions,
+            fallback,
         }
     }
 }
 
 fn picker_label_haystack(record: &HiddenSessionRecord, cwd: Option<&Path>) -> String {
-    let mut joined = String::with_capacity(128);
+    let cwd = cwd.map(Path::to_string_lossy);
+    let capacity = record.name.as_ref().map_or(0, String::len)
+        + record
+            .provider
+            .as_ref()
+            .map_or(0, |provider| provider.label().len())
+        + record.id.len()
+        + cwd.as_ref().map_or(0, |cwd| cwd.len())
+        + 3;
+    let mut joined = String::with_capacity(capacity);
     if let Some(name) = &record.name {
         joined.push_str(name);
     }
@@ -524,7 +574,7 @@ fn picker_label_haystack(record: &HiddenSessionRecord, cwd: Option<&Path>) -> St
     joined.push_str(&record.id);
     joined.push('\0');
     if let Some(cwd) = cwd {
-        joined.push_str(&cwd.to_string_lossy());
+        joined.push_str(&cwd);
     }
     joined.make_ascii_lowercase();
     joined
@@ -7095,6 +7145,44 @@ mod tests {
             app.hidden_choice_at(app.hidden_selection).unwrap().id,
             selected
         );
+    }
+
+    #[test]
+    fn prepared_fallback_roundtrips_owned_duplicate_and_skipped_rows_without_transcript_clone() {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(Vec::new());
+        let mut seed = app.picker_inventory_seed();
+        let mut accepted = restorable("accepted", "First", "/first", 1);
+        accepted.transcript = "Exact transcript payload ".repeat(1024);
+        let original_pointer = accepted.transcript.as_ptr();
+        let duplicate = restorable("accepted", "Duplicate must lose", "/duplicate", 99);
+        let skipped = restorable("skipped", "Listed elsewhere", "/skipped", 2);
+        // A snapshot member without a candidate is excluded during Initial
+        // preparation, but must remain available if a later snapshot changes.
+        seed.snapshot_cwds
+            .insert(skipped.id.clone(), skipped.cwd.clone());
+        let rows = vec![accepted, duplicate, skipped];
+        let expected = rows.clone();
+        let prepared = seed.prepare(rows);
+        assert_eq!(prepared.seed.restorable.len(), 1);
+        assert_eq!(
+            prepared.seed.restorable["opencode:host:accepted"].name,
+            "First"
+        );
+        assert_eq!(
+            prepared.seed.restorable["opencode:host:accepted"]
+                .transcript
+                .as_ptr(),
+            original_pointer
+        );
+        let recovered = std::thread::spawn(move || prepared.into_fallback())
+            .join()
+            .unwrap();
+        assert_eq!(
+            recovered, expected,
+            "every raw row, payload and input position survives fallback"
+        );
+        assert_eq!(recovered[0].transcript.as_ptr(), original_pointer);
     }
 
     #[test]
