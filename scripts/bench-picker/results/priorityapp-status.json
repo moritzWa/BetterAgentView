@@ -1,0 +1,12 @@
+{
+  "status": "running",
+  "phase": "next matched APP harness prepared only; exact combined pushed commit and tests pending",
+  "baseline": "ab08c27b9ee21506a5e1b834172c77483fad880f",
+  "candidate": null,
+  "do_not_stage_local_only": "42166e67c3650368c8e7a7a3f078ecc36afd1fbe",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_PRIORITY.md",
+  "live_shell": null,
+  "APP_cases_planned": 8,
+  "typing_keys_per_arm": 84,
+  "updated_at": "2026-12-04T13:38:14.036Z"
+}
