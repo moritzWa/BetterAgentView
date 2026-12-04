@@ -41,6 +41,10 @@ pub const SESSION_PAGE_SIZE: usize = 25;
 pub const MODEL_PICKER_PAGE_SIZE: usize = 10;
 pub const MIGRATION_PICKER_PAGE_SIZE: usize = 10;
 pub const HIDDEN_PICKER_PAGE_SIZE: usize = 10;
+
+/// A full-depth search answer that could reorder the visible rows is shown
+/// once the user has not typed or moved for this long.
+const REFINEMENT_IDLE: Duration = Duration::from_millis(150);
 /// A result that shows its matching text takes a name line and a text line,
 /// so a name-only list shows twice as many rows to keep the popup the same height.
 const HIDDEN_PICKER_LINES_PER_TEXT_RESULT: usize = 2;
@@ -505,6 +509,10 @@ pub struct App {
     /// Bumped only when the picker's candidate rows or their labels change,
     /// not when a search answer arrives.
     candidates_epoch: Cell<u64>,
+    /// A full-depth search answer held back until it is safe to show.
+    deferred_refinement: Option<crate::picker_search::Done>,
+    /// When the user last typed or moved in the picker.
+    picker_last_input: Cell<Instant>,
     label_haystacks: RefCell<Option<(u64, Vec<String>)>>,
     /// Readiness and schema of each of `history_indices`, to tell a refresh
     /// that only added text from one that changes what the picker can do.
@@ -665,6 +673,8 @@ impl App {
             text_rank_cache: RefCell::new(None),
             picker_epoch: Cell::new(0),
             candidates_epoch: Cell::new(0),
+            deferred_refinement: None,
+            picker_last_input: Cell::new(Instant::now()),
             label_haystacks: RefCell::new(None),
             history_states: Vec::new(),
             restorable_merges: Cell::new(0),
@@ -1306,6 +1316,7 @@ impl App {
         self.transcripts_lower.clear();
         self.text_rank_cache.replace(None);
         self.touch_candidates();
+        self.deferred_refinement = None;
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         self.notice = None;
@@ -2802,6 +2813,7 @@ impl App {
             Overlay::HiddenPicker => {
                 // The search request goes out now; ordering the rows waits
                 // for the draw.
+                self.note_picker_input();
                 let _ = self.picker_needle();
                 self.hidden_selection_dirty = true;
             }
@@ -3687,21 +3699,37 @@ impl App {
         *self.picker_search.borrow_mut() = Some(crate::picker_search::PickerSearch::start());
     }
 
-    /// Take a finished search into the picker. `true` when the rows changed.
+    /// Take finished searches into the picker. `true` when the rows changed.
+    /// A fast answer is shown at once. The full-depth one that follows it can
+    /// rank sessions above ones already on screen, so it waits until the user
+    /// has paused or until it would leave the visible rows as they are.
     pub fn poll_picker_search(&mut self) -> bool {
-        let done = self
+        let answers = self
             .picker_search
             .borrow_mut()
             .as_mut()
-            .and_then(|search| search.poll());
-        let Some(done) = done else {
-            return false;
-        };
+            .map(|search| search.poll())
+            .unwrap_or_default();
+        let mut changed = false;
+        for done in answers {
+            if done.refinement {
+                self.deferred_refinement = Some(done);
+            } else {
+                self.apply_picker_answer(done);
+                changed = true;
+            }
+        }
+        changed | self.apply_ready_refinement()
+    }
+
+    fn apply_picker_answer(&mut self, done: crate::picker_search::Done) {
         crate::perf!(
             "picker-search",
             "{:?} {} in {:?}: {} sessions",
             done.needle,
-            if done.complete {
+            if done.refinement {
+                "full answer"
+            } else if done.complete {
                 "answered"
             } else {
                 "first answer"
@@ -3721,7 +3749,56 @@ impl App {
                 self.hidden_selection = position;
             }
         }
+    }
+
+    /// Apply the held full-depth answer once it cannot surprise the user.
+    fn apply_ready_refinement(&mut self) -> bool {
+        let Some(done) = self.deferred_refinement.as_ref() else {
+            return false;
+        };
+        let wanted = self
+            .picker_search
+            .borrow()
+            .as_ref()
+            .is_some_and(|search| search.requested() == Some(done.needle.as_str()));
+        if !wanted {
+            self.deferred_refinement = None;
+            return false;
+        }
+        let idle = self.picker_last_input.get().elapsed() >= REFINEMENT_IDLE;
+        if !idle && !self.refinement_keeps_visible_rows() {
+            return false;
+        }
+        let Some(done) = self.deferred_refinement.take() else {
+            return false;
+        };
+        self.apply_picker_answer(done);
         true
+    }
+
+    /// Whether the held answer would leave the rows on screen as they are.
+    fn refinement_keeps_visible_rows(&self) -> bool {
+        let Some(done) = self.deferred_refinement.as_ref() else {
+            return true;
+        };
+        let visible = self.hidden_rows_per_page(self.hidden_picker_rows).max(1);
+        let before: Vec<String> = self
+            .hidden_choices_window(0, visible)
+            .iter()
+            .map(|record| record.id.clone())
+            .collect();
+        let needle = self.picker_needle();
+        let previous = self
+            .indexed_matches
+            .replace(Some((done.needle.clone(), done.matches.clone())));
+        let after: Vec<String> = self
+            .compute_choice_order(&needle)
+            .into_iter()
+            .take(visible)
+            .map(|position| self.candidate_at(position).id.clone())
+            .collect();
+        *self.indexed_matches.borrow_mut() = previous;
+        before == after
     }
 
     pub fn has_history_indices(&self) -> bool {
@@ -3740,10 +3817,16 @@ impl App {
 
     /// Whether a search the picker asked for has not come back yet.
     pub fn picker_search_pending(&self) -> bool {
-        self.picker_search
-            .borrow()
-            .as_ref()
-            .is_some_and(|search| search.awaiting_final())
+        self.deferred_refinement.is_some()
+            || self
+                .picker_search
+                .borrow()
+                .as_ref()
+                .is_some_and(|search| search.awaiting_final())
+    }
+
+    fn note_picker_input(&self) {
+        self.picker_last_input.set(Instant::now());
     }
 
     /// The text the picker's rows currently answer. It is the typed filter,
@@ -4106,6 +4189,7 @@ impl App {
     }
 
     pub fn move_hidden_selection(&mut self, delta: isize) {
+        self.note_picker_input();
         self.settle_hidden_selection();
         let len = self.hidden_choice_count();
         if len == 0 {
@@ -4123,6 +4207,7 @@ impl App {
     }
 
     pub fn move_hidden_page(&mut self, delta: isize) {
+        self.note_picker_input();
         self.settle_hidden_selection();
         let len = self.hidden_choice_count();
         if len == 0 {
@@ -4172,6 +4257,7 @@ impl App {
         self.transcripts_lower.clear();
         self.text_rank_cache.replace(None);
         self.touch_candidates();
+        self.deferred_refinement = None;
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         if open {
@@ -6440,6 +6526,127 @@ mod tests {
         assert!(best < limit, "{best:?} >= {limit:?}");
         // A window of rows does not copy the whole order.
         assert_eq!(app.hidden_choices_window(0, 5).len(), 5);
+    }
+
+    fn answer_with(app: &mut App, needle: &str, sessions: &[(&str, u32)], refinement: bool) {
+        let matches = sessions
+            .iter()
+            .map(|(id, distance)| {
+                (
+                    format!("opencode:host:{id}"),
+                    crate::history_index::SearchHit {
+                        snippet: "text".into(),
+                        distance: *distance,
+                        partial: false,
+                        created_ms: 1,
+                    },
+                )
+            })
+            .collect();
+        let done = crate::picker_search::Done {
+            needle: needle.into(),
+            matches,
+            elapsed: Duration::ZERO,
+            complete: refinement,
+            refinement,
+        };
+        if refinement {
+            app.deferred_refinement = Some(done);
+        } else {
+            app.apply_picker_answer(done);
+        }
+    }
+
+    fn app_in_a_text_search(needle: &str) -> App {
+        let mut app = app_with_saved_sessions(40);
+        app.enable_async_picker_search();
+        app.history_indices = vec![crate::history_index::tests::fixture().1];
+        app.hidden_filter = needle.into();
+        app.picker_search
+            .borrow_mut()
+            .as_mut()
+            .unwrap()
+            .pretend_requested(needle);
+        app
+    }
+
+    fn top_ids(app: &App, count: usize) -> Vec<String> {
+        app.hidden_choices_window(0, count)
+            .iter()
+            .map(|record| record.id.trim_start_matches("opencode:host:").to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn a_full_depth_answer_that_would_reorder_visible_rows_waits_for_the_user_to_pause() {
+        let mut app = app_in_a_text_search("zzqx");
+        let visible = app.hidden_rows_per_page(app.hidden_picker_rows);
+        answer_with(
+            &mut app,
+            "zzqx",
+            &[("ses_000001", 0), ("ses_000002", 0), ("ses_000003", 0)],
+            false,
+        );
+        let shown = top_ids(&app, visible);
+        // The deeper search found an older, tighter match: it would go first.
+        answer_with(
+            &mut app,
+            "zzqx",
+            &[
+                ("ses_000001", 0),
+                ("ses_000002", 0),
+                ("ses_000003", 0),
+                ("ses_000009", 0),
+            ],
+            true,
+        );
+        app.note_picker_input();
+        assert!(!app.apply_ready_refinement(), "typing: held back");
+        assert_eq!(top_ids(&app, visible), shown, "rows did not move");
+        assert!(
+            app.picker_search_pending(),
+            "the dashboard keeps polling for it"
+        );
+        std::thread::sleep(REFINEMENT_IDLE + Duration::from_millis(30));
+        assert!(app.apply_ready_refinement(), "paused: applied");
+        assert!(top_ids(&app, 8).contains(&"ses_000009".to_owned()));
+        assert!(!app.picker_search_pending() || app.deferred_refinement.is_none());
+    }
+
+    #[test]
+    fn a_full_depth_answer_that_leaves_visible_rows_alone_is_applied_at_once() {
+        let mut app = app_in_a_text_search("zzqx");
+        let visible = app.hidden_rows_per_page(app.hidden_picker_rows);
+        let first: Vec<(String, u32)> = (1..=visible + 3)
+            .map(|n| (format!("ses_{n:06}"), 0))
+            .collect();
+        let borrowed: Vec<(&str, u32)> = first.iter().map(|(id, d)| (id.as_str(), *d)).collect();
+        answer_with(&mut app, "zzqx", &borrowed, false);
+        let shown = top_ids(&app, visible);
+        // More sessions further down: nothing on screen changes.
+        let mut deeper = borrowed.clone();
+        deeper.push(("ses_000020", 400));
+        answer_with(&mut app, "zzqx", &deeper, true);
+        app.note_picker_input();
+        assert!(app.apply_ready_refinement());
+        assert_eq!(top_ids(&app, visible), shown);
+        assert!(app
+            .hidden_choices()
+            .iter()
+            .any(|record| record.id.ends_with("ses_000020")));
+    }
+
+    #[test]
+    fn a_held_answer_for_an_old_needle_is_dropped() {
+        let mut app = app_in_a_text_search("zzqx");
+        answer_with(&mut app, "zzqx", &[("ses_000001", 0)], true);
+        app.picker_search
+            .borrow_mut()
+            .as_mut()
+            .unwrap()
+            .pretend_requested("zzqxy");
+        assert!(!app.apply_ready_refinement());
+        assert!(app.deferred_refinement.is_none());
     }
 
     #[test]

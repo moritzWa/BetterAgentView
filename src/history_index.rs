@@ -17,26 +17,6 @@ use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 /// 300 ms on common words and favors the shortest documents.)
 const SEARCH_CANDIDATES: i64 = 3000;
 
-/// Rows read for a needle whose longest word is under five characters, once
-/// they hold enough sessions to fill the picker. Such words are in tens of
-/// thousands of documents and each row is read and ranked, so the newest
-/// few hundred answer the picker and a longer word narrows it further.
-const SHORT_NEEDLE_CANDIDATES: i64 = 800;
-
-/// Newest documents read for `lowered` before it may stop.
-fn candidate_limit(lowered: &str) -> i64 {
-    let longest = lowered
-        .split_whitespace()
-        .map(|word| word.chars().count())
-        .max()
-        .unwrap_or(0);
-    if longest < 5 {
-        SHORT_NEEDLE_CANDIDATES
-    } else {
-        SEARCH_CANDIDATES
-    }
-}
-
 pub const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
 
 /// Bump when the indexed content changes, so unchanged sessions are reindexed.
@@ -140,6 +120,11 @@ pub(crate) fn text_hit_lower(text: &str, needle: &str) -> Option<TextHit> {
     {
         return Some(hit);
     }
+    // A word matches only if it contains this much of the token: cheap to
+    // test, and it spares tokenizing a text that cannot match.
+    if tokens.iter().any(|token| !text.contains(word_core(token))) {
+        return None;
+    }
     let hits: Vec<Vec<(usize, usize, bool)>> =
         tokens.iter().map(|token| word_hits(text, token)).collect();
     if hits.iter().any(|group| group.is_empty()) {
@@ -211,20 +196,29 @@ fn split_forms(token: &str) -> Vec<String> {
 }
 
 /// Words of `text` that match `token`, with whether each is exactly the token.
+/// Every matching word starts with the token's core (see `word_core`), so only
+/// the places the core occurs are looked at, not every word of the text.
 fn word_hits(text: &str, token: &str) -> Vec<(usize, usize, bool)> {
+    let core = word_core(token);
     let mut hits = Vec::new();
-    let mut word_start: Option<usize> = None;
-    for (index, ch) in text
-        .char_indices()
-        .chain(std::iter::once((text.len(), ' ')))
-    {
-        if ch.is_alphanumeric() {
-            word_start.get_or_insert(index);
-        } else if let Some(start) = word_start.take() {
-            let word = &text[start..index];
-            if word_matches(token, word) {
-                hits.push((start, index, word == token));
-            }
+    if core.chars().any(|ch| !ch.is_alphanumeric()) {
+        return hits;
+    }
+    for (start, _) in text.match_indices(core) {
+        if text[..start]
+            .chars()
+            .next_back()
+            .is_some_and(char::is_alphanumeric)
+        {
+            continue;
+        }
+        let end = text[start..]
+            .char_indices()
+            .find(|(_, ch)| !ch.is_alphanumeric())
+            .map_or(text.len(), |(offset, _)| start + offset);
+        let word = &text[start..end];
+        if word_matches(token, word) {
+            hits.push((start, end, word == token));
         }
     }
     hits
@@ -248,6 +242,17 @@ fn word_matches(query: &str, word: &str) -> bool {
         .map(|(ch, _)| ch.len_utf8())
         .sum();
     shared >= 5 && is_inflection(&query_stem[shared..]) && is_inflection(&word_stem[shared..])
+}
+
+/// The first (at most five) bytes of the token's stem: every word that
+/// `word_matches` the token holds them.
+fn word_core(token: &str) -> &str {
+    let stem = stem(token);
+    let mut end = stem.len().min(5);
+    while !stem.is_char_boundary(end) {
+        end -= 1;
+    }
+    &stem[..end]
 }
 
 fn stem(word: &str) -> &str {
@@ -343,6 +348,79 @@ const PARTIAL_AFTER: Duration = Duration::from_millis(30);
 /// Later early answers come no more often than this.
 const PARTIAL_AGAIN: Duration = Duration::from_millis(120);
 
+/// A candidate document as the search read it, kept so a longer needle can
+/// be answered from it without asking SQLite again.
+#[derive(Clone, Debug)]
+pub struct CachedRow {
+    pub id: i64,
+    pub root: String,
+    pub text: String,
+    /// `text` ASCII-lowercased, once, for the ranking.
+    pub lower: String,
+    pub created_ms: i64,
+}
+
+#[derive(Debug)]
+pub struct Fetched {
+    pub rows: Vec<CachedRow>,
+    /// Nothing was left out: no query reached its limit and `visit` never
+    /// stopped it. The rows are then every document the candidate queries match.
+    pub complete: bool,
+}
+
+/// Whether the candidate rows of one needle contain those of another.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub enum Narrowing {
+    No,
+    /// Every row the new needle's main query matches is among them. Rows that
+    /// only match a long word read as two words ("arch ivlicht") may not be.
+    Approximate,
+    /// Every row the new needle's candidate queries match is among them.
+    Exact,
+}
+
+/// Whether the rows `old` found (all of them, if the search was complete)
+/// hold what `new` is looking for, so `new` can be answered from them.
+pub fn narrowing(old: &str, new: &str) -> Narrowing {
+    let (old, new) = (
+        old.trim().to_ascii_lowercase(),
+        new.trim().to_ascii_lowercase(),
+    );
+    if old.chars().count() < 3 || new.chars().count() < 3 {
+        return Narrowing::No;
+    }
+    let (old_filters, new_filters) = (candidate_filters(&old), candidate_filters(&new));
+    let covered = |new_filter: &Filter| {
+        old_filters
+            .iter()
+            .any(|old_filter| filter_implies(new_filter, old_filter))
+    };
+    if new_filters.iter().all(covered) {
+        Narrowing::Exact
+    } else if filter_implies(&new_filters[0], &old_filters[0]) {
+        Narrowing::Approximate
+    } else {
+        Narrowing::No
+    }
+}
+
+/// Every row `a` keeps is kept by `b`: each of `b`'s substrings is inside one
+/// of `a`'s.
+fn filter_implies(a: &Filter, b: &Filter) -> bool {
+    let strings = |filter: &Filter| -> Vec<String> {
+        match filter {
+            Filter::Like(terms) => terms.clone(),
+            Filter::Scan(text) => vec![text.clone()],
+        }
+    };
+    let held = strings(a);
+    let inside = |needed: &String| held.iter().any(|text| text.contains(needed.as_str()));
+    match b {
+        Filter::Like(terms) => terms.iter().all(inside),
+        Filter::Scan(text) => inside(text),
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct IndexFingerprint {
     path: PathBuf,
@@ -355,9 +433,15 @@ pub struct IndexFingerprint {
 pub struct Searcher {
     db: Connection,
     v2: bool,
+    interrupt: Arc<rusqlite::InterruptHandle>,
 }
 
 impl Searcher {
+    /// Stops whatever statement runs on this connection, from any thread.
+    pub fn interrupt_handle(&self) -> Arc<rusqlite::InterruptHandle> {
+        self.interrupt.clone()
+    }
+
     /// Whether the file has the v2 schema (trigram, no positions), searched
     /// with `LIKE`, rather than the old one, searched with `MATCH`.
     pub fn is_v2(&self) -> bool {
@@ -493,7 +577,7 @@ fn candidate_queries(
     use rusqlite::types::Value;
     if !v2 {
         return vec![(
-            "SELECT d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
+            "SELECT d.id, d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
              FROM messages_fts JOIN documents d ON d.id = messages_fts.rowid
              WHERE messages_fts MATCH ?1
              ORDER BY messages_fts.rowid DESC
@@ -506,7 +590,7 @@ fn candidate_queries(
         .into_iter()
         .map(|filter| match filter {
             Filter::Scan(text) => (
-                "SELECT d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
+                "SELECT d.id, d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
                  FROM documents d WHERE instr(lower(d.text), ?1) > 0
                  ORDER BY d.id DESC LIMIT ?2"
                     .to_owned(),
@@ -523,7 +607,7 @@ fn candidate_queries(
                 values.push(Value::Integer(limit));
                 (
                     format!(
-                        "SELECT d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
+                        "SELECT d.id, d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
                          FROM messages_fts f JOIN documents d ON d.id = f.rowid
                          WHERE {}
                          ORDER BY f.rowid DESC
@@ -729,6 +813,17 @@ impl HistoryIndex {
         }
     }
 
+    /// An index over a v2 file, for benchmarks and tests.
+    #[cfg(test)]
+    pub(crate) fn for_test_file(path: PathBuf) -> Self {
+        Self {
+            source: path.clone(),
+            path,
+            legacy: None,
+            provider: None,
+        }
+    }
+
     /// Whether searches read the v2 file (as opposed to the old one, while
     /// v2 is being built).
     pub fn is_file_index(&self) -> bool {
@@ -888,10 +983,11 @@ impl HistoryIndex {
     pub fn open_searcher(&self, interrupted: Arc<AtomicBool>) -> Result<Searcher> {
         let db = read_only(self.path())?;
         db.busy_timeout(Duration::from_millis(50))?;
-        db.execute_batch("PRAGMA cache_size=-65536; PRAGMA query_only=1;")?;
-        db.progress_handler(2000, Some(move || interrupted.load(Ordering::Relaxed)));
+        db.execute_batch("PRAGMA cache_size=-131072; PRAGMA query_only=1;")?;
+        db.progress_handler(500, Some(move || interrupted.load(Ordering::Relaxed)));
         let v2 = is_v2_schema(&db);
-        Ok(Searcher { db, v2 })
+        let interrupt = Arc::new(db.get_interrupt_handle());
+        Ok(Searcher { db, v2, interrupt })
     }
 
     /// `search` on a connection the caller keeps. `cancelled` is polled
@@ -921,67 +1017,14 @@ impl HistoryIndex {
         }
         let started = Instant::now();
         let lowered = needle.trim().to_ascii_lowercase();
-        // A short word stops at its newest few hundred rows once they fill the
-        // picker; if they sit in fewer sessions it reads on, up to the limit.
-        let enough_rows = if searcher.v2 {
-            candidate_limit(&lowered) as usize
-        } else {
-            usize::MAX
-        };
-        let queries = candidate_queries(searcher.v2, needle, &lowered, SEARCH_CANDIDATES);
         let mut best: BTreeMap<String, SearchHit> = BTreeMap::new();
-        let mut scanned = 0;
+        let mut scanned = 0usize;
         let mut partial_sent = false;
         let mut last_partial = (Instant::now(), 0usize);
-        'queries: for (sql, values) in queries {
-            let mut statement = searcher.db.prepare_cached(&sql)?;
-            let mut rows = statement.query(rusqlite::params_from_iter(values))?;
-            loop {
-                if cancelled() {
-                    return Ok(None);
-                }
-                let row = match rows.next() {
-                    Err(rusqlite::Error::SqliteFailure(error, _))
-                        if error.code == rusqlite::ErrorCode::OperationInterrupted =>
-                    {
-                        return Ok(None)
-                    }
-                    row => row?,
-                };
-                let Some(row) = row else {
-                    break;
-                };
-                let root: String = row.get(0)?;
-                let text: String = row.get(1)?;
-                let created_ms: i64 = row.get(2)?;
+        let fetched =
+            self.fetch_rows(searcher, needle, SEARCH_CANDIDATES, cancelled, &mut |row| {
                 scanned += 1;
-                let lower = text.to_ascii_lowercase();
-                if let Some(hit) = text_hit_lower(&lower, &lowered) {
-                    let id = if self.provider.is_some() {
-                        root
-                    } else {
-                        format!("opencode:host:{root}")
-                    };
-                    let rank = hit.rank();
-                    let replace = match best.get(&id) {
-                        None => true,
-                        Some(previous) => {
-                            rank < previous.rank()
-                                || (rank == previous.rank() && created_ms > previous.created_ms)
-                        }
-                    };
-                    if replace {
-                        best.insert(
-                            id,
-                            SearchHit {
-                                snippet: window(&text, hit.start, hit.end),
-                                distance: hit.distance,
-                                partial: hit.partial,
-                                created_ms,
-                            },
-                        );
-                    }
-                }
+                self.rank_row(&mut best, row, &lowered);
                 let due = if partial_sent {
                     // The complete answer can take a while on a common word:
                     // show what was found since, now and then.
@@ -996,10 +1039,10 @@ impl HistoryIndex {
                     last_partial = (Instant::now(), best.len());
                     on_partial(&best);
                 }
-                if scanned >= enough_rows && best.len() >= PARTIAL_SESSIONS {
-                    break 'queries;
-                }
-            }
+                false
+            })?;
+        if fetched.is_none() {
+            return Ok(None);
         }
         crate::perf!(
             "history-search",
@@ -1011,6 +1054,135 @@ impl HistoryIndex {
             if searcher.v2 { "" } else { " (legacy index)" }
         );
         Ok(Some(best))
+    }
+
+    /// Read up to `limit` of the newest candidate documents for `needle`
+    /// (per candidate query), showing each to `visit` as it arrives; `visit`
+    /// returns true to stop reading. `None` means `cancelled` or an interrupt
+    /// ended it. The rows come back so a longer needle can be answered from
+    /// them without asking SQLite again.
+    pub fn fetch_rows(
+        &self,
+        searcher: &Searcher,
+        needle: &str,
+        limit: i64,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        visit: &mut dyn FnMut(&CachedRow) -> bool,
+    ) -> Result<Option<Fetched>> {
+        let lowered = needle.trim().to_ascii_lowercase();
+        let queries = candidate_queries(searcher.v2, needle, &lowered, limit);
+        let mut rows: Vec<CachedRow> = Vec::new();
+        let mut seen: std::collections::HashSet<i64> = std::collections::HashSet::new();
+        let mut complete = true;
+        'queries: for (sql, values) in queries {
+            let mut statement = searcher.db.prepare_cached(&sql)?;
+            let mut found = statement.query(rusqlite::params_from_iter(values))?;
+            let mut count = 0i64;
+            loop {
+                if cancelled() {
+                    return Ok(None);
+                }
+                let row = match found.next() {
+                    Err(rusqlite::Error::SqliteFailure(error, _))
+                        if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                    {
+                        return Ok(None)
+                    }
+                    row => row?,
+                };
+                let Some(row) = row else {
+                    break;
+                };
+                count += 1;
+                let id: i64 = row.get(0)?;
+                if !seen.insert(id) {
+                    continue;
+                }
+                let text: String = row.get(2)?;
+                let cached = CachedRow {
+                    id,
+                    root: row.get(1)?,
+                    lower: text.to_ascii_lowercase(),
+                    text,
+                    created_ms: row.get(3)?,
+                };
+                let stop = visit(&cached);
+                rows.push(cached);
+                if stop {
+                    complete = false;
+                    break 'queries;
+                }
+            }
+            if count >= limit {
+                complete = false;
+            }
+        }
+        Ok(Some(Fetched { rows, complete }))
+    }
+
+    /// Rank `row` for the ASCII-lowercase `lowered` needle into `best`, which
+    /// keeps the best hit per session.
+    pub fn rank_row(&self, best: &mut BTreeMap<String, SearchHit>, row: &CachedRow, lowered: &str) {
+        let Some(hit) = text_hit_lower(&row.lower, lowered) else {
+            return;
+        };
+        let rank = hit.rank();
+        let id = if self.provider.is_some() {
+            row.root.clone()
+        } else {
+            format!("opencode:host:{}", row.root)
+        };
+        let replace = match best.get(&id) {
+            None => true,
+            Some(previous) => {
+                rank < previous.rank()
+                    || (rank == previous.rank() && row.created_ms > previous.created_ms)
+            }
+        };
+        if replace {
+            best.insert(
+                id,
+                SearchHit {
+                    snippet: window(&row.text, hit.start, hit.end),
+                    distance: hit.distance,
+                    partial: hit.partial,
+                    created_ms: row.created_ms,
+                },
+            );
+        }
+    }
+
+    /// Frequent words of the newest documents, for warming the index with
+    /// the searches that are likely to be typed.
+    pub fn priming_words(&self, searcher: &Searcher, count: usize) -> Vec<String> {
+        let Ok(mut statement) = searcher
+            .db
+            .prepare("SELECT substr(text, 1, 600) FROM documents ORDER BY id DESC LIMIT 300")
+        else {
+            return Vec::new();
+        };
+        let Ok(rows) = statement.query_map([], |row| row.get::<_, String>(0)) else {
+            return Vec::new();
+        };
+        let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+        for text in rows.flatten() {
+            for word in text
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|word| word.chars().count() >= 4 && word.is_ascii())
+            {
+                *counts.entry(word.to_ascii_lowercase()).or_default() += 1;
+            }
+        }
+        let mut words: Vec<(usize, String)> = counts
+            .into_iter()
+            .map(|(word, seen)| (seen, word))
+            .collect();
+        words.sort_by(|left, right| right.cmp(left));
+        words
+            .into_iter()
+            .take(count)
+            .map(|(_, word)| word)
+            .collect()
     }
 
     /// One actual matching message and its adjacent messages, from the same
@@ -3096,38 +3268,397 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn short_needles_read_fewer_candidates_than_long_ones() {
-        assert_eq!(candidate_limit("the"), SHORT_NEEDLE_CANDIDATES);
-        assert_eq!(candidate_limit("lead"), SHORT_NEEDLE_CANDIDATES);
-        assert_eq!(candidate_limit("go to it"), SHORT_NEEDLE_CANDIDATES);
-        assert_eq!(candidate_limit("error"), SEARCH_CANDIDATES);
-        assert_eq!(candidate_limit("the archiv"), SEARCH_CANDIDATES);
+    fn short_needles_keep_full_recall() {
         let (_dir, index) = fixture();
         assert!(refresh(&index));
         let db = Connection::open(index.path()).unwrap();
-        for n in 0..(SHORT_NEEDLE_CANDIDATES + 50) {
+        for n in 0..1500 {
             db.execute(
                 "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,'the common marker',NULL,?2,'user')",
                 params![format!("r{n:05}"), n],
             )
             .unwrap();
         }
+        // Newer rows than 800 are not all that is read: the oldest is there.
+        let found = index.search("the").unwrap();
         assert_eq!(
-            index.search("the").unwrap().len(),
-            SHORT_NEEDLE_CANDIDATES as usize
+            found.len(),
+            1501,
+            "1500 added and the fixture's own session"
         );
+        assert!(found.contains_key("opencode:host:r00000"));
+    }
+
+    fn rows_for(index: &HistoryIndex, searcher: &Searcher, needle: &str) -> Fetched {
+        index
+            .fetch_rows(searcher, needle, SEARCH_CANDIDATES, &|| false, &mut |_| {
+                false
+            })
+            .unwrap()
+            .unwrap()
+    }
+
+    fn rank_all(
+        index: &HistoryIndex,
+        rows: &[CachedRow],
+        needle: &str,
+    ) -> BTreeMap<String, SearchHit> {
+        let lowered = needle.trim().to_ascii_lowercase();
+        let mut best = BTreeMap::new();
+        for row in rows {
+            index.rank_row(&mut best, row, &lowered);
+        }
+        best
+    }
+
+    /// The original: every word of the text, tested in turn.
+    fn word_hits_scan(text: &str, token: &str) -> Vec<(usize, usize, bool)> {
+        let mut hits = Vec::new();
+        let mut word_start: Option<usize> = None;
+        for (index, ch) in text
+            .char_indices()
+            .chain(std::iter::once((text.len(), ' ')))
+        {
+            if ch.is_alphanumeric() {
+                word_start.get_or_insert(index);
+            } else if let Some(start) = word_start.take() {
+                let word = &text[start..index];
+                if word_matches(token, word) {
+                    hits.push((start, index, word == token));
+                }
+            }
+        }
+        hits
+    }
+
+    #[test]
+    fn word_hits_finds_the_same_words_as_testing_every_word() {
+        let alphabet: Vec<&str> = vec![
+            "lead",
+            "leads",
+            "leading",
+            "archiv",
+            "archive",
+            "archivlicht",
+            "licht",
+            "ermöglicht",
+            "ÖFFENTLICH",
+            "open",
+            "opencode",
+            "code",
+            "x",
+            "a-b",
+            "can't",
+            "tion",
+            "station",
+            "session",
+            "sessions",
+            "error",
+            "errors",
+            "1234",
+            "über",
+        ];
+        let separators = [" ", "  ", ", ", "-", "\n", "_", ".", "/", "'"];
+        let tokens = [
+            "lead",
+            "leads",
+            "lea",
+            "archive",
+            "archivlicht",
+            "licht",
+            "öffentlich",
+            "open",
+            "code",
+            "a-b",
+            "can't",
+            "sessions",
+            "session",
+            "error",
+            "station",
+            "tion",
+            "1234",
+            "über",
+            "xyz",
+            "archiv",
+            "leading",
+        ];
+        let mut seed = 0x2545F4914F6CDD1Du64;
+        let mut next = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+        for _ in 0..4000 {
+            let mut text = String::new();
+            for _ in 0..(next() % 14) {
+                text.push_str(alphabet[(next() as usize) % alphabet.len()]);
+                text.push_str(separators[(next() as usize) % separators.len()]);
+            }
+            let text = text.to_ascii_lowercase();
+            for token in tokens {
+                assert_eq!(
+                    word_hits(&text, token),
+                    word_hits_scan(&text, token),
+                    "token {token:?} in {text:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn narrowing_names_what_a_longer_needle_can_reuse() {
+        use Narrowing::*;
+        let cases = [
+            ("lead", "lead", Exact),
+            ("lea", "lead", Exact),
+            ("lead", "lea", No),
+            ("archiv", "archivl", Exact),
+            ("archiv", "archiv licht", Exact),
+            ("archiv", "archiv li", Exact),
+            ("archiv li", "archiv lic", No),
+            // The stem of "archive" is "archiv": the new needle finds
+            // Archivlicht, which "archive" alone never read.
+            ("archive", "archive licht", No),
+            ("opencode", "opencode a", Exact),
+            ("error", "erro", No),
+            ("ab", "abc", No),
+            ("abc", "ab", No),
+            ("kepler", "agentview", No),
+            // A long word is also looked for written as two: rows that only
+            // match as "arch ivlicht" were not read for "archivl".
+            ("archivl", "archivlicht", Approximate),
+            ("archivlicht", "archivlichtx", Approximate),
+        ];
+        for (old, new, want) in cases {
+            assert_eq!(narrowing(old, new), want, "{old:?} -> {new:?}");
+        }
         assert_eq!(
-            index.search("common marker").unwrap().len(),
-            SHORT_NEEDLE_CANDIDATES as usize + 50
+            narrowing(" Lea ", "LEAD"),
+            Exact,
+            "case and padding do not matter"
         );
-        // Rows that sit in too few sessions are read on, up to the limit.
-        db.execute(
-            "UPDATE documents SET root='one' WHERE text='the common marker'",
+    }
+
+    #[test]
+    fn answering_from_kept_rows_matches_sqlite_for_every_extension_that_claims_to() {
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        add_documents(&index, MIGRATION_DOCS);
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        // Needles typed one character at a time and a few that grow by a word.
+        let mut words: Vec<String> = Vec::new();
+        for (_, text, _) in MIGRATION_DOCS {
+            for word in text.split(|c: char| !c.is_alphanumeric()) {
+                if word.chars().count() >= 3 && !words.contains(&word.to_ascii_lowercase()) {
+                    words.push(word.to_ascii_lowercase());
+                }
+            }
+        }
+        let mut needles: Vec<String> = Vec::new();
+        for word in &words {
+            let chars: Vec<char> = word.chars().collect();
+            for length in 3..=chars.len() {
+                needles.push(chars[..length].iter().collect());
+            }
+        }
+        for pair in words.windows(2) {
+            needles.push(format!("{} {}", pair[0], pair[1]));
+            let head: String = pair[1].chars().take(3).collect();
+            needles.push(format!("{} {}", pair[0], head));
+        }
+        needles.sort();
+        needles.dedup();
+        let mut compared = 0;
+        let mut exact = 0;
+        for old in &needles {
+            let kept = rows_for(&index, &searcher, old);
+            assert!(kept.complete, "the fixture is small");
+            for new in &needles {
+                let class = narrowing(old, new);
+                if class == Narrowing::No {
+                    continue;
+                }
+                let narrowed = rank_all(&index, &kept.rows, new);
+                let sqlite = rank_all(&index, &rows_for(&index, &searcher, new).rows, new);
+                compared += 1;
+                if class == Narrowing::Exact {
+                    exact += 1;
+                    let describe = |m: &BTreeMap<String, SearchHit>| format!("{m:?}");
+                    assert_eq!(describe(&narrowed), describe(&sqlite), "{old:?} -> {new:?}");
+                } else {
+                    assert!(
+                        narrowed.keys().all(|id| sqlite.contains_key(id)),
+                        "{old:?} -> {new:?} found more than SQLite"
+                    );
+                }
+            }
+        }
+        assert!(
+            compared > 100 && exact > 100,
+            "{compared} pairs, {exact} exact"
+        );
+    }
+
+    #[test]
+    fn two_word_ranking_of_3000_kept_rows_is_cheap() {
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        let rows: Vec<CachedRow> = (0..3000)
+            .map(|n| {
+                let text = format!(
+                    "message {n} about the archive of projects, error handling and session worktree notes {}",
+                    "filler words to give the text some length ".repeat(20)
+                );
+                CachedRow {
+                    id: n,
+                    root: format!("r{n}"),
+                    lower: text.to_ascii_lowercase(),
+                    text,
+                    created_ms: n,
+                }
+            })
+            .collect();
+        for needle in [
+            "archiv licht",
+            "session worktree",
+            "error handling",
+            "opencode agentview",
+            "lead",
+        ] {
+            let started = Instant::now();
+            let found = rank_all(&index, &rows, needle);
+            let took = started.elapsed();
+            eprintln!("{needle:?}: {} sessions in {took:?}", found.len());
+            let limit = if cfg!(debug_assertions) {
+                Duration::from_millis(150)
+            } else {
+                Duration::from_millis(5)
+            };
+            assert!(took < limit, "{needle:?} took {took:?}");
+        }
+    }
+
+    #[test]
+    fn interrupting_the_connection_ends_a_running_statement_at_once() {
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        let flag = Arc::new(AtomicBool::new(false));
+        let searcher = index.open_searcher(flag.clone()).unwrap();
+        let handle = searcher.interrupt_handle();
+        let (sender, receiver) = std::sync::mpsc::channel();
+        let worker = std::thread::spawn(move || {
+            let outcome = searcher.db.query_row(
+                "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c WHERE x < 2000000000) SELECT count(*) FROM c",
+                [],
+                |row| row.get::<_, i64>(0),
+            );
+            let _ = sender.send((Instant::now(), outcome.is_err()));
+        });
+        std::thread::sleep(Duration::from_millis(80));
+        let asked = Instant::now();
+        handle.interrupt();
+        let (ended, failed) = receiver.recv_timeout(Duration::from_secs(5)).unwrap();
+        worker.join().unwrap();
+        let took = ended.saturating_duration_since(asked);
+        assert!(failed);
+        let limit = if cfg!(debug_assertions) {
+            Duration::from_millis(60)
+        } else {
+            Duration::from_millis(20)
+        };
+        assert!(took < limit, "{took:?}");
+        // The progress handler path (the flag) ends it too.
+        let searcher = index.open_searcher(flag.clone()).unwrap();
+        let flag2 = flag.clone();
+        let stopper = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(80));
+            flag2.store(true, Ordering::SeqCst);
+        });
+        let started = Instant::now();
+        let outcome = searcher.db.query_row(
+            "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c WHERE x < 2000000000) SELECT count(*) FROM c",
             [],
-        )
-        .unwrap();
-        let few = index.search("the").unwrap();
-        assert!(few.len() < PARTIAL_SESSIONS && few.contains_key("opencode:host:one"));
+            |row| row.get::<_, i64>(0),
+        );
+        stopper.join().unwrap();
+        assert!(outcome.is_err());
+        assert!(started.elapsed() < Duration::from_millis(80) + limit * 2);
+    }
+
+    #[test]
+    fn typing_a_search_with_the_worker_ends_at_the_old_indexs_answer_even_for_short_words() {
+        let (dir, mut index) = fixture();
+        let legacy = dir.path().join("old.db");
+        legacy_file(&legacy, MIGRATION_DOCS);
+        {
+            // A short word in far more sessions than any early cut would keep.
+            let db = Connection::open(&legacy).unwrap();
+            for n in 0..1200 {
+                db.execute(
+                    "INSERT INTO documents(id,source,root,text,message_id,created_ms,role) VALUES (?1,?2,?2,'lead item and the rest',NULL,?3,'user')",
+                    params![5000 + n, format!("lead{n:04}"), 100 + n],
+                )
+                .unwrap();
+            }
+        }
+        index.legacy = Some(legacy.clone());
+        index.path = dir.path().join("v2.db");
+        let old_searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let old_answers: Vec<String> = MIGRATION_NEEDLES
+            .iter()
+            .chain(["lea", "lead", "the", "err", "arch"].iter())
+            .map(|needle| {
+                format!(
+                    "{:?}",
+                    index
+                        .search_on(&old_searcher, needle, &|| false)
+                        .unwrap()
+                        .unwrap()
+                )
+            })
+            .collect();
+        assert!(refresh(&index));
+        let mut search = crate::picker_search::PickerSearch::start();
+        for (needle, old) in MIGRATION_NEEDLES
+            .iter()
+            .chain(["lea", "lead", "the", "err", "arch"].iter())
+            .zip(&old_answers)
+        {
+            // Type it a character at a time, pausing at the end.
+            let chars: Vec<char> = needle.chars().collect();
+            for length in 1..=chars.len() {
+                let typed: String = chars[..length].iter().collect();
+                if typed.trim().chars().count() >= 3 {
+                    search.request(&typed, std::slice::from_ref(&index));
+                }
+            }
+            let deadline = Instant::now() + Duration::from_secs(30);
+            let mut last = None;
+            while Instant::now() < deadline {
+                let answers = search.poll();
+                let finished = answers.iter().any(|done| done.complete);
+                last = answers.into_iter().last().or(last);
+                if finished {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            let Some(done) = last else {
+                assert_eq!(old, "{}", "needle {needle:?}");
+                continue;
+            };
+            assert_eq!(&format!("{:?}", done.matches), old, "needle {needle:?}");
+        }
+        assert_eq!(
+            index.search("lead").unwrap().len(),
+            1200 + 2,
+            "plus two older sessions with the word"
+        );
     }
 
     #[test]

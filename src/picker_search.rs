@@ -2,28 +2,55 @@
 //!
 //! The dashboard never waits for SQLite while a key is typed: it asks this
 //! worker for the newest query, keeps showing the previous answer, and swaps
-//! in the new one when it arrives. The answer comes in two steps: a first
-//! one as soon as the newest rows fill the picker, then the same search run
-//! to its full depth. The generation counter is the real cancel: a query
-//! that is no longer the newest is dropped after the row it is on, and an
-//! interrupt only hurries SQLite along.
+//! in the new one when it arrives.
+//!
+//! A key is answered in three ways, fastest first:
+//! 1. from the rows of an earlier answer that cannot have missed anything the
+//!    longer needle wants (typing "archiv" then "archivl"): no SQL at all;
+//! 2. from SQLite, the newest couple of hundred matching rows, stopping as
+//!    soon as they fill the picker;
+//! 3. once no key has come for a moment, the full depth, which replaces the
+//!    fast answer as a refinement the dashboard applies only when that
+//!    cannot move rows under the user's cursor.
+//!
+//! A new key interrupts whatever is running, through SQLite's interrupt and
+//! the generation counter, so typing never queues behind a slow scan.
 
 use std::collections::{BTreeMap, HashMap};
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc::{channel, Receiver, Sender};
-use std::sync::Arc;
+use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use crate::history_index::{HistoryIndex, SearchHit, Searcher};
+use crate::history_index::{narrowing, CachedRow, HistoryIndex, Narrowing, SearchHit, Searcher};
 
 pub type Matches = BTreeMap<String, SearchHit>;
 
-/// Queries run once after the file is read, to fill SQLite's page cache with
-/// the trigrams of very common words.
-const PRIMING_QUERIES: [&str; 3] = ["the", "ing", "error"];
+/// The first SQL answer needs at least this many rows...
+const FAST_ROWS: usize = 200;
+/// ...and this many sessions, up to `FAST_MAX_ROWS`.
+const FAST_SESSIONS: usize = 10;
+const FAST_MAX_ROWS: i64 = 1500;
+/// A word whose newest rows sit in few sessions stops at this many rows once
+/// it has found a handful.
+const FAST_SPARSE_ROWS: usize = 600;
+const FAST_SPARSE_SESSIONS: usize = 4;
+/// Rows of the full-depth answer.
+const DEEP_ROWS: i64 = 3000;
+/// The full depth starts when no key has come for this long.
+const DEEP_AFTER_IDLE: Duration = Duration::from_millis(100);
+/// Earlier answers kept per index, to narrow from.
+const CACHE_ENTRIES: usize = 4;
+
+/// Words (and their prefixes) run once after the file is read, to pull the
+/// pages typing will touch into SQLite's cache.
+const PRIMING_WORDS: usize = 24;
+const PRIMING_ROWS: i64 = 150;
+const PRIMING_TIME: Duration = Duration::from_secs(3);
+const PRIMING_COMMON: [&str; 6] = ["the", "ing", "ion", "ent", "error", "session"];
 /// Index files larger than this are not read ahead (the old, unrebuilt one).
 const WARM_MAX_BYTES: u64 = 3 << 30;
 const WARM_CHUNK: usize = 8 << 20;
@@ -35,6 +62,8 @@ struct Request {
     generation: u64,
     needle: String,
     indices: Vec<HistoryIndex>,
+    /// The index text changed since the last request: earlier rows are stale.
+    invalidate: bool,
 }
 
 enum Message {
@@ -45,26 +74,35 @@ enum Message {
     },
 }
 
-/// An answer to `needle`. A partial one comes first and is replaced by the
-/// complete one, which has read every candidate.
+/// An answer to `needle`.
+#[derive(Debug)]
 pub struct Done {
     pub needle: String,
     pub matches: Matches,
     pub elapsed: Duration,
+    /// Nothing more will follow for this needle.
     pub complete: bool,
+    /// The full-depth answer that follows a fast one. It may rank sessions
+    /// the fast answer did not have above ones it did, so the dashboard
+    /// applies it only where that cannot move rows under the cursor.
+    pub refinement: bool,
 }
+
+type Interrupts = Arc<Mutex<Vec<Arc<rusqlite::InterruptHandle>>>>;
 
 pub struct PickerSearch {
     requests: Option<Sender<Message>>,
     results: Receiver<Done>,
     latest: Arc<AtomicU64>,
     interrupted: Arc<AtomicBool>,
+    interrupts: Interrupts,
     stop: Arc<AtomicBool>,
     warming: Arc<AtomicBool>,
     last_warm: Option<Instant>,
     requested: Option<String>,
     /// The needle whose complete answer has arrived.
     finished: Option<String>,
+    invalidate: bool,
     worker: Option<JoinHandle<()>>,
 }
 
@@ -74,12 +112,14 @@ impl PickerSearch {
         let (done_tx, done_rx) = channel::<Done>();
         let latest = Arc::new(AtomicU64::new(0));
         let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts: Interrupts = Arc::new(Mutex::new(Vec::new()));
         let worker = {
             let latest = latest.clone();
             let interrupted = interrupted.clone();
+            let interrupts = interrupts.clone();
             std::thread::Builder::new()
                 .name("picker-search".into())
-                .spawn(move || run(request_rx, done_tx, latest, interrupted))
+                .spawn(move || run(request_rx, done_tx, latest, interrupted, interrupts))
                 .ok()
         };
         Self {
@@ -87,24 +127,25 @@ impl PickerSearch {
             results: done_rx,
             latest,
             interrupted,
+            interrupts,
             stop: Arc::new(AtomicBool::new(false)),
             warming: Arc::new(AtomicBool::new(false)),
             last_warm: None,
             requested: None,
             finished: None,
+            invalidate: false,
             worker,
         }
     }
 
-    /// Ask for `needle` (once; repeats are ignored). Supersedes any query
-    /// still running.
+    /// Ask for `needle` (once; repeats are ignored). Whatever is running
+    /// stops at once.
     pub fn request(&mut self, needle: &str, indices: &[HistoryIndex]) {
         if self.requested.as_deref() == Some(needle) {
             return;
         }
         let generation = self.latest.fetch_add(1, Ordering::SeqCst) + 1;
-        // Wake a query that is already running so it stops early.
-        self.interrupted.store(true, Ordering::SeqCst);
+        self.interrupt_running();
         self.requested = Some(needle.to_owned());
         self.finished = None;
         if let Some(requests) = &self.requests {
@@ -112,7 +153,19 @@ impl PickerSearch {
                 generation,
                 needle: needle.to_owned(),
                 indices: indices.to_vec(),
+                invalidate: std::mem::take(&mut self.invalidate),
             }));
+        }
+    }
+
+    /// Wake a query that is already running, on every connection, so it
+    /// ends instead of finishing a scan nobody wants.
+    fn interrupt_running(&self) {
+        self.interrupted.store(true, Ordering::SeqCst);
+        if let Ok(handles) = self.interrupts.lock() {
+            for handle in handles.iter() {
+                handle.interrupt();
+            }
         }
     }
 
@@ -121,6 +174,11 @@ impl PickerSearch {
     pub fn forget(&mut self) {
         self.requested = None;
         self.finished = None;
+        self.invalidate = true;
+    }
+
+    pub fn requested(&self) -> Option<&str> {
+        self.requested.as_deref()
     }
 
     pub fn is_pending(&self, completed: Option<&str>) -> bool {
@@ -133,24 +191,26 @@ impl PickerSearch {
         self.requested.is_some() && self.requested != self.finished
     }
 
-    /// The newest answer, if any arrived since the last call.
-    pub fn poll(&mut self) -> Option<Done> {
-        let mut newest = None;
+    /// The answers that arrived since the last call, oldest first, for the
+    /// needle that is still wanted.
+    pub fn poll(&mut self) -> Vec<Done> {
+        let mut answers = Vec::new();
         while let Ok(done) = self.results.try_recv() {
-            newest = Some(done);
-        }
-        if let Some(done) = &newest {
-            if done.complete && self.requested.as_deref() == Some(done.needle.as_str()) {
+            if self.requested.as_deref() != Some(done.needle.as_str()) {
+                continue;
+            }
+            if done.complete {
                 self.finished = Some(done.needle.clone());
             }
+            answers.push(done);
         }
-        newest
+        answers
     }
 
     /// Read the index files ahead into the OS page cache, then run a few
-    /// common queries to fill SQLite's own cache, so the first keystrokes
+    /// likely searches to fill SQLite's own cache, so the first keystrokes
     /// after a long idle do not wait on the disk. Low priority and bounded;
-    /// a search the user types in the meantime is not held up.
+    /// a key typed in the meantime ends it.
     pub fn warm(&mut self, indices: &[HistoryIndex]) {
         if self.warming.load(Ordering::SeqCst)
             || self
@@ -240,7 +300,7 @@ impl std::fmt::Debug for PickerSearch {
 impl Drop for PickerSearch {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
-        self.interrupted.store(true, Ordering::SeqCst);
+        self.interrupt_running();
         self.requests = None;
         if let Some(worker) = self.worker.take() {
             let _ = worker.join();
@@ -248,19 +308,49 @@ impl Drop for PickerSearch {
     }
 }
 
-type Connections = HashMap<PathBuf, Searcher>;
+/// Rows an answer was ranked from, to narrow later answers from.
+struct CacheEntry {
+    /// ASCII-lowercase, trimmed.
+    needle: String,
+    rows: Arc<Vec<CachedRow>>,
+    /// `rows` hold every document the needle's candidate queries match.
+    complete: bool,
+}
+
+struct IndexState {
+    searcher: Searcher,
+    caches: Vec<CacheEntry>,
+}
+
+type States = HashMap<PathBuf, IndexState>;
+
+/// An index's answer, and whether reading deeper cannot add to it.
+struct IndexAnswer {
+    matches: Matches,
+    exact: bool,
+}
 
 /// The connection to an index's current file, opened on first use.
-fn searcher_for<'a>(
-    connections: &'a mut Connections,
+fn state_for<'a>(
+    states: &'a mut States,
     index: &HistoryIndex,
     interrupted: &Arc<AtomicBool>,
-) -> Option<&'a Searcher> {
+    interrupts: &Interrupts,
+) -> Option<&'a mut IndexState> {
     let key = index.path().to_path_buf();
-    if !connections.contains_key(&key) {
+    if !states.contains_key(&key) {
         match index.open_searcher(interrupted.clone()) {
-            Ok(db) => {
-                connections.insert(key.clone(), db);
+            Ok(searcher) => {
+                if let Ok(mut handles) = interrupts.lock() {
+                    handles.push(searcher.interrupt_handle());
+                }
+                states.insert(
+                    key.clone(),
+                    IndexState {
+                        searcher,
+                        caches: Vec::new(),
+                    },
+                );
             }
             Err(error) => {
                 crate::perf!("history-search", "open failed: {error:#}");
@@ -268,7 +358,134 @@ fn searcher_for<'a>(
             }
         }
     }
-    connections.get(&key)
+    states.get_mut(&key)
+}
+
+fn rank_rows(
+    index: &HistoryIndex,
+    rows: &[CachedRow],
+    lowered: &str,
+    stale: &dyn Fn() -> bool,
+) -> Option<Matches> {
+    let mut best = Matches::new();
+    for (position, row) in rows.iter().enumerate() {
+        if position % 256 == 255 && stale() {
+            return None;
+        }
+        index.rank_row(&mut best, row, lowered);
+    }
+    Some(best)
+}
+
+fn remember(state: &mut IndexState, entry: CacheEntry) {
+    state.caches.retain(|known| known.needle != entry.needle);
+    state.caches.push(entry);
+    if state.caches.len() > CACHE_ENTRIES {
+        state.caches.remove(0);
+    }
+}
+
+/// The first answer for one index: from rows already read when they can
+/// answer it, else from the newest rows SQLite has.
+fn fast_answer(
+    index: &HistoryIndex,
+    state: &mut IndexState,
+    needle: &str,
+    stale: &(dyn Fn() -> bool + Sync),
+) -> Result<Option<IndexAnswer>, anyhow::Error> {
+    let lowered = needle.trim().to_ascii_lowercase();
+    if state.searcher.is_v2() {
+        // The smallest set of rows that holds the answer, exactly if possible.
+        let best = state
+            .caches
+            .iter()
+            .filter_map(|entry| match narrowing(&entry.needle, &lowered) {
+                Narrowing::No => None,
+                class => Some((class, entry)),
+            })
+            .min_by_key(|(class, entry)| (std::cmp::Reverse(*class), entry.rows.len()));
+        if let Some((class, entry)) = best {
+            let (rows, complete) = (entry.rows.clone(), entry.complete);
+            let Some(matches) = rank_rows(index, &rows, &lowered, stale) else {
+                return Ok(None);
+            };
+            let exact = class == Narrowing::Exact && complete;
+            remember(
+                state,
+                CacheEntry {
+                    needle: lowered,
+                    rows,
+                    complete: exact,
+                },
+            );
+            return Ok(Some(IndexAnswer { matches, exact }));
+        }
+    }
+    let mut best = Matches::new();
+    let limit = if state.searcher.is_v2() {
+        FAST_MAX_ROWS
+    } else {
+        DEEP_ROWS
+    };
+    let mut seen = 0usize;
+    let fetched = index.fetch_rows(&state.searcher, needle, limit, stale, &mut |row| {
+        seen += 1;
+        index.rank_row(&mut best, row, &lowered);
+        state.searcher.is_v2()
+            && ((seen >= FAST_ROWS && best.len() >= FAST_SESSIONS)
+                || (seen >= FAST_SPARSE_ROWS && best.len() >= FAST_SPARSE_SESSIONS))
+    })?;
+    let Some(fetched) = fetched else {
+        return Ok(None);
+    };
+    if state.searcher.is_v2() {
+        remember(
+            state,
+            CacheEntry {
+                needle: lowered,
+                rows: Arc::new(fetched.rows),
+                complete: fetched.complete,
+            },
+        );
+    }
+    // The old index is answered in full at once.
+    let exact = fetched.complete || !state.searcher.is_v2();
+    Ok(Some(IndexAnswer {
+        matches: best,
+        exact,
+    }))
+}
+
+/// The full-depth answer for one index.
+fn deep_answer(
+    index: &HistoryIndex,
+    state: &mut IndexState,
+    needle: &str,
+    stale: &(dyn Fn() -> bool + Sync),
+) -> Result<Option<IndexAnswer>, anyhow::Error> {
+    let lowered = needle.trim().to_ascii_lowercase();
+    let mut best = Matches::new();
+    let fetched = index.fetch_rows(&state.searcher, needle, DEEP_ROWS, stale, &mut |row| {
+        index.rank_row(&mut best, row, &lowered);
+        false
+    })?;
+    let Some(fetched) = fetched else {
+        return Ok(None);
+    };
+    if state.searcher.is_v2() {
+        remember(
+            state,
+            CacheEntry {
+                needle: lowered,
+                rows: Arc::new(fetched.rows),
+                complete: fetched.complete,
+            },
+        );
+    }
+    Ok(Some(IndexAnswer {
+        matches: best,
+        exact: true,
+    }))
 }
 
 fn run(
@@ -276,10 +493,38 @@ fn run(
     done: Sender<Done>,
     latest: Arc<AtomicU64>,
     interrupted: Arc<AtomicBool>,
+    interrupts: Interrupts,
 ) {
-    let mut connections: Connections = HashMap::new();
-    let mut deferred_prime = None;
-    while let Ok(message) = requests.recv() {
+    let mut states: States = HashMap::new();
+    // A request whose fast answer was sent and whose full depth waits for
+    // the typing to pause.
+    let mut deferred: Option<Request> = None;
+    loop {
+        let message = if deferred.is_some() {
+            match requests.recv_timeout(DEEP_AFTER_IDLE) {
+                Ok(message) => Some(message),
+                Err(RecvTimeoutError::Timeout) => None,
+                Err(RecvTimeoutError::Disconnected) => return,
+            }
+        } else {
+            match requests.recv() {
+                Ok(message) => Some(message),
+                Err(_) => return,
+            }
+        };
+        let Some(message) = message else {
+            if let Some(request) = deferred.take() {
+                deep(
+                    &mut states,
+                    &request,
+                    &done,
+                    &latest,
+                    &interrupted,
+                    &interrupts,
+                );
+            }
+            continue;
+        };
         let mut message = Some(message);
         while let Some(current) = message.take() {
             match current {
@@ -287,68 +532,96 @@ fn run(
                     generation,
                     indices,
                 } => prime(
-                    &mut connections,
+                    &mut states,
                     &indices,
                     generation,
                     &latest,
                     &interrupted,
+                    &interrupts,
                 ),
                 Message::Search(mut request) => {
+                    let mut invalidate = request.invalidate;
+                    let mut other = None;
                     while let Ok(newer) = requests.try_recv() {
                         match newer {
-                            Message::Search(newer) => request = newer,
-                            prime => deferred_prime = Some(prime),
+                            Message::Search(newer) => {
+                                invalidate |= newer.invalidate;
+                                request = newer;
+                            }
+                            prime => other = Some(prime),
                         }
                     }
-                    search(&mut connections, request, &done, &latest, &interrupted);
+                    request.invalidate = invalidate;
+                    deferred = fast(
+                        &mut states,
+                        request,
+                        &done,
+                        &latest,
+                        &interrupted,
+                        &interrupts,
+                    );
+                    message = other;
                 }
             }
-            message = deferred_prime.take();
         }
     }
 }
 
 fn prime(
-    connections: &mut Connections,
+    states: &mut States,
     indices: &[HistoryIndex],
     generation: u64,
     latest: &AtomicU64,
     interrupted: &Arc<AtomicBool>,
+    interrupts: &Interrupts,
 ) {
-    let stale = || generation != latest.load(Ordering::SeqCst);
+    let started = Instant::now();
+    let stale = || generation != latest.load(Ordering::SeqCst) || started.elapsed() > PRIMING_TIME;
     if stale() {
         return;
     }
     interrupted.store(false, Ordering::SeqCst);
-    let started = Instant::now();
     for index in indices.iter().filter(|index| index.uses_v2()) {
-        for needle in PRIMING_QUERIES {
+        let Some(state) = state_for(states, index, interrupted, interrupts) else {
+            continue;
+        };
+        let mut needles: Vec<String> = PRIMING_COMMON.iter().map(|word| word.to_string()).collect();
+        for word in index.priming_words(&state.searcher, PRIMING_WORDS) {
+            // The prefixes a typist passes through, three characters on.
+            let longest = word.chars().count().min(8);
+            for length in 3..=longest {
+                needles.push(word.chars().take(length).collect());
+            }
+        }
+        for needle in needles {
             if stale() {
                 return;
             }
-            let Some(searcher) = searcher_for(connections, index, interrupted) else {
-                break;
-            };
-            let _ = index.search_on(searcher, needle, &stale);
+            let _ = index.fetch_rows(&state.searcher, &needle, PRIMING_ROWS, &stale, &mut |_| {
+                false
+            });
         }
     }
     crate::perf!("picker-search", "primed in {:?}", started.elapsed());
 }
 
-fn search(
-    connections: &mut Connections,
+/// Answer `request` as fast as possible. Returns the request again when a
+/// fuller answer should follow once typing pauses.
+fn fast(
+    states: &mut States,
     request: Request,
     done: &Sender<Done>,
     latest: &AtomicU64,
     interrupted: &Arc<AtomicBool>,
-) {
+    interrupts: &Interrupts,
+) -> Option<Request> {
     if request.generation != latest.load(Ordering::SeqCst) {
-        return;
+        return None;
     }
     interrupted.store(false, Ordering::SeqCst);
-    // A newer keystroke may have set the interrupt just before it was cleared.
+    // A newer key may have set the interrupt just before it was cleared.
     if request.generation != latest.load(Ordering::SeqCst) {
-        return;
+        return None;
     }
     let started = Instant::now();
     let stale = || request.generation != latest.load(Ordering::SeqCst);
@@ -358,43 +631,99 @@ fn search(
         .iter()
         .map(|index| index.path().to_path_buf())
         .collect();
-    connections.retain(|path, _| current.contains(path));
+    states.retain(|path, _| current.contains(path));
+    if request.invalidate {
+        for state in states.values_mut() {
+            state.caches.clear();
+        }
+    }
     let mut merged = Matches::new();
+    let mut exact = true;
     for index in &request.indices {
-        let Some(searcher) = searcher_for(connections, index, interrupted) else {
+        let Some(state) = state_for(states, index, interrupted, interrupts) else {
             continue;
         };
-        let before = merged.clone();
-        let result = index.search_progressive(searcher, &request.needle, &stale, &mut |first| {
-            if stale() {
-                return;
+        match fast_answer(index, state, &request.needle, &stale) {
+            Ok(Some(answer)) => {
+                exact &= answer.exact;
+                merge(&mut merged, answer.matches);
             }
-            let mut answer = before.clone();
-            merge(&mut answer, first.clone());
-            let _ = done.send(Done {
-                needle: request.needle.clone(),
-                matches: answer,
-                elapsed: started.elapsed(),
-                complete: false,
-            });
-        });
-        match result {
-            Ok(Some(found)) => merge(&mut merged, found),
+            Ok(None) => return None,
+            Err(error) => {
+                crate::perf!("history-search", "failed: {error:#}");
+                states.remove(&index.path().to_path_buf());
+            }
+        }
+    }
+    if stale() {
+        return None;
+    }
+    crate::perf!(
+        "picker-search",
+        "{:?} fast answer in {:?}: {} sessions{}",
+        request.needle,
+        started.elapsed(),
+        merged.len(),
+        if exact { "" } else { ", deeper to follow" }
+    );
+    let _ = done.send(Done {
+        needle: request.needle.clone(),
+        matches: merged,
+        elapsed: started.elapsed(),
+        complete: exact,
+        refinement: false,
+    });
+    (!exact).then_some(request)
+}
+
+/// The full-depth answer, after the fast one.
+fn deep(
+    states: &mut States,
+    request: &Request,
+    done: &Sender<Done>,
+    latest: &AtomicU64,
+    interrupted: &Arc<AtomicBool>,
+    interrupts: &Interrupts,
+) {
+    if request.generation != latest.load(Ordering::SeqCst) {
+        return;
+    }
+    interrupted.store(false, Ordering::SeqCst);
+    if request.generation != latest.load(Ordering::SeqCst) {
+        return;
+    }
+    let started = Instant::now();
+    let stale = || request.generation != latest.load(Ordering::SeqCst);
+    let mut merged = Matches::new();
+    for index in &request.indices {
+        let Some(state) = state_for(states, index, interrupted, interrupts) else {
+            continue;
+        };
+        match deep_answer(index, state, &request.needle, &stale) {
+            Ok(Some(answer)) => merge(&mut merged, answer.matches),
             Ok(None) => return,
             Err(error) => {
                 crate::perf!("history-search", "failed: {error:#}");
-                connections.remove(&index.path().to_path_buf());
+                states.remove(&index.path().to_path_buf());
             }
         }
     }
     if stale() {
         return;
     }
+    crate::perf!(
+        "picker-search",
+        "{:?} full answer in {:?}: {} sessions",
+        request.needle,
+        started.elapsed(),
+        merged.len()
+    );
     let _ = done.send(Done {
-        needle: request.needle,
+        needle: request.needle.clone(),
         matches: merged,
         elapsed: started.elapsed(),
         complete: true,
+        refinement: true,
     });
 }
 
@@ -415,6 +744,13 @@ mod tests {
     use super::*;
     use std::sync::atomic::AtomicBool;
 
+    impl PickerSearch {
+        /// Pretend `needle` was asked for, without sending it.
+        pub(crate) fn pretend_requested(&mut self, needle: &str) {
+            self.requested = Some(needle.to_owned());
+        }
+    }
+
     fn index_with_documents(count: usize) -> (tempfile::TempDir, HistoryIndex) {
         let (dir, index) = crate::history_index::tests::fixture();
         assert!(index.refresh(Arc::new(AtomicBool::new(false))).unwrap());
@@ -429,11 +765,12 @@ mod tests {
         (dir, index)
     }
 
-    fn wait_for_final(search: &mut PickerSearch) -> Vec<Done> {
+    /// Every answer for the needle up to and including the complete one.
+    fn wait_for_complete(search: &mut PickerSearch) -> Vec<Done> {
         let mut seen = Vec::new();
-        let deadline = Instant::now() + Duration::from_secs(20);
+        let deadline = Instant::now() + Duration::from_secs(30);
         while Instant::now() < deadline {
-            if let Some(done) = search.poll() {
+            for done in search.poll() {
                 let complete = done.complete;
                 seen.push(done);
                 if complete {
@@ -445,24 +782,118 @@ mod tests {
         panic!("no complete answer");
     }
 
+    fn ids(matches: &Matches) -> Vec<String> {
+        matches.keys().cloned().collect()
+    }
+
     #[test]
-    fn a_first_answer_arrives_before_the_complete_one_and_is_a_subset_of_it() {
+    fn a_fast_answer_comes_first_and_the_full_depth_follows_when_typing_pauses() {
         let (_dir, index) = index_with_documents(600);
         let mut search = PickerSearch::start();
-        search.request("common marker", &[index]);
+        let started = Instant::now();
+        search.request("common marker", std::slice::from_ref(&index));
         assert!(search.awaiting_final());
-        let seen = wait_for_final(&mut search);
-        let last = seen.last().unwrap();
-        assert!(last.complete && last.needle == "common marker");
-        assert_eq!(last.matches.len(), 600);
+        let seen = wait_for_complete(&mut search);
+        assert!(seen.len() >= 2, "{} answers", seen.len());
+        let (fast, full) = (&seen[0], seen.last().unwrap());
+        assert!(!fast.refinement && !fast.complete);
+        assert!(fast.matches.len() >= FAST_SESSIONS && fast.matches.len() < 600);
+        assert!(full.refinement && full.complete && full.matches.len() == 600);
+        assert!(fast.matches.keys().all(|id| full.matches.contains_key(id)));
+        assert!(
+            fast.elapsed < full.elapsed + Duration::from_secs(1)
+                && started.elapsed() > DEEP_AFTER_IDLE,
+            "the full depth waited for the pause"
+        );
         assert!(!search.awaiting_final());
-        assert!(!search.is_pending(Some("common marker")));
-        // Polling returns the newest answer, so the early one may be skipped
-        // when the UI was slow; when seen it is smaller and in the final.
-        for early in seen.iter().filter(|done| !done.complete) {
-            assert!(early.matches.len() < last.matches.len());
-            assert!(early.matches.keys().all(|id| last.matches.contains_key(id)));
+    }
+
+    #[test]
+    fn typing_on_narrows_from_rows_already_read_and_ends_where_sql_does() {
+        let (_dir, index) = index_with_documents(300);
+        let db = rusqlite::Connection::open(index.path()).unwrap();
+        for (n, text) in [
+            "Das Archivlicht Projekt: Bibliothek digitalisieren",
+            "the archiv licht scans arrived",
+            "Archivlicht und archive Archivlicht",
+            "leads and lead generation, misleading",
+            "arch ivlicht written oddly",
+        ]
+        .iter()
+        .enumerate()
+        {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,?2,NULL,?3,'user')",
+                rusqlite::params![format!("s{n}"), text, 1000 + n as i64],
+            )
+            .unwrap();
         }
+        let mut search = PickerSearch::start();
+        for typed in [
+            "arc",
+            "arch",
+            "archi",
+            "archiv",
+            "archivl",
+            "archivli",
+            "archivlic",
+            "archivlich",
+            "archivlicht",
+            "archivlich",
+            "archiv",
+            "archiv l",
+            "archiv li",
+            "archiv lic",
+            "archiv licht",
+            "lea",
+            "lead",
+            "leads",
+            "lead gen",
+            "common",
+            "common m",
+            "common marker",
+            "common marker te",
+        ] {
+            search.request(typed, std::slice::from_ref(&index));
+            let seen = wait_for_complete(&mut search);
+            let last = seen.last().unwrap();
+            let expected = index.search(typed).unwrap();
+            assert_eq!(ids(&last.matches), ids(&expected), "needle {typed:?}");
+            for (id, hit) in &expected {
+                let got = &last.matches[id];
+                assert_eq!(
+                    (got.distance, got.partial, got.created_ms, &got.snippet),
+                    (hit.distance, hit.partial, hit.created_ms, &hit.snippet),
+                    "needle {typed:?} session {id}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_longer_needle_is_answered_without_asking_sqlite_again() {
+        let (_dir, index) = index_with_documents(50);
+        let mut search = PickerSearch::start();
+        search.request("common", std::slice::from_ref(&index));
+        wait_for_complete(&mut search);
+        // The file is gone from under the worker's connection: only rows it
+        // already holds can answer now.
+        let db = rusqlite::Connection::open(index.path()).unwrap();
+        db.execute("DELETE FROM documents WHERE root LIKE 'r%'", [])
+            .unwrap();
+        drop(db);
+        search.request("common marker", std::slice::from_ref(&index));
+        let seen = wait_for_complete(&mut search);
+        assert_eq!(
+            seen.last().unwrap().matches.len(),
+            50,
+            "answered from the kept rows"
+        );
+        // After the index changed, the kept rows are dropped.
+        search.forget();
+        search.request("common marker", std::slice::from_ref(&index));
+        let seen = wait_for_complete(&mut search);
+        assert!(seen.last().unwrap().matches.is_empty());
     }
 
     #[test]
@@ -471,11 +902,49 @@ mod tests {
         let mut search = PickerSearch::start();
         search.request("common marker", std::slice::from_ref(&index));
         search.request("flaky Upload", std::slice::from_ref(&index));
-        let seen = wait_for_final(&mut search);
+        let seen = wait_for_complete(&mut search);
         let last = seen.last().unwrap();
         assert_eq!(last.needle, "flaky Upload");
         assert_eq!(last.matches.len(), 1);
         assert!(seen.iter().all(|done| done.needle == "flaky Upload"));
+    }
+
+    #[test]
+    fn a_new_key_ends_a_slow_scan_at_once() {
+        let (_dir, index) = index_with_documents(20);
+        {
+            // Many documents and a needle only a full scan can answer.
+            let db = rusqlite::Connection::open(index.path()).unwrap();
+            db.execute_batch(
+                "DROP TRIGGER documents_ai;
+                 WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x < 60000)
+                 INSERT INTO documents(source,root,text,message_id,created_ms,role)
+                   SELECT 'bulk'||x, 'bulk'||x, hex(zeroblob(1000))||x, NULL, x, 'user' FROM n;",
+            )
+            .unwrap();
+        }
+        let slow = "q_z_x";
+        let alone = {
+            let mut quiet = PickerSearch::start();
+            let started = Instant::now();
+            quiet.request(slow, std::slice::from_ref(&index));
+            wait_for_complete(&mut quiet);
+            started.elapsed()
+        };
+        let mut search = PickerSearch::start();
+        search.request(slow, std::slice::from_ref(&index));
+        std::thread::sleep(Duration::from_millis(30));
+        let started = Instant::now();
+        search.request("common marker", std::slice::from_ref(&index));
+        let seen = wait_for_complete(&mut search);
+        let waited = started.elapsed();
+        assert_eq!(seen.last().unwrap().needle, "common marker");
+        eprintln!("slow scan alone {alone:?}; new key answered after {waited:?}");
+        assert!(
+            alone > Duration::from_millis(40),
+            "the scan must be slow enough to matter: {alone:?}"
+        );
+        assert!(waited < alone / 2, "{waited:?} vs {alone:?}");
     }
 
     #[test]
@@ -484,7 +953,7 @@ mod tests {
         let mut search = PickerSearch::start();
         search.warm(std::slice::from_ref(&index));
         search.request("common marker", std::slice::from_ref(&index));
-        let seen = wait_for_final(&mut search);
+        let seen = wait_for_complete(&mut search);
         assert_eq!(seen.last().unwrap().matches.len(), 200);
         let deadline = Instant::now() + Duration::from_secs(10);
         while search.warming.load(Ordering::SeqCst) && Instant::now() < deadline {
@@ -495,6 +964,130 @@ mod tests {
         let first = search.last_warm;
         search.warm(&[index]);
         assert_eq!(search.last_warm, first);
+    }
+
+    fn percentile(values: &mut [Duration], percent: usize) -> Duration {
+        values.sort();
+        values[((values.len() - 1) * percent) / 100]
+    }
+
+    #[test]
+    #[ignore = "real-data typing benchmark on a v2 index file; set AGENTVIEW_PICKER_BENCH_V2_DB"]
+    fn real_typing_benchmark() {
+        let path =
+            std::path::PathBuf::from(std::env::var_os("AGENTVIEW_PICKER_BENCH_V2_DB").unwrap());
+        assert!(
+            !path.to_string_lossy().contains("/.local/state/agentview"),
+            "benchmark a copy, never the live index"
+        );
+        let index = HistoryIndex::for_test_file(path);
+        let mut search = PickerSearch::start();
+        let sequences = [
+            "archivlicht",
+            "opencode agentview",
+            "kepler",
+            "lead",
+            "error",
+            "session worktree",
+        ];
+        let report = |label: &str, values: &mut Vec<Duration>| {
+            if values.is_empty() {
+                return;
+            }
+            println!(
+                "{label:<46} n={:<3} p50 {:>9.2?} p95 {:>9.2?} max {:>9.2?}",
+                values.len(),
+                percentile(values, 50),
+                percentile(values, 95),
+                percentile(values, 100)
+            );
+        };
+        for pass in [
+            "first pass (SQLite cache cold, OS cache warm)",
+            "second pass (warm)",
+        ] {
+            println!("== {pass}");
+            let mut baseline_all = Vec::new();
+            let mut first_slow = Vec::new();
+            let mut first_isolated = Vec::new();
+            let mut deep_isolated = Vec::new();
+            for typed in sequences {
+                // Baseline: what each key cost when every key ran its SQL.
+                let baseline = index
+                    .open_searcher(Arc::new(AtomicBool::new(false)))
+                    .unwrap();
+                let chars: Vec<char> = typed.chars().collect();
+                let mut per_key = Vec::new();
+                for length in 3..=chars.len() {
+                    let needle: String = chars[..length].iter().collect();
+                    if needle.ends_with(' ') {
+                        continue;
+                    }
+                    let started = Instant::now();
+                    let _ = index.search_on(&baseline, &needle, &|| false).unwrap();
+                    per_key.push(started.elapsed());
+                }
+                baseline_all.extend(per_key.iter().copied());
+                // Isolated: wait for each key's complete answer before the next.
+                let mut line = Vec::new();
+                for length in 3..=chars.len() {
+                    let needle: String = chars[..length].iter().collect();
+                    if needle.ends_with(' ') {
+                        continue;
+                    }
+                    let started = Instant::now();
+                    search.request(&needle, std::slice::from_ref(&index));
+                    let mut first = None;
+                    let deadline = Instant::now() + Duration::from_secs(30);
+                    while Instant::now() < deadline {
+                        let answers = search.poll();
+                        if first.is_none() && !answers.is_empty() {
+                            first = Some(started.elapsed());
+                        }
+                        if answers.iter().any(|done| done.complete) {
+                            break;
+                        }
+                        std::thread::sleep(Duration::from_micros(200));
+                    }
+                    first_isolated.push(first.unwrap_or(started.elapsed()));
+                    deep_isolated.push(started.elapsed());
+                    line.push(format!("{}:{:.1?}", length, first.unwrap_or_default()));
+                }
+                println!("  isolated {typed:?}: {}", line.join(" "));
+                // Slow typing: 80 ms between keys, the full depth never gets its pause.
+                search.request("zzz", &[]);
+                std::thread::sleep(Duration::from_millis(150));
+                search.poll();
+                for length in 3..=chars.len() {
+                    let needle: String = chars[..length].iter().collect();
+                    if needle.ends_with(' ') {
+                        continue;
+                    }
+                    let started = Instant::now();
+                    search.request(&needle, std::slice::from_ref(&index));
+                    let mut first = None;
+                    while started.elapsed() < Duration::from_millis(80) {
+                        if first.is_none() && !search.poll().is_empty() {
+                            first = Some(started.elapsed());
+                        }
+                        std::thread::sleep(Duration::from_micros(200));
+                    }
+                    first_slow.push(first.unwrap_or(Duration::from_millis(80)));
+                }
+                std::thread::sleep(Duration::from_millis(500));
+                search.poll();
+            }
+            report(
+                "every key runs full SQL (before), key to answer",
+                &mut baseline_all,
+            );
+            report("isolated typing: key to first answer", &mut first_isolated);
+            report(
+                "isolated typing: key to complete answer",
+                &mut deep_isolated,
+            );
+            report("typing every 80 ms: key to first answer", &mut first_slow);
+        }
     }
 
     #[test]
