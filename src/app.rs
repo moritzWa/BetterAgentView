@@ -410,6 +410,7 @@ struct WorkReturn {
 
 /// Query-independent inventory copied at picker opening. No live App or search
 /// worker crosses threads. Candidate/snapshot epochs reject superseded seeds.
+#[derive(Clone)]
 pub(crate) struct PickerInventorySeed {
     generation: u64,
     candidates_epoch: u64,
@@ -431,6 +432,26 @@ pub(crate) struct PreparedPickerInventory {
     /// Accepted rows are owned by seed.restorable, not cloned just in case
     /// the seed loses a race. Only rejected/duplicate originals stay separate.
     fallback: Vec<InitialInventoryRow>,
+    origin: Option<Box<PickerInventorySeed>>,
+}
+
+#[derive(Debug)]
+struct ProvisionalInventory {
+    generation: u64,
+    base_candidates_epoch: u64,
+    base_snapshot_epoch: u64,
+    adopted_epoch: u64,
+    /// Only accepted live Catalog mutations after provisional adoption. A
+    /// rejected Final is rebased from its original seed, never cached rows.
+    mutations: BTreeMap<String, RestorableSession>,
+}
+
+pub(crate) struct PickerInventoryRebase {
+    generation: u64,
+    candidates_epoch: u64,
+    snapshot_epoch: u64,
+    snapshot_cwds: HashMap<String, PathBuf>,
+    mutations: BTreeMap<String, RestorableSession>,
 }
 
 enum InitialInventoryRow {
@@ -439,6 +460,30 @@ enum InitialInventoryRow {
 }
 
 impl PreparedPickerInventory {
+    pub(crate) fn rebase_final(mut self, context: PickerInventoryRebase) -> Self {
+        let mut origin = self.origin.take().expect("Final retains its opening seed");
+        let mut rows = BTreeMap::new();
+        for row in self.into_fallback() {
+            rows.entry(row.id.clone()).or_insert(row);
+        }
+        origin.generation = context.generation;
+        origin.candidates_epoch = context.candidates_epoch;
+        origin.snapshot_epoch = context.snapshot_epoch;
+        origin.snapshot_cwds = context.snapshot_cwds;
+        let mut base_updates = Vec::new();
+        for (_, row) in context.mutations {
+            if origin.positions.contains_key(&row.id) {
+                base_updates.push(row);
+            } else {
+                rows.insert(row.id.clone(), row);
+            }
+        }
+        // New journal IDs join the same sorted fresh/index-only union, never
+        // a special prefix that changes the canonical Initial ordering.
+        origin.apply_catalog_updates(base_updates);
+        (*origin).prepare_final(rows.into_values().collect())
+    }
+
     pub(crate) fn source_len(&self) -> usize {
         self.fallback.len()
     }
@@ -461,6 +506,47 @@ impl PreparedPickerInventory {
 }
 
 impl PickerInventorySeed {
+    pub(crate) fn prepare_final(self, sessions: Vec<RestorableSession>) -> PreparedPickerInventory {
+        let origin = Box::new(self.clone());
+        let mut prepared = self.prepare(sessions);
+        prepared.origin = Some(origin);
+        prepared
+    }
+
+    fn apply_catalog_updates(&mut self, updates: Vec<RestorableSession>) {
+        for mut session in updates {
+            let position = self.positions.get(&session.id).copied();
+            if session.transcript.is_empty() {
+                if let Some(old) = self.restorable.get_mut(&session.id) {
+                    session.transcript = std::mem::take(&mut old.transcript);
+                }
+            } else {
+                self.transcripts
+                    .insert(session.id.clone(), session.transcript.to_ascii_lowercase());
+            }
+            if let Some((open, position)) = position {
+                let row = if open {
+                    &mut self.open[position]
+                } else {
+                    &mut self.hidden[position]
+                };
+                row.name = Some(session.name.clone());
+                row.provider = Some(session.provider.clone());
+                row.hidden_at_ms = session.updated_at_ms;
+            } else {
+                self.positions
+                    .insert(session.id.clone(), (false, self.hidden.len()));
+                self.hidden.push(HiddenSessionRecord {
+                    id: session.id.clone(),
+                    name: Some(session.name.clone()),
+                    provider: Some(session.provider.clone()),
+                    hidden_at_ms: session.updated_at_ms,
+                });
+            }
+            self.restorable.insert(session.id.clone(), session);
+        }
+    }
+
     pub(crate) fn prepare(mut self, sessions: Vec<RestorableSession>) -> PreparedPickerInventory {
         let started = Instant::now();
         let mut labels = Vec::with_capacity(self.open.len() + self.hidden.len() + sessions.len());
@@ -548,6 +634,7 @@ impl PickerInventorySeed {
             retired_text: None,
             retired_choices: None,
             fallback,
+            origin: None,
         }
     }
 }
@@ -701,6 +788,7 @@ pub struct App {
     picker_load_generation: u64,
     picker_snapshot_epoch: u64,
     picker_snapshot_cwds: HashMap<String, PathBuf>,
+    provisional_inventory: Option<ProvisionalInventory>,
     /// Typing leaves the clamp of the selection to the next draw or action,
     /// so a burst of keys does not order thousands of rows per key.
     hidden_selection_dirty: bool,
@@ -868,6 +956,7 @@ impl App {
             picker_load_generation: 0,
             picker_snapshot_epoch: 0,
             picker_snapshot_cwds: HashMap::new(),
+            provisional_inventory: None,
             hidden_selection_dirty: false,
             choices_cache: RefCell::new(None),
             choices_computed: Cell::new(0),
@@ -1511,6 +1600,7 @@ impl App {
         self.touch_candidates();
         self.deferred_refinement = None;
         self.unprojected_answer = None;
+        self.provisional_inventory = None;
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         self.notice = None;
@@ -3692,6 +3782,7 @@ impl App {
             self.open_candidates = open;
         }
         self.picker_load_generation += 1;
+        self.provisional_inventory = None;
         self.unprojected_answer = None;
         self.choices_cache.replace(None);
         self.catalog_selected_id = None;
@@ -3754,11 +3845,46 @@ impl App {
         &mut self,
         prepared: &mut PreparedPickerInventory,
     ) -> bool {
+        self.adopt_inventory(prepared, false)
+    }
+
+    pub(crate) fn adopt_provisional_inventory(
+        &mut self,
+        prepared: &mut PreparedPickerInventory,
+    ) -> bool {
+        self.adopt_inventory(prepared, true)
+    }
+
+    pub(crate) fn take_inventory_rebase(&mut self) -> Option<PickerInventoryRebase> {
+        let provisional = self.provisional_inventory.as_mut()?;
+        if provisional.generation != self.picker_load_generation || !self.restorable_loading {
+            return None;
+        }
+        Some(PickerInventoryRebase {
+            generation: self.picker_load_generation,
+            candidates_epoch: self.candidates_epoch.get(),
+            snapshot_epoch: self.picker_snapshot_epoch,
+            snapshot_cwds: self.picker_snapshot_cwds.clone(),
+            mutations: std::mem::take(&mut provisional.mutations),
+        })
+    }
+
+    fn adopt_inventory(
+        &mut self,
+        prepared: &mut PreparedPickerInventory,
+        provisional: bool,
+    ) -> bool {
         let seed = &mut prepared.seed;
+        let own_provisional = self.provisional_inventory.as_ref().is_some_and(|lineage| {
+            lineage.generation == seed.generation
+                && lineage.base_candidates_epoch == seed.candidates_epoch
+                && lineage.base_snapshot_epoch == seed.snapshot_epoch
+                && lineage.adopted_epoch == self.candidates_epoch.get()
+        });
         if self.overlay != Overlay::HiddenPicker
             || !self.restorable_loading
             || seed.generation != self.picker_load_generation
-            || seed.candidates_epoch != self.candidates_epoch.get()
+            || (seed.candidates_epoch != self.candidates_epoch.get() && !own_provisional)
             || seed.snapshot_epoch != self.picker_snapshot_epoch
         {
             crate::perf!(
@@ -3807,7 +3933,23 @@ impl App {
             &mut prepared.labels,
         );
         self.hidden_selection_dirty = true;
-        crate::perf!("picker-inventory-adopt", "took={:?}", started.elapsed());
+        self.provisional_inventory = if provisional {
+            Some(ProvisionalInventory {
+                generation: seed.generation,
+                base_candidates_epoch: seed.candidates_epoch,
+                base_snapshot_epoch: seed.snapshot_epoch,
+                adopted_epoch: self.candidates_epoch.get(),
+                mutations: BTreeMap::new(),
+            })
+        } else {
+            None
+        };
+        crate::perf!(
+            "picker-inventory-adopt",
+            "provisional={} took={:?}",
+            provisional,
+            started.elapsed()
+        );
         true
     }
 
@@ -3955,6 +4097,13 @@ impl App {
             } else {
                 self.open_candidates.len() + position
             });
+            if !initial {
+                if let Some(provisional) = &mut self.provisional_inventory {
+                    provisional
+                        .mutations
+                        .insert(session.id.clone(), session.clone());
+                }
+            }
             self.restorable.insert(session.id.clone(), session);
             changed += 1;
         }
@@ -4813,6 +4962,7 @@ impl App {
         self.touch_candidates();
         self.deferred_refinement = None;
         self.unprojected_answer = None;
+        self.provisional_inventory = None;
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         if open {
@@ -7148,6 +7298,172 @@ mod tests {
     }
 
     #[test]
+    fn metadata_first_final_replaces_cached_title_and_keeps_canonical_order_and_cursor() {
+        let records = vec![hidden(
+            "opencode:host:base",
+            "Base",
+            Provider::OpenCode,
+            999,
+        )];
+        let mut app = app_with(Vec::new());
+        let mut trusted = app_with(Vec::new());
+        app.open_restore_picker(records.clone());
+        trusted.open_restore_picker(records);
+        let seed = app.picker_inventory_seed();
+        let cached = vec![
+            restorable("c", "Old cached title", "/old", 1),
+            restorable("x", "Index only", "/index", 2),
+        ];
+        let mut provisional = seed.clone().prepare(cached);
+        assert!(app.adopt_provisional_inventory(&mut provisional));
+        assert!(app.restorable_loading);
+        app.hidden_selection = 1;
+        let selected = app.hidden_choice_at(1).unwrap().id.clone();
+        let final_rows = vec![
+            restorable("a", "New provider ID", "/fresh", 3),
+            restorable("c", "Fresh authoritative rename", "/fresh", 4),
+            restorable("x", "Index only", "/index", 2),
+        ];
+        let mut final_inventory = seed.prepare_final(final_rows.clone());
+        assert!(
+            app.adopt_picker_inventory(&mut final_inventory),
+            "own provisional adoption is compatible"
+        );
+        assert!(app.restorable_loading, "only final EOF finishes loading");
+        app.finish_restorable_load(&["provider unavailable".into()]);
+        trusted.add_restorable_sessions(final_rows, &["provider unavailable".into()]);
+        assert_eq!(app.restorable, trusted.restorable);
+        assert_eq!(app.catalog_positions, trusted.catalog_positions);
+        app.with_label_haystacks(|actual| {
+            trusted.with_label_haystacks(|expected| assert_eq!(actual, expected))
+        });
+        assert_eq!(app.notice, trusted.notice);
+        app.settle_hidden_selection();
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            selected
+        );
+        assert_eq!(
+            app.restorable["opencode:host:c"].name,
+            "Fresh authoritative rename"
+        );
+    }
+
+    #[test]
+    fn metadata_first_final_rebase_preserves_live_authority_and_sorted_new_id_union() {
+        let records = vec![hidden(
+            "opencode:host:keep",
+            "Original base",
+            Provider::OpenCode,
+            99,
+        )];
+        let mut app = app_with(Vec::new());
+        let mut trusted = app_with(Vec::new());
+        app.open_restore_picker(records.clone());
+        trusted.open_restore_picker(records);
+        let seed = app.picker_inventory_seed();
+        let cached = vec![
+            restorable("c", "Cached stale", "/cached", 1),
+            restorable("x", "Index only", "/index", 2),
+        ];
+        let mut provisional = seed.clone().prepare(cached);
+        assert!(app.adopt_provisional_inventory(&mut provisional));
+        let final_rows = vec![
+            restorable("a", "Fresh a", "/fresh", 3),
+            restorable("c", "Fresh c", "/fresh", 4),
+            restorable("x", "Index only", "/index", 2),
+            restorable("y", "Fresh y", "/fresh", 5),
+        ];
+        let final_inventory = seed.prepare_final(final_rows.clone());
+        let updates = vec![
+            restorable("0", "Before", "/live", 8),
+            restorable("b", "Between", "/live", 8),
+            restorable("z", "After", "/live", 8),
+            restorable("c", "Live newer c", "/live", 8),
+            restorable("keep", "Live renamed base", "/live", 8),
+        ];
+        app.merge_catalog_batch(updates.clone().into_iter());
+        app.merge_catalog_batch(vec![restorable("c", "Live newest c", "/newest", 9)].into_iter());
+        assert_eq!(
+            app.provisional_inventory.as_ref().unwrap().mutations.len(),
+            5,
+            "coalesced by ID, no dropped changes"
+        );
+        app.replace_snapshot(SessionSnapshot {
+            sessions: vec![session("snapshot-member", SessionState::Working)],
+            warnings: Vec::new(),
+        });
+        let mut final_inventory = final_inventory;
+        assert!(!app.adopt_picker_inventory(&mut final_inventory));
+        let context = app.take_inventory_rebase().unwrap();
+        let mut rebased = std::thread::spawn(move || final_inventory.rebase_final(context))
+            .join()
+            .unwrap();
+        // Another live mutation while the worker rebases must be journaled
+        // for a second retry, not lost or rolled back by the first result.
+        let newest_base = restorable("keep", "Base newest", "/newest", 10);
+        let late_new = restorable("d", "Late new ID", "/newest", 10);
+        app.merge_catalog_batch(vec![newest_base.clone(), late_new.clone()].into_iter());
+        assert!(!app.adopt_picker_inventory(&mut rebased));
+        let context = app.take_inventory_rebase().unwrap();
+        let mut rebased = std::thread::spawn(move || rebased.rebase_final(context))
+            .join()
+            .unwrap();
+        assert!(app.adopt_picker_inventory(&mut rebased));
+        app.finish_restorable_load(&[]);
+        // The trusted final starts with original base records, then one
+        // canonical ID union. New journal IDs do not form a separate prefix.
+        trusted.merge_catalog_batch(vec![newest_base].into_iter());
+        let mut union: BTreeMap<_, _> = final_rows
+            .into_iter()
+            .map(|row| (row.id.clone(), row))
+            .collect();
+        for row in updates.into_iter().take(4) {
+            union.insert(row.id.clone(), row);
+        }
+        union.insert(
+            "opencode:host:c".into(),
+            restorable("c", "Live newest c", "/newest", 9),
+        );
+        union.insert(late_new.id.clone(), late_new);
+        trusted.add_restorable_sessions(union.into_values().collect(), &[]);
+        assert_eq!(app.restorable, trusted.restorable);
+        assert_eq!(app.catalog_positions, trusted.catalog_positions);
+        app.with_label_haystacks(|actual| {
+            trusted.with_label_haystacks(|expected| assert_eq!(actual, expected))
+        });
+        assert_eq!(
+            app.hidden_choices()
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            trusted
+                .hidden_choices()
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn metadata_first_final_from_old_opening_cannot_replace_a_reopened_picker() {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(Vec::new());
+        let seed = app.picker_inventory_seed();
+        let mut provisional = seed
+            .clone()
+            .prepare(vec![restorable("cached", "Cached", "/", 1)]);
+        assert!(app.adopt_provisional_inventory(&mut provisional));
+        let mut final_inventory = seed.prepare_final(vec![restorable("fresh", "Fresh", "/", 2)]);
+        app.close_hidden_picker();
+        app.open_restore_picker(Vec::new());
+        assert!(!app.adopt_picker_inventory(&mut final_inventory));
+        assert!(app.take_inventory_rebase().is_none());
+        assert!(app.restorable.is_empty());
+        assert!(app.restorable_loading);
+    }
+
+    #[test]
     fn prepared_fallback_roundtrips_owned_duplicate_and_skipped_rows_without_transcript_clone() {
         let mut app = app_with(Vec::new());
         app.open_restore_picker(Vec::new());
@@ -7333,7 +7649,14 @@ mod tests {
 
     #[test]
     fn unprojectable_answers_survive_until_late_inventory_without_query_restart() {
-        for (complete, prepared) in [(false, false), (true, false), (false, true), (true, true)] {
+        for (complete, route) in [
+            (false, 0),
+            (true, 0),
+            (false, 1),
+            (true, 1),
+            (false, 2),
+            (true, 2),
+        ] {
             let mut app = app_in_a_text_search("oldneedle");
             answer_with(&mut app, "oldneedle", &[("ses_000001", 0)], false);
             app.restorable_loading = true;
@@ -7375,10 +7698,15 @@ mod tests {
             );
             assert_eq!(app.picker_choices_computed(), computed);
             let rows = vec![restorable("late", "Unrelated label", "/work", 9)];
-            if prepared {
+            if route > 0 {
                 let mut inventory = app.picker_inventory_seed().prepare(rows);
-                assert!(app.adopt_picker_inventory(&mut inventory));
-                app.finish_restorable_load(&[]);
+                if route == 2 {
+                    assert!(app.adopt_provisional_inventory(&mut inventory));
+                    assert!(app.restorable_loading);
+                } else {
+                    assert!(app.adopt_picker_inventory(&mut inventory));
+                    app.finish_restorable_load(&[]);
+                }
             } else {
                 app.merge_initial_batch(rows.into_iter());
             }
@@ -7569,8 +7897,7 @@ mod tests {
         assert!(app.picker_choices_computed() - before <= 1);
     }
 
-    #[test]
-    fn ordering_15k_rows_for_a_text_answer_stays_cheap() {
+    fn app_with_15k_text_answers() -> App {
         let mut app = app_with_saved_sessions(15_000);
         let hit = |n: usize| {
             (
@@ -7588,6 +7915,50 @@ mod tests {
         app.history_indices = vec![crate::history_index::tests::fixture().1];
         app.hidden_filter = "zzqx".into();
         *app.indexed_matches.borrow_mut() = Some(("zzqx".into(), answers));
+        app
+    }
+
+    #[test]
+    fn ordering_15k_text_answers_preserves_exact_order_and_memoization() {
+        let app = app_with_15k_text_answers();
+        let expected: Vec<_> = (0..300)
+            .rev()
+            .map(|n| format!("opencode:host:ses_{:06}", n * 49))
+            .collect();
+        assert_eq!(app.hidden_choice_count(), 300);
+        let actual: Vec<_> = app
+            .hidden_choices()
+            .iter()
+            .map(|row| row.id.clone())
+            .collect();
+        assert_eq!(actual, expected);
+        let computed = app.picker_choices_computed();
+        for _ in 0..8 {
+            assert_eq!(app.hidden_choice_count(), 300);
+            assert_eq!(
+                app.hidden_choices_window(0, 5)
+                    .iter()
+                    .map(|row| row.id.clone())
+                    .collect::<Vec<_>>(),
+                expected[..5]
+            );
+        }
+        assert_eq!(app.picker_choices_computed(), computed);
+        app.touch_candidates();
+        assert_eq!(
+            app.hidden_choices()
+                .iter()
+                .map(|row| row.id.clone())
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert_eq!(app.picker_choices_computed(), computed + 1);
+    }
+
+    #[test]
+    #[ignore = "explicit 15k-row timing benchmark; run alone in controlled performance job"]
+    fn ordering_15k_rows_for_a_text_answer_stays_cheap() {
+        let app = app_with_15k_text_answers();
         let mut best = Duration::MAX;
         for _ in 0..8 {
             app.touch_picker();
