@@ -51,7 +51,8 @@ async function checkLiveGate() {
   const config=await json(join(dir,'config.json'));
   const endpoint=new URL(config.endpoint);
   assert(endpoint.protocol==='https:'&&!endpoint.username&&!endpoint.password&&endpoint.origin===config.endpoint,'Release gate requires the paired HTTPS origin');
-  const binary=resolve(process.env.AGENTVIEW_GATE_BINARY??join(home,'.local/share/opencode-v2/bin/native/agentview'));
+  // The login item runs betteragentview, not the agentview alias.
+  const binary=resolve(process.env.AGENTVIEW_GATE_BINARY??join(home,'.local/share/opencode-v2/bin/native/betteragentview'));
   const daemon=await installedDaemon(config,binary);
   const service=process.env.AGENTVIEW_OPENCODE_SERVICE_FILE??join(home,'.local/state/agentview/opencode/server.json');
   const server=await json(service);
