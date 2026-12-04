@@ -2282,7 +2282,7 @@ fn apply_interrupted(sessions: &mut [AgentSession], interrupted: &BTreeMap<Strin
             session.raw_state = Some(if *asked {
                 "question asked".into()
             } else {
-                "turn interrupted".into()
+                crate::domain::TURN_DIED_RAW_STATE.into()
             });
         }
     }

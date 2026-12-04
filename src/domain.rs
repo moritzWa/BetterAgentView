@@ -263,7 +263,18 @@ mod optional_system_time_millis {
     }
 }
 
+/// The raw state of a session whose turn started and was never ended: the
+/// server lost it (a full disk, a crash) and nothing is working on it.
+pub const TURN_DIED_RAW_STATE: &str = "turn interrupted";
+
 impl AgentSession {
+    /// The server lost the turn: the row looks busy in a client that never saw
+    /// it end, but no work is happening and it waits for a new message.
+    pub fn turn_died(&self) -> bool {
+        self.state == SessionState::NeedsInput
+            && self.raw_state.as_deref() == Some(TURN_DIED_RAW_STATE)
+    }
+
     /// Idle with only a future wake-up attached, rather than a live job.
     pub fn is_scheduled(&self) -> bool {
         self.state == SessionState::Scheduled
