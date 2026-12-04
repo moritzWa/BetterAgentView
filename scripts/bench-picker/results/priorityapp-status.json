@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "serial matched release build active after hashes verified; freshgate observers unchanged",
+  "phase": "both matched builds passed; eight actual APP late-catalog cases active",
   "baseline": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a",
   "candidate": "35326bb3ac455e280170b1f87c79647b46160b1a",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_LATE.md",
@@ -25,6 +25,10 @@
     "exit_code": 0,
     "finished": 1796395472.3451362
   },
-  "live_shell": "sh_24184ca50001C4WxOFCAS5WrL9",
-  "updated_at": "2026-12-04T14:45:38.261Z"
+  "live_shell": "sh_24186bcfd001eGX7QjCOZvY7Bp",
+  "updated_at": "2026-12-04T14:48:08.168Z",
+  "binaries": {
+    "baseline": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+    "integrated": "4a2987b9a06a514b1d64de7a5685ee889f09bfc62fc5fc8ea96b1d7259f47218"
+  }
 }
