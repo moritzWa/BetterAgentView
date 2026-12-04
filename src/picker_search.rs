@@ -26,7 +26,8 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use crate::history_index::{
-    narrowing, CachedRow, Continuation, HistoryIndex, Narrowing, SearchHit, Searcher,
+    narrowing, CachedRow, Continuation, HistoryIndex, Narrowing, PreparedRanker, SearchHit,
+    Searcher,
 };
 
 pub type Matches = BTreeMap<String, SearchHit>;
@@ -488,7 +489,7 @@ fn state_for<'a>(
 fn rank_rows(
     index: &HistoryIndex,
     rows: &[CachedRow],
-    lowered: &str,
+    ranker: &PreparedRanker<'_>,
     stale: &dyn Fn() -> bool,
 ) -> Option<(Matches, BTreeMap<String, i64>)> {
     let mut best = Matches::new();
@@ -497,7 +498,7 @@ fn rank_rows(
         if position % 256 == 255 && stale() {
             return None;
         }
-        rank_fast_row(index, &mut best, &mut locators, row, lowered);
+        rank_fast_row(index, &mut best, &mut locators, row, ranker);
     }
     Some((best, locators))
 }
@@ -507,10 +508,10 @@ fn rank_fast_row(
     best: &mut Matches,
     locators: &mut BTreeMap<String, i64>,
     row: &CachedRow,
-    lowered: &str,
+    ranker: &PreparedRanker<'_>,
 ) -> bool {
     let previous = best.len();
-    index.rank_row(best, row, lowered);
+    index.rank_prepared_row(best, row, ranker);
     let added = best.len() > previous;
     if added && index.is_file_index() {
         // Capture the primary-key locator during the existing rank pass.
@@ -597,6 +598,7 @@ fn fast_eligible_answer(
     mut preview: Option<&mut dyn FnMut(IndexAnswer)>,
 ) -> Result<Option<IndexAnswer>, anyhow::Error> {
     let lowered = needle.trim().to_ascii_lowercase();
+    let ranker = PreparedRanker::new(&lowered);
     if state.searcher.is_v2() {
         // The smallest set of rows that holds the answer, exactly if possible.
         let best = state
@@ -609,7 +611,7 @@ fn fast_eligible_answer(
             .min_by_key(|(class, entry)| (std::cmp::Reverse(*class), entry.rows.len()));
         if let Some((class, entry)) = best {
             let (rows, complete) = (entry.rows.clone(), entry.complete);
-            let Some((matches, locators)) = rank_rows(index, &rows, &lowered, stale) else {
+            let Some((matches, locators)) = rank_rows(index, &rows, &ranker, stale) else {
                 return Ok(None);
             };
             let exact = class == Narrowing::Exact && complete;
@@ -648,7 +650,7 @@ fn fast_eligible_answer(
         stale,
         &mut |row, snapshot| {
             seen += 1;
-            let added = rank_fast_row(index, &mut best, &mut locators, row, &lowered);
+            let added = rank_fast_row(index, &mut best, &mut locators, row, &ranker);
             if added && seen < FAST_ROWS && preview.is_some() && !stale() {
                 let id = if index.is_file_index() {
                     std::borrow::Cow::Borrowed(row.root.as_str())
@@ -721,6 +723,7 @@ fn deep_answer(
     stale: &(dyn Fn() -> bool + Sync),
 ) -> Result<Option<IndexAnswer>, anyhow::Error> {
     let lowered = needle.trim().to_ascii_lowercase();
+    let ranker = PreparedRanker::new(&lowered);
     let prefix = state
         .caches
         .iter()
@@ -737,7 +740,7 @@ fn deep_answer(
         DEEP_ROWS,
         stale,
         &mut |row| {
-            index.rank_row(&mut best, row, &lowered);
+            index.rank_prepared_row(&mut best, row, &ranker);
             false
         },
         prefix,

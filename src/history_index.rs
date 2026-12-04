@@ -248,6 +248,109 @@ pub(crate) fn text_hit_lower(text: &str, needle: &str) -> Option<TextHit> {
     tightest(&hits)
 }
 
+/// Query-only data shared by all rows of one history search. The one-off
+/// matcher above remains the reference and avoids eager setup for UI labels.
+pub(crate) struct PreparedRanker<'a> {
+    needle: &'a str,
+    searchable: bool,
+    fallback: std::cell::OnceCell<RankFallback<'a>>,
+}
+
+struct RankFallback<'a> {
+    forms: Vec<String>,
+    words: Vec<RankWord<'a>>,
+    valid_word_cores: bool,
+}
+
+struct RankWord<'a> {
+    token: &'a str,
+    stem: &'a str,
+    core: &'a str,
+}
+
+impl<'a> PreparedRanker<'a> {
+    pub(crate) fn new(lowered: &'a str) -> Self {
+        let needle = lowered.trim();
+        Self {
+            needle,
+            searchable: needle.chars().take(3).count() == 3,
+            fallback: std::cell::OnceCell::new(),
+        }
+    }
+
+    fn prepare_fallback(needle: &'a str) -> RankFallback<'a> {
+        let tokens: Vec<_> = needle
+            .split_whitespace()
+            .filter(|token| token.chars().count() >= 3)
+            .collect();
+        let (forms, words): (_, Vec<_>) = if tokens.len() < 2 {
+            (
+                tokens
+                    .first()
+                    .map_or_else(Vec::new, |token| split_forms(token)),
+                Vec::new(),
+            )
+        } else {
+            let forms = compound_forms(&tokens);
+            let words = tokens
+                .into_iter()
+                .map(|token| RankWord {
+                    token,
+                    stem: stem(token),
+                    core: word_core(token),
+                })
+                .collect();
+            (forms, words)
+        };
+        let valid_word_cores = words
+            .iter()
+            .all(|word| word.core.chars().all(char::is_alphanumeric));
+        RankFallback {
+            forms,
+            words,
+            valid_word_cores,
+        }
+    }
+
+    fn hit(&self, text: &str) -> Option<TextHit> {
+        if !self.searchable {
+            return None;
+        }
+        if let Some(hit) = phrase_hit(text, self.needle) {
+            return Some(hit);
+        }
+        let fallback = self
+            .fallback
+            .get_or_init(|| Self::prepare_fallback(self.needle));
+        if let Some(hit) = fallback
+            .forms
+            .iter()
+            .find_map(|form| phrase_hit(text, form))
+        {
+            return Some(hit);
+        }
+        if fallback.words.is_empty()
+            || !fallback.valid_word_cores
+            || fallback.words.iter().any(|word| !text.contains(word.core))
+        {
+            return None;
+        }
+        let hits: Vec<_> = fallback
+            .words
+            .iter()
+            .map(|word| {
+                word_hits_with(text, word.token, word.core, |found| {
+                    found.starts_with(word.token) || stems_match(word.stem, found)
+                })
+            })
+            .collect();
+        if hits.iter().any(Vec::is_empty) {
+            return None;
+        }
+        tightest(&hits)
+    }
+}
+
 /// `form` as a substring, preferring an occurrence that is not inside a
 /// longer word.
 fn phrase_hit(text: &str, form: &str) -> Option<TextHit> {
@@ -315,10 +418,19 @@ fn split_forms(token: &str) -> Vec<String> {
 /// the places the core occurs are looked at, not every word of the text.
 fn word_hits(text: &str, token: &str) -> Vec<(usize, usize, bool)> {
     let core = word_core(token);
-    let mut hits = Vec::new();
     if core.chars().any(|ch| !ch.is_alphanumeric()) {
-        return hits;
+        return Vec::new();
     }
+    word_hits_with(text, token, core, |word| word_matches(token, word))
+}
+
+fn word_hits_with(
+    text: &str,
+    token: &str,
+    core: &str,
+    matches: impl Fn(&str) -> bool,
+) -> Vec<(usize, usize, bool)> {
+    let mut hits = Vec::new();
     for (start, _) in text.match_indices(core) {
         if text[..start]
             .chars()
@@ -332,7 +444,7 @@ fn word_hits(text: &str, token: &str) -> Vec<(usize, usize, bool)> {
             .find(|(_, ch)| !ch.is_alphanumeric())
             .map_or(text.len(), |(offset, _)| start + offset);
         let word = &text[start..end];
-        if word_matches(token, word) {
+        if matches(word) {
             hits.push((start, end, word == token));
         }
     }
@@ -342,10 +454,10 @@ fn word_hits(text: &str, token: &str) -> Vec<(usize, usize, bool)> {
 /// A word matches a query word when it starts with it ("lead" finds
 /// "leads", "licht" does not find "ermöglicht") or is a close inflection.
 fn word_matches(query: &str, word: &str) -> bool {
-    if word.starts_with(query) {
-        return true;
-    }
-    let query_stem = stem(query);
+    word.starts_with(query) || stems_match(stem(query), word)
+}
+
+fn stems_match(query_stem: &str, word: &str) -> bool {
     let word_stem = stem(word);
     if query_stem == word_stem {
         return true;
@@ -1864,6 +1976,26 @@ impl HistoryIndex {
         let Some(hit) = text_hit_lower(&row.lower, lowered) else {
             return;
         };
+        self.keep_ranked_hit(best, row, hit);
+    }
+
+    pub(crate) fn rank_prepared_row(
+        &self,
+        best: &mut BTreeMap<String, SearchHit>,
+        row: &CachedRow,
+        ranker: &PreparedRanker<'_>,
+    ) {
+        if let Some(hit) = ranker.hit(&row.lower) {
+            self.keep_ranked_hit(best, row, hit);
+        }
+    }
+
+    fn keep_ranked_hit(
+        &self,
+        best: &mut BTreeMap<String, SearchHit>,
+        row: &CachedRow,
+        hit: TextHit,
+    ) {
         let rank = hit.rank();
         let id = if self.provider.is_some() {
             row.root.clone()
@@ -5316,6 +5448,105 @@ pub(crate) mod tests {
             index.rank_row(&mut best, row, &lowered);
         }
         best
+    }
+
+    #[test]
+    fn prepared_ranker_matches_reference_spans_and_ordered_session_winners() {
+        let long = format!("{}Archivlicht", "é".repeat(10_100));
+        let texts = [
+            "",
+            "x",
+            "Archiv license archiv lic",
+            "Archivlicht versus archive Licht",
+            "An archiv near a licensor; archived licenses",
+            "archive with lic and archi",
+            "[öffentlich] öffentlichlich Licht",
+            "éclair Straße 光熱量",
+            "a-b x_1 100%",
+            "lead leading; session sessions; conversations",
+            "hello\0archiv lic",
+            "extraordinarycompound extraordinary compound",
+            "same lead from the first row",
+            "same lead from the second row",
+            long.as_str(),
+        ];
+        let explicit = [
+            "",
+            "  ",
+            "a",
+            "éß",
+            "光熱量",
+            " ARCHIV LIC ",
+            "archive licht",
+            "archivlicht",
+            "extraordinarycompound",
+            "extraordinary compound",
+            "no arch iv",
+            "archiv	lic",
+            "archive a lic",
+            "öffentlich licht",
+            "Éclair Straße",
+            "a-b x_1",
+            "100%",
+            "lead",
+            "leading sessions",
+            "abc\0def",
+            "lic archiv",
+        ];
+        let prefix_source = "archiv licht";
+        let needles = explicit
+            .into_iter()
+            .chain((1..=prefix_source.len()).map(|n| &prefix_source[..n]));
+        let (_dir, file) = file_fixture(crate::file_history::FileProvider::Codex);
+        let (_dir_native, native) = fixture();
+        let sig = |map: BTreeMap<String, SearchHit>| {
+            map.into_iter()
+                .map(|(id, hit)| {
+                    (
+                        id,
+                        hit.rank(),
+                        hit.distance,
+                        hit.partial,
+                        hit.created_ms,
+                        hit.snippet,
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        for needle in needles {
+            let lowered = needle.to_ascii_lowercase();
+            let ranker = PreparedRanker::new(&lowered);
+            let span = |hit: TextHit| (hit.start, hit.end, hit.distance, hit.partial, hit.rank());
+            for text in texts {
+                let lower_text = text.to_ascii_lowercase();
+                assert_eq!(
+                    ranker.hit(&lower_text).map(span),
+                    text_hit_lower(&lower_text, &lowered).map(span),
+                    "needle {needle:?}, text prefix {:?}",
+                    text.chars().take(100).collect::<String>()
+                );
+            }
+            for index in [&file, &native] {
+                let mut actual = BTreeMap::new();
+                let mut expected = BTreeMap::new();
+                for (n, text) in texts.into_iter().enumerate() {
+                    let row = CachedRow {
+                        id: n as i64,
+                        root: format!("root{}", n / 2),
+                        text: text.to_owned(),
+                        lower: text.to_ascii_lowercase(),
+                        created_ms: if n % 4 == 1 {
+                            n as i64
+                        } else {
+                            (n / 2 * 2) as i64
+                        },
+                    };
+                    index.rank_row(&mut expected, &row, &lowered);
+                    index.rank_prepared_row(&mut actual, &row, &ranker);
+                }
+                assert_eq!(sig(actual), sig(expected), "needle {needle:?}");
+            }
+        }
     }
 
     /// The original: every word of the text, tested in turn.
