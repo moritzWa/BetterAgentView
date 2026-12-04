@@ -16,7 +16,7 @@
 //! A new key interrupts whatever is running, through SQLite's interrupt and
 //! the generation counter, so typing never queues behind a slow scan.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -61,6 +61,7 @@ struct Request {
     indices: Vec<HistoryIndex>,
     /// The index text changed since the last request: earlier rows are stale.
     cache_epoch: u64,
+    eligible: Option<Arc<HashSet<String>>>,
 }
 
 enum Message {
@@ -88,6 +89,11 @@ pub struct Done {
 
 type Interrupts = Arc<Mutex<Vec<Arc<rusqlite::InterruptHandle>>>>;
 
+struct Inventory {
+    key: (u64, bool),
+    ids: Arc<HashSet<String>>,
+}
+
 pub struct PickerSearch {
     requests: Option<Sender<Message>>,
     results: Receiver<Done>,
@@ -102,6 +108,7 @@ pub struct PickerSearch {
     finished: Option<String>,
     cache_epoch: u64,
     worker: Option<JoinHandle<()>>,
+    inventory: Option<Inventory>,
 }
 
 impl PickerSearch {
@@ -133,6 +140,7 @@ impl PickerSearch {
             finished: None,
             cache_epoch: 0,
             worker,
+            inventory: None,
         }
     }
 
@@ -153,8 +161,24 @@ impl PickerSearch {
                 needle: needle.to_owned(),
                 indices: indices.to_vec(),
                 cache_epoch: self.cache_epoch,
+                eligible: self
+                    .inventory
+                    .as_ref()
+                    .map(|inventory| inventory.ids.clone()),
             }));
         }
+    }
+
+    /// Snapshot eligible picker IDs only when the candidate inventory/scope changes.
+    pub fn set_inventory(&mut self, key: (u64, bool), build: impl FnOnce() -> HashSet<String>) {
+        if self.inventory.as_ref().map(|inventory| inventory.key) == Some(key) {
+            return;
+        }
+        self.inventory = Some(Inventory {
+            key,
+            ids: Arc::new(build()),
+        });
+        self.cancel();
     }
 
     /// Wake a query that is already running, on every connection, so it
@@ -335,6 +359,8 @@ struct CacheEntry {
 struct IndexState {
     searcher: Searcher,
     caches: Vec<CacheEntry>,
+    #[cfg(test)]
+    before_answer: Option<(Sender<()>, Receiver<()>)>,
 }
 
 type States = HashMap<PathBuf, IndexState>;
@@ -364,6 +390,8 @@ fn state_for<'a>(
                     IndexState {
                         searcher,
                         caches: Vec::new(),
+                        #[cfg(test)]
+                        before_answer: None,
                     },
                 );
             }
@@ -402,11 +430,28 @@ fn remember(state: &mut IndexState, entry: CacheEntry) {
 
 /// The first answer for one index: from rows already read when they can
 /// answer it, else from the newest rows SQLite has.
+#[cfg(test)]
 fn fast_answer(
     index: &HistoryIndex,
     state: &mut IndexState,
     needle: &str,
     stale: &(dyn Fn() -> bool + Sync),
+) -> Result<Option<IndexAnswer>, anyhow::Error> {
+    fast_eligible_answer(index, state, needle, stale, None)
+}
+
+fn has_eligible(matches: &Matches, eligible: Option<&HashSet<String>>) -> bool {
+    matches
+        .keys()
+        .any(|id| eligible.map_or(true, |ids| ids.contains(id)))
+}
+
+fn fast_eligible_answer(
+    index: &HistoryIndex,
+    state: &mut IndexState,
+    needle: &str,
+    stale: &(dyn Fn() -> bool + Sync),
+    eligible: Option<&HashSet<String>>,
 ) -> Result<Option<IndexAnswer>, anyhow::Error> {
     let lowered = needle.trim().to_ascii_lowercase();
     if state.searcher.is_v2() {
@@ -425,15 +470,17 @@ fn fast_answer(
                 return Ok(None);
             };
             let exact = class == Narrowing::Exact && complete;
-            remember(
-                state,
-                CacheEntry {
-                    needle: lowered,
-                    rows,
-                    complete: exact,
-                },
-            );
-            return Ok(Some(IndexAnswer { matches, exact }));
+            if exact || has_eligible(&matches, eligible) {
+                remember(
+                    state,
+                    CacheEntry {
+                        needle: lowered.clone(),
+                        rows,
+                        complete: exact,
+                    },
+                );
+                return Ok(Some(IndexAnswer { matches, exact }));
+            }
         }
     }
     let mut best = Matches::new();
@@ -442,7 +489,7 @@ fn fast_answer(
     let fetched = index.fetch_rows(&state.searcher, needle, limit, stale, &mut |row| {
         seen += 1;
         index.rank_row(&mut best, row, &lowered);
-        seen >= FAST_ROWS && !best.is_empty()
+        seen >= FAST_ROWS && has_eligible(&best, eligible)
     })?;
     let Some(fetched) = fetched else {
         return Ok(None);
@@ -473,6 +520,18 @@ fn deep_answer(
     stale: &(dyn Fn() -> bool + Sync),
 ) -> Result<Option<IndexAnswer>, anyhow::Error> {
     let lowered = needle.trim().to_ascii_lowercase();
+    if let Some(entry) = state
+        .caches
+        .iter()
+        .find(|entry| entry.needle == lowered && entry.complete)
+    {
+        return Ok(
+            rank_rows(index, &entry.rows, &lowered, stale).map(|matches| IndexAnswer {
+                matches,
+                exact: true,
+            }),
+        );
+    }
     let mut best = Matches::new();
     let fetched = index.fetch_rows(&state.searcher, needle, DEEP_ROWS, stale, &mut |row| {
         index.rank_row(&mut best, row, &lowered);
@@ -657,6 +716,89 @@ fn prime(
     crate::perf!("picker-search", "primed in {:?}", started.elapsed());
 }
 
+/// Each provider retains its connection/cache across requests, but independent
+/// providers may read concurrently. The coordinator streams completed providers
+/// immediately and folds final results in the original provider order.
+fn index_answers(
+    states: &mut States,
+    request: &Request,
+    latest: &AtomicU64,
+    interrupted: &Arc<AtomicBool>,
+    interrupts: &Interrupts,
+    deep: bool,
+    mut arrived: impl FnMut(&IndexAnswer),
+) -> Option<Vec<IndexAnswer>> {
+    for index in &request.indices {
+        let _ = state_for(states, index, interrupted, interrupts);
+    }
+    let mut ordered = std::thread::scope(|scope| {
+        let (tx, rx) = channel();
+        for (path, state) in states.iter_mut() {
+            let Some((position, index)) = request
+                .indices
+                .iter()
+                .enumerate()
+                .find(|(_, index)| index.path() == path)
+            else {
+                continue;
+            };
+            let tx = tx.clone();
+            scope.spawn(move || {
+                let stale = || request.generation != latest.load(Ordering::SeqCst);
+                #[cfg(test)]
+                if let Some((entered, release)) = &state.before_answer {
+                    entered.send(()).unwrap();
+                    release.recv_timeout(Duration::from_secs(30)).unwrap();
+                }
+                let started = Instant::now();
+                let result = if deep {
+                    deep_answer(index, state, &request.needle, &stale)
+                } else {
+                    fast_eligible_answer(
+                        index,
+                        state,
+                        &request.needle,
+                        &stale,
+                        request.eligible.as_deref(),
+                    )
+                };
+                crate::perf!(
+                    "picker-provider",
+                    "{:?} {:?} {} in {:?}",
+                    index.path(),
+                    request.needle,
+                    if deep { "deep" } else { "fast" },
+                    started.elapsed()
+                );
+                let _ = tx.send((position, result));
+            });
+        }
+        drop(tx);
+        let mut answers = Vec::new();
+        let mut cancelled = false;
+        for (position, result) in rx {
+            match result {
+                Ok(Some(answer)) => {
+                    arrived(&answer);
+                    answers.push((position, answer));
+                }
+                Ok(None) => cancelled = true,
+                Err(error) => crate::perf!("history-search", "failed: {error:#}"),
+            }
+        }
+        if cancelled {
+            None
+        } else {
+            Some(answers)
+        }
+    })?;
+    if request.generation != latest.load(Ordering::SeqCst) {
+        return None;
+    }
+    ordered.sort_by_key(|(position, _)| *position);
+    Some(ordered.into_iter().map(|(_, answer)| answer).collect())
+}
+
 /// Answer `request` as fast as possible. Returns the request again when a
 /// fuller answer should follow once typing pauses.
 fn fast(
@@ -692,26 +834,33 @@ fn fast(
         }
         *applied_epoch = request.cache_epoch;
     }
+    let mut partial = Matches::new();
+    let answers = index_answers(
+        states,
+        &request,
+        latest,
+        interrupted,
+        interrupts,
+        false,
+        |answer| {
+            merge(&mut partial, answer.matches.clone());
+            if has_eligible(&partial, request.eligible.as_deref()) && !stale() {
+                let _ = done.send(Done {
+                    generation: request.generation,
+                    needle: request.needle.clone(),
+                    matches: partial.clone(),
+                    elapsed: started.elapsed(),
+                    complete: false,
+                    refinement: false,
+                });
+            }
+        },
+    )?;
     let mut merged = Matches::new();
     let mut exact = true;
-    for index in &request.indices {
-        let Some(state) = state_for(states, index, interrupted, interrupts) else {
-            continue;
-        };
-        match fast_answer(index, state, &request.needle, &stale) {
-            Ok(Some(answer)) => {
-                exact &= answer.exact;
-                merge(&mut merged, answer.matches);
-            }
-            Ok(None) => return None,
-            Err(error) => {
-                crate::perf!("history-search", "failed: {error:#}");
-                states.remove(&index.path().to_path_buf());
-            }
-        }
-    }
-    if stale() {
-        return None;
+    for answer in answers {
+        exact &= answer.exact;
+        merge(&mut merged, answer.matches);
     }
     crate::perf!(
         "picker-search",
@@ -751,19 +900,20 @@ fn deep(
     }
     let started = Instant::now();
     let stale = || request.generation != latest.load(Ordering::SeqCst);
+    let Some(answers) = index_answers(
+        states,
+        request,
+        latest,
+        interrupted,
+        interrupts,
+        true,
+        |_| {},
+    ) else {
+        return;
+    };
     let mut merged = Matches::new();
-    for index in &request.indices {
-        let Some(state) = state_for(states, index, interrupted, interrupts) else {
-            continue;
-        };
-        match deep_answer(index, state, &request.needle, &stale) {
-            Ok(Some(answer)) => merge(&mut merged, answer.matches),
-            Ok(None) => return,
-            Err(error) => {
-                crate::perf!("history-search", "failed: {error:#}");
-                states.remove(&index.path().to_path_buf());
-            }
-        }
+    for answer in answers {
+        merge(&mut merged, answer.matches);
     }
     if stale() {
         return;
@@ -988,6 +1138,105 @@ mod tests {
             answer.matches.is_empty(),
             "pre-refresh rows must not survive a superseded invalidation request"
         );
+    }
+
+    #[test]
+    fn providers_stream_independently_and_final_fold_keeps_provider_order() {
+        let (_a, first) = index_with_documents(50);
+        let (_b, second) = index_with_documents(75);
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let mut states = States::new();
+        let (entered_tx, entered_rx) = channel();
+        let (release_tx, release_rx) = channel();
+        state_for(&mut states, &first, &interrupted, &interrupts)
+            .unwrap()
+            .before_answer = Some((entered_tx, release_rx));
+        let (arrived_tx, arrived_rx) = channel();
+        let worker = std::thread::spawn(move || {
+            let request = Request {
+                generation: 1,
+                needle: "common".into(),
+                indices: vec![first, second],
+                cache_epoch: 0,
+                eligible: None,
+            };
+            let latest = AtomicU64::new(1);
+            index_answers(
+                &mut states,
+                &request,
+                &latest,
+                &interrupted,
+                &interrupts,
+                false,
+                |answer| {
+                    arrived_tx.send(answer.matches.len()).unwrap();
+                },
+            )
+            .unwrap()
+        });
+        entered_rx.recv_timeout(Duration::from_secs(30)).unwrap();
+        assert_eq!(
+            arrived_rx.recv_timeout(Duration::from_secs(30)).unwrap(),
+            75,
+            "second provider must stream while the first is still blocked"
+        );
+        release_tx.send(()).unwrap();
+        let final_answers = worker.join().unwrap();
+        assert_eq!(final_answers[0].matches.len(), 50);
+        assert_eq!(final_answers[1].matches.len(), 75);
+    }
+
+    #[test]
+    fn deep_reuses_complete_fast_rows_without_reading_sql_again() {
+        let (_dir, index) = index_with_documents(50);
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let mut states = States::new();
+        let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
+        let fast = fast_answer(&index, state, "common", &|| false)
+            .unwrap()
+            .unwrap();
+        assert!(fast.exact);
+        rusqlite::Connection::open(index.path())
+            .unwrap()
+            .execute("DELETE FROM documents WHERE root LIKE 'r%'", [])
+            .unwrap();
+        let deep = deep_answer(&index, state, "common", &|| false)
+            .unwrap()
+            .unwrap();
+        assert_eq!(ids(&deep.matches), ids(&fast.matches));
+    }
+
+    #[test]
+    fn no_eligible_narrowed_rows_runs_fresh_sql_in_the_fast_stage() {
+        let (_dir, index) = index_with_documents(600);
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let mut states = States::new();
+        let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
+        let fetched = index
+            .fetch_rows(&state.searcher, "common", 1, &|| false, &mut |_| false)
+            .unwrap()
+            .unwrap();
+        state.caches.push(CacheEntry {
+            needle: "common".into(),
+            rows: Arc::new(fetched.rows),
+            complete: false,
+        });
+        // The only eligible document is older than the deliberately sparse cached prefix.
+        let root: String = rusqlite::Connection::open(index.path()).unwrap()
+            .query_row("SELECT root FROM documents WHERE text='common marker text' ORDER BY id DESC LIMIT 1 OFFSET 50", [], |r| r.get(0)).unwrap();
+        let eligible = HashSet::from([format!("opencode:host:{root}")]);
+        let answer =
+            fast_eligible_answer(&index, state, "common marker", &|| false, Some(&eligible))
+                .unwrap()
+                .unwrap();
+        assert!(
+            has_eligible(&answer.matches, Some(&eligible)),
+            "fresh SQL must run now, not after the deep idle timeout"
+        );
+        assert!(state.caches.last().unwrap().rows.len() >= FAST_ROWS);
     }
 
     #[test]

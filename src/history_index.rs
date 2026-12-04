@@ -709,6 +709,8 @@ fn candidate_queries(
                 vec![Value::Text(text), Value::Integer(limit)],
             ),
             Filter::Like(terms) => {
+                // LIKE already materializes the external-content text on f.
+                // Reuse that cursor rather than decode d.text a second time.
                 let conditions: Vec<String> = (1..=terms.len())
                     .map(|n| format!("f.text LIKE ?{n}"))
                     .collect();
@@ -719,7 +721,7 @@ fn candidate_queries(
                 values.push(Value::Integer(limit));
                 (
                     format!(
-                        "SELECT d.id, d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
+                        "SELECT d.id, d.root, substr(f.text, 1, 20000), COALESCE(d.created_ms, 0)
                          FROM messages_fts f JOIN documents d ON d.id = f.rowid
                          WHERE {}
                          ORDER BY f.rowid DESC
@@ -3479,6 +3481,43 @@ pub(crate) mod tests {
         );
         assert_eq!(roots("very-long-identifier-name-with-parts"), ["s_long"]);
         assert_eq!(roots("very long identifier name with parts"), ["s_long"]);
+    }
+
+    #[test]
+    fn fts_cursor_projection_preserves_the_document_prefix_including_nuls() {
+        let (_dir, index) = fixture();
+        refresh(&index);
+        add_documents(
+            &index,
+            &[
+                ("nuls", "lead before\0lead after", 9),
+                ("unicode", "Öffentliches lead", 10),
+            ],
+        );
+        let db = Connection::open(index.path()).unwrap();
+        let long = format!("lead{}beyond", "Ö".repeat(20001));
+        db.execute(
+            "INSERT INTO documents(source,root,text) VALUES('long','long',?1)",
+            [&long],
+        )
+        .unwrap();
+        let expected: Vec<(i64,String)> = db.prepare("SELECT id,substr(text,1,20000) FROM documents WHERE instr(lower(text),'lead')>0 ORDER BY id DESC")
+            .unwrap().query_map([], |r| Ok((r.get(0)?,r.get(1)?))).unwrap().collect::<rusqlite::Result<_>>().unwrap();
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let fetched = index
+            .fetch_rows(&searcher, "lead", 3000, &|| false, &mut |_| false)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            fetched
+                .rows
+                .iter()
+                .map(|r| (r.id, r.text.clone()))
+                .collect::<Vec<_>>(),
+            expected
+        );
     }
 
     #[test]

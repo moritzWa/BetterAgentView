@@ -3600,24 +3600,17 @@ impl App {
             .as_ref()
             .and_then(|index| self.history_indices.iter().position(|known| known == index));
         if let (Some(index), Some(position)) = (&index, known) {
-            let state = (index.is_ready(), index.uses_v2());
-            if self.history_states.get(position) == Some(&state) {
-                if let Some(search) = self.picker_search.borrow_mut().as_mut() {
-                    search.forget();
-                } else {
-                    *self.indexed_matches.borrow_mut() = None;
-                }
-                self.text_rank_cache.replace(None);
-                self.touch_picker();
-                if index.is_file_index()
-                    && self.overlay == Overlay::HiddenPicker
-                    && !self.restorable_loading
-                {
-                    self.restorable_loading = true;
-                    self.add_restorable_sessions(Vec::new(), &[]);
-                }
-                return;
+            self.history_states[position] = (index.is_ready(), index.uses_v2());
+            self.history_index_ready = self.history_states.iter().all(|(ready, _)| *ready);
+            self.restorable_text_loading = !self.history_index_ready;
+            if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+                search.forget();
+            } else {
+                *self.indexed_matches.borrow_mut() = None;
             }
+            self.text_rank_cache.replace(None);
+            self.touch_picker();
+            return;
         }
         let selected = self
             .hidden_choice_at(self.hidden_selection)
@@ -3643,10 +3636,6 @@ impl App {
         self.touch_picker();
         self.restorable_text_loading =
             !self.history_indices.is_empty() && !self.history_index_ready;
-        if self.overlay == Overlay::HiddenPicker && !self.restorable_loading {
-            self.restorable_loading = true;
-            self.add_restorable_sessions(Vec::new(), &[]);
-        }
         // Keep the selected session when an asynchronous refresh adds matches
         // ahead of it, rather than letting Enter act on a different row.
         self.reconcile_hidden_selection();
@@ -3739,8 +3728,22 @@ impl App {
             return;
         }
         // An incomplete empty cache is not evidence of no matches.
-        if !done.complete && done.matches.is_empty() {
-            return;
+        if !done.complete {
+            let visible = self.with_label_haystacks(|hay| {
+                self.open_candidates
+                    .iter()
+                    .chain(&self.hidden_candidates)
+                    .enumerate()
+                    .any(|(position, record)| {
+                        self.picker_record_eligible(record)
+                            && (done.matches.contains_key(&record.id)
+                                || hay[position].contains(&done.needle)
+                                || self.transcript_hit(&record.id, &done.needle).is_some())
+                    })
+            });
+            if !visible {
+                return;
+            }
         }
         crate::perf!(
             "picker-search",
@@ -3899,6 +3902,14 @@ impl App {
             }
             return typed;
         }
+        search.set_inventory((self.candidates_epoch.get(), self.work_only), || {
+            self.open_candidates
+                .iter()
+                .chain(&self.hidden_candidates)
+                .filter(|record| self.picker_record_eligible(record))
+                .map(|record| record.id.clone())
+                .collect()
+        });
         search.request(&typed, &self.history_indices);
         match self.indexed_matches.borrow().as_ref() {
             Some((answered, _)) if *answered != typed && search.is_pending(Some(answered)) => {
@@ -4086,6 +4097,13 @@ impl App {
         let result = read(&hay);
         *self.label_haystacks.borrow_mut() = Some((epoch, hay));
         result
+    }
+
+    fn picker_record_eligible(&self, record: &HiddenSessionRecord) -> bool {
+        !self.work_only
+            || self
+                .picker_cwd(&record.id)
+                .is_some_and(|cwd| self.work_roots.contains(cwd))
     }
 
     fn compute_choice_order(&self, needle: &str) -> Vec<usize> {
@@ -6516,6 +6534,49 @@ mod tests {
         // the filter is empty and no answer is involved.
         assert_eq!(app.hidden_choice_count(), 2_000);
         assert!(app.picker_choices_computed() - computed <= 1);
+    }
+
+    #[test]
+    fn known_index_readiness_swap_preserves_inventory_and_selected_id() {
+        let (_dir, index) = crate::history_index::tests::fixture();
+        let mut app = app_with_saved_sessions(2000);
+        app.set_history_index(Some(index.clone()));
+        app.hidden_selection = 17;
+        let selected = app.hidden_choice_at(17).unwrap().id.clone();
+        let merges = app.picker_row_merges();
+        let epoch = app.candidates_epoch.get();
+        let _ = app.with_label_haystacks(|hay| hay.len());
+        index
+            .refresh(std::sync::Arc::new(std::sync::atomic::AtomicBool::new(
+                false,
+            )))
+            .unwrap();
+        app.set_history_index(Some(index));
+        assert_eq!(app.picker_row_merges(), merges);
+        assert_eq!(app.candidates_epoch.get(), epoch);
+        assert_eq!(app.label_haystacks.borrow().as_ref().unwrap().0, epoch);
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            selected
+        );
+        assert!(app.history_index_ready);
+    }
+
+    #[test]
+    fn nonempty_unprojectable_partial_keeps_the_previous_visible_answer() {
+        let mut app = app_in_a_text_search("zzqx");
+        answer_with(&mut app, "zzqx", &[("ses_000001", 0)], false);
+        let previous = app.indexed_matches.borrow().as_ref().unwrap().0.clone();
+        app.hidden_filter = "zzqxy".into();
+        let _ = app.picker_needle();
+        answer_with(&mut app, "zzqxy", &[("not-in-inventory", 0)], false);
+        assert_eq!(app.indexed_matches.borrow().as_ref().unwrap().0, previous);
+        assert_eq!(app.hidden_choice_count(), 1);
+        // Scope filtering matters too, even if an answer ID is a candidate.
+        app.work_only = true;
+        let _ = app.picker_needle();
+        answer_with(&mut app, "zzqxy", &[("ses_000001", 0)], false);
+        assert_eq!(app.indexed_matches.borrow().as_ref().unwrap().0, previous);
     }
 
     #[test]
