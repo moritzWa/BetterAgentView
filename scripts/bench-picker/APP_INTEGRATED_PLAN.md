@@ -1,0 +1,11 @@
+# Next short matched APP proof, two arms only
+
+Baseline: immutable c1d5f9468d46d999d0dc043174921953a8c921b1 native0. Candidate: forthcoming exact integrated append-only eligibility plus retained-future-maps/time-budgeted Initial/poll0 UI commits, supplied after full tests. Do not stage or build mutable owner sources. No SQL sweep or migration matrix.
+
+Use prepare_integrated_hooks.py on OWN exact-commit worktrees. It injects the same observer fields/methods/draw/busy/fence, never copies old fa8 App/terminal implementation over changed UI. New candidate-specific field/method drift must be ported explicitly after reading the exact commit. Rebuild baseline with this same surgical observer set so internal attribution spans do not differ between arms.
+
+Counterbalanced baseline/candidate then candidate/baseline, two repeats, reverse query order in repeat2. One fresh APP/worker per arm/query/repeat: eight launches. Preserve the same per-arm query/60/90/120ms typing workload,84keys per arm (168total now two arms, not252 from the old three-arm aggregate). Same frozen all-provider real data, real15315eligible IDs,23-row popup, full map+snippet+choice-order parity, directPID RSS, every>=16ms UI interval, old-state staleEnter and intendedID fencedEnter.
+
+Reuse frozen app-native-targets.json for history-only Codex target and exact APP provenance: metadata false/history true. Must now obtain meaningful history BEFORE EOF and <100ms; no after-EOF pin substitution. Do Down/Up/Down beforeEOF and follow exact ID across later inventory batches. Candidate batchsize may change256/timebudget; assert multiple later candidate-growth events, not an obsolete64-count deadline. Keep complete final result p95<=100 and all existing bars unchanged. Loading-empty indicator is not firstmeaningful answer. Full provider signatures and no falseNoMatching-status flashes required.
+
+Retain old3053da0/6f10e9e twelve-case failure evidence. New labels/files/status must use app-integrated-* and never overwrite app-native-* results. Report full initial-load and warmed typing separately, current-query labels/history/generation-current maps separately, and late availability vs controlled physical navigation separately. No production source edits, install, merge, extra SQL variants or full migration matrix until short actual APP proof passes plausibility.

@@ -1,0 +1,14 @@
+{
+  "status": "running",
+  "phase": "exactc1 versus exactab08 combined UI/worker staged surgically; queued two-APP build active",
+  "baseline": "c1d5f9468d46d999d0dc043174921953a8c921b1",
+  "worker_only_not_tested": "f903e8b4dfc1b97434f97490639713923d20c01a",
+  "candidate": "ab08c27b9ee21506a5e1b834172c77483fad880f",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_INTEGRATED.md",
+  "live_shell": "sh_2413a32a6001XOzw3uh70ejgsl",
+  "updated_at": "2026-12-04T13:24:36.183Z",
+  "APP_cases_planned": 8,
+  "typing_keys_per_arm": 84,
+  "typing_keys_total": 168,
+  "observer_port": "surgical fields/methods/draw clock only; no fa8 body overlay; diagnostic diff50lines"
+}
