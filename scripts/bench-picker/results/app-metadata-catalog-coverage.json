@@ -1,0 +1,479 @@
+{
+  "scope": "single readonly coverage check; no document text returned, refresh/backfill/mutation forbidden",
+  "at_ms": 1796395158718.9868,
+  "indices": [
+    {
+      "provider": "claude",
+      "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+      "is_file_index_from_runtime_constructor": true,
+      "size": 724992,
+      "mtime_ns": 1796377351732954619,
+      "schemas": {
+        "sessions": [
+          [
+            0,
+            "id",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "updated",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "root",
+            "TEXT",
+            1,
+            null,
+            0
+          ]
+        ],
+        "documents": [
+          [
+            0,
+            "id",
+            "INTEGER",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "source",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "root",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            3,
+            "text",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "message_id",
+            "TEXT",
+            0,
+            null,
+            0
+          ],
+          [
+            5,
+            "created_ms",
+            "INTEGER",
+            0,
+            null,
+            0
+          ],
+          [
+            6,
+            "role",
+            "TEXT",
+            0,
+            null,
+            0
+          ]
+        ],
+        "file_catalog": [
+          [
+            0,
+            "source",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "id",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "name",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            3,
+            "cwd",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "updated_ms",
+            "INTEGER",
+            1,
+            null,
+            0
+          ]
+        ],
+        "meta": [
+          [
+            0,
+            "key",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "value",
+            "INTEGER",
+            1,
+            null,
+            0
+          ]
+        ]
+      },
+      "counts": {
+        "sessions": 6,
+        "documents": 280,
+        "file_catalog": 6,
+        "meta": 2
+      },
+      "meta": {
+        "refreshed": 1795219826,
+        "content_generation": 1
+      },
+      "is_ready_refreshed_key": true,
+      "catalog_generation_eligible": true,
+      "catalog_aggregates": {
+        "rows": 6,
+        "distinct_ids": 6,
+        "nonempty_name": 6,
+        "nonempty_cwd": 6,
+        "sum_name_chars": 440,
+        "sum_cwd_chars": 237
+      },
+      "source_size_mtime_unchanged": true
+    },
+    {
+      "provider": "codex",
+      "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+      "is_file_index_from_runtime_constructor": true,
+      "size": 257667072,
+      "mtime_ns": 1796377379076686304,
+      "schemas": {
+        "sessions": [
+          [
+            0,
+            "id",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "updated",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "root",
+            "TEXT",
+            1,
+            null,
+            0
+          ]
+        ],
+        "documents": [
+          [
+            0,
+            "id",
+            "INTEGER",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "source",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "root",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            3,
+            "text",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "message_id",
+            "TEXT",
+            0,
+            null,
+            0
+          ],
+          [
+            5,
+            "created_ms",
+            "INTEGER",
+            0,
+            null,
+            0
+          ],
+          [
+            6,
+            "role",
+            "TEXT",
+            0,
+            null,
+            0
+          ]
+        ],
+        "file_catalog": [
+          [
+            0,
+            "source",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "id",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "name",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            3,
+            "cwd",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "updated_ms",
+            "INTEGER",
+            1,
+            null,
+            0
+          ]
+        ],
+        "meta": [
+          [
+            0,
+            "key",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "value",
+            "INTEGER",
+            1,
+            null,
+            0
+          ]
+        ]
+      },
+      "counts": {
+        "sessions": 12850,
+        "documents": 42805,
+        "file_catalog": 12850,
+        "meta": 2
+      },
+      "meta": {
+        "refreshed": 1796367287,
+        "content_generation": 1
+      },
+      "is_ready_refreshed_key": true,
+      "catalog_generation_eligible": true,
+      "catalog_aggregates": {
+        "rows": 12850,
+        "distinct_ids": 12850,
+        "nonempty_name": 12850,
+        "nonempty_cwd": 12850,
+        "sum_name_chars": 3083473,
+        "sum_cwd_chars": 838461
+      },
+      "source_size_mtime_unchanged": true
+    },
+    {
+      "provider": "opencode",
+      "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+      "is_file_index_from_runtime_constructor": false,
+      "size": 1467871232,
+      "mtime_ns": 1796377561000186184,
+      "schemas": {
+        "sessions": [
+          [
+            0,
+            "id",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "updated",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "root",
+            "TEXT",
+            1,
+            null,
+            0
+          ]
+        ],
+        "documents": [
+          [
+            0,
+            "id",
+            "INTEGER",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "source",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "root",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            3,
+            "text",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "message_id",
+            "TEXT",
+            0,
+            null,
+            0
+          ],
+          [
+            5,
+            "created_ms",
+            "INTEGER",
+            0,
+            null,
+            0
+          ],
+          [
+            6,
+            "role",
+            "TEXT",
+            0,
+            null,
+            0
+          ]
+        ],
+        "meta": [
+          [
+            0,
+            "key",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "value",
+            "INTEGER",
+            1,
+            null,
+            0
+          ]
+        ]
+      },
+      "counts": {
+        "sessions": 5594,
+        "documents": 630233,
+        "file_catalog": null,
+        "meta": 3
+      },
+      "meta": {
+        "tool_text_version": 2,
+        "refreshed": 1796367256,
+        "content_generation": 1
+      },
+      "is_ready_refreshed_key": true,
+      "catalog_generation_eligible": false,
+      "source_size_mtime_unchanged": true
+    }
+  ]
+}

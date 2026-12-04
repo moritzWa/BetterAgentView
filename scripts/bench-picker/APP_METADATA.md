@@ -83,3 +83,15 @@ Direct20ms PIDsample maxbaseline296.93MiB/candidate296.18MiB. VmHWM unavailable,
 ## Gate and publication scope
 
 Shortpass=false: meaningfulhistory<=100 fails, UI<16 fails, cachedprovisional coverage largelyunexercised, earlypincoverage criterion fails. Heldfresh honestpending/finalEOF and finalrecall/order/actions pass, candidatewarmfinal100passes. No fullmatrix/install/merge/cleanup or extraexperiment. Parent/UI/runtime receive these limits; next scope/candidate must be chosen before more work.
+
+## Authorized read-only catalog coverage addendum
+
+UIowner requested ONE metadata-only coverage check after publication. No new APP, SQL variant, refresh/backfill or DB mutation. Opened the three exact runtime-log index paths with SQLite mode=ro and query_only=ON; schemas/counts/meta and aggregate name/cwd lengths only, no document text. Source DB size/mtime unchanged3/3. Full receipt app-metadata-catalog-coverage.json and exact read-only script published.
+
+|Provider/runtime basename|Sessions|Documents|File catalog rows/distinct IDs|Nonempty names/cwd|Ready key|Catalog generation|
+|---|---:|---:|---:|---:|---|---|
+|Claude claude-history-search-v2-88ccc742ba945d29.db|6|280|6/6|6/6|refreshed present|absent, runtime default0|
+|Codex codex-history-search-v2-e40aabef3a78e99e.db|12850|42805|12850/12850|12850/12850|refreshed present|absent, runtime default0|
+|OpenCode history-search-v2-49ae3dbe0efe6393.db|5594|630233|table absent|not available|refreshed present|ineligible(nonfile)|
+
+All content_generation1. Full searched documents total673318. File-prefixed constructors set providerSome/is_file_index; OpenCode for_source keeps providerNone. Runtime catalog_generation requires file+ready; file_sessions returns empty with providerNone. OpenCode sessions schema(id,updated,root) contains no title/cwd. Codex has a full12850-row named/cwd catalog, so the observed6-row provisional receipt does NOT imply the staged corpus is truncated. Existing runtime objects/pathflags at picker open were not individually dumped; readiness from SQL now does not prove index membership/availability at original opening. App.picker_history_indices merely clones current history_indices. Startup Listindices/provisional origin remains unproven without an appropriate new authorized observer; no such job started.
