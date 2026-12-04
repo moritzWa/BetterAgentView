@@ -479,7 +479,9 @@ impl ProviderController for OpenCodeController {
     }
 
     fn history_search_index(&self) -> Result<Option<crate::history_index::HistoryIndex>> {
-        if self.ownership.is_none() {
+        // BENCH ONLY (branch bench/picker-latency-fix, never ship): the macOS app owns its
+        // sessions and so searches the OpenCode index; the Linux Space build does not.
+        if self.ownership.is_none() && std::env::var_os("AGENTVIEW_BENCH_FORCE_OPENCODE_INDEX").is_none() {
             return Ok(None);
         }
         let mut command =

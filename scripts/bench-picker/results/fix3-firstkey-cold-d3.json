@@ -1,0 +1,226 @@
+{
+ "label": "fix3-firstkey-cold-d3",
+ "binary": "/home/cua/bin-fix3/agentview",
+ "mode": "firstkey",
+ "cols": 160,
+ "rows": 50,
+ "queries": [
+  "archivlicht",
+  "archiv licht",
+  "lead",
+  "error",
+  "the"
+ ],
+ "launch_wall_ms": 1796373535407,
+ "startup_s": 0.08735502699983044,
+ "state_files_at_start": {
+  "claude-history-search-88ccc742ba945d29.db": 1040384,
+  "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+  "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+  "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+  "codex-history-search-e40aabef3a78e99e.db": 620347392,
+  "codex-history-search-v2-e40aabef3a78e99e.db": 258977792,
+  "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+  "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+  "history-search-49ae3dbe0efe6393.db": 8817995776,
+  "history-search-v2-49ae3dbe0efe6393.db": 1438261248,
+  "history-search-v2-49ae3dbe0efe6393.db-shm": 32768,
+  "history-search-v2-49ae3dbe0efe6393.db-wal": 0
+ },
+ "picker_open_ms": 60.18803300048603,
+ "first_keys": [
+  {
+   "query": "archivlicht",
+   "step": 0,
+   "kind": "type",
+   "key": "a",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796373538960,
+   "latency_ms": 11.779363000641752
+  },
+  {
+   "query": "archivlicht",
+   "step": 1,
+   "kind": "type",
+   "key": "r",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796373539376,
+   "latency_ms": 8.715468999980658
+  },
+  {
+   "query": "archivlicht",
+   "step": 2,
+   "kind": "type",
+   "key": "c",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796373539789,
+   "latency_ms": 398.34278600028483
+  },
+  {
+   "query": "archivlicht",
+   "step": 3,
+   "kind": "type",
+   "key": "h",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796373540588,
+   "latency_ms": 335.39441600078135
+  },
+  {
+   "query": "archivlicht",
+   "step": 4,
+   "kind": "type",
+   "key": "i",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796373541326,
+   "latency_ms": 26.656869999897026
+  },
+  {
+   "query": "archivlicht",
+   "step": 5,
+   "kind": "type",
+   "key": "v",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796373541754,
+   "latency_ms": 12.213283000164665
+  },
+  {
+   "query": "archivlicht",
+   "step": 6,
+   "kind": "type",
+   "key": "l",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796373542166,
+   "latency_ms": 154.9281930001598
+  },
+  {
+   "query": "archivlicht",
+   "step": 7,
+   "kind": "type",
+   "key": "i",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796373542723,
+   "latency_ms": 160.52951799974835
+  }
+ ],
+ "open_delay_s": 3.0,
+ "rss_samples": [
+  {
+   "t_ms": 1796373535495,
+   "rss_kb": 36724,
+   "mem_used_mb": 580,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373536497,
+   "rss_kb": 79032,
+   "mem_used_mb": 624,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373537504,
+   "rss_kb": 150768,
+   "mem_used_mb": 694,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373538515,
+   "rss_kb": 151360,
+   "mem_used_mb": 695,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373539534,
+   "rss_kb": 174932,
+   "mem_used_mb": 717,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373540556,
+   "rss_kb": 213960,
+   "mem_used_mb": 755,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373541575,
+   "rss_kb": 276864,
+   "mem_used_mb": 816,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373542580,
+   "rss_kb": 349296,
+   "mem_used_mb": 887,
+   "mem_cached_mb": 352
+  }
+ ],
+ "observed_popup_heights": {
+  "23": 1534
+ },
+ "perf_summary": {
+  "history_search_legacy": 0,
+  "history_search_v2": 0,
+  "first_answer_ms": {
+   "n": 6,
+   "p50": 13.045745499999999,
+   "p95": 28.98078,
+   "max": 29.236636
+  },
+  "answered_ms": {
+   "n": 0,
+   "p50": null,
+   "p95": null,
+   "max": null
+  },
+  "choices_ms": {
+   "n": 19,
+   "p50": 0.6655460000000001,
+   "p95": 1.5124470000000052,
+   "max": 4.821279
+  },
+  "busy_ms": {
+   "n": 2,
+   "p50": 26.95,
+   "p95": 43.825,
+   "max": 45.7
+  },
+  "busy_phases": {
+   "draw": 2
+  },
+  "migrated": [],
+  "migration_failed": [],
+  "phases": [],
+  "primed": [
+   {
+    "t_ms": 1796373537104,
+    "took_ms": 1097.383755
+   }
+  ],
+  "read_ahead": [
+   {
+    "t_ms": 1796373536007,
+    "text": "read ahead 1619 MB in 487.898239ms"
+   }
+  ],
+  "draw": {
+   "n": 20,
+   "p50": 0.94,
+   "p95": 3.2800000000000002,
+   "max": 3.85
+  },
+  "dashboard_stalls": []
+ },
+ "internal_picker_draw_ms": {
+  "n": 20,
+  "p50": 0.94,
+  "p95": 3.2800000000000002,
+  "max": 3.85
+ }
+}

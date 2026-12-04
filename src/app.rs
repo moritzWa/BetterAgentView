@@ -3636,10 +3636,16 @@ impl App {
         self.touch_picker();
         self.restorable_text_loading =
             !self.history_indices.is_empty() && !self.history_index_ready;
+        let bench_restorable_started = std::time::Instant::now();
         if self.overlay == Overlay::HiddenPicker && !self.restorable_loading {
             self.restorable_loading = true;
             self.add_restorable_sessions(Vec::new(), &[]);
         }
+        crate::perf!(
+            "bench-set-index",
+            "add_restorable_ms={:.1}",
+            bench_restorable_started.elapsed().as_secs_f64() * 1000.0
+        );
         // Keep the selected session when an asynchronous refresh adds matches
         // ahead of it, rather than letting Enter act on a different row.
         self.reconcile_hidden_selection();
@@ -3887,6 +3893,22 @@ impl App {
 
     pub fn hidden_choice_count(&self) -> usize {
         self.with_choice_order(<[usize]>::len)
+    }
+
+    /// BENCH ONLY (branch bench/picker-latency-fix3, never ship): which search answer the
+    /// rows on screen come from, and their top ten, for the benchmark's reorder count.
+    pub fn bench_picker_state(&self) -> String {
+        let answers = self
+            .indexed_matches
+            .borrow()
+            .as_ref()
+            .map(|(needle, _)| needle.clone())
+            .unwrap_or_default();
+        let top: Vec<String> = (0..10)
+            .filter_map(|index| self.hidden_choice_at(index))
+            .map(|record| record.id.chars().rev().take(6).collect::<String>())
+            .collect();
+        format!("answers={answers:?} top={}", top.join(","))
     }
 
     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {

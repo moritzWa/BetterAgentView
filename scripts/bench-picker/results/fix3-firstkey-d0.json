@@ -1,0 +1,208 @@
+{
+ "label": "fix3-firstkey-d0",
+ "binary": "/home/cua/bin-fix3/agentview",
+ "mode": "firstkey",
+ "cols": 160,
+ "rows": 50,
+ "queries": [
+  "archivlicht",
+  "archiv licht",
+  "lead",
+  "error",
+  "the"
+ ],
+ "launch_wall_ms": 1796373544401,
+ "startup_s": 0.08053810899946257,
+ "state_files_at_start": {
+  "claude-history-search-88ccc742ba945d29.db": 1040384,
+  "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+  "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+  "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+  "codex-history-search-e40aabef3a78e99e.db": 620347392,
+  "codex-history-search-v2-e40aabef3a78e99e.db": 258977792,
+  "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+  "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+  "history-search-49ae3dbe0efe6393.db": 8817995776,
+  "history-search-v2-49ae3dbe0efe6393.db": 1438261248,
+  "history-search-v2-49ae3dbe0efe6393.db-shm": 32768,
+  "history-search-v2-49ae3dbe0efe6393.db-wal": 0
+ },
+ "picker_open_ms": 54.03836599998613,
+ "first_keys": [
+  {
+   "query": "archivlicht",
+   "step": 0,
+   "kind": "type",
+   "key": "a",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796373545006,
+   "latency_ms": 8.806470000308764
+  },
+  {
+   "query": "archivlicht",
+   "step": 1,
+   "kind": "type",
+   "key": "r",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796373545417,
+   "latency_ms": 3.6907310004608007
+  },
+  {
+   "query": "archivlicht",
+   "step": 2,
+   "kind": "type",
+   "key": "c",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796373545822,
+   "latency_ms": 326.47620500029007
+  },
+  {
+   "query": "archivlicht",
+   "step": 3,
+   "kind": "type",
+   "key": "h",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796373546551,
+   "latency_ms": 351.36220599997614
+  },
+  {
+   "query": "archivlicht",
+   "step": 4,
+   "kind": "type",
+   "key": "i",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796373547303,
+   "latency_ms": 26.482620000024326
+  },
+  {
+   "query": "archivlicht",
+   "step": 5,
+   "kind": "type",
+   "key": "v",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796373547732,
+   "latency_ms": 13.878209999347746
+  },
+  {
+   "query": "archivlicht",
+   "step": 6,
+   "kind": "type",
+   "key": "l",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796373548148,
+   "latency_ms": 159.3002539993904
+  },
+  {
+   "query": "archivlicht",
+   "step": 7,
+   "kind": "type",
+   "key": "i",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796373548709,
+   "latency_ms": 155.56552399993961
+  }
+ ],
+ "open_delay_s": 0.0,
+ "rss_samples": [
+  {
+   "t_ms": 1796373544482,
+   "rss_kb": 31360,
+   "mem_used_mb": 580,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373545485,
+   "rss_kb": 130104,
+   "mem_used_mb": 677,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373546493,
+   "rss_kb": 226876,
+   "mem_used_mb": 771,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373547506,
+   "rss_kb": 280640,
+   "mem_used_mb": 823,
+   "mem_cached_mb": 352
+  },
+  {
+   "t_ms": 1796373548513,
+   "rss_kb": 361604,
+   "mem_used_mb": 903,
+   "mem_cached_mb": 352
+  }
+ ],
+ "observed_popup_heights": {
+  "23": 1759
+ },
+ "perf_summary": {
+  "history_search_legacy": 0,
+  "history_search_v2": 0,
+  "first_answer_ms": {
+   "n": 6,
+   "p50": 13.6537915,
+   "p95": 23.8379465,
+   "max": 26.638036
+  },
+  "answered_ms": {
+   "n": 0,
+   "p50": null,
+   "p95": null,
+   "max": null
+  },
+  "choices_ms": {
+   "n": 18,
+   "p50": 0.6359205,
+   "p95": 1.4374153499999966,
+   "max": 3.457771
+  },
+  "busy_ms": {
+   "n": 1,
+   "p50": 56.7,
+   "p95": 56.7,
+   "max": 56.7
+  },
+  "busy_phases": {
+   "draw": 1
+  },
+  "migrated": [],
+  "migration_failed": [],
+  "phases": [],
+  "primed": [
+   {
+    "t_ms": 1796373545789,
+    "took_ms": 1241.145324
+   }
+  ],
+  "read_ahead": [
+   {
+    "t_ms": 1796373544548,
+    "text": "read ahead 1619 MB in 59.116688ms"
+   }
+  ],
+  "draw": {
+   "n": 21,
+   "p50": 0.65,
+   "p95": 2.42,
+   "max": 3.99
+  },
+  "dashboard_stalls": []
+ },
+ "internal_picker_draw_ms": {
+  "n": 21,
+  "p50": 0.65,
+  "p95": 2.42,
+  "max": 3.99
+ }
+}

@@ -1,0 +1,1801 @@
+1796370997524 - opencode-db path took=0.2ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796370997526 - discover-source source=session-migrate imports took=0.0ms
+1796370997527 - span partial-callback took=0.1ms
+1796370997527 - discover-source source=SSH hosts took=0.0ms
+1796370997527 - span partial-callback took=0.1ms
+1796370997529 - discover-source source=Terminal (agentview-owned) took=0.1ms
+1796370997529 - span opencode-shells-lookup took=0.2ms
+1796370997529 - span partial-callback took=0.1ms
+1796370997538 main startup first-draw since_start=14.2ms
+1796370997538 main bridge-dashboard-generated captured_at=1796370997538 session_count=0
+1796370997538 main bridge-dashboard-publish captured_at=1796370997538 session_count=0 result=ok
+1796370997538 main bench-busy ms=11.9 last_phase=draw
+1796370997545 - span opencode-holder-probe took=18.0ms
+1796370997545 - span opencode-live-server-pid took=0.0ms
+1796370997545 - opencode-db path took=0.1ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796370997546 - opencode-db direct took=0.4ms bytes=0
+1796370997546 - span opencode-history-incremental took=0.4ms
+1796370997560 - discover-source source=Claude (host) took=34.2ms
+1796370997560 - span partial-callback took=0.1ms
+1796370997563 - opencode-db cli took=17.0ms reason=no such table: session
+1796370997563 - discover-source source=Codex (managed host) took=36.8ms
+1796370997563 - span partial-callback took=0.0ms
+1796370997570 main startup snapshot sessions=0 complete=false since_start=46.5ms
+1796370997570 main startup snapshot sessions=0 complete=false since_start=46.6ms
+1796370997570 main startup snapshot sessions=0 complete=false since_start=46.6ms
+1796370997570 main startup snapshot sessions=0 complete=false since_start=46.6ms
+1796370997570 main startup snapshot sessions=0 complete=false since_start=46.6ms
+1796370997572 main picker-draw filter="" ms=1.73
+1796370997578 - span opencode-history-query took=32.8ms
+1796370997578 - discover-source source=OpenCode (host) took=51.5ms
+1796370997578 - enrich provider=Claude took=0.0ms
+1796370997578 - enrich provider=Codex took=0.2ms
+1796370997578 - enrich provider=OpenCode took=0.0ms
+1796370997578 - enrich provider=Terminal took=0.0ms
+1796370997578 - refresh discover=52.5ms enrich=0.3ms sessions=0
+1796370997622 main startup snapshot sessions=0 complete=true since_start=98.5ms
+1796370997622 main picker-draw filter="" ms=0.34
+1796370997720 main picker-draw filter="" ms=3.89
+1796370997720 main bench-busy ms=46.5 last_phase=draw
+1796370998741 main picker-draw filter="a" ms=2.67
+1796370999274 main picker-draw filter="" ms=8.05
+1796370999274 main bench-busy ms=21.1 last_phase=draw
+1796370999581 main bridge-dashboard-generated captured_at=1796370999581 session_count=0
+1796370999582 main bridge-dashboard-publish captured_at=1796370999581 session_count=0 result=ok
+1796370999790 main picker-draw filter="a" ms=3.95
+1796371000312 main picker-draw filter="ar" ms=3.35
+1796371000824 main history-search "arc" 4.988281ms: 74 candidates, 3 sessions
+1796371000929 main history-search "arc" 104.528283ms: 3000 candidates, 1596 sessions
+1796371000988 main history-search "arc" 59.301248ms: 3000 candidates, 10 sessions
+1796371000999 main picker-draw filter="arc" ms=4.91
+1796371000999 main bench-busy ms=180.2 last_phase=draw
+1796371001508 main history-search "arch" 2.570849ms: 20 candidates, 3 sessions
+1796371001553 main history-search "arch" 44.268106ms: 3000 candidates, 1602 sessions
+1796371001583 main history-search "arch" 29.133346ms: 3000 candidates, 13 sessions
+1796371001593 main picker-draw filter="arch" ms=4.68
+1796371001593 main bridge-dashboard-generated captured_at=1796371001593 session_count=0
+1796371001593 main bridge-dashboard-publish captured_at=1796371001593 session_count=0 result=ok
+1796371001593 main bench-busy ms=88.2 last_phase=draw
+1796371002102 main history-search "archi" 2.297889ms: 2 candidates, 2 sessions
+1796371002293 main history-search "archi" 190.948847ms: 3000 candidates, 2335 sessions
+1796371002383 main history-search "archi" 88.851013ms: 3000 candidates, 40 sessions
+1796371002396 main picker-draw filter="archi" ms=5.71
+1796371002396 main bench-busy ms=297.0 last_phase=draw
+1796371002907 main history-search "archiv" 2.130013ms: 2 candidates, 2 sessions
+1796371002988 main history-search "archiv" 80.197626ms: 3000 candidates, 2374 sessions
+1796371003139 main history-search "archiv" 149.886312ms: 3000 candidates, 105 sessions
+1796371003154 main picker-draw filter="archiv" ms=6.44
+1796371003154 main bench-busy ms=249.8 last_phase=draw
+1796371003615 main bridge-dashboard-generated captured_at=1796371003615 session_count=0
+1796371003616 main bridge-dashboard-publish captured_at=1796371003615 session_count=0 result=ok
+1796371003666 main history-search "archivl" 2.6421ms: 0 candidates, 0 sessions
+1796371003676 main history-search "archivl" 9.724602ms: 2 candidates, 2 sessions
+1796371003775 main history-search "archivl" 98.518361ms: 834 candidates, 164 sessions
+1796371003786 main picker-draw filter="archivl" ms=5.10
+1796371003786 main bench-busy ms=123.9 last_phase=draw
+1796371004301 main history-search "archivli" 3.250854ms: 0 candidates, 0 sessions
+1796371004319 main history-search "archivli" 18.034445ms: 0 candidates, 0 sessions
+1796371004401 main history-search "archivli" 81.481128ms: 817 candidates, 164 sessions
+1796371004411 main picker-draw filter="archivli" ms=4.89
+1796371004411 main bench-busy ms=115.1 last_phase=draw
+1796371004921 main history-search "archivlic" 2.805309ms: 0 candidates, 0 sessions
+1796371004942 main history-search "archivlic" 20.283583ms: 0 candidates, 0 sessions
+1796371005007 main history-search "archivlic" 65.144902ms: 815 candidates, 163 sessions
+1796371005018 main picker-draw filter="archivlic" ms=5.03
+1796371005018 main bench-busy ms=100.7 last_phase=draw
+1796371005528 main history-search "archivlich" 2.27464ms: 0 candidates, 0 sessions
+1796371005548 main history-search "archivlich" 19.292329ms: 0 candidates, 0 sessions
+1796371005639 main history-search "archivlich" 91.737782ms: 818 candidates, 163 sessions
+1796371005650 main picker-draw filter="archivlich" ms=4.75
+1796371005650 main bridge-dashboard-generated captured_at=1796371005650 session_count=0
+1796371005650 main bridge-dashboard-publish captured_at=1796371005650 session_count=0 result=ok
+1796371005650 main bench-busy ms=125.5 last_phase=draw
+1796371006162 main history-search "archivlicht" 3.669815ms: 0 candidates, 0 sessions
+1796371006185 main history-search "archivlicht" 22.496765ms: 0 candidates, 0 sessions
+1796371006272 main history-search "archivlicht" 86.336997ms: 816 candidates, 162 sessions
+1796371006283 main picker-draw filter="archivlicht" ms=4.70
+1796371006283 main bench-busy ms=125.4 last_phase=draw
+1796371006792 main history-search "archivlich" 2.052471ms: 0 candidates, 0 sessions
+1796371006803 main history-search "archivlich" 11.052443ms: 0 candidates, 0 sessions
+1796371006863 main history-search "archivlich" 59.634576ms: 818 candidates, 163 sessions
+1796371006874 main picker-draw filter="archivlich" ms=4.71
+1796371006874 main bench-busy ms=84.4 last_phase=draw
+1796371007379 main history-search "archivlic" 2.210514ms: 0 candidates, 0 sessions
+1796371007386 main history-search "archivlic" 6.582333ms: 0 candidates, 0 sessions
+1796371007424 main history-search "archivlic" 37.467066ms: 815 candidates, 163 sessions
+1796371007435 main picker-draw filter="archivlic" ms=5.18
+1796371007435 main bench-busy ms=58.0 last_phase=draw
+1796371007687 main bridge-dashboard-generated captured_at=1796371007687 session_count=0
+1796371007687 main bridge-dashboard-publish captured_at=1796371007687 session_count=0 result=ok
+1796371007944 main history-search "archivli" 1.312675ms: 0 candidates, 0 sessions
+1796371007949 main history-search "archivli" 5.2562ms: 0 candidates, 0 sessions
+1796371007979 main history-search "archivli" 29.791018ms: 817 candidates, 164 sessions
+1796371007990 main picker-draw filter="archivli" ms=4.95
+1796371007990 main bench-busy ms=48.3 last_phase=draw
+1796371008498 main history-search "archivl" 1.304258ms: 0 candidates, 0 sessions
+1796371008502 main history-search "archivl" 3.164978ms: 2 candidates, 2 sessions
+1796371008523 main history-search "archivl" 21.361133ms: 834 candidates, 164 sessions
+1796371008534 main picker-draw filter="archivl" ms=5.08
+1796371008534 main bench-busy ms=38.1 last_phase=draw
+1796371009041 main history-search "archiv" 2.320264ms: 2 candidates, 2 sessions
+1796371009083 main history-search "archiv" 41.739926ms: 3000 candidates, 2374 sessions
+1796371009112 main history-search "archiv" 28.662887ms: 3000 candidates, 105 sessions
+1796371009127 main picker-draw filter="archiv" ms=6.86
+1796371009127 main bench-busy ms=89.1 last_phase=draw
+1796371009636 main history-search "archi" 2.234555ms: 2 candidates, 2 sessions
+1796371009691 main history-search "archi" 54.7253ms: 3000 candidates, 2335 sessions
+1796371009707 main history-search "archi" 15.895724ms: 3000 candidates, 40 sessions
+1796371009720 main picker-draw filter="archi" ms=5.55
+1796371009720 main bridge-dashboard-generated captured_at=1796371009720 session_count=0
+1796371009720 main bridge-dashboard-publish captured_at=1796371009720 session_count=0 result=ok
+1796371009720 main bench-busy ms=87.8 last_phase=draw
+1796371010228 main history-search "arch" 1.740094ms: 20 candidates, 3 sessions
+1796371010274 main history-search "arch" 46.060662ms: 3000 candidates, 1602 sessions
+1796371010287 main history-search "arch" 12.602453ms: 3000 candidates, 13 sessions
+1796371010298 main picker-draw filter="arch" ms=4.83
+1796371010298 main bench-busy ms=73.6 last_phase=draw
+1796371010806 main history-search "arc" 1.68076ms: 74 candidates, 3 sessions
+1796371010842 main history-search "arc" 35.541178ms: 3000 candidates, 1596 sessions
+1796371010854 main history-search "arc" 11.635113ms: 3000 candidates, 10 sessions
+1796371010865 main picker-draw filter="arc" ms=4.94
+1796371010865 main bench-busy ms=60.9 last_phase=draw
+1796371011374 main picker-draw filter="ar" ms=3.61
+1796371011732 main bridge-dashboard-generated captured_at=1796371011732 session_count=0
+1796371011733 main bridge-dashboard-publish captured_at=1796371011732 session_count=0 result=ok
+1796371011895 main picker-draw filter="a" ms=2.59
+1796371012423 main picker-draw filter="" ms=9.97
+1796371012423 main bench-busy ms=21.1 last_phase=draw
+1796371012624 - discover-source source=session-migrate imports took=0.0ms
+1796371012625 - discover-source source=Terminal (agentview-owned) took=0.1ms
+1796371012625 - discover-source source=SSH hosts took=0.0ms
+1796371012626 - span opencode-shells-lookup took=0.3ms
+1796371012636 - discover-source source=Codex (managed host) took=11.6ms
+1796371012659 - span opencode-holder-probe took=33.5ms
+1796371012660 - span opencode-live-server-pid took=0.0ms
+1796371012660 - opencode-db direct took=0.3ms bytes=0
+1796371012660 - span opencode-history-incremental took=0.3ms
+1796371012674 - discover-source source=Claude (host) took=50.2ms
+1796371012677 - opencode-db cli took=16.7ms reason=no such table: session
+1796371012693 - span opencode-history-query took=33.5ms
+1796371012693 - discover-source source=OpenCode (host) took=68.3ms
+1796371012693 - enrich provider=Claude took=0.0ms
+1796371012694 - enrich provider=Codex took=0.3ms
+1796371012694 - enrich provider=OpenCode took=0.0ms
+1796371012694 - enrich provider=Terminal took=0.0ms
+1796371012694 - refresh discover=69.9ms enrich=0.4ms sessions=0
+1796371012725 main startup snapshot sessions=0 complete=true since_start=15201.8ms
+1796371012730 main picker-draw filter="" ms=4.06
+1796371012935 main picker-draw filter="a" ms=2.21
+1796371013459 main picker-draw filter="ar" ms=3.47
+1796371013765 main bridge-dashboard-generated captured_at=1796371013765 session_count=0
+1796371013766 main bridge-dashboard-publish captured_at=1796371013765 session_count=0 result=ok
+1796371013970 main history-search "arc" 2.231764ms: 74 candidates, 3 sessions
+1796371014016 main history-search "arc" 46.007076ms: 3000 candidates, 1596 sessions
+1796371014033 main history-search "arc" 15.976557ms: 3000 candidates, 10 sessions
+1796371014044 main picker-draw filter="arc" ms=5.58
+1796371014044 main bench-busy ms=77.1 last_phase=draw
+1796371014554 main history-search "arch" 1.938845ms: 20 candidates, 3 sessions
+1796371014594 main history-search "arch" 39.876541ms: 3000 candidates, 1602 sessions
+1796371014606 main history-search "arch" 11.679906ms: 3000 candidates, 13 sessions
+1796371014617 main picker-draw filter="arch" ms=5.01
+1796371014617 main bench-busy ms=65.9 last_phase=draw
+1796371015125 main history-search "archi" 2.200597ms: 2 candidates, 2 sessions
+1796371015179 main history-search "archi" 53.382125ms: 3000 candidates, 2335 sessions
+1796371015196 main history-search "archi" 17.165566ms: 3000 candidates, 40 sessions
+1796371015209 main picker-draw filter="archi" ms=5.70
+1796371015209 main bench-busy ms=87.8 last_phase=draw
+1796371015717 main history-search "archiv" 2.7441ms: 2 candidates, 2 sessions
+1796371015760 main history-search "archiv" 42.843224ms: 3000 candidates, 2374 sessions
+1796371015789 main history-search "archiv" 28.168175ms: 3000 candidates, 105 sessions
+1796371015802 main picker-draw filter="archiv" ms=6.23
+1796371015802 main bridge-dashboard-generated captured_at=1796371015802 session_count=0
+1796371015802 main bridge-dashboard-publish captured_at=1796371015802 session_count=0 result=ok
+1796371015803 main bench-busy ms=90.1 last_phase=draw
+1796371016313 main history-search "archiv " 1.026632ms: 0 candidates, 0 sessions
+1796371016326 main history-search "archiv " 12.791996ms: 20 candidates, 20 sessions
+1796371016367 main history-search "archiv " 40.150166ms: 711 candidates, 40 sessions
+1796371016378 main picker-draw filter="archiv " ms=5.08
+1796371016378 main bench-busy ms=66.4 last_phase=draw
+1796371016888 main history-search "archiv l" 1.329841ms: 0 candidates, 0 sessions
+1796371016891 main history-search "archiv l" 3.069019ms: 0 candidates, 0 sessions
+1796371016906 main history-search "archiv l" 15.315762ms: 65 candidates, 8 sessions
+1796371016917 main picker-draw filter="archiv l" ms=5.05
+1796371016917 main bench-busy ms=32.1 last_phase=draw
+1796371017426 main history-search "archiv li" 2.282598ms: 0 candidates, 0 sessions
+1796371017432 main history-search "archiv li" 5.596576ms: 0 candidates, 0 sessions
+1796371017458 main history-search "archiv li" 25.313574ms: 41 candidates, 6 sessions
+1796371017470 main picker-draw filter="archiv li" ms=5.97
+1796371017470 main bench-busy ms=47.1 last_phase=draw
+1796371017827 main bridge-dashboard-generated captured_at=1796371017827 session_count=0
+1796371017828 main bridge-dashboard-publish captured_at=1796371017827 session_count=0 result=ok
+1796371017978 main history-search "archiv lic" 1.334966ms: 0 candidates, 0 sessions
+1796371018160 main history-search "archiv lic" 182.165548ms: 3000 candidates, 2092 sessions
+1796371018252 main history-search "archiv lic" 91.667527ms: 3000 candidates, 112 sessions
+1796371018269 main picker-draw filter="archiv lic" ms=7.98
+1796371018269 main bench-busy ms=293.6 last_phase=draw
+1796371018784 main history-search "archiv lich" 2.380765ms: 0 candidates, 0 sessions
+1796371018885 main history-search "archiv lich" 101.653589ms: 455 candidates, 17 sessions
+1796371018947 main history-search "archiv lich" 61.469548ms: 1663 candidates, 168 sessions
+1796371018958 main picker-draw filter="archiv lich" ms=4.70
+1796371018958 main bench-busy ms=177.9 last_phase=draw
+1796371019474 main history-search "archiv licht" 5.225949ms: 0 candidates, 0 sessions
+1796371019497 main history-search "archiv licht" 22.513349ms: 80 candidates, 11 sessions
+1796371019536 main history-search "archiv licht" 39.106537ms: 945 candidates, 164 sessions
+1796371019547 main picker-draw filter="archiv licht" ms=5.08
+1796371019547 main bench-busy ms=80.1 last_phase=draw
+1796371019853 main bridge-dashboard-generated captured_at=1796371019853 session_count=0
+1796371019853 main bridge-dashboard-publish captured_at=1796371019853 session_count=0 result=ok
+1796371020055 main history-search "archiv lich" 2.609933ms: 0 candidates, 0 sessions
+1796371020103 main history-search "archiv lich" 47.480214ms: 455 candidates, 17 sessions
+1796371020163 main history-search "archiv lich" 60.209168ms: 1663 candidates, 168 sessions
+1796371020175 main picker-draw filter="archiv lich" ms=4.80
+1796371020175 main bench-busy ms=123.9 last_phase=draw
+1796371020682 main history-search "archiv lic" 1.430259ms: 0 candidates, 0 sessions
+1796371020855 main history-search "archiv lic" 172.207554ms: 3000 candidates, 2092 sessions
+1796371020937 main history-search "archiv lic" 81.649916ms: 3000 candidates, 112 sessions
+1796371020954 main picker-draw filter="archiv lic" ms=7.95
+1796371020954 main bench-busy ms=273.9 last_phase=draw
+1796371021465 main history-search "archiv li" 2.065763ms: 0 candidates, 0 sessions
+1796371021471 main history-search "archiv li" 5.566368ms: 0 candidates, 0 sessions
+1796371021495 main history-search "archiv li" 24.415112ms: 41 candidates, 6 sessions
+1796371021508 main picker-draw filter="archiv li" ms=5.93
+1796371021508 main bench-busy ms=46.2 last_phase=draw
+1796371021866 main bridge-dashboard-generated captured_at=1796371021866 session_count=0
+1796371021867 main bridge-dashboard-publish captured_at=1796371021866 session_count=0 result=ok
+1796371022015 main history-search "archiv l" 1.569176ms: 0 candidates, 0 sessions
+1796371022019 main history-search "archiv l" 3.712815ms: 0 candidates, 0 sessions
+1796371022038 main history-search "archiv l" 18.632534ms: 65 candidates, 8 sessions
+1796371022050 main picker-draw filter="archiv l" ms=5.74
+1796371022050 main bench-busy ms=37.8 last_phase=draw
+1796371022560 main history-search "archiv " 1.947721ms: 0 candidates, 0 sessions
+1796371022567 main history-search "archiv " 7.569047ms: 20 candidates, 20 sessions
+1796371022596 main history-search "archiv " 28.484136ms: 711 candidates, 40 sessions
+1796371022610 main picker-draw filter="archiv " ms=6.50
+1796371022610 main bench-busy ms=53.5 last_phase=draw
+1796371023121 main history-search "archiv" 1.388633ms: 2 candidates, 2 sessions
+1796371023160 main history-search "archiv" 38.220362ms: 3000 candidates, 2374 sessions
+1796371023191 main history-search "archiv" 30.492897ms: 3000 candidates, 105 sessions
+1796371023204 main picker-draw filter="archiv" ms=6.08
+1796371023204 main bench-busy ms=85.4 last_phase=draw
+1796371023714 main history-search "archi" 1.765177ms: 2 candidates, 2 sessions
+1796371023776 main history-search "archi" 62.609391ms: 3000 candidates, 2335 sessions
+1796371023792 main history-search "archi" 14.968969ms: 3000 candidates, 40 sessions
+1796371023804 main picker-draw filter="archi" ms=5.60
+1796371023805 main bench-busy ms=94.0 last_phase=draw
+1796371023907 main bridge-dashboard-generated captured_at=1796371023907 session_count=0
+1796371023907 main bridge-dashboard-publish captured_at=1796371023907 session_count=0 result=ok
+1796371024311 main history-search "arch" 1.986887ms: 20 candidates, 3 sessions
+1796371024367 main history-search "arch" 55.437178ms: 3000 candidates, 1602 sessions
+1796371024387 main history-search "arch" 19.131369ms: 3000 candidates, 13 sessions
+1796371024400 main picker-draw filter="arch" ms=6.20
+1796371024400 main bench-busy ms=90.9 last_phase=draw
+1796371024908 main history-search "arc" 3.178603ms: 74 candidates, 3 sessions
+1796371024959 main history-search "arc" 50.378521ms: 3000 candidates, 1596 sessions
+1796371024975 main history-search "arc" 15.748264ms: 3000 candidates, 10 sessions
+1796371024988 main picker-draw filter="arc" ms=5.70
+1796371024988 main bench-busy ms=84.1 last_phase=draw
+1796371025505 main picker-draw filter="ar" ms=3.98
+1796371025505 main bench-busy ms=9.5 last_phase=draw
+1796371025913 main bridge-dashboard-generated captured_at=1796371025913 session_count=0
+1796371025914 main bridge-dashboard-publish captured_at=1796371025913 session_count=0 result=ok
+1796371026022 main picker-draw filter="a" ms=2.10
+1796371026551 main picker-draw filter="" ms=10.86
+1796371026551 main bench-busy ms=22.2 last_phase=draw
+1796371027065 main picker-draw filter="l" ms=2.76
+1796371027697 main picker-draw filter="l" ms=0.84
+1796371027697 main bench-busy ms=123.8 last_phase=draw
+1796371027701 main picker-draw filter="le" ms=2.11
+1796371027727 - discover-source source=session-migrate imports took=0.0ms
+1796371027727 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796371027727 - discover-source source=SSH hosts took=0.0ms
+1796371027727 - span opencode-shells-lookup took=0.1ms
+1796371027732 - discover-source source=Codex (managed host) took=5.0ms
+1796371027743 - span opencode-holder-probe took=16.2ms
+1796371027743 - span opencode-live-server-pid took=0.0ms
+1796371027744 - opencode-db direct took=0.3ms bytes=0
+1796371027744 - span opencode-history-incremental took=0.3ms
+1796371027759 - discover-source source=Claude (host) took=32.2ms
+1796371027760 - opencode-db cli took=16.3ms reason=no such table: session
+1796371027777 - span opencode-history-query took=33.6ms
+1796371027777 - discover-source source=OpenCode (host) took=50.1ms
+1796371027777 - enrich provider=Claude took=0.0ms
+1796371027778 - enrich provider=Codex took=1.2ms
+1796371027778 - enrich provider=OpenCode took=0.0ms
+1796371027778 - enrich provider=Terminal took=0.0ms
+1796371027778 - refresh discover=50.7ms enrich=1.3ms sessions=0
+1796371027828 main startup snapshot sessions=0 complete=true since_start=30304.9ms
+1796371027831 main picker-draw filter="le" ms=2.44
+1796371027933 main bridge-dashboard-generated captured_at=1796371027933 session_count=0
+1796371027933 main bridge-dashboard-publish captured_at=1796371027933 session_count=0 result=ok
+1796371028209 main history-search "lea" 1.365467ms: 48 candidates, 2 sessions
+1796371028265 main history-search "lea" 55.538264ms: 3000 candidates, 2167 sessions
+1796371028277 main history-search "lea" 12.17795ms: 3000 candidates, 14 sessions
+1796371028290 main picker-draw filter="lea" ms=5.26
+1796371028290 main bench-busy ms=82.1 last_phase=draw
+1796371028800 main history-search "lead" 2.546433ms: 9 candidates, 1 sessions
+1796371028883 main history-search "lead" 82.091968ms: 3000 candidates, 2486 sessions
+1796371028905 main history-search "lead" 22.427681ms: 3000 candidates, 23 sessions
+1796371028921 main picker-draw filter="lead" ms=7.33
+1796371028921 main bench-busy ms=124.8 last_phase=draw
+1796371029430 main history-search "lea" 1.59451ms: 48 candidates, 2 sessions
+1796371029494 main history-search "lea" 63.924394ms: 3000 candidates, 2167 sessions
+1796371029506 main history-search "lea" 11.522779ms: 3000 candidates, 14 sessions
+1796371029518 main picker-draw filter="lea" ms=5.22
+1796371029518 main bench-busy ms=90.5 last_phase=draw
+1796371029977 main bridge-dashboard-generated captured_at=1796371029977 session_count=0
+1796371029978 main bridge-dashboard-publish captured_at=1796371029977 session_count=0 result=ok
+1796371030030 main picker-draw filter="le" ms=2.78
+1796371030543 main picker-draw filter="l" ms=3.89
+1796371031064 main picker-draw filter="" ms=5.82
+1796371031064 main bench-busy ms=10.7 last_phase=draw
+1796371031577 main picker-draw filter="e" ms=1.63
+1796371031986 main bridge-dashboard-generated captured_at=1796371031986 session_count=0
+1796371031987 main bridge-dashboard-publish captured_at=1796371031986 session_count=0 result=ok
+1796371032094 main picker-draw filter="er" ms=1.27
+1796371032607 main history-search "err" 3.177103ms: 15 candidates, 1 sessions
+1796371032705 main history-search "err" 97.849111ms: 3000 candidates, 2659 sessions
+1796371032725 main history-search "err" 19.22812ms: 3000 candidates, 22 sessions
+1796371032738 main picker-draw filter="err" ms=6.04
+1796371032738 main bench-busy ms=135.0 last_phase=draw
+1796371033245 main history-search "erro" 1.546135ms: 7 candidates, 1 sessions
+1796371033325 main history-search "erro" 79.804872ms: 1030 candidates, 953 sessions
+1796371033347 main history-search "erro" 21.818802ms: 3000 candidates, 27 sessions
+1796371033360 main picker-draw filter="erro" ms=5.65
+1796371033360 main bench-busy ms=117.3 last_phase=draw
+1796371033869 main history-search "error" 2.321889ms: 7 candidates, 1 sessions
+1796371033904 main history-search "error" 34.893466ms: 855 candidates, 789 sessions
+1796371033922 main history-search "error" 16.953314ms: 3000 candidates, 27 sessions
+1796371033936 main picker-draw filter="error" ms=6.79
+1796371033937 main bench-busy ms=70.8 last_phase=draw
+1796371033987 main bridge-dashboard-generated captured_at=1796371033987 session_count=0
+1796371033987 main bridge-dashboard-publish captured_at=1796371033987 session_count=0 result=ok
+1796371034446 main history-search "erro" 1.293258ms: 7 candidates, 1 sessions
+1796371034481 main history-search "erro" 34.744049ms: 1030 candidates, 953 sessions
+1796371034495 main history-search "erro" 13.621918ms: 3000 candidates, 27 sessions
+1796371034509 main picker-draw filter="erro" ms=6.46
+1796371034509 main bench-busy ms=65.2 last_phase=draw
+1796371035017 main history-search "err" 2.575474ms: 15 candidates, 1 sessions
+1796371035102 main history-search "err" 84.259065ms: 3000 candidates, 2659 sessions
+1796371035115 main history-search "err" 12.434411ms: 3000 candidates, 22 sessions
+1796371035128 main picker-draw filter="err" ms=5.98
+1796371035128 main bench-busy ms=114.7 last_phase=draw
+1796371035644 main picker-draw filter="er" ms=4.40
+1796371035644 main bench-busy ms=9.6 last_phase=draw
+1796371036001 main bridge-dashboard-generated captured_at=1796371036001 session_count=0
+1796371036002 main bridge-dashboard-publish captured_at=1796371036001 session_count=0 result=ok
+1796371036156 main picker-draw filter="e" ms=1.32
+1796371036687 main picker-draw filter="" ms=9.19
+1796371036687 main bench-busy ms=21.7 last_phase=draw
+1796371037198 main picker-draw filter="t" ms=2.15
+1796371037734 main picker-draw filter="th" ms=5.23
+1796371037735 main bench-busy ms=24.8 last_phase=draw
+1796371038041 main bridge-dashboard-generated captured_at=1796371038041 session_count=0
+1796371038042 main bridge-dashboard-publish captured_at=1796371038041 session_count=0 result=ok
+1796371038242 main history-search "the" 1.868262ms: 232 candidates, 4 sessions
+1796371038273 main history-search "the" 31.248405ms: 3000 candidates, 1277 sessions
+1796371038288 main history-search "the" 14.438715ms: 3000 candidates, 7 sessions
+1796371038304 main picker-draw filter="the" ms=6.12
+1796371038304 main bench-busy ms=65.5 last_phase=draw
+1796371038831 main picker-draw filter="th" ms=6.91
+1796371038831 main bench-busy ms=23.7 last_phase=draw
+1796371039342 main picker-draw filter="t" ms=1.86
+1796371039866 main picker-draw filter="" ms=6.57
+1796371039866 main bench-busy ms=17.0 last_phase=draw
+1796371040071 main bridge-dashboard-generated captured_at=1796371040071 session_count=0
+1796371040073 main bridge-dashboard-publish captured_at=1796371040071 session_count=0 result=ok
+1796371040379 main picker-draw filter="a" ms=2.76
+1796371040896 main picker-draw filter="ar" ms=1.37
+1796371041403 main history-search "arc" 2.813143ms: 74 candidates, 3 sessions
+1796371041442 main history-search "arc" 38.392907ms: 3000 candidates, 1596 sessions
+1796371041454 main history-search "arc" 11.970616ms: 3000 candidates, 10 sessions
+1796371041465 main picker-draw filter="arc" ms=5.10
+1796371041466 main bench-busy ms=65.9 last_phase=draw
+1796371041971 main history-search "arch" 715.796µs: 20 candidates, 3 sessions
+1796371042011 main history-search "arch" 40.122167ms: 3000 candidates, 1602 sessions
+1796371042024 main history-search "arch" 11.878491ms: 3000 candidates, 13 sessions
+1796371042034 main picker-draw filter="arch" ms=4.73
+1796371042034 main bench-busy ms=64.3 last_phase=draw
+1796371042085 main bridge-dashboard-generated captured_at=1796371042085 session_count=0
+1796371042086 main bridge-dashboard-publish captured_at=1796371042085 session_count=0 result=ok
+1796371042541 main history-search "archi" 2.195056ms: 2 candidates, 2 sessions
+1796371042592 main history-search "archi" 50.903775ms: 3000 candidates, 2335 sessions
+1796371042608 main history-search "archi" 14.956301ms: 3000 candidates, 40 sessions
+1796371042622 main picker-draw filter="archi" ms=5.58
+1796371042622 main bench-busy ms=83.8 last_phase=draw
+1796371042830 - discover-source source=session-migrate imports took=0.0ms
+1796371042830 - discover-source source=SSH hosts took=0.0ms
+1796371042830 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796371042831 - span opencode-shells-lookup took=0.1ms
+1796371042835 - discover-source source=Codex (managed host) took=4.4ms
+1796371042846 - span opencode-holder-probe took=15.8ms
+1796371042846 - span opencode-live-server-pid took=0.0ms
+1796371042847 - opencode-db direct took=0.4ms bytes=0
+1796371042847 - span opencode-history-incremental took=0.4ms
+1796371042862 - discover-source source=Claude (host) took=31.3ms
+1796371042863 - opencode-db cli took=15.8ms reason=no such table: session
+1796371042881 - span opencode-history-query took=34.1ms
+1796371042881 - discover-source source=OpenCode (host) took=50.2ms
+1796371042881 - enrich provider=Claude took=0.0ms
+1796371042881 - enrich provider=Codex took=0.5ms
+1796371042881 - enrich provider=OpenCode took=0.0ms
+1796371042881 - enrich provider=Terminal took=0.0ms
+1796371042881 - refresh discover=51.3ms enrich=0.6ms sessions=0
+1796371042931 main startup snapshot sessions=0 complete=true since_start=45407.5ms
+1796371042938 main picker-draw filter="archi" ms=6.58
+1796371043129 main history-search "archiv" 1.420843ms: 2 candidates, 2 sessions
+1796371043163 main history-search "archiv" 33.949378ms: 3000 candidates, 2374 sessions
+1796371043194 main history-search "archiv" 30.549231ms: 3000 candidates, 105 sessions
+1796371043208 main picker-draw filter="archiv" ms=5.96
+1796371043208 main bench-busy ms=80.5 last_phase=draw
+1796371043719 main history-search "archivl" 2.445307ms: 0 candidates, 0 sessions
+1796371043723 main history-search "archivl" 4.598821ms: 2 candidates, 2 sessions
+1796371043749 main history-search "archivl" 25.474574ms: 834 candidates, 164 sessions
+1796371043762 main picker-draw filter="archivl" ms=5.73
+1796371043762 main bench-busy ms=47.8 last_phase=draw
+1796371044120 main bridge-dashboard-generated captured_at=1796371044120 session_count=0
+1796371044121 main bridge-dashboard-publish captured_at=1796371044120 session_count=0 result=ok
+1796371044273 main history-search "archivli" 1.359675ms: 0 candidates, 0 sessions
+1796371044277 main history-search "archivli" 3.413271ms: 0 candidates, 0 sessions
+1796371044306 main history-search "archivli" 28.88368ms: 817 candidates, 164 sessions
+1796371044331 main picker-draw filter="archivli" ms=10.42
+1796371044331 main bench-busy ms=59.8 last_phase=draw
+1796371044843 main history-search "archivlic" 3.15152ms: 0 candidates, 0 sessions
+1796371044853 main history-search "archivlic" 10.44294ms: 0 candidates, 0 sessions
+1796371044892 main history-search "archivlic" 38.849118ms: 815 candidates, 163 sessions
+1796371044903 main picker-draw filter="archivlic" ms=4.88
+1796371044903 main bench-busy ms=65.0 last_phase=draw
+1796371045410 main history-search "archivlich" 1.828553ms: 0 candidates, 0 sessions
+1796371045424 main history-search "archivlich" 13.688585ms: 0 candidates, 0 sessions
+1796371045478 main history-search "archivlich" 54.296964ms: 818 candidates, 163 sessions
+1796371045489 main picker-draw filter="archivlich" ms=4.81
+1796371045489 main bench-busy ms=81.8 last_phase=draw
+1796371045999 main history-search "archivlicht" 2.853726ms: 0 candidates, 0 sessions
+1796371046022 main history-search "archivlicht" 22.41289ms: 0 candidates, 0 sessions
+1796371046092 main history-search "archivlicht" 70.280023ms: 816 candidates, 162 sessions
+1796371046102 main picker-draw filter="archivlicht" ms=4.57
+1796371046102 main bench-busy ms=107.4 last_phase=draw
+1796371046153 main bridge-dashboard-generated captured_at=1796371046153 session_count=0
+1796371046153 main bridge-dashboard-publish captured_at=1796371046153 session_count=0 result=ok
+1796371046612 main history-search "archivlich" 2.694016ms: 0 candidates, 0 sessions
+1796371046624 main history-search "archivlich" 12.307076ms: 0 candidates, 0 sessions
+1796371046686 main history-search "archivlich" 61.035918ms: 818 candidates, 163 sessions
+1796371046696 main picker-draw filter="archivlich" ms=4.62
+1796371046696 main bench-busy ms=87.7 last_phase=draw
+1796371047206 main history-search "archivlic" 2.7181ms: 0 candidates, 0 sessions
+1796371047216 main history-search "archivlic" 9.70081ms: 0 candidates, 0 sessions
+1796371047258 main history-search "archivlic" 41.411797ms: 815 candidates, 163 sessions
+1796371047269 main picker-draw filter="archivlic" ms=4.90
+1796371047269 main bench-busy ms=66.7 last_phase=draw
+1796371047780 main history-search "archivli" 3.183645ms: 0 candidates, 0 sessions
+1796371047788 main history-search "archivli" 7.116045ms: 0 candidates, 0 sessions
+1796371047818 main history-search "archivli" 30.113231ms: 817 candidates, 164 sessions
+1796371047831 main picker-draw filter="archivli" ms=5.71
+1796371047831 main bench-busy ms=54.9 last_phase=draw
+1796371048189 main bridge-dashboard-generated captured_at=1796371048189 session_count=0
+1796371048189 main bridge-dashboard-publish captured_at=1796371048189 session_count=0 result=ok
+1796371048337 main history-search "archivl" 976.006µs: 0 candidates, 0 sessions
+1796371048340 main history-search "archivl" 3.191478ms: 2 candidates, 2 sessions
+1796371048357 main history-search "archivl" 16.706353ms: 834 candidates, 164 sessions
+1796371048369 main picker-draw filter="archivl" ms=5.54
+1796371048369 main bench-busy ms=34.2 last_phase=draw
+1796371048876 main history-search "archiv" 2.415974ms: 2 candidates, 2 sessions
+1796371048924 main history-search "archiv" 48.035212ms: 3000 candidates, 2374 sessions
+1796371048952 main history-search "archiv" 27.349585ms: 3000 candidates, 105 sessions
+1796371048965 main picker-draw filter="archiv" ms=5.77
+1796371048965 main bench-busy ms=91.8 last_phase=draw
+1796371049476 main history-search "archi" 1.685302ms: 2 candidates, 2 sessions
+1796371049530 main history-search "archi" 53.763627ms: 3000 candidates, 2335 sessions
+1796371049546 main history-search "archi" 15.550931ms: 3000 candidates, 40 sessions
+1796371049560 main picker-draw filter="archi" ms=5.23
+1796371049560 main bench-busy ms=86.9 last_phase=draw
+1796371050066 main history-search "arch" 1.615885ms: 20 candidates, 3 sessions
+1796371050110 main history-search "arch" 43.525397ms: 3000 candidates, 1602 sessions
+1796371050123 main history-search "arch" 12.739329ms: 3000 candidates, 13 sessions
+1796371050133 main picker-draw filter="arch" ms=4.71
+1796371050133 main bench-busy ms=69.9 last_phase=draw
+1796371050236 main bridge-dashboard-generated captured_at=1796371050236 session_count=0
+1796371050236 main bridge-dashboard-publish captured_at=1796371050236 session_count=0 result=ok
+1796371050642 main history-search "arc" 2.388557ms: 74 candidates, 3 sessions
+1796371050685 main history-search "arc" 43.223771ms: 3000 candidates, 1596 sessions
+1796371050697 main history-search "arc" 11.57578ms: 3000 candidates, 10 sessions
+1796371050709 main picker-draw filter="arc" ms=5.39
+1796371050709 main bench-busy ms=70.5 last_phase=draw
+1796371051223 main picker-draw filter="ar" ms=4.74
+1796371051223 main bench-busy ms=9.2 last_phase=draw
+1796371051742 main picker-draw filter="a" ms=6.42
+1796371051742 main bench-busy ms=8.8 last_phase=draw
+1796371052253 main bridge-dashboard-generated captured_at=1796371052253 session_count=0
+1796371052254 main bridge-dashboard-publish captured_at=1796371052253 session_count=0 result=ok
+1796371052272 main picker-draw filter="" ms=4.79
+1796371052272 main bench-busy ms=14.8 last_phase=draw
+1796371052788 main picker-draw filter="a" ms=4.57
+1796371053313 main picker-draw filter="ar" ms=5.36
+1796371053313 main bench-busy ms=9.0 last_phase=draw
+1796371053829 main history-search "arc" 4.04565ms: 74 candidates, 3 sessions
+1796371053874 main history-search "arc" 45.097695ms: 3000 candidates, 1596 sessions
+1796371053887 main history-search "arc" 12.293076ms: 3000 candidates, 10 sessions
+1796371053898 main picker-draw filter="arc" ms=5.10
+1796371053898 main bench-busy ms=74.0 last_phase=draw
+1796371054254 main bridge-dashboard-generated captured_at=1796371054254 session_count=0
+1796371054254 main bridge-dashboard-publish captured_at=1796371054254 session_count=0 result=ok
+1796371054405 main history-search "arch" 2.123305ms: 20 candidates, 3 sessions
+1796371054450 main history-search "arch" 45.059408ms: 3000 candidates, 1602 sessions
+1796371054463 main history-search "arch" 12.184076ms: 3000 candidates, 13 sessions
+1796371054474 main picker-draw filter="arch" ms=4.85
+1796371054474 main bench-busy ms=71.2 last_phase=draw
+1796371054983 main history-search "archi" 2.16668ms: 2 candidates, 2 sessions
+1796371055039 main history-search "archi" 55.471058ms: 3000 candidates, 2335 sessions
+1796371055054 main history-search "archi" 14.886677ms: 3000 candidates, 40 sessions
+1796371055066 main picker-draw filter="archi" ms=5.22
+1796371055066 main bench-busy ms=86.6 last_phase=draw
+1796371055573 main history-search "archiv" 1.604427ms: 2 candidates, 2 sessions
+1796371055617 main history-search "archiv" 43.426813ms: 3000 candidates, 2374 sessions
+1796371055648 main history-search "archiv" 30.139189ms: 3000 candidates, 105 sessions
+1796371055660 main picker-draw filter="archiv" ms=5.74
+1796371055661 main bench-busy ms=90.3 last_phase=draw
+1796371056171 main history-search "archiv " 1.972596ms: 0 candidates, 0 sessions
+1796371056177 main history-search "archiv " 6.314539ms: 20 candidates, 20 sessions
+1796371056204 main history-search "archiv " 26.622916ms: 711 candidates, 40 sessions
+1796371056216 main picker-draw filter="archiv " ms=4.91
+1796371056216 main bench-busy ms=48.1 last_phase=draw
+1796371056266 main bridge-dashboard-generated captured_at=1796371056266 session_count=0
+1796371056267 main bridge-dashboard-publish captured_at=1796371056266 session_count=0 result=ok
+1796371056727 main history-search "archiv l" 1.286633ms: 0 candidates, 0 sessions
+1796371056732 main history-search "archiv l" 5.3312ms: 0 candidates, 0 sessions
+1796371056758 main history-search "archiv l" 25.338532ms: 65 candidates, 8 sessions
+1796371056770 main picker-draw filter="archiv l" ms=5.74
+1796371056770 main bench-busy ms=45.3 last_phase=draw
+1796371057283 main history-search "archiv li" 2.741101ms: 0 candidates, 0 sessions
+1796371057291 main history-search "archiv li" 7.520005ms: 0 candidates, 0 sessions
+1796371057313 main history-search "archiv li" 21.571593ms: 41 candidates, 6 sessions
+1796371057324 main picker-draw filter="archiv li" ms=5.01
+1796371057324 main bench-busy ms=44.9 last_phase=draw
+1796371057615 main history-search "archiv li" 1.144674ms: 0 candidates, 0 sessions
+1796371057617 main history-search "archiv li" 2.260139ms: 0 candidates, 0 sessions
+1796371057632 main history-search "archiv li" 14.920927ms: 41 candidates, 6 sessions
+1796371057685 main history-search "archiv li" 2.769767ms: 0 candidates, 0 sessions
+1796371057688 main history-search "archiv li" 2.328889ms: 0 candidates, 0 sessions
+1796371057703 main history-search "archiv li" 15.324721ms: 41 candidates, 6 sessions
+1796371057753 main history-search "archiv li" 1.212466ms: 0 candidates, 0 sessions
+1796371057755 main history-search "archiv li" 2.275722ms: 0 candidates, 0 sessions
+1796371057770 main history-search "archiv li" 14.985677ms: 41 candidates, 6 sessions
+1796371057788 main picker-draw filter="archiv li" ms=4.32
+1796371057788 main bench-busy ms=211.5 last_phase=draw
+1796371057829 main history-search "archiv lic" 925.881µs: 0 candidates, 0 sessions
+1796371057979 main history-search "archiv lic" 149.638394ms: 3000 candidates, 2092 sessions
+1796371058061 main history-search "archiv lic" 81.862053ms: 3000 candidates, 112 sessions
+1796371058070 - discover-source source=session-migrate imports took=0.0ms
+1796371058070 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796371058070 - discover-source source=SSH hosts took=0.0ms
+1796371058071 - span opencode-shells-lookup took=0.3ms
+1796371058073 - discover-source source=Codex (managed host) took=3.0ms
+1796371058079 main picker-draw filter="archiv lic" ms=8.93
+1796371058079 main bench-busy ms=251.0 last_phase=draw
+1796371058088 - span opencode-holder-probe took=17.7ms
+1796371058088 - span opencode-live-server-pid took=0.0ms
+1796371058088 - opencode-db direct took=0.3ms bytes=0
+1796371058088 - span opencode-history-incremental took=0.3ms
+1796371058101 - discover-source source=Claude (host) took=31.5ms
+1796371058104 - opencode-db cli took=16.0ms reason=no such table: session
+1796371058122 - span opencode-history-query took=34.0ms
+1796371058122 - discover-source source=OpenCode (host) took=52.2ms
+1796371058122 - enrich provider=Claude took=0.0ms
+1796371058124 - enrich provider=Codex took=1.9ms
+1796371058124 - enrich provider=OpenCode took=0.0ms
+1796371058124 - enrich provider=Terminal took=0.0ms
+1796371058124 - refresh discover=52.8ms enrich=2.0ms sessions=0
+1796371058130 main startup snapshot sessions=0 complete=true since_start=60606.3ms
+1796371058138 main picker-draw filter="archiv lic" ms=8.00
+1796371058138 main bench-busy ms=8.3 last_phase=draw
+1796371058290 main bridge-dashboard-generated captured_at=1796371058290 session_count=0
+1796371058291 main bridge-dashboard-publish captured_at=1796371058290 session_count=0 result=ok
+1796371058593 main history-search "archiv lich" 1.450134ms: 0 candidates, 0 sessions
+1796371058645 main history-search "archiv lich" 52.255241ms: 455 candidates, 17 sessions
+1796371058700 main history-search "archiv lich" 54.323087ms: 1663 candidates, 168 sessions
+1796371058710 main picker-draw filter="archiv lich" ms=4.72
+1796371058710 main bench-busy ms=119.7 last_phase=draw
+1796371059218 main history-search "archiv licht" 2.348431ms: 0 candidates, 0 sessions
+1796371059242 main history-search "archiv licht" 24.050941ms: 80 candidates, 11 sessions
+1796371059280 main history-search "archiv licht" 37.806151ms: 945 candidates, 164 sessions
+1796371059291 main picker-draw filter="archiv licht" ms=4.80
+1796371059291 main bench-busy ms=76.3 last_phase=draw
+1796371059799 main history-search "archiv lich" 1.635552ms: 0 candidates, 0 sessions
+1796371059852 main history-search "archiv lich" 52.736162ms: 455 candidates, 17 sessions
+1796371059906 main history-search "archiv lich" 53.941878ms: 1663 candidates, 168 sessions
+1796371059916 main picker-draw filter="archiv lich" ms=4.56
+1796371059917 main bench-busy ms=120.6 last_phase=draw
+1796371060324 main bridge-dashboard-generated captured_at=1796371060324 session_count=0
+1796371060325 main bridge-dashboard-publish captured_at=1796371060324 session_count=0 result=ok
+1796371060425 main history-search "archiv lic" 2.116722ms: 0 candidates, 0 sessions
+1796371060588 main history-search "archiv lic" 162.851671ms: 3000 candidates, 2092 sessions
+1796371060673 main history-search "archiv lic" 83.942851ms: 3000 candidates, 112 sessions
+1796371060690 main picker-draw filter="archiv lic" ms=7.65
+1796371060690 main bench-busy ms=267.7 last_phase=draw
+1796371061196 main history-search "archiv li" 2.255555ms: 0 candidates, 0 sessions
+1796371061202 main history-search "archiv li" 5.95537ms: 0 candidates, 0 sessions
+1796371061224 main history-search "archiv li" 21.692884ms: 41 candidates, 6 sessions
+1796371061237 main picker-draw filter="archiv li" ms=5.68
+1796371061237 main bench-busy ms=44.7 last_phase=draw
+1796371061746 main history-search "archiv l" 1.854887ms: 0 candidates, 0 sessions
+1796371061752 main history-search "archiv l" 5.022907ms: 0 candidates, 0 sessions
+1796371061774 main history-search "archiv l" 21.635593ms: 65 candidates, 8 sessions
+1796371061786 main picker-draw filter="archiv l" ms=5.76
+1796371061786 main bench-busy ms=42.6 last_phase=draw
+1796371062293 main history-search "archiv " 2.899393ms: 0 candidates, 0 sessions
+1796371062302 main history-search "archiv " 8.381427ms: 20 candidates, 20 sessions
+1796371062333 main history-search "archiv " 30.504899ms: 711 candidates, 40 sessions
+1796371062345 main picker-draw filter="archiv " ms=5.39
+1796371062345 main bridge-dashboard-generated captured_at=1796371062345 session_count=0
+1796371062345 main bridge-dashboard-publish captured_at=1796371062345 session_count=0 result=ok
+1796371062345 main bench-busy ms=55.9 last_phase=draw
+1796371062854 main history-search "archiv" 2.071138ms: 2 candidates, 2 sessions
+1796371062898 main history-search "archiv" 43.396146ms: 3000 candidates, 2374 sessions
+1796371062929 main history-search "archiv" 30.732692ms: 3000 candidates, 105 sessions
+1796371062942 main picker-draw filter="archiv" ms=5.70
+1796371062942 main bench-busy ms=91.2 last_phase=draw
+1796371063453 main history-search "archi" 2.383307ms: 2 candidates, 2 sessions
+1796371063508 main history-search "archi" 54.89959ms: 3000 candidates, 2335 sessions
+1796371063523 main history-search "archi" 14.749424ms: 3000 candidates, 40 sessions
+1796371063536 main picker-draw filter="archi" ms=5.52
+1796371063536 main bench-busy ms=87.0 last_phase=draw
+1796371064047 main history-search "arch" 2.293681ms: 20 candidates, 3 sessions
+1796371064092 main history-search "arch" 45.22624ms: 3000 candidates, 1602 sessions
+1796371064106 main history-search "arch" 12.923955ms: 3000 candidates, 13 sessions
+1796371064116 main picker-draw filter="arch" ms=4.75
+1796371064116 main bench-busy ms=73.1 last_phase=draw
+1796371064370 main bridge-dashboard-generated captured_at=1796371064370 session_count=0
+1796371064371 main bridge-dashboard-publish captured_at=1796371064370 session_count=0 result=ok
+1796371064626 main history-search "arc" 1.979679ms: 74 candidates, 3 sessions
+1796371064667 main history-search "arc" 41.451882ms: 3000 candidates, 1596 sessions
+1796371064679 main history-search "arc" 11.381987ms: 3000 candidates, 10 sessions
+1796371064690 main picker-draw filter="arc" ms=4.97
+1796371064691 main bench-busy ms=67.8 last_phase=draw
+1796371065209 main picker-draw filter="ar" ms=3.73
+1796371065209 main bench-busy ms=9.2 last_phase=draw
+1796371065728 main picker-draw filter="a" ms=2.49
+1796371066259 main picker-draw filter="" ms=11.26
+1796371066259 main bench-busy ms=25.1 last_phase=draw
+1796371066412 main bridge-dashboard-generated captured_at=1796371066412 session_count=0
+1796371066413 main bridge-dashboard-publish captured_at=1796371066412 session_count=0 result=ok
+1796371066777 main picker-draw filter="l" ms=3.23
+1796371067305 main picker-draw filter="le" ms=7.64
+1796371067305 main bench-busy ms=17.6 last_phase=draw
+1796371067813 main history-search "lea" 2.275389ms: 48 candidates, 2 sessions
+1796371067881 main history-search "lea" 67.794844ms: 3000 candidates, 2167 sessions
+1796371067895 main history-search "lea" 12.92829ms: 3000 candidates, 14 sessions
+1796371067912 main picker-draw filter="lea" ms=6.59
+1796371067912 main bench-busy ms=101.8 last_phase=draw
+1796371068420 main history-search "lead" 1.366883ms: 9 candidates, 1 sessions
+1796371068486 main history-search "lead" 66.120327ms: 3000 candidates, 2486 sessions
+1796371068500 main history-search "lead" 13.050373ms: 3000 candidates, 23 sessions
+1796371068517 main picker-draw filter="lead" ms=7.78
+1796371068517 main bridge-dashboard-generated captured_at=1796371068517 session_count=0
+1796371068517 main bridge-dashboard-publish captured_at=1796371068517 session_count=0 result=ok
+1796371068517 main bench-busy ms=99.4 last_phase=draw
+1796371069026 main history-search "lea" 2.52064ms: 48 candidates, 2 sessions
+1796371069099 main history-search "lea" 72.258907ms: 3000 candidates, 2167 sessions
+1796371069111 main history-search "lea" 11.73624ms: 3000 candidates, 14 sessions
+1796371069123 main picker-draw filter="lea" ms=5.27
+1796371069123 main bench-busy ms=100.4 last_phase=draw
+1796371069641 main picker-draw filter="le" ms=2.67
+1796371069641 main bench-busy ms=10.2 last_phase=draw
+1796371070157 main picker-draw filter="l" ms=2.79
+1796371070567 main bridge-dashboard-generated captured_at=1796371070567 session_count=0
+1796371070568 main bridge-dashboard-publish captured_at=1796371070567 session_count=0 result=ok
+1796371070677 main picker-draw filter="" ms=4.45
+1796371070677 main bench-busy ms=10.6 last_phase=draw
+1796371071187 main picker-draw filter="e" ms=1.88
+1796371071705 main picker-draw filter="er" ms=2.67
+1796371072216 main history-search "err" 2.62035ms: 15 candidates, 1 sessions
+1796371072295 main history-search "err" 79.200078ms: 3000 candidates, 2659 sessions
+1796371072309 main history-search "err" 12.838705ms: 3000 candidates, 22 sessions
+1796371072322 main picker-draw filter="err" ms=5.88
+1796371072322 main bench-busy ms=108.9 last_phase=draw
+1796371072576 main bridge-dashboard-generated captured_at=1796371072576 session_count=0
+1796371072576 main bridge-dashboard-publish captured_at=1796371072576 session_count=0 result=ok
+1796371072834 main history-search "erro" 2.812185ms: 7 candidates, 1 sessions
+1796371072874 main history-search "erro" 39.959125ms: 1030 candidates, 953 sessions
+1796371072891 main history-search "erro" 16.404478ms: 3000 candidates, 27 sessions
+1796371072904 main picker-draw filter="erro" ms=5.62
+1796371072905 main bench-busy ms=74.4 last_phase=draw
+1796371073131 - discover-source source=session-migrate imports took=0.0ms
+1796371073131 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796371073131 - discover-source source=SSH hosts took=0.0ms
+1796371073132 - span opencode-shells-lookup took=0.2ms
+1796371073135 - discover-source source=Codex (managed host) took=3.8ms
+1796371073149 - span opencode-holder-probe took=17.1ms
+1796371073149 - span opencode-live-server-pid took=0.1ms
+1796371073149 - opencode-db direct took=0.4ms bytes=0
+1796371073149 - span opencode-history-incremental took=0.4ms
+1796371073163 - discover-source source=Claude (host) took=32.2ms
+1796371073166 - opencode-db cli took=16.4ms reason=no such table: session
+1796371073182 - span opencode-history-query took=33.0ms
+1796371073182 - discover-source source=OpenCode (host) took=50.5ms
+1796371073182 - enrich provider=Claude took=0.0ms
+1796371073182 - enrich provider=Codex took=0.4ms
+1796371073182 - enrich provider=OpenCode took=0.0ms
+1796371073182 - enrich provider=Terminal took=0.0ms
+1796371073182 - refresh discover=51.4ms enrich=0.5ms sessions=0
+1796371073232 main startup snapshot sessions=0 complete=true since_start=75708.8ms
+1796371073240 main picker-draw filter="erro" ms=7.24
+1796371073414 main history-search "error" 1.784053ms: 7 candidates, 1 sessions
+1796371073432 main history-search "error" 17.870444ms: 855 candidates, 789 sessions
+1796371073447 main history-search "error" 15.141427ms: 3000 candidates, 27 sessions
+1796371073460 main picker-draw filter="error" ms=5.78
+1796371073460 main bench-busy ms=48.9 last_phase=draw
+1796371073969 main history-search "erro" 2.893101ms: 7 candidates, 1 sessions
+1796371074009 main history-search "erro" 40.132124ms: 1030 candidates, 953 sessions
+1796371074026 main history-search "erro" 16.206642ms: 3000 candidates, 27 sessions
+1796371074039 main picker-draw filter="erro" ms=6.17
+1796371074039 main bench-busy ms=74.8 last_phase=draw
+1796371074546 main history-search "err" 1.664552ms: 15 candidates, 1 sessions
+1796371074629 main history-search "err" 82.413349ms: 3000 candidates, 2659 sessions
+1796371074643 main history-search "err" 13.059665ms: 3000 candidates, 22 sessions
+1796371074656 main picker-draw filter="err" ms=6.03
+1796371074656 main bridge-dashboard-generated captured_at=1796371074656 session_count=0
+1796371074657 main bridge-dashboard-publish captured_at=1796371074656 session_count=0 result=ok
+1796371074657 main bench-busy ms=113.0 last_phase=draw
+1796371075164 main picker-draw filter="er" ms=1.13
+1796371075672 main picker-draw filter="e" ms=0.74
+1796371076200 main picker-draw filter="" ms=10.10
+1796371076200 main bench-busy ms=22.2 last_phase=draw
+1796371076660 main bridge-dashboard-generated captured_at=1796371076660 session_count=0
+1796371076661 main bridge-dashboard-publish captured_at=1796371076660 session_count=0 result=ok
+1796371076714 main picker-draw filter="t" ms=2.36
+1796371077252 main picker-draw filter="th" ms=9.03
+1796371077252 main bench-busy ms=30.2 last_phase=draw
+1796371077762 main history-search "the" 2.81956ms: 232 candidates, 4 sessions
+1796371077789 main history-search "the" 26.996128ms: 3000 candidates, 1277 sessions
+1796371077802 main history-search "the" 12.841289ms: 3000 candidates, 7 sessions
+1796371077815 main picker-draw filter="the" ms=5.93
+1796371077815 main bench-busy ms=57.1 last_phase=draw
+1796371078344 main picker-draw filter="th" ms=7.49
+1796371078344 main bench-busy ms=22.2 last_phase=draw
+1796371078702 main bridge-dashboard-generated captured_at=1796371078702 session_count=0
+1796371078706 main bridge-dashboard-publish captured_at=1796371078702 session_count=0 result=ok
+1796371078856 main picker-draw filter="t" ms=1.49
+1796371079381 main picker-draw filter="" ms=6.56
+1796371079381 main bench-busy ms=15.9 last_phase=draw
+1796371079897 main picker-draw filter="a" ms=2.35
+1796371080410 main picker-draw filter="ar" ms=1.85
+1796371080715 main bridge-dashboard-generated captured_at=1796371080715 session_count=0
+1796371080716 main bridge-dashboard-publish captured_at=1796371080715 session_count=0 result=ok
+1796371080917 main history-search "arc" 1.362175ms: 74 candidates, 3 sessions
+1796371080958 main history-search "arc" 41.40805ms: 3000 candidates, 1596 sessions
+1796371080971 main history-search "arc" 12.320577ms: 3000 candidates, 10 sessions
+1796371080983 main picker-draw filter="arc" ms=5.31
+1796371080983 main bench-busy ms=67.6 last_phase=draw
+1796371081493 main history-search "arch" 1.960012ms: 20 candidates, 3 sessions
+1796371081534 main history-search "arch" 41.177464ms: 3000 candidates, 1602 sessions
+1796371081547 main history-search "arch" 12.501452ms: 3000 candidates, 13 sessions
+1796371081558 main picker-draw filter="arch" ms=4.89
+1796371081558 main bench-busy ms=68.7 last_phase=draw
+1796371082066 main history-search "archi" 2.311931ms: 2 candidates, 2 sessions
+1796371082111 main history-search "archi" 44.707736ms: 3000 candidates, 2335 sessions
+1796371082127 main history-search "archi" 15.602971ms: 3000 candidates, 40 sessions
+1796371082140 main picker-draw filter="archi" ms=5.68
+1796371082140 main bench-busy ms=77.5 last_phase=draw
+1796371082649 main history-search "archiv" 1.736178ms: 2 candidates, 2 sessions
+1796371082695 main history-search "archiv" 45.265701ms: 3000 candidates, 2374 sessions
+1796371082725 main history-search "archiv" 30.06798ms: 3000 candidates, 105 sessions
+1796371082740 main picker-draw filter="archiv" ms=6.74
+1796371082740 main bridge-dashboard-generated captured_at=1796371082740 session_count=0
+1796371082740 main bridge-dashboard-publish captured_at=1796371082740 session_count=0 result=ok
+1796371082740 main bench-busy ms=93.7 last_phase=draw
+1796371083251 main history-search "archivl" 2.039263ms: 0 candidates, 0 sessions
+1796371083255 main history-search "archivl" 4.035025ms: 2 candidates, 2 sessions
+1796371083275 main history-search "archivl" 20.003209ms: 834 candidates, 164 sessions
+1796371083288 main picker-draw filter="archivl" ms=5.80
+1796371083288 main bench-busy ms=40.7 last_phase=draw
+1796371083797 main history-search "archivli" 1.551259ms: 0 candidates, 0 sessions
+1796371083803 main history-search "archivli" 5.883828ms: 0 candidates, 0 sessions
+1796371083832 main history-search "archivli" 29.122515ms: 817 candidates, 164 sessions
+1796371083845 main picker-draw filter="archivli" ms=6.06
+1796371083845 main bench-busy ms=50.8 last_phase=draw
+1796371084351 main history-search "archivlic" 904.381µs: 0 candidates, 0 sessions
+1796371084357 main history-search "archivlic" 5.16849ms: 0 candidates, 0 sessions
+1796371084402 main history-search "archivlic" 45.742619ms: 815 candidates, 163 sessions
+1796371084414 main picker-draw filter="archivlic" ms=5.19
+1796371084414 main bench-busy ms=64.1 last_phase=draw
+1796371084771 main bridge-dashboard-generated captured_at=1796371084771 session_count=0
+1796371084771 main bridge-dashboard-publish captured_at=1796371084771 session_count=0 result=ok
+1796371084925 main history-search "archivlich" 3.833149ms: 0 candidates, 0 sessions
+1796371084941 main history-search "archivlich" 15.760807ms: 0 candidates, 0 sessions
+1796371085001 main history-search "archivlich" 60.227043ms: 818 candidates, 163 sessions
+1796371085011 main picker-draw filter="archivlich" ms=4.72
+1796371085011 main bench-busy ms=92.1 last_phase=draw
+1796371085519 main history-search "archivlicht" 1.836095ms: 0 candidates, 0 sessions
+1796371085539 main history-search "archivlicht" 19.480705ms: 0 candidates, 0 sessions
+1796371085608 main history-search "archivlicht" 68.540887ms: 816 candidates, 162 sessions
+1796371085619 main picker-draw filter="archivlicht" ms=4.78
+1796371085619 main bench-busy ms=101.7 last_phase=draw
+1796371086129 main history-search "archivlich" 2.622016ms: 0 candidates, 0 sessions
+1796371086137 main history-search "archivlich" 8.619054ms: 0 candidates, 0 sessions
+1796371086200 main history-search "archivlich" 62.06593ms: 818 candidates, 163 sessions
+1796371086210 main picker-draw filter="archivlich" ms=4.89
+1796371086210 main bench-busy ms=85.7 last_phase=draw
+1796371086717 main history-search "archivlic" 2.419349ms: 0 candidates, 0 sessions
+1796371086727 main history-search "archivlic" 9.837228ms: 0 candidates, 0 sessions
+1796371086767 main history-search "archivlic" 38.742033ms: 815 candidates, 163 sessions
+1796371086778 main picker-draw filter="archivlic" ms=5.26
+1796371086778 main bridge-dashboard-generated captured_at=1796371086778 session_count=0
+1796371086779 main bridge-dashboard-publish captured_at=1796371086778 session_count=0 result=ok
+1796371086779 main bench-busy ms=65.2 last_phase=draw
+1796371087286 main history-search "archivli" 2.480015ms: 0 candidates, 0 sessions
+1796371087292 main history-search "archivli" 5.785077ms: 0 candidates, 0 sessions
+1796371087323 main history-search "archivli" 30.335522ms: 817 candidates, 164 sessions
+1796371087334 main picker-draw filter="archivli" ms=5.10
+1796371087334 main bench-busy ms=51.9 last_phase=draw
+1796371087628 main history-search "archivli" 904.381µs: 0 candidates, 0 sessions
+1796371087631 main history-search "archivli" 2.50539ms: 0 candidates, 0 sessions
+1796371087651 main history-search "archivli" 20.404127ms: 817 candidates, 164 sessions
+1796371087711 main history-search "archivli" 1.623593ms: 0 candidates, 0 sessions
+1796371087714 main history-search "archivli" 3.034144ms: 0 candidates, 0 sessions
+1796371087735 main history-search "archivli" 20.925255ms: 817 candidates, 164 sessions
+1796371087786 main history-search "archivli" 868.172µs: 0 candidates, 0 sessions
+1796371087788 main history-search "archivli" 2.40039ms: 0 candidates, 0 sessions
+1796371087808 main history-search "archivli" 19.599955ms: 817 candidates, 164 sessions
+1796371087827 main picker-draw filter="archivli" ms=4.68
+1796371087827 main bench-busy ms=239.8 last_phase=draw
+1796371087839 main history-search "archivl" 915.964µs: 0 candidates, 0 sessions
+1796371087840 main history-search "archivl" 1.44605ms: 2 candidates, 2 sessions
+1796371087853 main history-search "archivl" 12.540786ms: 834 candidates, 164 sessions
+1796371087864 main picker-draw filter="archivl" ms=5.02
+1796371087864 main bench-busy ms=26.1 last_phase=draw
+1796371088234 - discover-source source=session-migrate imports took=0.0ms
+1796371088235 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796371088235 - span opencode-shells-lookup took=0.2ms
+1796371088235 - discover-source source=SSH hosts took=0.0ms
+1796371088240 - discover-source source=Codex (managed host) took=5.3ms
+1796371088251 - span opencode-holder-probe took=16.6ms
+1796371088251 - span opencode-live-server-pid took=0.0ms
+1796371088252 - opencode-db direct took=0.3ms bytes=0
+1796371088252 - span opencode-history-incremental took=0.3ms
+1796371088267 - discover-source source=Claude (host) took=33.1ms
+1796371088269 - opencode-db cli took=16.7ms reason=no such table: session
+1796371088270 - span opencode-history-query took=18.2ms
+1796371088270 - discover-source source=OpenCode (host) took=35.5ms
+1796371088270 - enrich provider=Claude took=0.0ms
+1796371088270 - enrich provider=Codex took=0.3ms
+1796371088270 - enrich provider=OpenCode took=0.0ms
+1796371088270 - enrich provider=Terminal took=0.0ms
+1796371088270 - refresh discover=36.3ms enrich=0.3ms sessions=0
+1796371088284 main startup snapshot sessions=0 complete=true since_start=90760.5ms
+1796371088291 main picker-draw filter="archivl" ms=6.43
+1796371088369 main history-search "archiv" 940.172µs: 2 candidates, 2 sessions
+1796371088400 main history-search "archiv" 30.514817ms: 3000 candidates, 2374 sessions
+1796371088429 main history-search "archiv" 28.996474ms: 3000 candidates, 105 sessions
+1796371088443 main picker-draw filter="archiv" ms=6.41
+1796371088443 main bench-busy ms=75.3 last_phase=draw
+1796371088797 main bridge-dashboard-generated captured_at=1796371088797 session_count=0
+1796371088797 main bridge-dashboard-publish captured_at=1796371088797 session_count=0 result=ok
+1796371088952 main history-search "archi" 1.99372ms: 2 candidates, 2 sessions
+1796371088998 main history-search "archi" 45.467869ms: 3000 candidates, 2335 sessions
+1796371089013 main history-search "archi" 14.14363ms: 3000 candidates, 40 sessions
+1796371089025 main picker-draw filter="archi" ms=5.69
+1796371089025 main bench-busy ms=76.5 last_phase=draw
+1796371089535 main history-search "arch" 2.543307ms: 20 candidates, 3 sessions
+1796371089585 main history-search "arch" 49.621308ms: 3000 candidates, 1602 sessions
+1796371089599 main history-search "arch" 13.93167ms: 3000 candidates, 13 sessions
+1796371089611 main picker-draw filter="arch" ms=5.18
+1796371089611 main bench-busy ms=79.6 last_phase=draw
+1796371090122 main history-search "arc" 2.800643ms: 74 candidates, 3 sessions
+1796371090177 main history-search "arc" 55.083384ms: 3000 candidates, 1596 sessions
+1796371090191 main history-search "arc" 13.198873ms: 3000 candidates, 10 sessions
+1796371090202 main picker-draw filter="arc" ms=5.16
+1796371090202 main bench-busy ms=84.4 last_phase=draw
+1796371090717 main picker-draw filter="ar" ms=3.48
+1796371090819 main bridge-dashboard-generated captured_at=1796371090819 session_count=0
+1796371090819 main bridge-dashboard-publish captured_at=1796371090819 session_count=0 result=ok
+1796371091231 main picker-draw filter="a" ms=2.03
+1796371091762 main picker-draw filter="" ms=8.54
+1796371091763 main bench-busy ms=20.9 last_phase=draw
+1796371092275 main picker-draw filter="a" ms=3.14
+1796371092796 main picker-draw filter="ar" ms=3.16
+1796371092848 main bridge-dashboard-generated captured_at=1796371092848 session_count=0
+1796371092849 main bridge-dashboard-publish captured_at=1796371092848 session_count=0 result=ok
+1796371093309 main history-search "arc" 3.331521ms: 74 candidates, 3 sessions
+1796371093356 main history-search "arc" 47.333546ms: 3000 candidates, 1596 sessions
+1796371093370 main history-search "arc" 13.274375ms: 3000 candidates, 10 sessions
+1796371093382 main picker-draw filter="arc" ms=5.79
+1796371093382 main bench-busy ms=77.2 last_phase=draw
+1796371093893 main history-search "arch" 3.127311ms: 20 candidates, 3 sessions
+1796371093936 main history-search "arch" 42.925893ms: 3000 candidates, 1602 sessions
+1796371093950 main history-search "arch" 13.379ms: 3000 candidates, 13 sessions
+1796371093962 main picker-draw filter="arch" ms=5.88
+1796371093962 main bench-busy ms=73.5 last_phase=draw
+1796371094469 main history-search "archi" 1.370175ms: 2 candidates, 2 sessions
+1796371094526 main history-search "archi" 56.308889ms: 3000 candidates, 2335 sessions
+1796371094543 main history-search "archi" 16.319268ms: 3000 candidates, 40 sessions
+1796371094556 main picker-draw filter="archi" ms=5.83
+1796371094556 main bench-busy ms=88.8 last_phase=draw
+1796371094862 main bridge-dashboard-generated captured_at=1796371094862 session_count=0
+1796371094863 main bridge-dashboard-publish captured_at=1796371094862 session_count=0 result=ok
+1796371095065 main history-search "archiv" 1.218383ms: 2 candidates, 2 sessions
+1796371095104 main history-search "archiv" 38.716905ms: 3000 candidates, 2374 sessions
+1796371095135 main history-search "archiv" 29.6886ms: 3000 candidates, 105 sessions
+1796371095149 main picker-draw filter="archiv" ms=6.18
+1796371095149 main bench-busy ms=85.5 last_phase=draw
+1796371095663 main history-search "archiv " 2.210431ms: 0 candidates, 0 sessions
+1796371095672 main history-search "archiv " 8.233219ms: 20 candidates, 20 sessions
+1796371095703 main history-search "archiv " 30.933611ms: 711 candidates, 40 sessions
+1796371095715 main picker-draw filter="archiv " ms=5.19
+1796371095715 main bench-busy ms=55.4 last_phase=draw
+1796371096228 main history-search "archiv l" 2.283306ms: 0 candidates, 0 sessions
+1796371096233 main history-search "archiv l" 4.319694ms: 0 candidates, 0 sessions
+1796371096249 main history-search "archiv l" 16.159143ms: 65 candidates, 8 sessions
+1796371096263 main picker-draw filter="archiv l" ms=6.17
+1796371096263 main bench-busy ms=37.8 last_phase=draw
+1796371096773 main history-search "archiv li" 5.424534ms: 0 candidates, 0 sessions
+1796371096782 main history-search "archiv li" 8.348594ms: 0 candidates, 0 sessions
+1796371096809 main history-search "archiv li" 27.704757ms: 41 candidates, 6 sessions
+1796371096822 main picker-draw filter="archiv li" ms=5.77
+1796371096822 main bench-busy ms=55.6 last_phase=draw
+1796371096873 main bridge-dashboard-generated captured_at=1796371096873 session_count=0
+1796371096873 main bridge-dashboard-publish captured_at=1796371096873 session_count=0 result=ok
+1796371097332 main history-search "archiv lic" 2.6596ms: 0 candidates, 0 sessions
+1796371097503 main history-search "archiv lic" 170.006688ms: 3000 candidates, 2092 sessions
+1796371097585 main history-search "archiv lic" 82.357806ms: 3000 candidates, 112 sessions
+1796371097603 main picker-draw filter="archiv lic" ms=8.08
+1796371097603 main bench-busy ms=274.4 last_phase=draw
+1796371098118 main history-search "archiv lich" 1.970346ms: 0 candidates, 0 sessions
+1796371098173 main history-search "archiv lich" 54.776718ms: 455 candidates, 17 sessions
+1796371098226 main history-search "archiv lich" 52.42637ms: 1663 candidates, 168 sessions
+1796371098237 main picker-draw filter="archiv lich" ms=4.84
+1796371098237 main bench-busy ms=122.0 last_phase=draw
+1796371098749 main history-search "archiv licht" 2.361765ms: 0 candidates, 0 sessions
+1796371098773 main history-search "archiv licht" 22.83406ms: 80 candidates, 11 sessions
+1796371098810 main history-search "archiv licht" 37.506361ms: 945 candidates, 164 sessions
+1796371098821 main picker-draw filter="archiv licht" ms=5.25
+1796371098822 main bench-busy ms=76.3 last_phase=draw
+1796371098923 main bridge-dashboard-generated captured_at=1796371098923 session_count=0
+1796371098923 main bridge-dashboard-publish captured_at=1796371098923 session_count=0 result=ok
+1796371099332 main history-search "archiv lich" 1.842678ms: 0 candidates, 0 sessions
+1796371099382 main history-search "archiv lich" 49.224683ms: 455 candidates, 17 sessions
+1796371099435 main history-search "archiv lich" 52.705371ms: 1663 candidates, 168 sessions
+1796371099446 main picker-draw filter="archiv lich" ms=4.89
+1796371099446 main bench-busy ms=116.3 last_phase=draw
+1796371099954 main history-search "archiv lic" 2.025305ms: 0 candidates, 0 sessions
+1796371100120 main history-search "archiv lic" 165.645952ms: 3000 candidates, 2092 sessions
+1796371100201 main history-search "archiv lic" 80.753838ms: 3000 candidates, 112 sessions
+1796371100218 main picker-draw filter="archiv lic" ms=8.16
+1796371100218 main bench-busy ms=267.5 last_phase=draw
+1796371100725 main history-search "archiv li" 1.896887ms: 0 candidates, 0 sessions
+1796371100731 main history-search "archiv li" 5.698535ms: 0 candidates, 0 sessions
+1796371100755 main history-search "archiv li" 23.692357ms: 41 candidates, 6 sessions
+1796371100766 main picker-draw filter="archiv li" ms=5.24
+1796371100767 main bench-busy ms=44.2 last_phase=draw
+1796371100970 main bridge-dashboard-generated captured_at=1796371100970 session_count=0
+1796371100971 main bridge-dashboard-publish captured_at=1796371100970 session_count=0 result=ok
+1796371101274 main history-search "archiv l" 1.022298ms: 0 candidates, 0 sessions
+1796371101277 main history-search "archiv l" 3.119811ms: 0 candidates, 0 sessions
+1796371101294 main history-search "archiv l" 16.680271ms: 65 candidates, 8 sessions
+1796371101306 main picker-draw filter="archiv l" ms=5.74
+1796371101306 main bench-busy ms=33.5 last_phase=draw
+1796371101815 main history-search "archiv " 2.264847ms: 0 candidates, 0 sessions
+1796371101820 main history-search "archiv " 5.484242ms: 20 candidates, 20 sessions
+1796371101851 main history-search "archiv " 29.987352ms: 711 candidates, 40 sessions
+1796371101864 main picker-draw filter="archiv " ms=6.10
+1796371101864 main bench-busy ms=52.7 last_phase=draw
+1796371102375 main history-search "archiv" 2.081721ms: 2 candidates, 2 sessions
+1796371102416 main history-search "archiv" 41.119011ms: 3000 candidates, 2374 sessions
+1796371102449 main history-search "archiv" 32.514414ms: 3000 candidates, 105 sessions
+1796371102464 main picker-draw filter="archiv" ms=6.95
+1796371102464 main bench-busy ms=92.4 last_phase=draw
+1796371102978 main history-search "archi" 2.12718ms: 2 candidates, 2 sessions
+1796371103034 main history-search "archi" 55.489185ms: 3000 candidates, 2335 sessions
+1796371103050 main history-search "archi" 15.041179ms: 3000 candidates, 40 sessions
+1796371103062 main picker-draw filter="archi" ms=5.67
+1796371103062 main bridge-dashboard-generated captured_at=1796371103062 session_count=0
+1796371103063 main bridge-dashboard-publish captured_at=1796371103062 session_count=0 result=ok
+1796371103063 main bench-busy ms=87.8 last_phase=draw
+1796371103285 - discover-source source=session-migrate imports took=0.0ms
+1796371103285 - discover-source source=SSH hosts took=0.0ms
+1796371103285 - discover-source source=Terminal (agentview-owned) took=0.1ms
+1796371103286 - span opencode-shells-lookup took=0.1ms
+1796371103288 - discover-source source=Codex (managed host) took=2.5ms
+1796371103302 - span opencode-holder-probe took=16.0ms
+1796371103302 - span opencode-live-server-pid took=0.0ms
+1796371103302 - opencode-db direct took=0.3ms bytes=0
+1796371103302 - span opencode-history-incremental took=0.3ms
+1796371103317 - discover-source source=Claude (host) took=32.5ms
+1796371103319 - opencode-db cli took=16.7ms reason=no such table: session
+1796371103335 - span opencode-history-query took=33.7ms
+1796371103335 - discover-source source=OpenCode (host) took=50.2ms
+1796371103335 - enrich provider=Claude took=0.0ms
+1796371103337 - enrich provider=Codex took=1.3ms
+1796371103337 - enrich provider=OpenCode took=0.0ms
+1796371103337 - enrich provider=Terminal took=0.0ms
+1796371103337 - refresh discover=51.0ms enrich=1.4ms sessions=0
+1796371103387 main startup snapshot sessions=0 complete=true since_start=105863.6ms
+1796371103394 main picker-draw filter="archi" ms=6.48
+1796371103570 main history-search "arch" 2.220973ms: 20 candidates, 3 sessions
+1796371103607 main history-search "arch" 36.844314ms: 3000 candidates, 1602 sessions
+1796371103621 main history-search "arch" 13.421459ms: 3000 candidates, 13 sessions
+1796371103632 main picker-draw filter="arch" ms=4.74
+1796371103632 main bench-busy ms=65.2 last_phase=draw
+1796371104138 main history-search "arc" 1.609552ms: 74 candidates, 3 sessions
+1796371104172 main history-search "arc" 34.123463ms: 3000 candidates, 1596 sessions
+1796371104184 main history-search "arc" 11.113986ms: 3000 candidates, 10 sessions
+1796371104195 main picker-draw filter="arc" ms=4.83
+1796371104195 main bench-busy ms=59.2 last_phase=draw
+1796371104706 main picker-draw filter="ar" ms=3.41
+1796371105065 main bridge-dashboard-generated captured_at=1796371105065 session_count=0
+1796371105066 main bridge-dashboard-publish captured_at=1796371105065 session_count=0 result=ok
+1796371105227 main picker-draw filter="a" ms=2.67
+1796371105756 main picker-draw filter="" ms=9.74
+1796371105756 main bench-busy ms=22.7 last_phase=draw
+1796371106271 main picker-draw filter="l" ms=3.15
+1796371106802 main picker-draw filter="le" ms=7.62
+1796371106802 main bench-busy ms=17.5 last_phase=draw
+1796371107111 main bridge-dashboard-generated captured_at=1796371107111 session_count=0
+1796371107111 main bridge-dashboard-publish captured_at=1796371107111 session_count=0 result=ok
+1796371107311 main history-search "lea" 2.008887ms: 48 candidates, 2 sessions
+1796371107378 main history-search "lea" 66.766415ms: 3000 candidates, 2167 sessions
+1796371107391 main history-search "lea" 11.941866ms: 3000 candidates, 14 sessions
+1796371107402 main picker-draw filter="lea" ms=5.29
+1796371107402 main bench-busy ms=93.5 last_phase=draw
+1796371107914 main history-search "lead" 2.206722ms: 9 candidates, 1 sessions
+1796371107978 main history-search "lead" 64.028647ms: 3000 candidates, 2486 sessions
+1796371107992 main history-search "lead" 13.115748ms: 3000 candidates, 23 sessions
+1796371108008 main picker-draw filter="lead" ms=7.37
+1796371108008 main bench-busy ms=98.3 last_phase=draw
+1796371108520 main history-search "lea" 2.528766ms: 48 candidates, 2 sessions
+1796371108589 main history-search "lea" 68.789099ms: 3000 candidates, 2167 sessions
+1796371108601 main history-search "lea" 11.798199ms: 3000 candidates, 14 sessions
+1796371108612 main picker-draw filter="lea" ms=5.09
+1796371108612 main bench-busy ms=97.1 last_phase=draw
+1796371109126 main picker-draw filter="le" ms=3.37
+1796371109126 main bridge-dashboard-generated captured_at=1796371109126 session_count=0
+1796371109126 main bridge-dashboard-publish captured_at=1796371109126 session_count=0 result=ok
+1796371109126 main bench-busy ms=8.0 last_phase=draw
+1796371109638 main picker-draw filter="l" ms=3.18
+1796371110160 main picker-draw filter="" ms=5.69
+1796371110160 main bench-busy ms=14.8 last_phase=draw
+1796371110672 main picker-draw filter="e" ms=2.49
+1796371111132 main bridge-dashboard-generated captured_at=1796371111132 session_count=0
+1796371111132 main bridge-dashboard-publish captured_at=1796371111132 session_count=0 result=ok
+1796371111192 main picker-draw filter="er" ms=2.58
+1796371111702 main history-search "err" 1.872262ms: 15 candidates, 1 sessions
+1796371111771 main history-search "err" 68.892014ms: 3000 candidates, 2659 sessions
+1796371111785 main history-search "err" 12.843497ms: 3000 candidates, 22 sessions
+1796371111798 main picker-draw filter="err" ms=5.82
+1796371111798 main bench-busy ms=97.8 last_phase=draw
+1796371112305 main history-search "erro" 1.834345ms: 7 candidates, 1 sessions
+1796371112343 main history-search "erro" 37.225775ms: 1030 candidates, 953 sessions
+1796371112360 main history-search "erro" 16.322644ms: 3000 candidates, 27 sessions
+1796371112373 main picker-draw filter="erro" ms=5.79
+1796371112373 main bench-busy ms=70.7 last_phase=draw
+1796371112882 main history-search "error" 1.888803ms: 7 candidates, 1 sessions
+1796371112905 main history-search "error" 22.609516ms: 855 candidates, 789 sessions
+1796371112921 main history-search "error" 15.598723ms: 3000 candidates, 27 sessions
+1796371112935 main picker-draw filter="error" ms=6.14
+1796371112935 main bench-busy ms=55.9 last_phase=draw
+1796371113138 main bridge-dashboard-generated captured_at=1796371113138 session_count=0
+1796371113138 main bridge-dashboard-publish captured_at=1796371113138 session_count=0 result=ok
+1796371113452 main history-search "erro" 9.671353ms: 7 candidates, 1 sessions
+1796371113489 main history-search "erro" 35.542057ms: 1030 candidates, 953 sessions
+1796371113505 main history-search "erro" 15.87635ms: 3000 candidates, 27 sessions
+1796371113518 main picker-draw filter="erro" ms=5.51
+1796371113518 main bench-busy ms=76.1 last_phase=draw
+1796371114027 main history-search "err" 1.925387ms: 15 candidates, 1 sessions
+1796371114110 main history-search "err" 82.872604ms: 3000 candidates, 2659 sessions
+1796371114124 main history-search "err" 13.387667ms: 3000 candidates, 22 sessions
+1796371114136 main picker-draw filter="err" ms=5.52
+1796371114136 main bench-busy ms=113.0 last_phase=draw
+1796371114652 main picker-draw filter="er" ms=4.14
+1796371114653 main bench-busy ms=10.2 last_phase=draw
+1796371115164 main picker-draw filter="e" ms=0.52
+1796371115164 main bridge-dashboard-generated captured_at=1796371115164 session_count=0
+1796371115164 main bridge-dashboard-publish captured_at=1796371115164 session_count=0 result=ok
+1796371115689 main picker-draw filter="" ms=7.19
+1796371115689 main bench-busy ms=18.7 last_phase=draw
+1796371116199 main picker-draw filter="t" ms=1.19
+1796371116738 main picker-draw filter="th" ms=7.47
+1796371116738 main bench-busy ms=27.8 last_phase=draw
+1796371117200 main bridge-dashboard-generated captured_at=1796371117200 session_count=0
+1796371117200 main bridge-dashboard-publish captured_at=1796371117200 session_count=0 result=ok
+1796371117250 main history-search "the" 2.281431ms: 232 candidates, 4 sessions
+1796371117272 main history-search "the" 21.880803ms: 3000 candidates, 1277 sessions
+1796371117284 main history-search "the" 11.226695ms: 3000 candidates, 7 sessions
+1796371117296 main picker-draw filter="the" ms=5.61
+1796371117296 main bench-busy ms=49.9 last_phase=draw
+1796371117603 main history-search "the" 1.458592ms: 232 candidates, 4 sessions
+1796371117620 main history-search "the" 17.06419ms: 3000 candidates, 1277 sessions
+1796371117630 main history-search "the" 9.342058ms: 3000 candidates, 7 sessions
+1796371117683 main history-search "the" 1.3568ms: 232 candidates, 4 sessions
+1796371117700 main history-search "the" 17.314442ms: 3000 candidates, 1277 sessions
+1796371117710 main history-search "the" 9.024307ms: 3000 candidates, 7 sessions
+1796371117762 main history-search "the" 659.504µs: 232 candidates, 4 sessions
+1796371117778 main history-search "the" 16.47377ms: 3000 candidates, 1277 sessions
+1796371117788 main history-search "the" 9.563184ms: 3000 candidates, 7 sessions
+1796371117808 main picker-draw filter="the" ms=4.59
+1796371117808 main bench-busy ms=257.4 last_phase=draw
+1796371117819 main picker-draw filter="th" ms=5.62
+1796371117819 main bench-busy ms=11.1 last_phase=draw
+1796371118330 main picker-draw filter="t" ms=0.67
+1796371118389 - discover-source source=session-migrate imports took=0.1ms
+1796371118390 - discover-source source=Terminal (agentview-owned) took=0.1ms
+1796371118390 - discover-source source=SSH hosts took=0.0ms
+1796371118391 - span opencode-shells-lookup took=0.2ms
+1796371118399 - discover-source source=Codex (managed host) took=8.8ms
+1796371118408 - span opencode-holder-probe took=17.9ms
+1796371118408 - span opencode-live-server-pid took=0.0ms
+1796371118409 - opencode-db direct took=0.3ms bytes=0
+1796371118409 - span opencode-history-incremental took=0.3ms
+1796371118423 - discover-source source=Claude (host) took=33.0ms
+1796371118426 - opencode-db cli took=17.5ms reason=no such table: session
+1796371118443 - span opencode-history-query took=34.7ms
+1796371118443 - discover-source source=OpenCode (host) took=53.4ms
+1796371118443 - enrich provider=Claude took=0.0ms
+1796371118444 - enrich provider=Codex took=0.8ms
+1796371118444 - enrich provider=OpenCode took=0.0ms
+1796371118444 - enrich provider=Terminal took=0.0ms
+1796371118444 - refresh discover=54.7ms enrich=0.9ms sessions=0
+1796371118490 main startup snapshot sessions=0 complete=true since_start=120966.9ms
+1796371118491 main picker-draw filter="t" ms=0.97
+1796371118858 main picker-draw filter="" ms=7.45
+1796371118858 main bench-busy ms=19.8 last_phase=draw
+1796371119218 main bridge-dashboard-generated captured_at=1796371119218 session_count=0
+1796371119219 main bridge-dashboard-publish captured_at=1796371119218 session_count=0 result=ok
+1796371119770 main picker-draw filter="a" ms=1.00
+1796371119850 main picker-draw filter="ar" ms=1.01
+1796371119918 main history-search "arc" 1.464926ms: 74 candidates, 3 sessions
+1796371119947 main history-search "arc" 28.289677ms: 3000 candidates, 1596 sessions
+1796371119960 main history-search "arc" 13.106873ms: 3000 candidates, 10 sessions
+1796371119971 main picker-draw filter="arc" ms=4.80
+1796371119971 main bench-busy ms=54.3 last_phase=draw
+1796371120017 main history-search "arch" 722.38µs: 20 candidates, 3 sessions
+1796371120044 main history-search "arch" 27.538797ms: 3000 candidates, 1602 sessions
+1796371120057 main history-search "arch" 11.696323ms: 3000 candidates, 13 sessions
+1796371120067 main picker-draw filter="arch" ms=4.56
+1796371120067 main bench-busy ms=50.9 last_phase=draw
+1796371120082 main history-search "archi" 1.575802ms: 2 candidates, 2 sessions
+1796371120118 main history-search "archi" 35.947308ms: 3000 candidates, 2335 sessions
+1796371120133 main history-search "archi" 14.178797ms: 3000 candidates, 40 sessions
+1796371120145 main picker-draw filter="archi" ms=5.41
+1796371120145 main bench-busy ms=64.6 last_phase=draw
+1796371120173 main history-search "archiv" 770.047µs: 2 candidates, 2 sessions
+1796371120203 main history-search "archiv" 29.884812ms: 3000 candidates, 2374 sessions
+1796371120233 main history-search "archiv" 28.780055ms: 3000 candidates, 105 sessions
+1796371120246 main picker-draw filter="archiv" ms=5.84
+1796371120246 main bench-busy ms=73.4 last_phase=draw
+1796371120255 main history-search "archivl" 752.672µs: 0 candidates, 0 sessions
+1796371120257 main history-search "archivl" 1.493926ms: 2 candidates, 2 sessions
+1796371120269 main history-search "archivl" 12.291702ms: 834 candidates, 164 sessions
+1796371120279 main picker-draw filter="archivl" ms=4.73
+1796371120279 main bench-busy ms=25.4 last_phase=draw
+1796371120319 main history-search "archivli" 983.132µs: 0 candidates, 0 sessions
+1796371120322 main history-search "archivli" 2.913727ms: 0 candidates, 0 sessions
+1796371120343 main history-search "archivli" 21.272091ms: 817 candidates, 164 sessions
+1796371120353 main picker-draw filter="archivli" ms=4.54
+1796371120353 main bench-busy ms=35.7 last_phase=draw
+1796371120409 main history-search "archivlic" 966.298µs: 0 candidates, 0 sessions
+1796371120414 main history-search "archivlic" 4.210443ms: 0 candidates, 0 sessions
+1796371120445 main history-search "archivlic" 31.740115ms: 815 candidates, 163 sessions
+1796371120456 main picker-draw filter="archivlic" ms=4.70
+1796371120456 main bench-busy ms=47.6 last_phase=draw
+1796371120473 main history-search "archivlich" 2.332431ms: 0 candidates, 0 sessions
+1796371120480 main history-search "archivlich" 6.864626ms: 0 candidates, 0 sessions
+1796371120533 main history-search "archivlich" 52.761913ms: 818 candidates, 163 sessions
+1796371120544 main picker-draw filter="archivlich" ms=4.58
+1796371120544 main bench-busy ms=73.7 last_phase=draw
+1796371120559 main history-search "archivlicht" 2.045887ms: 0 candidates, 0 sessions
+1796371120569 main history-search "archivlicht" 10.095146ms: 0 candidates, 0 sessions
+1796371120634 main history-search "archivlicht" 65.429784ms: 816 candidates, 162 sessions
+1796371120643 main history-search "archivlich" 858.631µs: 0 candidates, 0 sessions
+1796371120649 main history-search "archivlich" 6.683333ms: 0 candidates, 0 sessions
+1796371120700 main history-search "archivlich" 50.93661ms: 818 candidates, 163 sessions
+1796371120707 main history-search "archivlic" 1.233049ms: 0 candidates, 0 sessions
+1796371120712 main history-search "archivlic" 4.204318ms: 0 candidates, 0 sessions
+1796371120743 main history-search "archivlic" 31.463363ms: 815 candidates, 163 sessions
+1796371120754 main picker-draw filter="archivlic" ms=4.84
+1796371120754 main bench-busy ms=197.3 last_phase=draw
+1796371120774 main history-search "archivli" 1.128674ms: 0 candidates, 0 sessions
+1796371120776 main history-search "archivli" 2.426474ms: 0 candidates, 0 sessions
+1796371120796 main history-search "archivli" 20.279168ms: 817 candidates, 164 sessions
+1796371120807 main picker-draw filter="archivli" ms=4.75
+1796371120807 main bench-busy ms=34.7 last_phase=draw
+1796371120883 main history-search "archivl" 951.423µs: 0 candidates, 0 sessions
+1796371120884 main history-search "archivl" 1.478176ms: 2 candidates, 2 sessions
+1796371120897 main history-search "archivl" 12.535245ms: 834 candidates, 164 sessions
+1796371120907 main picker-draw filter="archivl" ms=4.69
+1796371120907 main bench-busy ms=25.7 last_phase=draw
+1796371120951 main history-search "archiv" 1.774428ms: 2 candidates, 2 sessions
+1796371120979 main history-search "archiv" 28.103759ms: 3000 candidates, 2374 sessions
+1796371121008 main history-search "archiv" 27.837465ms: 3000 candidates, 105 sessions
+1796371121020 main picker-draw filter="archiv" ms=5.75
+1796371121020 main bench-busy ms=71.4 last_phase=draw
+1796371121024 main history-search "archi" 428.919µs: 2 candidates, 2 sessions
+1796371121060 main history-search "archi" 36.036184ms: 3000 candidates, 2335 sessions
+1796371121075 main history-search "archi" 14.132505ms: 3000 candidates, 40 sessions
+1796371121087 main picker-draw filter="archi" ms=5.29
+1796371121087 main bench-busy ms=63.7 last_phase=draw
+1796371121122 main history-search "arch" 809.88µs: 20 candidates, 3 sessions
+1796371121151 main history-search "arch" 28.57847ms: 3000 candidates, 1602 sessions
+1796371121163 main history-search "arch" 11.660031ms: 3000 candidates, 13 sessions
+1796371121174 main picker-draw filter="arch" ms=5.28
+1796371121174 main bench-busy ms=53.2 last_phase=draw
+1796371121226 main bridge-dashboard-generated captured_at=1796371121226 session_count=0
+1796371121226 main bridge-dashboard-publish captured_at=1796371121226 session_count=0 result=ok
+1796371121240 main history-search "arc" 1.704969ms: 74 candidates, 3 sessions
+1796371121268 main history-search "arc" 28.04255ms: 3000 candidates, 1596 sessions
+1796371121279 main history-search "arc" 10.770026ms: 3000 candidates, 10 sessions
+1796371121290 main picker-draw filter="arc" ms=4.71
+1796371121290 main bench-busy ms=51.7 last_phase=draw
+1796371121335 main picker-draw filter="ar" ms=0.94
+1796371121418 main picker-draw filter="a" ms=0.85
+1796371121543 main picker-draw filter="" ms=4.16
+1796371121543 main bench-busy ms=8.4 last_phase=draw
+1796371122455 main picker-draw filter="a" ms=0.77
+1796371122567 main picker-draw filter="ar" ms=1.12
+1796371122645 main history-search "arc" 2.022221ms: 74 candidates, 3 sessions
+1796371122674 main history-search "arc" 29.028848ms: 3000 candidates, 1596 sessions
+1796371122685 main history-search "arc" 11.138361ms: 3000 candidates, 10 sessions
+1796371122696 main picker-draw filter="arc" ms=4.81
+1796371122696 main bench-busy ms=53.4 last_phase=draw
+1796371122712 main history-search "arch" 818.672µs: 20 candidates, 3 sessions
+1796371122739 main history-search "arch" 26.829876ms: 3000 candidates, 1602 sessions
+1796371122751 main history-search "arch" 11.404613ms: 3000 candidates, 13 sessions
+1796371122761 main picker-draw filter="arch" ms=4.38
+1796371122761 main bench-busy ms=49.7 last_phase=draw
+1796371122779 main history-search "archi" 716.005µs: 2 candidates, 2 sessions
+1796371122815 main history-search "archi" 35.955683ms: 3000 candidates, 2335 sessions
+1796371122830 main history-search "archi" 14.387048ms: 3000 candidates, 40 sessions
+1796371122842 main picker-draw filter="archi" ms=5.26
+1796371122842 main bench-busy ms=63.8 last_phase=draw
+1796371122858 main history-search "archiv" 758.046µs: 2 candidates, 2 sessions
+1796371122889 main history-search "archiv" 31.474197ms: 3000 candidates, 2374 sessions
+1796371122918 main history-search "archiv" 28.150926ms: 3000 candidates, 105 sessions
+1796371122932 main picker-draw filter="archiv" ms=5.93
+1796371122932 main bench-busy ms=74.8 last_phase=draw
+1796371122967 main history-search "archiv " 1.097382ms: 0 candidates, 0 sessions
+1796371122970 main history-search "archiv " 2.539683ms: 20 candidates, 20 sessions
+1796371122989 main history-search "archiv " 18.575325ms: 711 candidates, 40 sessions
+1796371123000 main picker-draw filter="archiv " ms=5.22
+1796371123000 main bench-busy ms=34.0 last_phase=draw
+1796371123038 main history-search "archiv l" 791.338µs: 0 candidates, 0 sessions
+1796371123040 main history-search "archiv l" 1.890845ms: 0 candidates, 0 sessions
+1796371123053 main history-search "archiv l" 12.68758ms: 65 candidates, 8 sessions
+1796371123063 main picker-draw filter="archiv l" ms=4.79
+1796371123063 main bench-busy ms=26.5 last_phase=draw
+1796371123133 main history-search "archiv li" 908.714µs: 0 candidates, 0 sessions
+1796371123135 main history-search "archiv li" 2.291431ms: 0 candidates, 0 sessions
+1796371123150 main history-search "archiv li" 14.948594ms: 41 candidates, 6 sessions
+1796371123160 main picker-draw filter="archiv li" ms=4.57
+1796371123160 main bench-busy ms=28.4 last_phase=draw
+1796371123232 main history-search "archiv lic" 1.761678ms: 0 candidates, 0 sessions
+1796371123383 main history-search "archiv lic" 150.75736ms: 3000 candidates, 2092 sessions
+1796371123464 main history-search "archiv lic" 80.776758ms: 3000 candidates, 112 sessions
+1796371123474 main history-search "archiv lich" 779.338µs: 0 candidates, 0 sessions
+1796371123512 main history-search "archiv lich" 38.031906ms: 455 candidates, 17 sessions
+1796371123563 main history-search "archiv lich" 50.537235ms: 1663 candidates, 168 sessions
+1796371123570 main history-search "archiv licht" 929.297µs: 0 candidates, 0 sessions
+1796371123582 main history-search "archiv licht" 12.339661ms: 80 candidates, 11 sessions
+1796371123616 main history-search "archiv licht" 33.647087ms: 945 candidates, 164 sessions
+1796371123623 main history-search "archiv lich" 1.853637ms: 0 candidates, 0 sessions
+1796371123660 main history-search "archiv lich" 37.11015ms: 455 candidates, 17 sessions
+1796371123710 main history-search "archiv lich" 49.699979ms: 1663 candidates, 168 sessions
+1796371123718 main history-search "archiv lic" 1.978513ms: 0 candidates, 0 sessions
+1796371123871 main history-search "archiv lic" 153.038796ms: 3000 candidates, 2092 sessions
+1796371123952 main history-search "archiv lic" 80.805759ms: 3000 candidates, 112 sessions
+1796371123963 main history-search "archiv li" 1.441759ms: 0 candidates, 0 sessions
+1796371123966 main history-search "archiv li" 2.353474ms: 0 candidates, 0 sessions
+1796371123982 main history-search "archiv li" 16.532729ms: 41 candidates, 6 sessions
+1796371123990 main history-search "archiv l" 2.103847ms: 0 candidates, 0 sessions
+1796371123992 main history-search "archiv l" 1.827928ms: 0 candidates, 0 sessions
+1796371124004 main history-search "archiv l" 11.830657ms: 65 candidates, 8 sessions
+1796371124011 main history-search "archiv " 1.478884ms: 0 candidates, 0 sessions
+1796371124013 main history-search "archiv " 2.40864ms: 20 candidates, 20 sessions
+1796371124032 main history-search "archiv " 18.523699ms: 711 candidates, 40 sessions
+1796371124040 main history-search "archiv" 1.284549ms: 2 candidates, 2 sessions
+1796371124070 main history-search "archiv" 30.342107ms: 3000 candidates, 2374 sessions
+1796371124100 main history-search "archiv" 28.966807ms: 3000 candidates, 105 sessions
+1796371124108 main history-search "archi" 752.505µs: 2 candidates, 2 sessions
+1796371124145 main history-search "archi" 37.229192ms: 3000 candidates, 2335 sessions
+1796371124160 main history-search "archi" 14.644925ms: 3000 candidates, 40 sessions
+1796371124169 main history-search "arch" 783.047µs: 20 candidates, 3 sessions
+1796371124198 main history-search "arch" 29.066099ms: 3000 candidates, 1602 sessions
+1796371124210 main history-search "arch" 11.976076ms: 3000 candidates, 13 sessions
+1796371124217 main history-search "arc" 967.714µs: 74 candidates, 3 sessions
+1796371124247 main history-search "arc" 30.134814ms: 3000 candidates, 1596 sessions
+1796371124259 main history-search "arc" 11.211363ms: 3000 candidates, 10 sessions
+1796371124267 main picker-draw filter="ar" ms=1.03
+1796371124267 main bridge-dashboard-generated captured_at=1796371124267 session_count=0
+1796371124267 main bridge-dashboard-publish captured_at=1796371124267 session_count=0 result=ok
+1796371124267 main bench-busy ms=1037.5 last_phase=draw
+1796371124360 main picker-draw filter="a" ms=1.69
+1796371124439 main picker-draw filter="" ms=3.82
+1796371125347 main picker-draw filter="l" ms=0.88
+1796371125441 main picker-draw filter="le" ms=2.21
+1796371125551 main history-search "lea" 934.589µs: 48 candidates, 2 sessions
+1796371125598 main history-search "lea" 47.382171ms: 3000 candidates, 2167 sessions
+1796371125610 main history-search "lea" 11.540781ms: 3000 candidates, 14 sessions
+1796371125621 main picker-draw filter="lea" ms=5.21
+1796371125621 main bench-busy ms=72.0 last_phase=draw
+1796371125654 main history-search "lead" 828.838µs: 9 candidates, 1 sessions
+1796371125707 main history-search "lead" 52.854205ms: 3000 candidates, 2486 sessions
+1796371125721 main history-search "lead" 13.524668ms: 3000 candidates, 23 sessions
+1796371125737 main picker-draw filter="lead" ms=7.26
+1796371125737 main bench-busy ms=84.0 last_phase=draw
+1796371125739 main history-search "lea" 1.582427ms: 48 candidates, 2 sessions
+1796371125785 main history-search "lea" 45.28195ms: 3000 candidates, 2167 sessions
+1796371125796 main history-search "lea" 11.283237ms: 3000 candidates, 14 sessions
+1796371125808 main picker-draw filter="lea" ms=5.14
+1796371125808 main bench-busy ms=70.9 last_phase=draw
+1796371125855 main picker-draw filter="le" ms=2.24
+1796371125919 main picker-draw filter="l" ms=0.96
+1796371126010 main picker-draw filter="" ms=3.96
+1796371126010 main bench-busy ms=8.1 last_phase=draw
+1796371126316 main bridge-dashboard-generated captured_at=1796371126316 session_count=0
+1796371126316 main bridge-dashboard-publish captured_at=1796371126316 session_count=0 result=ok
+1796371126924 main picker-draw filter="e" ms=0.48
+1796371126996 main picker-draw filter="er" ms=1.01
+1796371127084 main history-search "err" 1.854137ms: 15 candidates, 1 sessions
+1796371127146 main history-search "err" 61.940098ms: 3000 candidates, 2659 sessions
+1796371127159 main history-search "err" 12.422745ms: 3000 candidates, 22 sessions
+1796371127167 main history-search "erro" 1.354675ms: 7 candidates, 1 sessions
+1796371127189 main history-search "erro" 21.336009ms: 1030 candidates, 953 sessions
+1796371127202 main history-search "erro" 13.189917ms: 3000 candidates, 27 sessions
+1796371127215 main picker-draw filter="erro" ms=5.65
+1796371127215 main bench-busy ms=132.9 last_phase=draw
+1796371127248 main history-search "error" 1.761094ms: 7 candidates, 1 sessions
+1796371127263 main history-search "error" 15.351055ms: 855 candidates, 789 sessions
+1796371127276 main history-search "error" 12.926664ms: 3000 candidates, 27 sessions
+1796371127289 main picker-draw filter="error" ms=5.50
+1796371127289 main bench-busy ms=43.3 last_phase=draw
+1796371127353 main history-search "erro" 782.921µs: 7 candidates, 1 sessions
+1796371127373 main history-search "erro" 20.034416ms: 1030 candidates, 953 sessions
+1796371127387 main history-search "erro" 14.013712ms: 3000 candidates, 27 sessions
+1796371127400 main picker-draw filter="erro" ms=5.71
+1796371127400 main bench-busy ms=48.5 last_phase=draw
+1796371127448 main history-search "err" 1.81997ms: 15 candidates, 1 sessions
+1796371127511 main history-search "err" 62.894349ms: 3000 candidates, 2659 sessions
+1796371127524 main history-search "err" 12.518411ms: 3000 candidates, 22 sessions
+1796371127537 main picker-draw filter="err" ms=5.67
+1796371127537 main bench-busy ms=91.0 last_phase=draw
+1796371127561 main picker-draw filter="er" ms=1.04
+1796371127638 main picker-draw filter="e" ms=0.50
+1796371127747 main picker-draw filter="" ms=3.90
+1796371127747 main bench-busy ms=8.6 last_phase=draw
+1796371128356 main bridge-dashboard-generated captured_at=1796371128356 session_count=0
+1796371128356 main bridge-dashboard-publish captured_at=1796371128356 session_count=0 result=ok
+1796371128655 main picker-draw filter="t" ms=0.67
+1796371128760 main picker-draw filter="th" ms=4.75
+1796371128760 main bench-busy ms=10.8 last_phase=draw
+1796371128839 main history-search "the" 1.987596ms: 232 candidates, 4 sessions
+1796371128854 main history-search "the" 15.734765ms: 3000 candidates, 1277 sessions
+1796371128864 main history-search "the" 9.154474ms: 3000 candidates, 7 sessions
+1796371128875 main picker-draw filter="the" ms=4.96
+1796371128875 main bench-busy ms=38.6 last_phase=draw
+1796371128957 main picker-draw filter="th" ms=4.77
+1796371128957 main bench-busy ms=10.7 last_phase=draw
+1796371129065 main picker-draw filter="t" ms=0.62
+1796371129159 main picker-draw filter="" ms=3.82
+1796371130070 main picker-draw filter="a" ms=1.00
+1796371130134 main picker-draw filter="ar" ms=0.93
+1796371130236 main history-search "arc" 1.885929ms: 74 candidates, 3 sessions
+1796371130265 main history-search "arc" 29.098475ms: 3000 candidates, 1596 sessions
+1796371130280 main history-search "arc" 13.826587ms: 3000 candidates, 10 sessions
+1796371130290 main picker-draw filter="arc" ms=4.68
+1796371130290 main bench-busy ms=55.6 last_phase=draw
+1796371130335 main history-search "arch" 1.883804ms: 20 candidates, 3 sessions
+1796371130364 main history-search "arch" 29.043639ms: 3000 candidates, 1602 sessions
+1796371130376 main history-search "arch" 11.512572ms: 3000 candidates, 13 sessions
+1796371130387 main picker-draw filter="arch" ms=4.50
+1796371130387 main bridge-dashboard-generated captured_at=1796371130387 session_count=0
+1796371130387 main bridge-dashboard-publish captured_at=1796371130387 session_count=0 result=ok
+1796371130387 main bench-busy ms=54.0 last_phase=draw
+1796371130454 main history-search "archi" 773.296µs: 2 candidates, 2 sessions
+1796371130492 main history-search "archi" 38.530324ms: 3000 candidates, 2335 sessions
+1796371130508 main history-search "archi" 14.772884ms: 3000 candidates, 40 sessions
+1796371130521 main picker-draw filter="archi" ms=6.05
+1796371130522 main bench-busy ms=69.0 last_phase=draw
+1796371130564 main history-search "archiv" 1.319133ms: 2 candidates, 2 sessions
+1796371130593 main history-search "archiv" 29.574977ms: 3000 candidates, 2374 sessions
+1796371130621 main history-search "archiv" 27.22867ms: 3000 candidates, 105 sessions
+1796371130634 main picker-draw filter="archiv" ms=5.96
+1796371130634 main bench-busy ms=72.3 last_phase=draw
+1796371130640 main history-search "archivl" 463.836µs: 0 candidates, 0 sessions
+1796371130642 main history-search "archivl" 1.3628ms: 2 candidates, 2 sessions
+1796371130654 main history-search "archivl" 12.159117ms: 834 candidates, 164 sessions
+1796371130664 main picker-draw filter="archivl" ms=4.77
+1796371130665 main bench-busy ms=24.9 last_phase=draw
+1796371130724 main history-search "archivli" 1.02384ms: 0 candidates, 0 sessions
+1796371130727 main history-search "archivli" 2.339556ms: 0 candidates, 0 sessions
+1796371130748 main history-search "archivli" 21.217133ms: 817 candidates, 164 sessions
+1796371130758 main picker-draw filter="archivli" ms=4.64
+1796371130758 main bench-busy ms=35.2 last_phase=draw
+1796371130825 main history-search "archivlic" 1.903054ms: 0 candidates, 0 sessions
+1796371130830 main history-search "archivlic" 4.081317ms: 0 candidates, 0 sessions
+1796371130861 main history-search "archivlic" 31.004985ms: 815 candidates, 163 sessions
+1796371130871 main picker-draw filter="archivlic" ms=4.56
+1796371130871 main bench-busy ms=48.2 last_phase=draw
+1796371130887 main history-search "archivlich" 2.495515ms: 0 candidates, 0 sessions
+1796371130894 main history-search "archivlich" 6.754667ms: 0 candidates, 0 sessions
+1796371130948 main history-search "archivlich" 53.859295ms: 818 candidates, 163 sessions
+1796371130958 main picker-draw filter="archivlich" ms=4.61
+1796371130958 main bench-busy ms=73.6 last_phase=draw
+1796371130975 main history-search "archivlicht" 2.243639ms: 0 candidates, 0 sessions
+1796371130984 main history-search "archivlicht" 8.890139ms: 0 candidates, 0 sessions
+1796371131051 main history-search "archivlicht" 67.077419ms: 816 candidates, 162 sessions
+1796371131059 main history-search "archivlich" 2.162722ms: 0 candidates, 0 sessions
+1796371131065 main history-search "archivlich" 6.783084ms: 0 candidates, 0 sessions
+1796371131117 main history-search "archivlich" 51.590156ms: 818 candidates, 163 sessions
+1796371131125 main history-search "archivlic" 875.964µs: 0 candidates, 0 sessions
+1796371131129 main history-search "archivlic" 4.042234ms: 0 candidates, 0 sessions
+1796371131163 main history-search "archivlic" 34.6503ms: 815 candidates, 163 sessions
+1796371131174 main picker-draw filter="archivlic" ms=4.68
+1796371131174 main bench-busy ms=201.7 last_phase=draw
+1796371131177 main history-search "archivli" 561.753µs: 0 candidates, 0 sessions
+1796371131179 main history-search "archivli" 2.388848ms: 0 candidates, 0 sessions
+1796371131200 main history-search "archivli" 20.532087ms: 817 candidates, 164 sessions
+1796371131210 main picker-draw filter="archivli" ms=4.57
+1796371131210 main bench-busy ms=33.8 last_phase=draw
+1796371131283 main history-search "archivl" 483.544µs: 0 candidates, 0 sessions
+1796371131284 main history-search "archivl" 1.369675ms: 2 candidates, 2 sessions
+1796371131297 main history-search "archivl" 12.319243ms: 834 candidates, 164 sessions
+1796371131307 main picker-draw filter="archivl" ms=4.79
+1796371131307 main bench-busy ms=25.1 last_phase=draw
+1796371131352 main history-search "archiv" 1.761678ms: 2 candidates, 2 sessions
+1796371131384 main history-search "archiv" 31.507781ms: 3000 candidates, 2374 sessions
+1796371131412 main history-search "archiv" 27.724133ms: 3000 candidates, 105 sessions
+1796371131425 main picker-draw filter="archiv" ms=5.84
+1796371131425 main bench-busy ms=74.9 last_phase=draw
+1796371131428 main history-search "archi" 438.002µs: 2 candidates, 2 sessions
+1796371131468 main history-search "archi" 39.18433ms: 3000 candidates, 2335 sessions
+1796371131482 main history-search "archi" 14.300632ms: 3000 candidates, 40 sessions
+1796371131495 main picker-draw filter="archi" ms=5.34
+1796371131495 main bench-busy ms=67.0 last_phase=draw
+1796371131512 main history-search "arch" 1.049174ms: 20 candidates, 3 sessions
+1796371131541 main history-search "arch" 28.786681ms: 3000 candidates, 1602 sessions
+1796371131553 main history-search "arch" 11.559573ms: 3000 candidates, 13 sessions
+1796371131563 main picker-draw filter="arch" ms=4.44
+1796371131563 main bench-busy ms=52.3 last_phase=draw
+1796371131625 main history-search "arc" 1.818428ms: 74 candidates, 3 sessions
+1796371131653 main history-search "arc" 27.970926ms: 3000 candidates, 1596 sessions
+1796371131664 main history-search "arc" 10.82211ms: 3000 candidates, 10 sessions
+1796371131675 main picker-draw filter="arc" ms=4.67
+1796371131675 main bench-busy ms=51.8 last_phase=draw
+1796371131690 main picker-draw filter="ar" ms=1.09
+1796371131776 main picker-draw filter="a" ms=0.79
+1796371131876 main picker-draw filter="" ms=4.30
+1796371131876 main bench-busy ms=8.5 last_phase=draw
+1796371132437 main bridge-dashboard-generated captured_at=1796371132437 session_count=0
+1796371132437 main bridge-dashboard-publish captured_at=1796371132437 session_count=0 result=ok
+1796371132788 main picker-draw filter="a" ms=0.97
+1796371132897 main picker-draw filter="ar" ms=1.02
+1796371133009 main history-search "arc" 2.237764ms: 74 candidates, 3 sessions
+1796371133038 main history-search "arc" 28.397176ms: 3000 candidates, 1596 sessions
+1796371133049 main history-search "arc" 10.774484ms: 3000 candidates, 10 sessions
+1796371133059 main picker-draw filter="arc" ms=4.77
+1796371133059 main bench-busy ms=52.4 last_phase=draw
+1796371133086 main history-search "arch" 1.84997ms: 20 candidates, 3 sessions
+1796371133114 main history-search "arch" 28.359592ms: 3000 candidates, 1602 sessions
+1796371133126 main history-search "arch" 11.635864ms: 3000 candidates, 13 sessions
+1796371133136 main picker-draw filter="arch" ms=4.57
+1796371133137 main bench-busy ms=52.9 last_phase=draw
+1796371133170 main history-search "archi" 740.547µs: 2 candidates, 2 sessions
+1796371133207 main history-search "archi" 37.221356ms: 3000 candidates, 2335 sessions
+1796371133222 main history-search "archi" 14.236255ms: 3000 candidates, 40 sessions
+1796371133234 main picker-draw filter="archi" ms=5.23
+1796371133234 main bench-busy ms=65.5 last_phase=draw
+1796371133251 main history-search "archiv" 725.546µs: 2 candidates, 2 sessions
+1796371133281 main history-search "archiv" 29.991311ms: 3000 candidates, 2374 sessions
+1796371133309 main history-search "archiv" 27.212919ms: 3000 candidates, 105 sessions
+1796371133322 main picker-draw filter="archiv" ms=5.62
+1796371133322 main bench-busy ms=71.6 last_phase=draw
+1796371133365 main history-search "archiv " 1.76197ms: 0 candidates, 0 sessions
+1796371133368 main history-search "archiv " 2.459723ms: 20 candidates, 20 sessions
+1796371133388 main history-search "archiv " 19.873083ms: 711 candidates, 40 sessions
+1796371133399 main picker-draw filter="archiv " ms=4.86
+1796371133399 main bench-busy ms=35.4 last_phase=draw
+1796371133483 main history-search "archiv l" 1.748386ms: 0 candidates, 0 sessions
+1796371133485 main history-search "archiv l" 1.963138ms: 0 candidates, 0 sessions
+1796371133498 main history-search "archiv l" 13.013415ms: 65 candidates, 8 sessions
+1796371133504 - discover-source source=session-migrate imports took=0.0ms
+1796371133504 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796371133504 - discover-source source=SSH hosts took=0.0ms
+1796371133504 - span opencode-shells-lookup took=0.1ms
+1796371133509 main picker-draw filter="archiv l" ms=5.24
+1796371133509 main bench-busy ms=28.1 last_phase=draw
+1796371133510 - discover-source source=Codex (managed host) took=6.2ms
+1796371133520 - span opencode-holder-probe took=16.0ms
+1796371133520 - span opencode-live-server-pid took=0.0ms
+1796371133521 - opencode-db direct took=0.5ms bytes=0
+1796371133521 - span opencode-history-incremental took=0.5ms
+1796371133536 - discover-source source=Claude (host) took=32.3ms
+1796371133537 - opencode-db cli took=16.6ms reason=no such table: session
+1796371133539 - span opencode-history-query took=18.4ms
+1796371133539 - discover-source source=OpenCode (host) took=34.8ms
+1796371133539 - enrich provider=Claude took=0.0ms
+1796371133539 - enrich provider=Codex took=0.2ms
+1796371133539 - enrich provider=OpenCode took=0.0ms
+1796371133539 - enrich provider=Terminal took=0.0ms
+1796371133539 - refresh discover=35.4ms enrich=0.2ms sessions=0
+1796371133551 main history-search "archiv li" 800.297µs: 0 candidates, 0 sessions
+1796371133553 main history-search "archiv li" 2.307764ms: 0 candidates, 0 sessions
+1796371133569 main history-search "archiv li" 15.904058ms: 41 candidates, 6 sessions
+1796371133575 main startup snapshot sessions=0 complete=true since_start=136051.2ms
+1796371133579 main picker-draw filter="archiv li" ms=4.52
+1796371133579 main bench-busy ms=29.8 last_phase=draw
+1796371133621 main history-search "archiv lic" 779.797µs: 0 candidates, 0 sessions
+1796371133771 main history-search "archiv lic" 149.909776ms: 3000 candidates, 2092 sessions
+1796371133849 main history-search "archiv lic" 76.7494ms: 3000 candidates, 112 sessions
+1796371133860 main history-search "archiv lich" 1.766511ms: 0 candidates, 0 sessions
+1796371133897 main history-search "archiv lich" 37.147775ms: 455 candidates, 17 sessions
+1796371133950 main history-search "archiv lich" 52.990834ms: 1663 candidates, 168 sessions
+1796371133957 main history-search "archiv licht" 713.338µs: 0 candidates, 0 sessions
+1796371133968 main history-search "archiv licht" 10.971152ms: 80 candidates, 11 sessions
+1796371134000 main history-search "archiv licht" 32.077202ms: 945 candidates, 164 sessions
+1796371134008 main history-search "archiv lich" 2.216889ms: 0 candidates, 0 sessions
+1796371134046 main history-search "archiv lich" 37.834154ms: 455 candidates, 17 sessions
+1796371134096 main history-search "archiv lich" 49.202851ms: 1663 candidates, 168 sessions
+1796371134102 main history-search "archiv lic" 799.63µs: 0 candidates, 0 sessions
+1796371134254 main history-search "archiv lic" 152.261583ms: 3000 candidates, 2092 sessions
+1796371134405 main history-search "archiv lic" 150.090319ms: 3000 candidates, 112 sessions
+1796371134416 main history-search "archiv li" 1.677135ms: 0 candidates, 0 sessions
+1796371134419 main history-search "archiv li" 2.374973ms: 0 candidates, 0 sessions
+1796371134434 main history-search "archiv li" 15.233263ms: 41 candidates, 6 sessions
+1796371134441 main history-search "archiv l" 951.673µs: 0 candidates, 0 sessions
+1796371134443 main history-search "archiv l" 1.962554ms: 0 candidates, 0 sessions
+1796371134455 main history-search "archiv l" 11.897533ms: 65 candidates, 8 sessions
+1796371134462 main history-search "archiv " 1.209383ms: 0 candidates, 0 sessions
+1796371134464 main history-search "archiv " 2.374849ms: 20 candidates, 20 sessions
+1796371134483 main history-search "archiv " 19.532956ms: 711 candidates, 40 sessions
+1796371134491 main history-search "archiv" 1.600177ms: 2 candidates, 2 sessions
+1796371134521 main history-search "archiv" 30.44165ms: 3000 candidates, 2374 sessions
+1796371134549 main history-search "archiv" 27.172755ms: 3000 candidates, 105 sessions
+1796371134558 main history-search "archi" 1.586385ms: 2 candidates, 2 sessions
+1796371134596 main history-search "archi" 37.996156ms: 3000 candidates, 2335 sessions
+1796371134611 main history-search "archi" 14.319674ms: 3000 candidates, 40 sessions
+1796371134619 main history-search "arch" 700.921µs: 20 candidates, 3 sessions
+1796371134647 main history-search "arch" 28.029343ms: 3000 candidates, 1602 sessions
+1796371134658 main history-search "arch" 11.381821ms: 3000 candidates, 13 sessions
+1796371134665 main history-search "arc" 1.199507ms: 74 candidates, 3 sessions
+1796371134694 main history-search "arc" 28.762681ms: 3000 candidates, 1596 sessions
+1796371134705 main history-search "arc" 10.840527ms: 3000 candidates, 10 sessions
+1796371134714 main picker-draw filter="ar" ms=2.12
+1796371134714 main bridge-dashboard-generated captured_at=1796371134714 session_count=0
+1796371134714 main bridge-dashboard-publish captured_at=1796371134714 session_count=0 result=ok
+1796371134714 main bench-busy ms=1094.1 last_phase=draw
+1796371134771 main picker-draw filter="a" ms=0.75
+1796371134877 main picker-draw filter="" ms=3.74
+1796371135786 main picker-draw filter="l" ms=1.06
+1796371135903 main picker-draw filter="le" ms=2.21
+1796371136007 main history-search "lea" 1.114174ms: 48 candidates, 2 sessions
+1796371136056 main history-search "lea" 49.687183ms: 3000 candidates, 2167 sessions
+1796371136068 main history-search "lea" 11.464363ms: 3000 candidates, 14 sessions
+1796371136080 main picker-draw filter="lea" ms=5.32
+1796371136080 main bench-busy ms=74.6 last_phase=draw
+1796371136120 main history-search "lead" 1.782636ms: 9 candidates, 1 sessions
+1796371136171 main history-search "lead" 51.428694ms: 3000 candidates, 2486 sessions
+1796371136184 main history-search "lead" 12.366702ms: 3000 candidates, 23 sessions
+1796371136200 main picker-draw filter="lead" ms=7.17
+1796371136200 main bench-busy ms=82.2 last_phase=draw
+1796371136227 main history-search "lea" 964.381µs: 48 candidates, 2 sessions
+1796371136275 main history-search "lea" 47.680129ms: 3000 candidates, 2167 sessions
+1796371136287 main history-search "lea" 11.337862ms: 3000 candidates, 14 sessions
+1796371136298 main picker-draw filter="lea" ms=5.05
+1796371136298 main bench-busy ms=72.5 last_phase=draw
+1796371136314 main picker-draw filter="le" ms=2.07
+1796371136395 main picker-draw filter="l" ms=0.84
+1796371136467 main picker-draw filter="" ms=3.73
+1796371136720 main bridge-dashboard-generated captured_at=1796371136720 session_count=0
+1796371136721 main bridge-dashboard-publish captured_at=1796371136720 session_count=0 result=ok
+1796371137380 main picker-draw filter="e" ms=0.71
+1796371137445 main picker-draw filter="er" ms=1.07
+1796371137507 main history-search "err" 762.796µs: 15 candidates, 1 sessions
+1796371137570 main history-search "err" 62.916976ms: 3000 candidates, 2659 sessions
+1796371137583 main history-search "err" 12.630704ms: 3000 candidates, 22 sessions
+1796371137592 main history-search "erro" 788.213µs: 7 candidates, 1 sessions
+1796371137615 main history-search "erro" 22.534516ms: 1030 candidates, 953 sessions
+1796371137629 main history-search "erro" 14.118297ms: 3000 candidates, 27 sessions
+1796371137642 main picker-draw filter="erro" ms=5.65
+1796371137642 main bench-busy ms=135.4 last_phase=draw
+1796371137652 main history-search "error" 1.808012ms: 7 candidates, 1 sessions
+1796371137668 main history-search "error" 15.580014ms: 855 candidates, 789 sessions
+1796371137682 main history-search "error" 13.178165ms: 3000 candidates, 27 sessions
+1796371137695 main picker-draw filter="error" ms=5.93
+1796371137695 main bench-busy ms=45.3 last_phase=draw
+1796371137731 main history-search "erro" 778.546µs: 7 candidates, 1 sessions
+1796371137754 main history-search "erro" 22.296806ms: 1030 candidates, 953 sessions
+1796371137768 main history-search "erro" 14.186005ms: 3000 candidates, 27 sessions
+1796371137780 main picker-draw filter="erro" ms=5.37
+1796371137780 main bench-busy ms=50.3 last_phase=draw
+1796371137796 main history-search "err" 1.908595ms: 15 candidates, 1 sessions
+1796371137858 main history-search "err" 62.187055ms: 3000 candidates, 2659 sessions
+1796371137871 main history-search "err" 12.902955ms: 3000 candidates, 22 sessions
+1796371137881 main picker-draw filter="er" ms=1.10
+1796371137881 main bench-busy ms=87.8 last_phase=draw
+1796371137925 main picker-draw filter="e" ms=0.56
+1796371137998 main picker-draw filter="" ms=4.04
+1796371138763 main bridge-dashboard-generated captured_at=1796371138763 session_count=0
+1796371138763 main bridge-dashboard-publish captured_at=1796371138763 session_count=0 result=ok
+1796371138911 main picker-draw filter="t" ms=0.59
+1796371138981 main picker-draw filter="th" ms=4.84
+1796371138981 main bench-busy ms=10.5 last_phase=draw
+1796371139085 main history-search "the" 1.251716ms: 232 candidates, 4 sessions
+1796371139102 main history-search "the" 16.793271ms: 3000 candidates, 1277 sessions
+1796371139112 main history-search "the" 9.604935ms: 3000 candidates, 7 sessions
+1796371139124 main picker-draw filter="the" ms=5.12
+1796371139124 main bench-busy ms=40.1 last_phase=draw
+1796371139191 main picker-draw filter="th" ms=5.08
+1796371139191 main bench-busy ms=11.1 last_phase=draw
+1796371139251 main picker-draw filter="t" ms=0.71
+1796371139334 main picker-draw filter="" ms=5.31
+1796371139334 main bench-busy ms=9.6 last_phase=draw
+1796371139850 main history-search "arc" 2.404348ms: 74 candidates, 3 sessions
+1796371139892 main history-search "arc" 41.437428ms: 3000 candidates, 1596 sessions
+1796371139905 main history-search "arc" 12.939248ms: 3000 candidates, 10 sessions
+1796371139913 main history-search "arch" 1.396217ms: 20 candidates, 3 sessions
+1796371139943 main history-search "arch" 29.119183ms: 3000 candidates, 1602 sessions
+1796371139955 main history-search "arch" 11.800241ms: 3000 candidates, 13 sessions
+1796371139962 main history-search "archi" 1.181216ms: 2 candidates, 2 sessions
+1796371140000 main history-search "archi" 38.407991ms: 3000 candidates, 2335 sessions
+1796371140042 main history-search "archi" 40.222837ms: 3000 candidates, 40 sessions
+1796371140053 main history-search "archiv" 1.355467ms: 2 candidates, 2 sessions
+1796371140126 main history-search "archiv" 72.895209ms: 3000 candidates, 2374 sessions
+1796371140158 main history-search "archiv" 30.93532ms: 3000 candidates, 105 sessions
+1796371140171 main history-search "archivl" 1.896679ms: 0 candidates, 0 sessions
+1796371140173 main history-search "archivl" 1.465843ms: 2 candidates, 2 sessions
+1796371140187 main history-search "archivl" 14.590633ms: 834 candidates, 164 sessions
+1796371140195 main history-search "archivli" 814.463µs: 0 candidates, 0 sessions
+1796371140197 main history-search "archivli" 2.400515ms: 0 candidates, 0 sessions
+1796371140220 main history-search "archivli" 22.76356ms: 817 candidates, 164 sessions
+1796371140229 main history-search "archivlic" 3.209771ms: 0 candidates, 0 sessions
+1796371140235 main history-search "archivlic" 5.814662ms: 0 candidates, 0 sessions
+1796371140268 main history-search "archivlic" 32.926123ms: 815 candidates, 163 sessions
+1796371140275 main history-search "archivlich" 1.83222ms: 0 candidates, 0 sessions
+1796371140286 main history-search "archivlich" 10.715859ms: 0 candidates, 0 sessions
+1796371140345 main history-search "archivlich" 59.00458ms: 818 candidates, 163 sessions
+1796371140355 main history-search "archivlicht" 1.491593ms: 0 candidates, 0 sessions
+1796371140364 main history-search "archivlicht" 9.570142ms: 0 candidates, 0 sessions
+1796371140438 main history-search "archivlicht" 73.868542ms: 816 candidates, 162 sessions
+1796371140450 main picker-draw filter="archivlicht" ms=5.10
+1796371140450 main bench-busy ms=606.1 last_phase=draw
+1796371140805 main bridge-dashboard-generated captured_at=1796371140805 session_count=0
+1796371140806 main bridge-dashboard-publish captured_at=1796371140805 session_count=0 result=ok
+1796371140963 main history-search "archivlich" 2.939685ms: 0 candidates, 0 sessions
+1796371140974 main history-search "archivlich" 10.544941ms: 0 candidates, 0 sessions
+1796371141032 main history-search "archivlich" 57.667567ms: 818 candidates, 163 sessions
+1796371141039 main history-search "archivlic" 1.291717ms: 0 candidates, 0 sessions
+1796371141043 main history-search "archivlic" 4.127859ms: 0 candidates, 0 sessions
+1796371141075 main history-search "archivlic" 31.65728ms: 815 candidates, 163 sessions
+1796371141082 main history-search "archivli" 1.468176ms: 0 candidates, 0 sessions
+1796371141085 main history-search "archivli" 3.127352ms: 0 candidates, 0 sessions
+1796371141107 main history-search "archivli" 21.653218ms: 817 candidates, 164 sessions
+1796371141114 main history-search "archivl" 1.28305ms: 0 candidates, 0 sessions
+1796371141116 main history-search "archivl" 1.416092ms: 2 candidates, 2 sessions
+1796371141128 main history-search "archivl" 12.437743ms: 834 candidates, 164 sessions
+1796371141137 main history-search "archiv" 2.490598ms: 2 candidates, 2 sessions
+1796371141170 main history-search "archiv" 32.855538ms: 3000 candidates, 2374 sessions
+1796371141201 main history-search "archiv" 31.039776ms: 3000 candidates, 105 sessions
+1796371141209 main history-search "archi" 649.754µs: 2 candidates, 2 sessions
+1796371141258 main history-search "archi" 48.227799ms: 3000 candidates, 2335 sessions
+1796371141275 main history-search "archi" 16.845521ms: 3000 candidates, 40 sessions
+1796371141283 main history-search "arch" 610.378µs: 20 candidates, 3 sessions
+1796371141316 main history-search "arch" 32.425993ms: 3000 candidates, 1602 sessions
+1796371141328 main history-search "arch" 12.319785ms: 3000 candidates, 13 sessions
+1796371141337 main history-search "arc" 1.271925ms: 74 candidates, 3 sessions
+1796371141367 main history-search "arc" 30.043646ms: 3000 candidates, 1596 sessions
+1796371141378 main history-search "arc" 11.08007ms: 3000 candidates, 10 sessions
+1796371141393 main picker-draw filter="" ms=3.92
+1796371141393 main bench-busy ms=433.3 last_phase=draw
+1796371141912 main history-search "arc" 3.199937ms: 74 candidates, 3 sessions
+1796371141958 main history-search "arc" 45.866666ms: 3000 candidates, 1596 sessions
+1796371141971 main history-search "arc" 12.785372ms: 3000 candidates, 10 sessions
+1796371141979 main history-search "arch" 1.496426ms: 20 candidates, 3 sessions
+1796371142009 main history-search "arch" 29.573353ms: 3000 candidates, 1602 sessions
+1796371142022 main history-search "arch" 13.229792ms: 3000 candidates, 13 sessions
+1796371142030 main history-search "archi" 1.613218ms: 2 candidates, 2 sessions
+1796371142068 main history-search "archi" 38.377076ms: 3000 candidates, 2335 sessions
+1796371142083 main history-search "archi" 14.498717ms: 3000 candidates, 40 sessions
+1796371142091 main history-search "archiv" 791.63µs: 2 candidates, 2 sessions
+1796371142122 main history-search "archiv" 30.293941ms: 3000 candidates, 2374 sessions
+1796371142159 main history-search "archiv" 36.407897ms: 3000 candidates, 105 sessions
+1796371142169 main history-search "archiv " 1.598677ms: 0 candidates, 0 sessions
+1796371142174 main history-search "archiv " 5.574119ms: 20 candidates, 20 sessions
+1796371142206 main history-search "archiv " 31.258739ms: 711 candidates, 40 sessions
+1796371142214 main history-search "archiv l" 1.670052ms: 0 candidates, 0 sessions
+1796371142216 main history-search "archiv l" 2.120014ms: 0 candidates, 0 sessions
+1796371142233 main history-search "archiv l" 16.781981ms: 65 candidates, 8 sessions
+1796371142240 main history-search "archiv li" 1.112965ms: 0 candidates, 0 sessions
+1796371142242 main history-search "archiv li" 2.313223ms: 0 candidates, 0 sessions
+1796371142258 main history-search "archiv li" 15.313681ms: 41 candidates, 6 sessions
+1796371142265 main history-search "archiv lic" 1.091632ms: 0 candidates, 0 sessions
+1796371142424 main history-search "archiv lic" 159.229332ms: 3000 candidates, 2092 sessions
+1796371142505 main history-search "archiv lic" 81.046878ms: 3000 candidates, 112 sessions
+1796371142516 main history-search "archiv lich" 1.070673ms: 0 candidates, 0 sessions
+1796371142554 main history-search "archiv lich" 38.002861ms: 455 candidates, 17 sessions
+1796371142608 main history-search "archiv lich" 53.997294ms: 1663 candidates, 168 sessions
+1796371142615 main history-search "archiv licht" 924.089µs: 0 candidates, 0 sessions
+1796371142626 main history-search "archiv licht" 11.062986ms: 80 candidates, 11 sessions
+1796371142661 main history-search "archiv licht" 35.311886ms: 945 candidates, 164 sessions
+1796371142672 main picker-draw filter="archiv licht" ms=5.18
+1796371142672 main bench-busy ms=768.2 last_phase=draw
+1796371142825 main bridge-dashboard-generated captured_at=1796371142825 session_count=0
+1796371142825 main bridge-dashboard-publish captured_at=1796371142825 session_count=0 result=ok
+1796371143184 main history-search "archiv lich" 1.549677ms: 0 candidates, 0 sessions
+1796371143240 main history-search "archiv lich" 55.699304ms: 455 candidates, 17 sessions
+1796371143298 main history-search "archiv lich" 57.511148ms: 1663 candidates, 168 sessions
+1796371143305 main history-search "archiv lic" 1.128257ms: 0 candidates, 0 sessions
+1796371143461 main history-search "archiv lic" 155.238597ms: 3000 candidates, 2092 sessions
+1796371143541 main history-search "archiv lic" 80.293588ms: 3000 candidates, 112 sessions
+1796371143552 main history-search "archiv li" 1.177424ms: 0 candidates, 0 sessions
+1796371143554 main history-search "archiv li" 2.39514ms: 0 candidates, 0 sessions
+1796371143571 main history-search "archiv li" 16.877356ms: 41 candidates, 6 sessions
+1796371143578 main history-search "archiv l" 712.879µs: 0 candidates, 0 sessions
+1796371143580 main history-search "archiv l" 1.930929ms: 0 candidates, 0 sessions
+1796371143593 main history-search "archiv l" 12.827248ms: 65 candidates, 8 sessions
+1796371143600 main history-search "archiv " 1.67876ms: 0 candidates, 0 sessions
+1796371143602 main history-search "archiv " 2.46439ms: 20 candidates, 20 sessions
+1796371143621 main history-search "archiv " 18.6477ms: 711 candidates, 40 sessions
+1796371143629 main history-search "archiv" 1.844178ms: 2 candidates, 2 sessions
+1796371143660 main history-search "archiv" 31.636241ms: 3000 candidates, 2374 sessions
+1796371143688 main history-search "archiv" 27.59209ms: 3000 candidates, 105 sessions
+1796371143697 main history-search "archi" 1.041007ms: 2 candidates, 2 sessions
+1796371143736 main history-search "archi" 38.950245ms: 3000 candidates, 2335 sessions
+1796371143751 main history-search "archi" 14.779552ms: 3000 candidates, 40 sessions
+1796371143759 main history-search "arch" 616.129µs: 20 candidates, 3 sessions
+1796371143788 main history-search "arch" 29.244809ms: 3000 candidates, 1602 sessions
+1796371143801 main history-search "arch" 12.152244ms: 3000 candidates, 13 sessions
+1796371143809 main history-search "arc" 1.835679ms: 74 candidates, 3 sessions
+1796371143840 main history-search "arc" 31.256155ms: 3000 candidates, 1596 sessions
+1796371143852 main history-search "arc" 11.117153ms: 3000 candidates, 10 sessions
+1796371143867 main picker-draw filter="" ms=4.07
+1796371143867 main bench-busy ms=685.2 last_phase=draw
+1796371144384 main history-search "lea" 2.786351ms: 48 candidates, 2 sessions
+1796371144441 main history-search "lea" 57.186026ms: 3000 candidates, 2167 sessions
+1796371144454 main history-search "lea" 12.16416ms: 3000 candidates, 14 sessions
+1796371144462 main history-search "lead" 1.098507ms: 9 candidates, 1 sessions
+1796371144517 main history-search "lead" 55.364099ms: 3000 candidates, 2486 sessions
+1796371144531 main history-search "lead" 13.083791ms: 3000 candidates, 23 sessions
+1796371144548 main picker-draw filter="lead" ms=8.51
+1796371144548 main bench-busy ms=172.3 last_phase=draw
+1796371144853 main bridge-dashboard-generated captured_at=1796371144853 session_count=0
+1796371144854 main bridge-dashboard-publish captured_at=1796371144853 session_count=0 result=ok
+1796371145058 main history-search "lea" 2.917769ms: 48 candidates, 2 sessions
+1796371145121 main history-search "lea" 62.997896ms: 3000 candidates, 2167 sessions
+1796371145133 main history-search "lea" 11.551281ms: 3000 candidates, 14 sessions
+1796371145150 main picker-draw filter="" ms=3.97
+1796371145150 main bench-busy ms=95.9 last_phase=draw
+1796371145665 main history-search "err" 2.658266ms: 15 candidates, 1 sessions
+1796371145747 main history-search "err" 81.287967ms: 3000 candidates, 2659 sessions
+1796371145761 main history-search "err" 13.532376ms: 3000 candidates, 22 sessions
+1796371145770 main history-search "erro" 1.11584ms: 7 candidates, 1 sessions
+1796371145791 main history-search "erro" 20.879172ms: 1030 candidates, 953 sessions
+1796371145804 main history-search "erro" 13.521168ms: 3000 candidates, 27 sessions
+1796371145812 main history-search "error" 817.922µs: 7 candidates, 1 sessions
+1796371145828 main history-search "error" 15.971058ms: 855 candidates, 789 sessions
+1796371145842 main history-search "error" 13.271875ms: 3000 candidates, 27 sessions
+1796371145856 main picker-draw filter="error" ms=6.61
+1796371145856 main bench-busy ms=198.8 last_phase=draw
+1796371146372 main history-search "erro" 2.181013ms: 7 candidates, 1 sessions
+1796371146407 main history-search "erro" 34.464091ms: 1030 candidates, 953 sessions
+1796371146423 main history-search "erro" 15.64714ms: 3000 candidates, 27 sessions
+1796371146433 main history-search "err" 1.596593ms: 15 candidates, 1 sessions
+1796371146496 main history-search "err" 62.706308ms: 3000 candidates, 2659 sessions
+1796371146510 main history-search "err" 13.021498ms: 3000 candidates, 22 sessions
+1796371146526 main picker-draw filter="" ms=3.95
+1796371146526 main bench-busy ms=156.5 last_phase=draw
+1796371146882 main bridge-dashboard-generated captured_at=1796371146882 session_count=0
+1796371146883 main bridge-dashboard-publish captured_at=1796371146882 session_count=0 result=ok
+1796371147048 main history-search "the" 1.729969ms: 232 candidates, 4 sessions
+1796371147068 main history-search "the" 19.684206ms: 3000 candidates, 1277 sessions
+1796371147079 main history-search "the" 11.319237ms: 3000 candidates, 7 sessions
+1796371147091 main picker-draw filter="the" ms=5.71
+1796371147091 main bench-busy ms=56.7 last_phase=draw
+1796371147619 main history-search "the" 1.374634ms: 232 candidates, 4 sessions
+1796371147635 main history-search "the" 16.439437ms: 3000 candidates, 1277 sessions
+1796371147646 main history-search "the" 10.345315ms: 3000 candidates, 7 sessions
+1796371147706 main history-search "the" 689.046µs: 232 candidates, 4 sessions
+1796371147722 main history-search "the" 16.398229ms: 3000 candidates, 1277 sessions
+1796371147732 main history-search "the" 9.2351ms: 3000 candidates, 7 sessions
+1796371147786 main history-search "the" 954.422µs: 232 candidates, 4 sessions
+1796371147804 main history-search "the" 18.616659ms: 3000 candidates, 1277 sessions
+1796371147816 main history-search "the" 10.975736ms: 3000 candidates, 7 sessions
+1796371147837 main picker-draw filter="the" ms=4.77
+1796371147837 main bench-busy ms=288.1 last_phase=draw
+1796371147851 main picker-draw filter="" ms=3.99
+1796371147851 main bench-busy ms=13.4 last_phase=draw
