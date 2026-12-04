@@ -1,5 +1,3 @@
-
-running 1 test
 EQ archivlicht          old=156 v2=156 only_old=0 only_v2=0 same_rank=156 same_snippet=156 top10_equal=true order_equal=true
 EQ archiv licht         old=158 v2=158 only_old=0 only_v2=0 same_rank=158 same_snippet=158 top10_equal=true order_equal=true
 EQ lead                 old=37 v2=37 only_old=0 only_v2=0 same_rank=37 same_snippet=37 top10_equal=true order_equal=true
@@ -7,7 +5,3 @@ EQ error                old=36 v2=36 only_old=0 only_v2=0 same_rank=36 same_snip
 EQ the                  old=18 v2=18 only_old=0 only_v2=0 same_rank=18 same_snippet=18 top10_equal=true order_equal=true
 EQ kepler               old=91 v2=91 only_old=0 only_v2=0 same_rank=91 same_snippet=91 top10_equal=true order_equal=true
 EQ opencode agentview   old=152 v2=152 only_old=0 only_v2=0 same_rank=152 same_snippet=152 top10_equal=true order_equal=true
-test history_index::tests::bench_old_vs_v2_equivalence ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1190 filtered out; finished in 2.77s
-
