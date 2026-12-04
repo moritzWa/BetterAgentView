@@ -1,0 +1,339 @@
+{
+ "label": "fix4-firstkey",
+ "launch_wall_ms": 1796376808729,
+ "keys": [
+  {
+   "t_ms": 1796376808866.8267,
+   "state": "a",
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376808909.529
+  },
+  {
+   "t_ms": 1796376808909.529,
+   "state": "ar",
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376808946.8389
+  },
+  {
+   "t_ms": 1796376808946.8389,
+   "state": "arc",
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376809330.1433
+  },
+  {
+   "t_ms": 1796376809330.1433,
+   "state": "arch",
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376809649.7788
+  },
+  {
+   "t_ms": 1796376809649.7788,
+   "state": "archi",
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376810344.8696
+  },
+  {
+   "t_ms": 1796376810344.8696,
+   "state": "archiv",
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376810861.9407
+  }
+ ],
+ "truth": {
+  "a": [
+   "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+   "opencode:host:ses_dc0bbf1feffeDa5jw4C617yt2k",
+   "opencode:host:ses_dc0b64ab2ffe6AOOQpNOWZbpd7",
+   "opencode:host:ses_dc0ba543fffe8OJwO1NMeNfnfX",
+   "opencode:host:ses_dc0ba86b2ffeIMG6sJ4AW4bGba",
+   "opencode:host:ses_dc0bde77affeidrTsKFb50jsD1",
+   "opencode:host:ses_dc0be903affeNRi80LvH1ZDTyt",
+   "opencode:host:ses_dc0bf7fb6ffernJqAuXN8rJ1Yk",
+   "opencode:host:ses_dc0bfea82ffeUwwgDSgpKhanvI",
+   "opencode:host:ses_dc0c06da1ffehIPzLxTwkoJ2v9"
+  ],
+  "ar": [
+   "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+   "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+   "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+   "opencode:host:ses_dc2835766ffeSp4TEsq5mRiWfc",
+   "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+   "opencode:host:ses_dc8920cd0ffe20KrfA77GaJ7eH",
+   "opencode:host:ses_dc726f472ffeyKJ6kHUIsUZxPc",
+   "opencode:host:ses_dc74afdc6ffetzWARj2EtRzyVc",
+   "opencode:host:ses_dc78a4002ffeuARVvobgYQh3Dc",
+   "opencode:host:ses_dc749677bffe90BnznLArS1Isa"
+  ],
+  "arc": [
+   "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+   "opencode:host:ses_dc2835766ffeSp4TEsq5mRiWfc",
+   "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+   "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+   "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+   "opencode:host:ses_dd2be05c2ffevma62rPIjI1v37",
+   "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+   "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+   "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+   "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI"
+  ],
+  "arch": [
+   "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+   "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+   "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+   "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+   "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+   "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+   "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+   "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+   "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+   "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+  ],
+  "archi": [
+   "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+   "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+   "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+   "opencode:host:ses_defa169c5ffey2Run1vw2Ldf2l",
+   "opencode:host:ses_e103b7847ffexpPxFJWiZyMrLM",
+   "opencode:host:ses_e06433e89ffebjk4TVsh2jpBkK",
+   "opencode:host:ses_e0b1d81c6ffesMZJTXyxgEACE4",
+   "opencode:host:ses_e0b1c9a76ffe3zxaMWhSn9rLlF",
+   "opencode:host:ses_e0b212a02ffe0nJ2HQRIyAKTz5",
+   "opencode:host:ses_e0be6de5bffeA64RwWGmQInCMd"
+  ],
+  "archiv": [
+   "opencode:host:ses_e7061161fffeCpWuiPa1myUZgk",
+   "opencode:host:ses_eee7b5b97ffetJMNbECM91uIPv",
+   "codex:host:01a23fcf-fe33-7053-af51-1fa340cc5d0d",
+   "codex:host:01a23fcc-d90d-7141-9157-6dc6938eb320",
+   "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+   "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+   "opencode:host:ses_ddcb24e51ffeddaGceL3lv9xKC",
+   "codex:host:01a220ad-991b-7ce1-9278-83b5311aeac9",
+   "codex:host:01a22053-1554-7de2-82ef-0288f15d75fc",
+   "codex:host:01a21fc8-1214-76b0-a206-5705279d4769"
+  ]
+ },
+ "screens": [
+  {
+   "t_ms": 1796376808866.7988,
+   "rows": 23,
+   "text": "find session \u00b7 2467 of 2\ntype a name, folder, ID,\nUntitled session unknown\nimage deletion diff Open\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376808872.9912,
+   "rows": 23,
+   "text": "find session \u00b7 1933 of 2\na\nUntitled session unknown\nimage deletion diff Open\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376808915.5786,
+   "rows": 23,
+   "text": "find session \u00b7 344 of 24\nar\ngetmatter onboarding ana\nraycast clipboard enhanc\narchie vm bugs OpenCode \ncalendar arca invites Op\nbio-frontier-model-resea\nhelical bio teardown Ope\nsecurity advisory board \nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\npharma market map redesi\narchie bug fix OpenCode \nhealthcare page match Op\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376808999.7878,
+   "rows": 23,
+   "text": "find session \u00b7 1723 of 1\narc\narchie vm bugs OpenCode \ncalendar arca invites Op\nbio-frontier-model-resea\narchie bug fix OpenCode \ncommercial research foll\narca-github-graph-scrape\narchie memory review Ope\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\ngit twig adoption resear\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376809296.6716,
+   "rows": 23,
+   "text": "find session \u00b7 3290 of 1\narc\narchie vm bugs OpenCode \ncalendar arca invites Op\nbio-frontier-model-resea\narchie bug fix OpenCode \ncommercial research foll\narca-github-graph-scrape\narchie memory review Ope\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\ngit twig adoption resear\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376809332.3303,
+   "rows": 23,
+   "text": "find session \u00b7 3290 of 1\narch\narchie vm bugs OpenCode \ncalendar arca invites Op\nbio-frontier-model-resea\narchie bug fix OpenCode \ncommercial research foll\narca-github-graph-scrape\narchie memory review Ope\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\ngit twig adoption resear\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376809348.8438,
+   "rows": 23,
+   "text": "find session \u00b7 3265 of 1\narch\narchie vm bugs OpenCode \nbio-frontier-model-resea\narchie bug fix OpenCode \ncommercial research foll\narchie memory review Ope\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\ngit twig adoption resear\nclaude sabotage research\nsearch title bug OpenCod\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376809617.0417,
+   "rows": 23,
+   "text": "find session \u00b7 3271 of 1\narch\narchie vm bugs OpenCode \nbio-frontier-model-resea\narchie bug fix OpenCode \ncommercial research foll\narchie memory review Ope\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\ngit twig adoption resear\nclaude sabotage research\nsearch title bug OpenCod\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376809652.0278,
+   "rows": 23,
+   "text": "find session \u00b7 3271 of 1\narchi\narchie vm bugs OpenCode \nbio-frontier-model-resea\narchie bug fix OpenCode \ncommercial research foll\narchie memory review Ope\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\ngit twig adoption resear\nclaude sabotage research\nsearch title bug OpenCod\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376809664.7139,
+   "rows": 23,
+   "text": "find session \u00b7 575 of 15\narchi\narchie vm bugs OpenCode \narchie bug fix OpenCode \narchie memory review Ope\narchie feature flags Ope\narchie skill debug OpenC\narchie mcp design OpenCo\narchie notion integratio\narchie gmail connection \narchie automation adopti\nmac presence architectur\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376810313.3396,
+   "rows": 23,
+   "text": "find session \u00b7 2389 of 1\narchi\narchie vm bugs OpenCode \narchie bug fix OpenCode \narchie memory review Ope\narchie feature flags Ope\narchie skill debug OpenC\narchie mcp design OpenCo\narchie notion integratio\narchie gmail connection \narchie automation adopti\nmac presence architectur\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376810348.4778,
+   "rows": 23,
+   "text": "find session \u00b7 2389 of 1\narchiv\narchie vm bugs OpenCode \narchie bug fix OpenCode \narchie memory review Ope\narchie feature flags Ope\narchie skill debug OpenC\narchie mcp design OpenCo\narchie notion integratio\narchie gmail connection \narchie automation adopti\nmac presence architectur\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376810360.6392,
+   "rows": 23,
+   "text": "find session \u00b7 499 of 15\narchiv\narchive bug fix OpenCode\nthread archive focus nex\n<environment_context\u2026 Co\n\u2026sregierung/wm/Wirtschaf\n<environment_context\u2026 Co\n\u2026sregierung/wm/Wirtschaf\n<environment_context> <c\n\u2026as sich ver\u00e4ndert hat, \n<environment_context\u2026 Co\n\u2026aset ownership and labe\n<environment_context\u2026 Co\n\u2026ational grants, 9 job a\n<environment_context\u2026 Co\n\u2026ational grants, 9 job a\n<environment_context\u2026 Co\n\u2026ational grants, 9 job a\n<environment_context\u2026 Co\n\u2026 processed. kind = held\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796376810717.709,
+   "rows": 23,
+   "text": "find session \u00b7 2440 of 1\narchiv\narchive bug fix OpenCode\nthread archive focus nex\n<environment_context\u2026 Co\n\u2026sregierung/wm/Wirtschaf\n<environment_context\u2026 Co\n\u2026sregierung/wm/Wirtschaf\nopencode unresponsivenes\n\u2026 word starts, compound/\nimpressum removal OpenCo\n\u2026nn Sie in einer Bibliot\nUntitled session unknown\n\u2026igin/main; rg -n 'elimi\n<environment_context> <c\n\u2026as sich ver\u00e4ndert hat, \n<environment_context> <c\n\u2026ng zu allen aktuellen u\n<environment_context> <c\n\u2026leimage\u201c System oder \u00fcb\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  }
+ ],
+ "samples": [
+  {
+   "t_ms": 1796376808754,
+   "mem_used_mb": 587,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 32724,
+   "db_fds": [],
+   "rss_kb": 7140,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 258977792,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1438261248,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796376809759,
+   "mem_used_mb": 739,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 33968,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 178224,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 258977792,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1438261248,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796376810763,
+   "mem_used_mb": 855,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 33976,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297280,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 544768,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 258977792,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1438261248,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  }
+ ],
+ "perf": {
+  "history_search_legacy": 0,
+  "history_search_v2": 0,
+  "first_answer_ms": {
+   "n": 4,
+   "p50": 8.4689725,
+   "p95": 12.3968191,
+   "max": 13.060711
+  },
+  "answered_ms": {
+   "n": 0,
+   "p50": null,
+   "p95": null,
+   "max": null
+  },
+  "choices_ms": {
+   "n": 15,
+   "p50": 0.7713800000000001,
+   "p95": 2.0047301000000015,
+   "max": 3.432273
+  },
+  "busy_ms": {
+   "n": 1,
+   "p50": 49.4,
+   "p95": 49.4,
+   "max": 49.4
+  },
+  "busy_phases": {
+   "draw": 1
+  },
+  "migrated": [],
+  "migration_failed": [],
+  "phases": [],
+  "primed": [],
+  "read_ahead": [
+   {
+    "t_ms": 1796376808907,
+    "text": "read ahead 1619 MB in 93.57087ms"
+   }
+  ],
+  "draw": {
+   "n": 15,
+   "p50": 0.39,
+   "p95": 1.3640000000000003,
+   "max": 1.63
+  },
+  "dashboard_stalls": []
+ },
+ "mode": "firstkey",
+ "binary": "/home/cua/bin-fix4/agentview",
+ "binary_sha256": "33a15ab2b89b82f2913fa5687d7f2e71e5dacd0d2ae439ce50e82aaabae6669a"
+}

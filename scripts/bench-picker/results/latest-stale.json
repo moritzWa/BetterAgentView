@@ -1,0 +1,171 @@
+[
+  {
+    "before_navigation": {
+      "answered": "arch",
+      "complete": false,
+      "filter": "arch",
+      "page": [
+        "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+        "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+        "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+        "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+        "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "selected": "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+      "top": [
+        "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+        "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+        "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+        "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+        "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+      ],
+      "t_ms": 1796377906825
+    },
+    "after_navigation": {
+      "answered": "arch",
+      "complete": false,
+      "filter": "arch",
+      "page": [
+        "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+        "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+        "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+        "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+        "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "selected": "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+      "top": [
+        "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+        "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+        "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+        "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+        "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+      ],
+      "t_ms": 1796377906842
+    }
+  },
+  {
+    "intended": "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+    "stale": false,
+    "receipts": [
+      {
+        "fenced": true,
+        "state": {
+          "answered": "arch",
+          "complete": false,
+          "filter": "arch",
+          "page": [
+            "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+            "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+            "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+            "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+            "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+            "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+            "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+            "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+            "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+            "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+          ],
+          "page_start": 0,
+          "pending": true,
+          "selected": "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+          "top": [
+            "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+            "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+            "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+            "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+            "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+            "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+            "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+            "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+            "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+            "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+          ]
+        },
+        "target": "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H"
+      }
+    ]
+  },
+  {
+    "intended": "codex:host:01a23fd5-31ba-7840-8c11-0aae08b950a6",
+    "stale": true,
+    "receipts": []
+  },
+  {
+    "refusal_screen": [
+      "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+      "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+      "   \u25cb \u25cb                                                                                                                                                          ",
+      "                                                                                                                                                                ",
+      "Needs input                                                                                                                                                     ",
+      " Sessions that have a question or need your decision land here                                                                                                  ",
+      "                                                                                                                                                                ",
+      "Working                                                                                                                                                         ",
+      " Sessions your coding agents are actively working on                                                                                                            ",
+      "                                                                                                                                                                ",
+      "Completed                                                                                                                                                       ",
+      " Finished sessions wait here for you to review                                                                                                                  ",
+      "                                                                                                                                                                ",
+      "Hand off a substantial task below. BetterAgentView will organize it by status so you can see when it needs you.                                                 ",
+      "/onboarding copies a setup prompt for your agent. /setup installs a harness.                                                                                    ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "                                                                                                                                                                ",
+      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+      "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+      "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+      "\u2819 launching OpenCode\u2026                                                                                                                                           "
+    ]
+  }
+]

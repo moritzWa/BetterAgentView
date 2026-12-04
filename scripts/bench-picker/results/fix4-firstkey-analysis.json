@@ -1,0 +1,224 @@
+{
+ "label": "fix4-firstkey",
+ "groups": {
+  "cold-firstkey": {
+   "keys": 6,
+   "echo": {
+    "n": 6,
+    "p50": 1.0,
+    "p95": 38.75,
+    "max": 50
+   },
+   "pty_echo": {
+    "n": 6,
+    "p50": 4.828857421875,
+    "p95": 41.25286865234375,
+    "max": 52.948974609375
+   },
+   "meaningful": {
+    "n": 6,
+    "p50": 12.5,
+    "p95": 41.0,
+    "max": 50
+   },
+   "complete": {
+    "n": 6,
+    "p50": 315.5,
+    "p95": 587.25,
+    "max": 660
+   },
+   "skipped": 0,
+   "replacements": 4,
+   "reorders": 0,
+   "selected_replacements": 1,
+   "false_empty": 0,
+   "empty_partial_flashes": 0
+  },
+  "cold-firstkey:search-only": {
+   "keys": 4,
+   "echo": {
+    "n": 4,
+    "p50": 1.0,
+    "p95": 42.650000000000006,
+    "max": 50
+   },
+   "pty_echo": {
+    "n": 4,
+    "p50": 2.9285888671875,
+    "p95": 45.54785156250001,
+    "max": 52.948974609375
+   },
+   "meaningful": {
+    "n": 4,
+    "p50": 13.5,
+    "p95": 44.6,
+    "max": 50
+   },
+   "complete": {
+    "n": 4,
+    "p50": 358.0,
+    "p95": 616.35,
+    "max": 660
+   },
+   "skipped": 0,
+   "replacements": 4,
+   "reorders": 0,
+   "selected_replacements": 1,
+   "false_empty": 0,
+   "empty_partial_flashes": 0
+  }
+ },
+ "migration_start_ms": null,
+ "migration_finish_ms": null,
+ "migration_wall_s": null,
+ "heights": {
+  "23": 14
+ },
+ "ui_busy": {
+  "n": 1,
+  "p50": 49.4,
+  "p95": 49.4,
+  "max": 49.4
+ },
+ "draw": {
+  "n": 15,
+  "p50": 0.39,
+  "p95": 1.3640000000000003,
+  "max": 1.63
+ },
+ "app_rss_mb": 290.3125,
+ "harness_rss_mb": 33.1796875,
+ "opened_provider_indices": [
+  "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+  "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+  "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+  "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+  "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+  "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+  "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+  "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+  "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+ ],
+ "rows": [
+  {
+   "state": "a",
+   "echo_ms": 5,
+   "meaningful_ms": 5,
+   "final_ms": 5,
+   "skipped": false,
+   "changes": 0,
+   "reorders": 0,
+   "replacements": 0,
+   "selected_replacements": 0,
+   "t_ms": 1796376808866.8267,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376808909.529,
+   "pty_echo_ms": 6.16455078125,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "ar",
+   "echo_ms": 1,
+   "meaningful_ms": 1,
+   "final_ms": 1,
+   "skipped": false,
+   "changes": 0,
+   "reorders": 0,
+   "replacements": 0,
+   "selected_replacements": 0,
+   "t_ms": 1796376808909.529,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376808946.8389,
+   "pty_echo_ms": 6.049560546875,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "arc",
+   "echo_ms": 50,
+   "meaningful_ms": 50,
+   "final_ms": 347,
+   "skipped": false,
+   "changes": 0,
+   "reorders": 0,
+   "replacements": 0,
+   "selected_replacements": 0,
+   "t_ms": 1796376808946.8389,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376809330.1433,
+   "pty_echo_ms": 52.948974609375,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "arch",
+   "echo_ms": 0,
+   "meaningful_ms": 14,
+   "final_ms": 284,
+   "skipped": false,
+   "changes": 1,
+   "reorders": 0,
+   "replacements": 1,
+   "selected_replacements": 0,
+   "t_ms": 1796376809330.1433,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376809649.7788,
+   "pty_echo_ms": 2.18701171875,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "archi",
+   "echo_ms": 1,
+   "meaningful_ms": 12,
+   "final_ms": 660,
+   "skipped": false,
+   "changes": 1,
+   "reorders": 0,
+   "replacements": 1,
+   "selected_replacements": 0,
+   "t_ms": 1796376809649.7788,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376810344.8696,
+   "pty_echo_ms": 2.2490234375,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "archiv",
+   "echo_ms": 1,
+   "meaningful_ms": 13,
+   "final_ms": 369,
+   "skipped": false,
+   "changes": 2,
+   "reorders": 0,
+   "replacements": 2,
+   "selected_replacements": 1,
+   "t_ms": 1796376810344.8696,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376810861.9407,
+   "pty_echo_ms": 3.608154296875,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  }
+ ]
+}

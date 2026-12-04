@@ -499,6 +499,7 @@ pub struct App {
     history_indices: Vec<crate::history_index::HistoryIndex>,
     history_index_ready: bool,
     indexed_matches: RefCell<Option<(String, BTreeMap<String, crate::history_index::SearchHit>)>>,
+    bench_answer_complete: Cell<bool>,
     /// Runs the picker's message-text search off the UI thread when set.
     picker_search: RefCell<Option<crate::picker_search::PickerSearch>>,
     /// Picker text ranks for the current filter, so one keystroke ranks each row once.
@@ -671,6 +672,7 @@ impl App {
             history_indices: Vec::new(),
             history_index_ready: false,
             indexed_matches: RefCell::new(None),
+            bench_answer_complete: Cell::new(false),
             picker_search: RefCell::new(None),
             text_rank_cache: RefCell::new(None),
             picker_epoch: Cell::new(0),
@@ -3643,10 +3645,16 @@ impl App {
         self.touch_picker();
         self.restorable_text_loading =
             !self.history_indices.is_empty() && !self.history_index_ready;
+        let bench_restorable_started = std::time::Instant::now();
         if self.overlay == Overlay::HiddenPicker && !self.restorable_loading {
             self.restorable_loading = true;
             self.add_restorable_sessions(Vec::new(), &[]);
         }
+        crate::perf!(
+            "bench-set-index",
+            "add_restorable_ms={:.1}",
+            bench_restorable_started.elapsed().as_secs_f64() * 1000.0
+        );
         // Keep the selected session when an asynchronous refresh adds matches
         // ahead of it, rather than letting Enter act on a different row.
         self.reconcile_hidden_selection();
@@ -3742,6 +3750,7 @@ impl App {
         if !done.complete && done.matches.is_empty() {
             return;
         }
+        self.bench_answer_complete.set(done.complete);
         crate::perf!(
             "picker-search",
             "{:?} {} in {:?}: {} sessions",
@@ -3945,6 +3954,23 @@ impl App {
 
     pub fn hidden_choice_count(&self) -> usize {
         self.with_choice_order(<[usize]>::len)
+    }
+
+    /// BENCH ONLY (branch bench/picker-latency-fix3, never ship): which search answer the
+    /// rows on screen come from, and their top ten, for the benchmark's reorder count.
+    pub fn bench_picker_state(&self) -> String {
+        let answered = self.indexed_matches.borrow().as_ref()
+            .map(|(needle, _)| needle.clone());
+        let top: Vec<String> = (0..10).filter_map(|i| self.hidden_choice_at(i))
+            .map(|r| r.id.clone()).collect();
+        let selected = self.hidden_choice_at(self.hidden_selection).map(|r| r.id.clone());
+        let page_len = self.hidden_rows_per_page(self.hidden_picker_rows).max(1);
+        let page_start = (self.hidden_selection / page_len) * page_len;
+        let page: Vec<String> = self.hidden_choices_window(page_start, page_len).iter().map(|r| r.id.clone()).collect();
+        serde_json::json!({"filter": self.hidden_filter, "answered": answered,
+            "top": top, "selected": selected, "page": page, "page_start": page_start,
+            "pending": self.picker_search_pending(),
+            "complete": self.hidden_filter.trim().chars().count() < 3 || (self.bench_answer_complete.get() && answered.as_deref() == Some(self.hidden_filter.to_ascii_lowercase().as_str()))}).to_string()
     }
 
     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {
@@ -4313,6 +4339,12 @@ impl App {
             return AppAction::None;
         };
         let session_id = record.id.clone();
+        // BENCH ONLY: receipt before ranking writes, cancel, clear, restore or unhide.
+        if std::env::var_os("AGENTVIEW_BENCH_FENCE_ACTIONS").is_some() {
+            crate::perf!("bench-action", "{}", serde_json::json!({"target": session_id,
+                "state": self.bench_picker_state(), "fenced": true}));
+            return AppAction::None;
+        }
         if let Some(search) = self.picker_search.borrow_mut().as_mut() {
             search.cancel();
         }

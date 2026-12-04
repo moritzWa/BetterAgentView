@@ -1,0 +1,3 @@
+# Preserve exact diagnostic logs and patch context, including blank context lines.
+*.patch -whitespace
+results/*.log -whitespace

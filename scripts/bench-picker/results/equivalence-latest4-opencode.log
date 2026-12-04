@@ -1,0 +1,33 @@
+
+running 1 test
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db needle="archivlicht" total_ms=133.024 rank_ms=1.015
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db needle="archivlicht" total_ms=35.800 rank_ms=0.480
+FEQ archivlicht          old=162 v2=162 only_old=0 only_v2=0 same_rank=162 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db needle="archiv licht" total_ms=38.366 rank_ms=1.677
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db needle="archiv licht" total_ms=28.519 rank_ms=1.520
+FEQ archiv licht         old=164 v2=164 only_old=0 only_v2=0 same_rank=164 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db needle="lead" total_ms=104.498 rank_ms=7.641
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db needle="lead" total_ms=173.462 rank_ms=8.286
+FEQ lead                 old=23 v2=23 only_old=0 only_v2=0 same_rank=23 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db needle="error" total_ms=244.043 rank_ms=12.939
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db needle="error" total_ms=90.281 rank_ms=4.239
+FEQ error                old=27 v2=27 only_old=0 only_v2=0 same_rank=27 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db needle="the" total_ms=19.765 rank_ms=1.331
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db needle="the" total_ms=18.243 rank_ms=1.351
+FEQ the                  old=7 v2=7 only_old=0 only_v2=0 same_rank=7 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db needle="kepler" total_ms=62.201 rank_ms=1.356
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db needle="kepler" total_ms=50.939 rank_ms=0.918
+FEQ kepler               old=98 v2=98 only_old=0 only_v2=0 same_rank=98 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db needle="opencode agentview" total_ms=171.460 rank_ms=14.799
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db needle="opencode agentview" total_ms=124.554 rank_ms=16.804
+FEQ opencode agentview   old=159 v2=159 only_old=0 only_v2=0 same_rank=159 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db needle="err" total_ms=15.435 rank_ms=2.238
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db needle="err" total_ms=20.585 rank_ms=2.295
+FEQ err                  old=22 v2=22 only_old=0 only_v2=0 same_rank=22 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db needle="arch" total_ms=17.028 rank_ms=2.365
+FETCH_TIMING path=/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db needle="arch" total_ms=17.123 rank_ms=2.166
+FEQ arch                 old=13 v2=13 only_old=0 only_v2=0 same_rank=13 top10_equal=true order_equal=true
+test history_index::tests::bench_picker_final_equivalence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1228 filtered out; finished in 1.38s
+

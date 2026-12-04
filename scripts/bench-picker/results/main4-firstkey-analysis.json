@@ -1,0 +1,216 @@
+{
+ "label": "main4-firstkey",
+ "groups": {
+  "cold-firstkey": {
+   "keys": 6,
+   "echo": {
+    "n": 6,
+    "p50": 68.5,
+    "p95": 96.5,
+    "max": 97
+   },
+   "pty_echo": {
+    "n": 6,
+    "p50": 66.3482666015625,
+    "p95": 93.1541748046875,
+    "max": 93.332763671875
+   },
+   "meaningful": {
+    "n": 6,
+    "p50": 68.5,
+    "p95": 96.5,
+    "max": 97
+   },
+   "complete": {
+    "n": 6,
+    "p50": 68.5,
+    "p95": 96.5,
+    "max": 97
+   },
+   "skipped": 0,
+   "replacements": 0,
+   "reorders": 0,
+   "selected_replacements": 0,
+   "false_empty": 0,
+   "empty_partial_flashes": 0
+  },
+  "cold-firstkey:search-only": {
+   "keys": 4,
+   "echo": {
+    "n": 4,
+    "p50": 86.5,
+    "p95": 96.7,
+    "max": 97
+   },
+   "pty_echo": {
+    "n": 4,
+    "p50": 84.0166015625,
+    "p95": 93.2256103515625,
+    "max": 93.332763671875
+   },
+   "meaningful": {
+    "n": 4,
+    "p50": 86.5,
+    "p95": 96.7,
+    "max": 97
+   },
+   "complete": {
+    "n": 4,
+    "p50": 86.5,
+    "p95": 96.7,
+    "max": 97
+   },
+   "skipped": 0,
+   "replacements": 0,
+   "reorders": 0,
+   "selected_replacements": 0,
+   "false_empty": 0,
+   "empty_partial_flashes": 0
+  }
+ },
+ "migration_start_ms": null,
+ "migration_finish_ms": null,
+ "migration_wall_s": null,
+ "heights": {
+  "23": 3,
+  "13": 4,
+  "21": 1
+ },
+ "ui_busy": {
+  "n": 6,
+  "p50": 68.30000000000001,
+  "p95": 96.175,
+  "max": 96.7
+ },
+ "draw": {
+  "n": 8,
+  "p50": 2.785,
+  "p95": 6.992500000000001,
+  "max": 7.5
+ },
+ "app_rss_mb": 15.12890625,
+ "harness_rss_mb": 32.0625,
+ "opened_provider_indices": [],
+ "rows": [
+  {
+   "state": "a",
+   "echo_ms": 1,
+   "meaningful_ms": 1,
+   "final_ms": 1,
+   "skipped": false,
+   "changes": 0,
+   "reorders": 0,
+   "replacements": 0,
+   "selected_replacements": 0,
+   "t_ms": 1796376732261.8562,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376732300.2222,
+   "pty_echo_ms": 1.89697265625,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "ar",
+   "echo_ms": 54,
+   "meaningful_ms": 54,
+   "final_ms": 54,
+   "skipped": false,
+   "changes": 0,
+   "reorders": 0,
+   "replacements": 0,
+   "selected_replacements": 0,
+   "t_ms": 1796376732300.2222,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376732388.251,
+   "pty_echo_ms": 57.267578125,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "arc",
+   "echo_ms": 78,
+   "meaningful_ms": 78,
+   "final_ms": 78,
+   "skipped": false,
+   "changes": 0,
+   "reorders": 0,
+   "replacements": 0,
+   "selected_replacements": 0,
+   "t_ms": 1796376732388.251,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376732505.6519,
+   "pty_echo_ms": 75.414794921875,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "arch",
+   "echo_ms": 59,
+   "meaningful_ms": 59,
+   "final_ms": 59,
+   "skipped": false,
+   "changes": 0,
+   "reorders": 0,
+   "replacements": 0,
+   "selected_replacements": 0,
+   "t_ms": 1796376732505.6519,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376732600.5413,
+   "pty_echo_ms": 57.28173828125,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "archi",
+   "echo_ms": 97,
+   "meaningful_ms": 97,
+   "final_ms": 97,
+   "skipped": false,
+   "changes": 0,
+   "reorders": 0,
+   "replacements": 0,
+   "selected_replacements": 0,
+   "t_ms": 1796376732600.5413,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376732733.7393,
+   "pty_echo_ms": 92.618408203125,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  },
+  {
+   "state": "archiv",
+   "echo_ms": 95,
+   "meaningful_ms": 95,
+   "final_ms": 95,
+   "skipped": false,
+   "changes": 0,
+   "reorders": 0,
+   "replacements": 0,
+   "selected_replacements": 0,
+   "t_ms": 1796376732733.7393,
+   "kind": "type",
+   "mode": "cold-firstkey",
+   "query": "archivlicht",
+   "end_ms": 1796376732986.3452,
+   "pty_echo_ms": 93.332763671875,
+   "false_empty": false,
+   "empty_partial_flash": false,
+   "migration_phase": "pre"
+  }
+ ]
+}

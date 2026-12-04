@@ -1,0 +1,37 @@
+diff --git a/src/app.rs b/src/app.rs
+index cd28a7c..4b968a9 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -3622,6 +3622,15 @@ impl App {
+     /// Picker rows matching the filter: name, harness, ID, or folder matches
+     /// first, then rows whose recent message text alone matches. Within
+     /// each, sessions the list already shows come first.
++    pub fn bench_picker_state(&self) -> String {
++        let rows = self.hidden_choices();
++        let top: Vec<_> = rows.iter().take(10).map(|r| r.id.clone()).collect();
++        let selected = rows.get(self.hidden_selection).map(|r| r.id.clone());
++        let answered = self.indexed_matches.borrow().as_ref().map(|(q,_)| q.clone());
++        serde_json::json!({"filter": self.hidden_filter, "answered": answered, "top": top,
++            "selected": selected, "complete": true, "pending": false}).to_string()
++    }
++
+     pub fn hidden_choices(&self) -> Vec<&HiddenSessionRecord> {
+         let needle = self.hidden_filter.to_ascii_lowercase();
+         let (mut by_label, mut by_text): (Vec<_>, Vec<_>) = self
+diff --git a/src/terminal.rs b/src/terminal.rs
+index bdd7f0a..8dd57c5 100644
+--- a/src/terminal.rs
++++ b/src/terminal.rs
+@@ -1122,9 +1122,10 @@ pub fn run_dashboard(
+             if app.overlay == Overlay::HiddenPicker {
+                 crate::perf!(
+                     "picker-draw",
+-                    "filter={:?} ms={:.2}",
++                    "filter={:?} ms={:.2} {}",
+                     app.hidden_filter,
+-                    bench_draw_started.elapsed().as_secs_f64() * 1000.0
++                    bench_draw_started.elapsed().as_secs_f64() * 1000.0,
++                    app.bench_picker_state()
+                 );
+             }
+             terminal.set_title(&ui::terminal_title(&app));

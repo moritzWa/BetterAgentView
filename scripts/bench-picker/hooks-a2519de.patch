@@ -1,0 +1,370 @@
+diff --git a/src/adapters/opencode.rs b/src/adapters/opencode.rs
+index fb526f0..a0fb73a 100644
+--- a/src/adapters/opencode.rs
++++ b/src/adapters/opencode.rs
+@@ -479,7 +479,7 @@ impl ProviderController for OpenCodeController {
+     }
+ 
+     fn history_search_index(&self) -> Result<Option<crate::history_index::HistoryIndex>> {
+-        if self.ownership.is_none() {
++        if self.ownership.is_none() && std::env::var_os("AGENTVIEW_BENCH_FORCE_OPENCODE_INDEX").is_none() {
+             return Ok(None);
+         }
+         let mut command =
+diff --git a/src/app.rs b/src/app.rs
+index b879dcd..3f91ec8 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -499,6 +499,7 @@ pub struct App {
+     history_indices: Vec<crate::history_index::HistoryIndex>,
+     history_index_ready: bool,
+     indexed_matches: RefCell<Option<(String, BTreeMap<String, crate::history_index::SearchHit>)>>,
++    bench_answer_complete: Cell<bool>,
+     /// Runs the picker's message-text search off the UI thread when set.
+     picker_search: RefCell<Option<crate::picker_search::PickerSearch>>,
+     /// Picker text ranks for the current filter, so one keystroke ranks each row once.
+@@ -671,6 +672,7 @@ impl App {
+             history_indices: Vec::new(),
+             history_index_ready: false,
+             indexed_matches: RefCell::new(None),
++            bench_answer_complete: Cell::new(false),
+             picker_search: RefCell::new(None),
+             text_rank_cache: RefCell::new(None),
+             picker_epoch: Cell::new(0),
+@@ -3643,10 +3645,16 @@ impl App {
+         self.touch_picker();
+         self.restorable_text_loading =
+             !self.history_indices.is_empty() && !self.history_index_ready;
++        let bench_restorable_started = std::time::Instant::now();
+         if self.overlay == Overlay::HiddenPicker && !self.restorable_loading {
+             self.restorable_loading = true;
+             self.add_restorable_sessions(Vec::new(), &[]);
+         }
++        crate::perf!(
++            "bench-set-index",
++            "add_restorable_ms={:.1}",
++            bench_restorable_started.elapsed().as_secs_f64() * 1000.0
++        );
+         // Keep the selected session when an asynchronous refresh adds matches
+         // ahead of it, rather than letting Enter act on a different row.
+         self.reconcile_hidden_selection();
+@@ -3742,6 +3750,7 @@ impl App {
+         if !done.complete && done.matches.is_empty() {
+             return;
+         }
++        self.bench_answer_complete.set(done.complete);
+         crate::perf!(
+             "picker-search",
+             "{:?} {} in {:?}: {} sessions",
+@@ -3947,6 +3956,23 @@ impl App {
+         self.with_choice_order(<[usize]>::len)
+     }
+ 
++    /// BENCH ONLY (branch bench/picker-latency-fix3, never ship): which search answer the
++    /// rows on screen come from, and their top ten, for the benchmark's reorder count.
++    pub fn bench_picker_state(&self) -> String {
++        let answered = self.indexed_matches.borrow().as_ref()
++            .map(|(needle, _)| needle.clone());
++        let top: Vec<String> = (0..10).filter_map(|i| self.hidden_choice_at(i))
++            .map(|r| r.id.clone()).collect();
++        let selected = self.hidden_choice_at(self.hidden_selection).map(|r| r.id.clone());
++        let page_len = self.hidden_rows_per_page(self.hidden_picker_rows).max(1);
++        let page_start = (self.hidden_selection / page_len) * page_len;
++        let page: Vec<String> = self.hidden_choices_window(page_start, page_len).iter().map(|r| r.id.clone()).collect();
++        serde_json::json!({"filter": self.hidden_filter, "answered": answered,
++            "top": top, "selected": selected, "page": page, "page_start": page_start,
++            "pending": self.picker_search_pending(),
++            "complete": self.hidden_filter.trim().chars().count() < 3 || (self.bench_answer_complete.get() && answered.as_deref() == Some(self.hidden_filter.to_ascii_lowercase().as_str()))}).to_string()
++    }
++
+     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {
+         self.with_choice_order(|order| {
+             order
+@@ -4313,6 +4339,12 @@ impl App {
+             return AppAction::None;
+         };
+         let session_id = record.id.clone();
++        // BENCH ONLY: receipt before ranking writes, cancel, clear, restore or unhide.
++        if std::env::var_os("AGENTVIEW_BENCH_FENCE_ACTIONS").is_some() {
++            crate::perf!("bench-action", "{}", serde_json::json!({"target": session_id,
++                "state": self.bench_picker_state(), "fenced": true}));
++            return AppAction::None;
++        }
+         if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+             search.cancel();
+         }
+diff --git a/src/history_index.rs b/src/history_index.rs
+index 73d56fe..0feee1e 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -881,10 +881,15 @@ impl Worker {
+                         }
+                     }
+                 }
+-                let delay = next_refresh
++                let mut delay = next_refresh
+                     .map(|due| due.saturating_duration_since(Instant::now()))
+                     .unwrap_or(REFRESH_INTERVAL)
+                     .max(Duration::from_secs(5));
++                // BENCH ONLY (never ship): with refresh disabled the index never records a refresh,
++                // so the loop would spin every 5 s. Keep the real 30 s cadence of index updates.
++                if std::env::var_os("AGENTVIEW_BENCH_NO_REFRESH").is_some() {
++                    delay = REFRESH_INTERVAL;
++                }
+                 if stopped.recv_timeout(delay) != Err(std::sync::mpsc::RecvTimeoutError::Timeout) {
+                     break;
+                 }
+@@ -1516,6 +1521,12 @@ impl HistoryIndex {
+                 }
+             }
+         }
++        // BENCH ONLY (branch bench/picker-latency-fix, never ship): scripts/bench-picker
++        // runs against a frozen copy of a real index whose source is a stub. The
++        // old-to-v2 migration above still runs; only the source-diff refresh is skipped.
++        if std::env::var_os("AGENTVIEW_BENCH_NO_REFRESH").is_some() {
++            return Ok(false);
++        }
+         let mut options = std::fs::OpenOptions::new();
+         options.create(true).write(true).truncate(false);
+         #[cfg(unix)]
+@@ -4404,6 +4415,155 @@ pub(crate) mod tests {
+         assert_eq!(hit(&["Snake_Case"]), 1);
+     }
+ 
++    // BENCH ONLY (branch bench/picker-latency-fix3, never ship): the picker's FINAL answer
++    // (fetch_rows at the deep limit + rank_row, exactly what `deep_answer` does) on the old
++    // index file against the same on the v2 file built from it.
++    #[test]
++    #[ignore = "real-data picker final-answer equivalence; set AGENTVIEW_BENCH_OLD_DB and AGENTVIEW_BENCH_V2_DB"]
++    fn bench_picker_final_equivalence() {
++        let old = HistoryIndex::for_test_file(PathBuf::from(
++            std::env::var_os("AGENTVIEW_BENCH_OLD_DB").unwrap(),
++        ));
++        let new = HistoryIndex::for_test_file(PathBuf::from(
++            std::env::var_os("AGENTVIEW_BENCH_V2_DB").unwrap(),
++        ));
++        let flag = Arc::new(AtomicBool::new(false));
++        let old_searcher = old.open_searcher(flag.clone()).unwrap();
++        let new_searcher = new.open_searcher(flag).unwrap();
++        assert!(!old_searcher.is_v2() && new_searcher.is_v2());
++        let answer = |index: &HistoryIndex, searcher: &Searcher, needle: &str| {
++            let lowered = needle.trim().to_ascii_lowercase();
++            let mut best: BTreeMap<String, SearchHit> = BTreeMap::new();
++            let started = Instant::now();
++            let mut ranking = Duration::ZERO;
++            index
++                .fetch_rows(searcher, needle, 3000, &|| false, &mut |row| {
++                    let rank_started = Instant::now();
++                    index.rank_row(&mut best, row, &lowered);
++                    ranking += rank_started.elapsed();
++                    false
++                })
++                .unwrap();
++            println!("FETCH_TIMING path={} needle={needle:?} total_ms={:.3} rank_ms={:.3}", index.path.display(), started.elapsed().as_secs_f64()*1000.0, ranking.as_secs_f64()*1000.0);
++            best
++        };
++        let order = |found: &BTreeMap<String, SearchHit>| {
++            let mut rows: Vec<_> = found.iter().collect();
++            rows.sort_by(|a, b| {
++                a.1.rank()
++                    .cmp(&b.1.rank())
++                    .then(b.1.created_ms.cmp(&a.1.created_ms))
++                    .then(a.0.cmp(b.0))
++            });
++            rows.into_iter().map(|(id, _)| id.clone()).collect::<Vec<_>>()
++        };
++        for needle in [
++            "archivlicht",
++            "archiv licht",
++            "lead",
++            "error",
++            "the",
++            "kepler",
++            "opencode agentview",
++            "err",
++            "arch",
++        ] {
++            let a = answer(&old, &old_searcher, needle);
++            let b = answer(&new, &new_searcher, needle);
++            let only_old = a.keys().filter(|id| !b.contains_key(*id)).count();
++            let only_new = b.keys().filter(|id| !a.contains_key(*id)).count();
++            let same_rank = a
++                .iter()
++                .filter(|(id, hit)| b.get(*id).is_some_and(|other| other.rank() == hit.rank()))
++                .count();
++            let (oa, ob) = (order(&a), order(&b));
++            println!(
++                "FEQ {needle:<20} old={} v2={} only_old={only_old} only_v2={only_new} same_rank={same_rank} top10_equal={} order_equal={}",
++                a.len(),
++                b.len(),
++                oa.iter().take(10).eq(ob.iter().take(10)),
++                oa == ob
++            );
++        }
++    }
++
++    // BENCH ONLY (branch bench/picker-latency-fix, never ship): old index vs the v2
++    // file the real app migrated from it. AGENTVIEW_BENCH_OLD_DB, AGENTVIEW_BENCH_V2_DB.
++    #[test]
++    #[ignore = "real-data equivalence of old and v2 index; set AGENTVIEW_BENCH_OLD_DB and AGENTVIEW_BENCH_V2_DB"]
++    fn bench_old_vs_v2_equivalence() {
++        let old = PathBuf::from(std::env::var_os("AGENTVIEW_BENCH_OLD_DB").unwrap());
++        let v2 = PathBuf::from(std::env::var_os("AGENTVIEW_BENCH_V2_DB").unwrap());
++        let dir = tempfile::tempdir().unwrap();
++        let old_index = HistoryIndex {
++            source: dir.path().join("no-source.db"),
++            path: dir.path().join("absent-v2.db"),
++            legacy: Some(old.clone()),
++            provider: None,
++        };
++        let new_index = HistoryIndex {
++            source: dir.path().join("no-source.db"),
++            path: v2,
++            legacy: Some(old),
++            provider: None,
++        };
++        let order = |found: &BTreeMap<String, SearchHit>| {
++            let mut rows: Vec<_> = found.iter().collect();
++            rows.sort_by(|a, b| {
++                a.1.rank()
++                    .cmp(&b.1.rank())
++                    .then(b.1.created_ms.cmp(&a.1.created_ms))
++                    .then(a.0.cmp(b.0))
++            });
++            rows.into_iter().map(|(id, _)| id.clone()).collect::<Vec<_>>()
++        };
++        for needle in [
++            "archivlicht",
++            "archiv licht",
++            "lead",
++            "error",
++            "the",
++            "kepler",
++            "opencode agentview",
++        ] {
++            let a = old_index.search(needle).unwrap();
++            let b = new_index.search(needle).unwrap();
++            let only_old: Vec<_> = a.keys().filter(|id| !b.contains_key(*id)).collect();
++            let only_new: Vec<_> = b.keys().filter(|id| !a.contains_key(*id)).collect();
++            let (oa, ob) = (order(&a), order(&b));
++            let top = |o: &Vec<String>| o.iter().take(10).cloned().collect::<Vec<_>>();
++            let same_rank = a
++                .iter()
++                .filter(|(id, hit)| b.get(*id).is_some_and(|other| other.rank() == hit.rank()))
++                .count();
++            let same_snippet = a
++                .iter()
++                .filter(|(id, hit)| b.get(*id).is_some_and(|other| other.snippet == hit.snippet))
++                .count();
++            println!(
++                "EQ {needle:<20} old={} v2={} only_old={} only_v2={} same_rank={} same_snippet={} top10_equal={} order_equal={}",
++                a.len(),
++                b.len(),
++                only_old.len(),
++                only_new.len(),
++                same_rank,
++                same_snippet,
++                top(&oa) == top(&ob),
++                oa == ob
++            );
++            if top(&oa) != top(&ob) {
++                println!("   old top10: {:?}\n   v2  top10: {:?}", top(&oa), top(&ob));
++            }
++            if !only_old.is_empty() || !only_new.is_empty() {
++                println!(
++                    "   only_old (first 5): {:?}\n   only_v2 (first 5): {:?}",
++                    only_old.iter().take(5).collect::<Vec<_>>(),
++                    only_new.iter().take(5).collect::<Vec<_>>()
++                );
++            }
++        }
++    }
++
+     #[test]
+     #[ignore = "real-data picker benchmark on a COPY of an old-schema index; set AGENTVIEW_PICKER_BENCH_OLD_DB"]
+     fn real_picker_index_benchmark() {
+diff --git a/src/terminal.rs b/src/terminal.rs
+index a5c9e6b..c698213 100644
+--- a/src/terminal.rs
++++ b/src/terminal.rs
+@@ -700,7 +700,13 @@ pub fn run_dashboard(
+             needs_draw = true;
+         }
+         while let Ok(index) = history_index_rx.try_recv() {
++            let bench_index_started = Instant::now();
+             app.set_history_index(Some(index));
++            crate::perf!(
++                "bench-set-index",
++                "total_ms={:.1}",
++                bench_index_started.elapsed().as_secs_f64() * 1000.0
++            );
+             needs_draw = true;
+         }
+         if app.poll_picker_search() {
+@@ -1122,7 +1128,18 @@ pub fn run_dashboard(
+         if needs_draw {
+             app.settle_hidden_selection();
+             watchdog::set_phase(watchdog::Phase::Draw);
++            // BENCH ONLY (branch bench/picker-latency-fix, never ship): picker frame cost.
++            let bench_draw_started = Instant::now();
+             terminal.terminal.draw(|frame| ui::render(frame, &app))?;
++            if app.overlay == Overlay::HiddenPicker {
++                crate::perf!(
++                    "picker-draw",
++                    "filter={:?} ms={:.2} {}",
++                    app.hidden_filter,
++                    bench_draw_started.elapsed().as_secs_f64() * 1000.0,
++                    app.bench_picker_state()
++                );
++            }
+             terminal.set_title(&ui::terminal_title(&app));
+             crate::native_session::note_dashboard_drawn();
+             needs_draw = false;
+@@ -1233,6 +1250,20 @@ pub fn run_dashboard(
+                             );
+                             action = AppAction::None;
+                         }
++                        // BENCH ONLY: fence BEFORE unhide/restore/open side effects, including stale-query actions.
++                        if std::env::var_os("AGENTVIEW_BENCH_FENCE_ACTIONS").is_some() {
++                            let target = match &action {
++                                AppAction::Open { session_id } => Some(session_id.clone()),
++                                AppAction::Restore { session, .. } => Some(session.id.clone()),
++                                _ => None,
++                            };
++                            if let Some(target) = target {
++                                crate::perf!("bench-action", "{}", serde_json::json!({
++                                    "target": target, "state": app.bench_picker_state(), "fenced": true
++                                }));
++                                action = AppAction::None;
++                            }
++                        }
+                         // A key release (the kitty protocol reports them) is
+                         // not a new keypress and leaves a waiting open alone.
+                         let waiting = if key.kind == KeyEventKind::Release {
+@@ -3953,7 +3984,26 @@ mod watchdog {
+         epoch().elapsed().as_millis() as u64
+     }
+ 
++    // BENCH ONLY (branch bench/picker-latency-fix, never ship): every stretch of the
++    // dashboard loop that was not waiting for input and lasted 8 ms or more.
++    static BUSY_FROM_US: AtomicU64 = AtomicU64::new(0);
++
+     pub fn set_phase(phase: Phase) {
++        let us = epoch().elapsed().as_micros() as u64 + 1;
++        let previous = PHASE.load(Ordering::Relaxed);
++        if phase as u8 == Phase::Wait as u8 {
++            let from = BUSY_FROM_US.swap(0, Ordering::Relaxed);
++            if from != 0 && us - from >= 8_000 && previous != Phase::Front as u8 {
++                crate::perf!(
++                    "bench-busy",
++                    "ms={:.1} last_phase={}",
++                    (us - from) as f64 / 1000.0,
++                    NAMES[previous as usize]
++                );
++            }
++        } else if previous == Phase::Wait as u8 {
++            BUSY_FROM_US.store(us, Ordering::Relaxed);
++        }
+         PHASE.store(phase as u8, Ordering::Relaxed);
+         TICK_MS.store(now_ms(), Ordering::Relaxed);
+     }

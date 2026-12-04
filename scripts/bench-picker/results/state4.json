@@ -1,0 +1,126 @@
+{
+ "indices": [
+  {
+   "path": "/home/cua/.local/state/agentview/claude-history-search-88ccc742ba945d29.db",
+   "bytes": 1040384,
+   "sessions": 6,
+   "documents": 280
+  },
+  {
+   "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+   "bytes": 724992,
+   "sessions": 6,
+   "documents": 280,
+   "meta": [
+    [
+     "refreshed",
+     1795219826
+    ],
+    [
+     "content_generation",
+     1
+    ]
+   ],
+   "triggers": [
+    [
+     "documents_ai"
+    ],
+    [
+     "documents_ad"
+    ],
+    [
+     "documents_generation_ai"
+    ],
+    [
+     "documents_generation_ad"
+    ],
+    [
+     "documents_generation_au"
+    ]
+   ]
+  },
+  {
+   "path": "/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db",
+   "bytes": 620347392,
+   "sessions": 12850,
+   "documents": 42805
+  },
+  {
+   "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+   "bytes": 257667072,
+   "sessions": 12850,
+   "documents": 42805,
+   "meta": [
+    [
+     "refreshed",
+     1796367287
+    ],
+    [
+     "content_generation",
+     1
+    ]
+   ],
+   "triggers": [
+    [
+     "documents_ai"
+    ],
+    [
+     "documents_ad"
+    ],
+    [
+     "documents_generation_ai"
+    ],
+    [
+     "documents_generation_ad"
+    ],
+    [
+     "documents_generation_au"
+    ]
+   ]
+  },
+  {
+   "path": "/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db",
+   "bytes": 8817995776,
+   "sessions": 5594,
+   "documents": 630233
+  },
+  {
+   "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+   "bytes": 1467871232,
+   "sessions": 5594,
+   "documents": 630233,
+   "meta": [
+    [
+     "tool_text_version",
+     2
+    ],
+    [
+     "refreshed",
+     1796367256
+    ],
+    [
+     "content_generation",
+     1
+    ]
+   ],
+   "triggers": [
+    [
+     "documents_ai"
+    ],
+    [
+     "documents_ad"
+    ],
+    [
+     "documents_generation_ai"
+    ],
+    [
+     "documents_generation_ad"
+    ],
+    [
+     "documents_generation_au"
+    ]
+   ]
+  }
+ ],
+ "processes": []
+}

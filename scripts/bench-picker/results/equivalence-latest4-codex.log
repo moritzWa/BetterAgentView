@@ -1,0 +1,33 @@
+
+running 1 test
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="archivlicht" total_ms=15.887 rank_ms=0.000
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="archivlicht" total_ms=5.067 rank_ms=0.000
+FEQ archivlicht          old=0 v2=0 only_old=0 only_v2=0 same_rank=0 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="archiv licht" total_ms=10.279 rank_ms=1.414
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="archiv licht" total_ms=29.426 rank_ms=1.348
+FEQ archiv licht         old=11 v2=11 only_old=0 only_v2=0 same_rank=11 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="lead" total_ms=210.708 rank_ms=21.225
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="lead" total_ms=150.073 rank_ms=12.950
+FEQ lead                 old=2486 v2=2486 only_old=0 only_v2=0 same_rank=2486 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="error" total_ms=18.246 rank_ms=2.425
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="error" total_ms=33.561 rank_ms=2.412
+FEQ error                old=789 v2=789 only_old=0 only_v2=0 same_rank=789 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="the" total_ms=20.474 rank_ms=1.052
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="the" total_ms=24.507 rank_ms=1.074
+FEQ the                  old=1277 v2=1277 only_old=0 only_v2=0 same_rank=1277 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="kepler" total_ms=9.489 rank_ms=0.066
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="kepler" total_ms=3.198 rank_ms=0.056
+FEQ kepler               old=14 v2=14 only_old=0 only_v2=0 same_rank=14 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="opencode agentview" total_ms=24.432 rank_ms=0.000
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="opencode agentview" total_ms=2.355 rank_ms=0.000
+FEQ opencode agentview   old=0 v2=0 only_old=0 only_v2=0 same_rank=0 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="err" total_ms=111.805 rank_ms=15.296
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="err" total_ms=125.315 rank_ms=14.383
+FEQ err                  old=2659 v2=2659 only_old=0 only_v2=0 same_rank=2659 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="arch" total_ms=29.949 rank_ms=5.584
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="arch" total_ms=39.159 rank_ms=5.590
+FEQ arch                 old=1602 v2=1602 only_old=0 only_v2=0 same_rank=1602 top10_equal=true order_equal=true
+test history_index::tests::bench_picker_final_equivalence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1228 filtered out; finished in 0.88s
+

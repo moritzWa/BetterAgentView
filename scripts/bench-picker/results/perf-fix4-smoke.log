@@ -1,0 +1,91 @@
+1796376679260 - opencode-db path took=0.1ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796376679262 - discover-source source=session-migrate imports took=0.0ms
+1796376679262 - span partial-callback took=0.0ms
+1796376679262 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796376679262 - span partial-callback took=0.0ms
+1796376679262 - discover-source source=SSH hosts took=0.0ms
+1796376679263 - span partial-callback took=0.2ms
+1796376679263 main startup snapshot sessions=0 complete=false since_start=3.5ms
+1796376679263 main startup snapshot sessions=0 complete=false since_start=3.6ms
+1796376679263 main startup snapshot sessions=0 complete=false since_start=3.7ms
+1796376679263 main picker-choices "": 0 of 0 rows in 708ns
+1796376679263 - span opencode-shells-lookup took=0.6ms
+1796376679266 main bench-set-index add_restorable_ms=0.0
+1796376679266 main picker-choices "": 0 of 0 rows in 333ns
+1796376679266 main bench-set-index total_ms=3.1
+1796376679268 main startup first-draw since_start=9.2ms
+1796376679269 main bridge-dashboard-generated captured_at=1796376679269 session_count=0
+1796376679269 main bridge-dashboard-publish captured_at=1796376679269 session_count=0 result=ok
+1796376679280 - span opencode-holder-probe took=16.7ms
+1796376679280 - span opencode-live-server-pid took=0.0ms
+1796376679280 - opencode-db path took=0.0ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796376679283 - opencode-db direct took=3.2ms bytes=0
+1796376679283 - span opencode-history-incremental took=3.2ms
+1796376679299 - discover-source source=Codex (managed host) took=36.8ms
+1796376679299 - span partial-callback took=0.0ms
+1796376679303 - opencode-db cli took=20.7ms reason=no such table: session
+1796376679310 - discover-source source=Claude (host) took=47.9ms
+1796376679310 - span partial-callback took=0.2ms
+1796376679310 main startup snapshot sessions=0 complete=false since_start=51.2ms
+1796376679310 main startup snapshot sessions=0 complete=false since_start=51.2ms
+1796376679311 main picker-choices "": 2467 of 2467 rows in 55.251µs
+1796376679311 picker-warm picker-search read ahead 0 MB in 594.505µs
+1796376679313 main bench-set-index add_restorable_ms=0.0
+1796376679313 main picker-choices "": 2467 of 2467 rows in 11.917µs
+1796376679313 main bench-set-index total_ms=2.4
+1796376679313 main bench-set-index add_restorable_ms=0.0
+1796376679313 main picker-choices "": 2467 of 2467 rows in 11.125µs
+1796376679313 main bench-set-index total_ms=0.6
+1796376679314 main picker-draw filter="" ms=0.59 {"answered":null,"complete":true,"filter":"","pending":false,"selected":"opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL","top":["opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL","opencode:host:ses_dc0bbf1feffeDa5jw4C617yt2k","opencode:host:ses_dc0b4dfb0ffeXFCFcrdoQZxdme","opencode:host:ses_dc0b58721ffebWKv4QPqX6UD8Z","opencode:host:ses_dc0b649f1ffeB3kBMTGqTWuNz6","opencode:host:ses_dc0b64ab2ffe6AOOQpNOWZbpd7","opencode:host:ses_dc0b7bdcbffe4WgHx38uque4wF","opencode:host:ses_dc0b885f1ffefyH0FkiKhYUZkr","opencode:host:ses_dc0b9e5e4ffe9nWf9chW8pRyvi","opencode:host:ses_dc0ba543fffe8OJwO1NMeNfnfX"]}
+1796376679320 - span opencode-history-query took=40.2ms
+1796376679320 - discover-source source=OpenCode (host) took=57.6ms
+1796376679320 - enrich provider=Claude took=0.0ms
+1796376679320 - enrich provider=Codex took=0.3ms
+1796376679320 - enrich provider=OpenCode took=0.0ms
+1796376679320 - enrich provider=Terminal took=0.0ms
+1796376679320 - refresh discover=59.1ms enrich=0.4ms sessions=0
+1796376679365 main startup snapshot sessions=0 complete=true since_start=105.8ms
+1796376679406 main picker-choices "": 15315 of 15315 rows in 986.924µs
+1796376679406 main picker-draw filter="" ms=0.66 {"answered":null,"complete":true,"filter":"","pending":false,"selected":"codex:host:01a23fd4-65e9-77c3-8ea9-c516891b7113","top":["codex:host:01a23fd4-65e9-77c3-8ea9-c516891b7113","codex:host:01a23fd5-31ba-7840-8c11-0aae08b950a6","codex:host:01a23fd4-be52-7992-8e62-ff05eb53719b","codex:host:01a23fd4-0f01-7320-a4f5-37d9015f7957","codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2","codex:host:01a23fd3-09ef-7151-8798-347be4a564c5","codex:host:01a23fd4-6547-72a1-b8f9-e934f178a68a","codex:host:01a23fd1-ea14-7a41-91ec-0cada3ba52ce","codex:host:01a23fd3-d7e1-7743-913b-bbfbed90fd31","codex:host:01a23fd3-8d72-7a92-b0ac-dfb2d3531413"]}
+1796376679406 main bench-busy ms=41.5 last_phase=draw
+1796376679410 main picker-choices "a": 14781 of 15315 rows in 3.615734ms
+1796376679411 main picker-draw filter="a" ms=0.35 {"answered":null,"complete":true,"filter":"a","pending":false,"selected":"opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL","top":["opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL","opencode:host:ses_dc0bbf1feffeDa5jw4C617yt2k","opencode:host:ses_dc0b64ab2ffe6AOOQpNOWZbpd7","opencode:host:ses_dc0ba543fffe8OJwO1NMeNfnfX","opencode:host:ses_dc0ba86b2ffeIMG6sJ4AW4bGba","opencode:host:ses_dc0bde77affeidrTsKFb50jsD1","opencode:host:ses_dc0be903affeNRi80LvH1ZDTyt","opencode:host:ses_dc0bf7fb6ffernJqAuXN8rJ1Yk","opencode:host:ses_dc0bfea82ffeUwwgDSgpKhanvI","opencode:host:ses_dc0c06da1ffehIPzLxTwkoJ2v9"]}
+1796376679447 main picker-choices "ar": 13188 of 15315 rows in 214.334µs
+1796376679447 main picker-draw filter="ar" ms=0.41 {"answered":null,"complete":true,"filter":"ar","pending":false,"selected":"opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9","top":["opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9","opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG","opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_dc2835766ffeSp4TEsq5mRiWfc","opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H","opencode:host:ses_dc8920cd0ffe20KrfA77GaJ7eH","opencode:host:ses_dc726f472ffeyKJ6kHUIsUZxPc","opencode:host:ses_dc74afdc6ffetzWARj2EtRzyVc","opencode:host:ses_dc78a4002ffeuARVvobgYQh3Dc","opencode:host:ses_dc749677bffe90BnznLArS1Isa"]}
+1796376679486 main picker-choices "arc": 1694 of 15315 rows in 235.085µs
+1796376679486 main picker-draw filter="arc" ms=0.35 {"answered":null,"complete":false,"filter":"arc","pending":true,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_dc2835766ffeSp4TEsq5mRiWfc","opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK","opencode:host:ses_dd2be05c2ffevma62rPIjI1v37","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI"]}
+1796376679496 picker-search picker-search "arc" fast answer in 10.387197ms: 32 sessions, deeper to follow
+1796376679499 main picker-search "arc" first answer in 10.395239ms: 32 sessions
+1796376679500 main picker-choices "arc": 1723 of 15315 rows in 510.129µs
+1796376679500 main picker-draw filter="arc" ms=0.27 {"answered":"arc","complete":false,"filter":"arc","pending":true,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_dc2835766ffeSp4TEsq5mRiWfc","opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK","opencode:host:ses_dd2be05c2ffevma62rPIjI1v37","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI"]}
+1796376679833 picker-search picker-search "arc" full answer in 302.131936ms: 1609 sessions
+1796376679835 main picker-search "arc" full answer in 302.168186ms: 1609 sessions
+1796376679836 main picker-choices "arc": 3290 of 15315 rows in 935.506µs
+1796376679836 main picker-draw filter="arc" ms=0.29 {"answered":"arc","complete":true,"filter":"arc","pending":false,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_dc2835766ffeSp4TEsq5mRiWfc","opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK","opencode:host:ses_dd2be05c2ffevma62rPIjI1v37","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI"]}
+1796376679872 main picker-draw filter="arch" ms=0.37 {"answered":"arc","complete":false,"filter":"arch","pending":true,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_dc2835766ffeSp4TEsq5mRiWfc","opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK","opencode:host:ses_dd2be05c2ffevma62rPIjI1v37","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI"]}
+1796376679886 picker-search picker-search "arch" fast answer in 13.745596ms: 1609 sessions, deeper to follow
+1796376679887 main picker-search "arch" first answer in 13.783513ms: 1609 sessions
+1796376679888 main picker-choices "arch": 3265 of 15315 rows in 777.464µs
+1796376679889 main picker-draw filter="arch" ms=0.45 {"answered":"arch","complete":false,"filter":"arch","pending":true,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI","opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS","opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"]}
+1796376680114 picker-search picker-search "arch" full answer in 193.249595ms: 1618 sessions
+1796376680119 main picker-search "arch" full answer in 193.290178ms: 1618 sessions
+1796376680120 main picker-choices "arch": 3271 of 15315 rows in 1.001257ms
+1796376680120 main picker-draw filter="arch" ms=0.46 {"answered":"arch","complete":true,"filter":"arch","pending":false,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI","opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS","opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"]}
+1796376680158 main picker-draw filter="archi" ms=0.39 {"answered":"arch","complete":false,"filter":"archi","pending":true,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI","opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS","opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"]}
+1796376680166 picker-search picker-search "archi" fast answer in 8.124974ms: 549 sessions, deeper to follow
+1796376680168 main picker-search "archi" first answer in 8.201766ms: 549 sessions
+1796376680170 main picker-choices "archi": 575 of 15315 rows in 846.089µs
+1796376680170 main picker-draw filter="archi" ms=0.38 {"answered":"archi","complete":false,"filter":"archi","pending":true,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_defa169c5ffey2Run1vw2Ldf2l","opencode:host:ses_e103b7847ffexpPxFJWiZyMrLM","opencode:host:ses_e06433e89ffebjk4TVsh2jpBkK","opencode:host:ses_e0b1d81c6ffesMZJTXyxgEACE4","opencode:host:ses_e0b1c9a76ffe3zxaMWhSn9rLlF","opencode:host:ses_e0b212a02ffe0nJ2HQRIyAKTz5","opencode:host:ses_e0be6de5bffeA64RwWGmQInCMd"]}
+1796376680693 picker-search picker-search "archi" full answer in 491.148877ms: 2377 sessions
+1796376680695 main picker-search "archi" full answer in 491.19271ms: 2377 sessions
+1796376680696 main picker-choices "archi": 2389 of 15315 rows in 1.257217ms
+1796376680696 main picker-draw filter="archi" ms=0.32 {"answered":"archi","complete":true,"filter":"archi","pending":false,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_defa169c5ffey2Run1vw2Ldf2l","opencode:host:ses_e103b7847ffexpPxFJWiZyMrLM","opencode:host:ses_e06433e89ffebjk4TVsh2jpBkK","opencode:host:ses_e0b1d81c6ffesMZJTXyxgEACE4","opencode:host:ses_e0b1c9a76ffe3zxaMWhSn9rLlF","opencode:host:ses_e0b212a02ffe0nJ2HQRIyAKTz5","opencode:host:ses_e0be6de5bffeA64RwWGmQInCMd"]}
+1796376680732 main picker-draw filter="archiv" ms=0.40 {"answered":"archi","complete":false,"filter":"archiv","pending":true,"selected":"opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","top":["opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc","opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t","opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07","opencode:host:ses_defa169c5ffey2Run1vw2Ldf2l","opencode:host:ses_e103b7847ffexpPxFJWiZyMrLM","opencode:host:ses_e06433e89ffebjk4TVsh2jpBkK","opencode:host:ses_e0b1d81c6ffesMZJTXyxgEACE4","opencode:host:ses_e0b1c9a76ffe3zxaMWhSn9rLlF","opencode:host:ses_e0b212a02ffe0nJ2HQRIyAKTz5","opencode:host:ses_e0be6de5bffeA64RwWGmQInCMd"]}
+1796376680738 picker-search picker-search "archiv" fast answer in 7.313384ms: 506 sessions, deeper to follow
+1796376680740 main picker-search "archiv" first answer in 7.372134ms: 506 sessions
+1796376680742 main picker-choices "archiv": 499 of 15315 rows in 711.421µs
+1796376680743 main picker-draw filter="archiv" ms=0.91 {"answered":"archiv","complete":false,"filter":"archiv","pending":true,"selected":"opencode:host:ses_e7061161fffeCpWuiPa1myUZgk","top":["opencode:host:ses_e7061161fffeCpWuiPa1myUZgk","opencode:host:ses_eee7b5b97ffetJMNbECM91uIPv","codex:host:01a23fcf-fe33-7053-af51-1fa340cc5d0d","codex:host:01a23fcc-d90d-7141-9157-6dc6938eb320","codex:host:01a220ad-991b-7ce1-9278-83b5311aeac9","codex:host:01a23fd4-65e9-77c3-8ea9-c516891b7113","codex:host:01a23fd5-31ba-7840-8c11-0aae08b950a6","codex:host:01a23fd4-be52-7992-8e62-ff05eb53719b","codex:host:01a23fd4-0f01-7320-a4f5-37d9015f7957","codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2"]}
+1796376681151 picker-search picker-search "archiv" full answer in 376.849508ms: 2481 sessions
+1796376681152 main picker-search "archiv" full answer in 376.895175ms: 2481 sessions
+1796376681154 main picker-choices "archiv": 2440 of 15315 rows in 1.356134ms
+1796376681154 main picker-draw filter="archiv" ms=0.39 {"answered":"archiv","complete":true,"filter":"archiv","pending":false,"selected":"opencode:host:ses_e7061161fffeCpWuiPa1myUZgk","top":["opencode:host:ses_e7061161fffeCpWuiPa1myUZgk","opencode:host:ses_eee7b5b97ffetJMNbECM91uIPv","codex:host:01a23fcf-fe33-7053-af51-1fa340cc5d0d","codex:host:01a23fcc-d90d-7141-9157-6dc6938eb320","opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN","opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq","opencode:host:ses_ddcb24e51ffeddaGceL3lv9xKC","codex:host:01a220ad-991b-7ce1-9278-83b5311aeac9","codex:host:01a22053-1554-7de2-82ef-0288f15d75fc","codex:host:01a21fc8-1214-76b0-a206-5705279d4769"]}
