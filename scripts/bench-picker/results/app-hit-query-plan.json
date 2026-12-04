@@ -1,0 +1,42 @@
+[
+  {
+    "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "sql": "SELECT c.name,c.cwd,c.updated_ms FROM documents d CROSS JOIN file_catalog c ON c.source=d.source WHERE d.id=?1 AND d.root=?2 AND c.id=?3",
+    "plan": [
+      [
+        4,
+        0,
+        0,
+        "SEARCH d USING INTEGER PRIMARY KEY (rowid=?)"
+      ],
+      [
+        9,
+        0,
+        0,
+        "SEARCH c USING INDEX sqlite_autoindex_file_catalog_1 (source=?)"
+      ]
+    ],
+    "NO_SCAN": true,
+    "read_only": true
+  },
+  {
+    "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "sql": "SELECT c.name,c.cwd,c.updated_ms FROM documents d CROSS JOIN file_catalog c ON c.source=d.source WHERE d.id=?1 AND d.root=?2 AND c.id=?3",
+    "plan": [
+      [
+        4,
+        0,
+        0,
+        "SEARCH d USING INTEGER PRIMARY KEY (rowid=?)"
+      ],
+      [
+        9,
+        0,
+        0,
+        "SEARCH c USING INDEX sqlite_autoindex_file_catalog_1 (source=?)"
+      ]
+    ],
+    "NO_SCAN": true,
+    "read_only": true
+  }
+]

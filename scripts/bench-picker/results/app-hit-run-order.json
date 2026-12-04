@@ -1,0 +1,106 @@
+[
+  {
+    "label": "app-hit-held-baseline-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "mode": "held",
+      "arm": "baseline",
+      "commit": "3390175fa947f30ec7e936fa922e48e462970f0c",
+      "binary": "/home/cua/bin-app-hit-baseline/agentview",
+      "sha256": "333a06e3907ece7f6d85abc9d9188a4f5c741758d9c349e468f4b8f1d4ffb3a0"
+    }
+  },
+  {
+    "label": "app-hit-held-baseline-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "mode": "held",
+      "arm": "baseline",
+      "commit": "3390175fa947f30ec7e936fa922e48e462970f0c",
+      "binary": "/home/cua/bin-app-hit-baseline/agentview",
+      "sha256": "333a06e3907ece7f6d85abc9d9188a4f5c741758d9c349e468f4b8f1d4ffb3a0"
+    }
+  },
+  {
+    "label": "app-hit-held-integrated-lead",
+    "failure": null,
+    "checks_pass": false,
+    "query": "lead",
+    "identity": {
+      "mode": "held",
+      "arm": "integrated",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-hit-integrated/agentview",
+      "sha256": "6e1fa0bb39ef48d41f1a11fe7d2d52d26780c6c05ccbdb426eda79ea972110ff"
+    }
+  },
+  {
+    "label": "app-hit-held-integrated-archiv_lic",
+    "failure": null,
+    "checks_pass": true,
+    "query": "archiv lic",
+    "identity": {
+      "mode": "held",
+      "arm": "integrated",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-hit-integrated/agentview",
+      "sha256": "6e1fa0bb39ef48d41f1a11fe7d2d52d26780c6c05ccbdb426eda79ea972110ff"
+    }
+  },
+  {
+    "label": "app-hit-unheld-integrated-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "mode": "unheld",
+      "arm": "integrated",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-hit-integrated/agentview",
+      "sha256": "6e1fa0bb39ef48d41f1a11fe7d2d52d26780c6c05ccbdb426eda79ea972110ff"
+    }
+  },
+  {
+    "label": "app-hit-unheld-integrated-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "mode": "unheld",
+      "arm": "integrated",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-hit-integrated/agentview",
+      "sha256": "6e1fa0bb39ef48d41f1a11fe7d2d52d26780c6c05ccbdb426eda79ea972110ff"
+    }
+  },
+  {
+    "label": "app-hit-unheld-baseline-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "mode": "unheld",
+      "arm": "baseline",
+      "commit": "3390175fa947f30ec7e936fa922e48e462970f0c",
+      "binary": "/home/cua/bin-app-hit-baseline/agentview",
+      "sha256": "333a06e3907ece7f6d85abc9d9188a4f5c741758d9c349e468f4b8f1d4ffb3a0"
+    }
+  },
+  {
+    "label": "app-hit-unheld-baseline-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "mode": "unheld",
+      "arm": "baseline",
+      "commit": "3390175fa947f30ec7e936fa922e48e462970f0c",
+      "binary": "/home/cua/bin-app-hit-baseline/agentview",
+      "sha256": "333a06e3907ece7f6d85abc9d9188a4f5c741758d9c349e468f4b8f1d4ffb3a0"
+    }
+  }
+]
