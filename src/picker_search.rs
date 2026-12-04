@@ -346,6 +346,10 @@ fn search(
         return;
     }
     interrupted.store(false, Ordering::SeqCst);
+    // A newer keystroke may have set the interrupt just before it was cleared.
+    if request.generation != latest.load(Ordering::SeqCst) {
+        return;
+    }
     let started = Instant::now();
     let stale = || request.generation != latest.load(Ordering::SeqCst);
     // Files an index no longer reads (the old one, once v2 exists) are closed.

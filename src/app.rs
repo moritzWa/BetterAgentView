@@ -502,6 +502,18 @@ pub struct App {
     /// Bumped wherever something the picker's rows depend on changes, so
     /// `hidden_choices` computes its order once per change, not per call.
     picker_epoch: Cell<u64>,
+    /// Bumped only when the picker's candidate rows or their labels change,
+    /// not when a search answer arrives.
+    candidates_epoch: Cell<u64>,
+    label_haystacks: RefCell<Option<(u64, Vec<String>)>>,
+    /// Readiness and schema of each of `history_indices`, to tell a refresh
+    /// that only added text from one that changes what the picker can do.
+    history_states: Vec<(bool, bool)>,
+    /// Row merges done by `add_restorable_sessions`, for tests.
+    restorable_merges: Cell<u64>,
+    /// Typing leaves the clamp of the selection to the next draw or action,
+    /// so a burst of keys does not order thousands of rows per key.
+    hidden_selection_dirty: bool,
     choices_cache: RefCell<Option<ChoicesCache>>,
     choices_computed: Cell<u64>,
     pub models_loading: bool,
@@ -652,6 +664,11 @@ impl App {
             picker_search: RefCell::new(None),
             text_rank_cache: RefCell::new(None),
             picker_epoch: Cell::new(0),
+            candidates_epoch: Cell::new(0),
+            label_haystacks: RefCell::new(None),
+            history_states: Vec::new(),
+            restorable_merges: Cell::new(0),
+            hidden_selection_dirty: false,
             choices_cache: RefCell::new(None),
             choices_computed: Cell::new(0),
             hidden_filter: String::new(),
@@ -1288,7 +1305,7 @@ impl App {
         self.restorable.clear();
         self.transcripts_lower.clear();
         self.text_rank_cache.replace(None);
-        self.touch_picker();
+        self.touch_candidates();
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         self.notice = None;
@@ -2782,7 +2799,12 @@ impl App {
     fn reconcile_picker_selection(&mut self) {
         match self.overlay {
             Overlay::ModelPicker => self.reconcile_model_selection(),
-            Overlay::HiddenPicker => self.reconcile_hidden_selection(),
+            Overlay::HiddenPicker => {
+                // The search request goes out now; ordering the rows waits
+                // for the draw.
+                let _ = self.picker_needle();
+                self.hidden_selection_dirty = true;
+            }
             Overlay::DirectoryPicker => self.directory_selection = 0,
             _ => {}
         }
@@ -3436,7 +3458,7 @@ impl App {
         self.restorable.clear();
         self.transcripts_lower.clear();
         self.text_rank_cache.replace(None);
-        self.touch_picker();
+        self.touch_candidates();
         self.open_candidates.clear();
         if loading {
             let mut open = self
@@ -3481,6 +3503,7 @@ impl App {
         if self.overlay != Overlay::HiddenPicker || !self.restorable_loading {
             return;
         }
+        self.restorable_merges.set(self.restorable_merges.get() + 1);
         self.restorable_loading = false;
         for index in &self.history_indices {
             if let Ok(found) = index.file_sessions() {
@@ -3517,7 +3540,7 @@ impl App {
             self.restorable.insert(session.id.clone(), session);
         }
         self.text_rank_cache.replace(None);
-        self.touch_picker();
+        self.touch_candidates();
         self.hidden_candidates.extend(added);
         // CLI hides can contain only an ID. Refresh their display metadata
         // from provider history, including titles renamed since the hide.
@@ -3548,7 +3571,35 @@ impl App {
         self.reconcile_hidden_selection();
     }
 
+    /// The worker offers an index when it first exists and again when its text
+    /// changed (a refresh that added nothing is not sent). Only a new index,
+    /// or one whose readiness or schema flipped, changes what the picker can
+    /// do and merges the saved sessions again; new text only asks for the
+    /// current search again while its answer stays on screen.
     pub fn set_history_index(&mut self, index: Option<crate::history_index::HistoryIndex>) {
+        let known = index
+            .as_ref()
+            .and_then(|index| self.history_indices.iter().position(|known| known == index));
+        if let (Some(index), Some(position)) = (&index, known) {
+            let state = (index.is_ready(), index.uses_v2());
+            if self.history_states.get(position) == Some(&state) {
+                if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+                    search.forget();
+                } else {
+                    *self.indexed_matches.borrow_mut() = None;
+                }
+                self.text_rank_cache.replace(None);
+                self.touch_picker();
+                if index.is_file_index()
+                    && self.overlay == Overlay::HiddenPicker
+                    && !self.restorable_loading
+                {
+                    self.restorable_loading = true;
+                    self.add_restorable_sessions(Vec::new(), &[]);
+                }
+                return;
+            }
+        }
         let selected = self
             .hidden_choice_at(self.hidden_selection)
             .map(|r| r.id.clone());
@@ -3559,7 +3610,12 @@ impl App {
         } else {
             self.history_indices.clear();
         }
-        self.history_index_ready = self.history_indices.iter().all(|index| index.is_ready());
+        self.history_states = self
+            .history_indices
+            .iter()
+            .map(|index| (index.is_ready(), index.uses_v2()))
+            .collect();
+        self.history_index_ready = self.history_states.iter().all(|(ready, _)| *ready);
         *self.indexed_matches.borrow_mut() = None;
         if let Some(search) = self.picker_search.borrow_mut().as_mut() {
             search.forget();
@@ -3771,6 +3827,30 @@ impl App {
         self.picker_epoch.set(self.picker_epoch.get() + 1);
     }
 
+    /// The candidate rows or their labels changed.
+    fn touch_candidates(&self) {
+        self.candidates_epoch.set(self.candidates_epoch.get() + 1);
+        self.touch_picker();
+    }
+
+    /// How many times saved sessions were merged into the picker rows.
+    pub fn picker_row_merges(&self) -> u64 {
+        self.restorable_merges.get()
+    }
+
+    /// The rows `start..start + count` of the picker, without copying the
+    /// whole ordered list the way `hidden_choices` does.
+    pub fn hidden_choices_window(&self, start: usize, count: usize) -> Vec<&HiddenSessionRecord> {
+        self.with_choice_order(|order| {
+            order
+                .iter()
+                .skip(start)
+                .take(count)
+                .map(|&position| self.candidate_at(position))
+                .collect()
+        })
+    }
+
     /// How many times the picker's row order was computed (not read from
     /// the memo), for tests and the perf log.
     pub fn picker_choices_computed(&self) -> u64 {
@@ -3826,48 +3906,101 @@ impl App {
         result
     }
 
-    fn compute_choice_order(&self, needle: &str) -> Vec<usize> {
-        let (mut by_label, mut by_text): (Vec<_>, Vec<_>) = self
+    /// Lowercase name, harness, ID and folder of each candidate, joined, so a
+    /// filter keystroke is one substring test per row instead of four case
+    /// folded scans. Rebuilt when the candidates change, not per answer.
+    fn with_label_haystacks<R>(&self, read: impl FnOnce(&[String]) -> R) -> R {
+        let epoch = self.candidates_epoch.get();
+        {
+            let cache = self.label_haystacks.borrow();
+            if let Some((built, hay)) = cache.as_ref() {
+                if *built == epoch {
+                    return read(hay);
+                }
+            }
+        }
+        let hay: Vec<String> = self
             .open_candidates
             .iter()
             .chain(&self.hidden_candidates)
-            .enumerate()
-            .filter(|(_, record)| {
-                !self.work_only
-                    || self
-                        .picker_cwd(&record.id)
-                        .is_some_and(|cwd| self.work_roots.contains(cwd))
-            })
-            .filter_map(|(position, record)| {
-                if needle.is_empty() || self.label_matches(record, needle) {
-                    Some((position, record, None))
-                } else {
-                    self.text_rank(&record.id, needle)
-                        .map(|rank| (position, record, Some(rank)))
+            .map(|record| {
+                let mut joined = String::with_capacity(128);
+                if let Some(name) = &record.name {
+                    joined.push_str(name);
                 }
+                joined.push('\0');
+                if let Some(provider) = &record.provider {
+                    joined.push_str(provider.label());
+                }
+                joined.push('\0');
+                joined.push_str(&record.id);
+                joined.push('\0');
+                if let Some(cwd) = self.picker_cwd(&record.id) {
+                    joined.push_str(&cwd.to_string_lossy());
+                }
+                joined.make_ascii_lowercase();
+                joined
             })
-            .partition(|(_, _, rank)| rank.is_none());
+            .collect();
+        let result = read(&hay);
+        *self.label_haystacks.borrow_mut() = Some((epoch, hay));
+        result
+    }
+
+    fn compute_choice_order(&self, needle: &str) -> Vec<usize> {
+        let total = self.open_candidates.len() + self.hidden_candidates.len();
+        let mut by_label: Vec<usize> = Vec::with_capacity(total);
+        let mut by_text: Vec<(crate::history_index::TextRank, u64, usize)> = Vec::new();
+        let wanted = |position: usize| {
+            !self.work_only
+                || self
+                    .picker_cwd(&self.candidate_at(position).id)
+                    .is_some_and(|cwd| self.work_roots.contains(cwd))
+        };
+        if needle.is_empty() {
+            by_label.extend((0..total).filter(|&position| wanted(position)));
+        } else {
+            self.with_label_haystacks(|hay| {
+                for position in 0..total {
+                    if !wanted(position) {
+                        continue;
+                    }
+                    if hay[position].contains(needle) {
+                        by_label.push(position);
+                    } else {
+                        let record = self.candidate_at(position);
+                        if let Some(rank) = self.text_rank(&record.id, needle) {
+                            by_text.push((rank, self.picker_activity_ms(record), position));
+                        }
+                    }
+                }
+            });
+        }
         // A session where the words sit together outranks one that only
         // mentions each word somewhere; a whole word outranks a partial one.
         // Equal ranks put the more recently active session first.
-        by_text.sort_by_key(|(_, record, rank)| {
-            (*rank, std::cmp::Reverse(self.picker_activity_ms(record)))
+        by_text.sort_by_key(|&(rank, activity, position)| {
+            (rank, std::cmp::Reverse(activity), position)
         });
         if needle.is_empty() {
             if let Some(opens) = &self.search_opens {
                 let now_ms = self.picker_now_ms;
-                let score = |record: &HiddenSessionRecord| {
-                    opens.score(&record.id, self.picker_activity_ms(record), now_ms)
-                };
-                by_label
-                    .sort_by(|(_, left, _), (_, right, _)| score(right).total_cmp(&score(left)));
+                let mut scored: Vec<(f64, usize)> = by_label
+                    .iter()
+                    .map(|&position| {
+                        let record = self.candidate_at(position);
+                        (
+                            opens.score(&record.id, self.picker_activity_ms(record), now_ms),
+                            position,
+                        )
+                    })
+                    .collect();
+                scored.sort_by(|(left, _), (right, _)| right.total_cmp(left));
+                by_label = scored.into_iter().map(|(_, position)| position).collect();
             }
         }
-        by_label.extend(by_text);
+        by_label.extend(by_text.into_iter().map(|(_, _, position)| position));
         by_label
-            .into_iter()
-            .map(|(position, _, _)| position)
-            .collect()
     }
 
     pub fn set_search_opens(&mut self, opens: crate::search_opens::SearchOpens) {
@@ -3894,25 +4027,6 @@ impl App {
         self.session_by_id(id).map(|session| session.cwd.as_path())
     }
 
-    /// `needle` must be ASCII-lowercase.
-    fn label_matches(&self, record: &HiddenSessionRecord, needle: &str) -> bool {
-        record
-            .name
-            .as_deref()
-            .is_some_and(|name| contains_ascii_lowercase(name, needle))
-            || record
-                .provider
-                .as_ref()
-                .is_some_and(|provider| contains_ascii_lowercase(provider.label(), needle))
-            || contains_ascii_lowercase(&record.id, needle)
-            || self.picker_cwd(&record.id).is_some_and(|cwd| {
-                cwd.to_str().map_or_else(
-                    || contains_ascii_lowercase(&cwd.to_string_lossy(), needle),
-                    |cwd| contains_ascii_lowercase(cwd, needle),
-                )
-            })
-    }
-
     /// Message-text match for a row the index did not answer. Needles shorter
     /// than three characters match nearly every transcript, so they never
     /// search it.
@@ -3923,6 +4037,11 @@ impl App {
     /// How well a row's message text matches `needle` (ASCII-lowercase): the
     /// index's answer, else the loaded transcript. Computed once per row and filter.
     fn text_rank(&self, id: &str, needle: &str) -> Option<crate::history_index::TextRank> {
+        if let Some(rank) = self.indexed_hit(id, needle, |hit| hit.rank()) {
+            return Some(rank);
+        }
+        // Only a row with a loaded transcript costs a scan, once per filter.
+        self.transcripts_lower.get(id)?;
         let shape = (
             self.hidden_candidates.len(),
             self.open_candidates.len(),
@@ -3944,9 +4063,7 @@ impl App {
                 return *rank;
             }
         }
-        let rank = self
-            .indexed_hit(id, needle, |hit| hit.rank())
-            .or_else(|| self.transcript_hit(id, needle).map(|hit| hit.rank()));
+        let rank = self.transcript_hit(id, needle).map(|hit| hit.rank());
         if let Some(cache) = self.text_rank_cache.borrow_mut().as_mut() {
             cache.ranks.insert(id.to_owned(), rank);
         }
@@ -3989,6 +4106,7 @@ impl App {
     }
 
     pub fn move_hidden_selection(&mut self, delta: isize) {
+        self.settle_hidden_selection();
         let len = self.hidden_choice_count();
         if len == 0 {
             self.hidden_selection = 0;
@@ -4005,6 +4123,7 @@ impl App {
     }
 
     pub fn move_hidden_page(&mut self, delta: isize) {
+        self.settle_hidden_selection();
         let len = self.hidden_choice_count();
         if len == 0 {
             self.hidden_selection = 0;
@@ -4015,12 +4134,21 @@ impl App {
             .clamp(0, len.saturating_sub(1) as isize) as usize;
     }
 
+    /// Clamp the selection after typing, once, before it is drawn or acted on.
+    pub fn settle_hidden_selection(&mut self) {
+        if std::mem::take(&mut self.hidden_selection_dirty) {
+            self.reconcile_hidden_selection();
+        }
+    }
+
     fn reconcile_hidden_selection(&mut self) {
+        self.hidden_selection_dirty = false;
         let len = self.hidden_choice_count();
         self.hidden_selection = self.hidden_selection.min(len.saturating_sub(1));
     }
 
     fn confirm_hidden_selection(&mut self) -> AppAction {
+        self.settle_hidden_selection();
         let Some(record) = self.hidden_choice_at(self.hidden_selection).cloned() else {
             return AppAction::None;
         };
@@ -4043,7 +4171,7 @@ impl App {
         self.restorable.clear();
         self.transcripts_lower.clear();
         self.text_rank_cache.replace(None);
-        self.touch_picker();
+        self.touch_candidates();
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         if open {
@@ -5074,16 +5202,6 @@ pub(crate) fn project_group_path(path: &std::path::Path) -> PathBuf {
     worktree_marker
         .map(|index| components[..index].iter().collect())
         .unwrap_or_else(|| path.to_path_buf())
-}
-
-/// Whether `haystack` contains `needle` ignoring ASCII case; `needle` is
-/// already lowercase. Unlike `to_ascii_lowercase().contains`, no allocation.
-fn contains_ascii_lowercase(haystack: &str, needle: &str) -> bool {
-    let (haystack, needle) = (haystack.as_bytes(), needle.as_bytes());
-    needle.is_empty()
-        || haystack
-            .windows(needle.len())
-            .any(|window| window.eq_ignore_ascii_case(needle))
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -6215,6 +6333,116 @@ mod tests {
     }
 
     #[test]
+    fn a_repeated_identical_history_index_does_not_rebuild_the_picker_rows() {
+        let (_dir, index) = crate::history_index::tests::fixture();
+        let mut app = app_with_saved_sessions(2_000);
+        app.set_history_index(Some(index.clone()));
+        let merges = app.picker_row_merges();
+        let computed = app.picker_choices_computed();
+        for _ in 0..5 {
+            app.set_history_index(Some(index.clone()));
+        }
+        assert_eq!(
+            app.picker_row_merges(),
+            merges,
+            "no merge of saved sessions"
+        );
+        assert_eq!(app.history_indices.len(), 1);
+        // The rows themselves are unchanged and are not even reordered when
+        // the filter is empty and no answer is involved.
+        assert_eq!(app.hidden_choice_count(), 2_000);
+        assert!(app.picker_choices_computed() - computed <= 1);
+    }
+
+    #[test]
+    fn new_text_in_a_known_index_asks_the_search_again_but_keeps_the_answer_on_screen() {
+        let (_dir, index) = crate::history_index::tests::fixture();
+        let mut app = app_with(Vec::new());
+        app.enable_async_picker_search();
+        app.open_restore_picker(vec![hidden("h", "unrelated", Provider::Claude, 1)]);
+        app.set_history_index(Some(index.clone()));
+        let merges = app.picker_row_merges();
+        app.hidden_filter = "flaky Upload".into();
+        let _ = app.hidden_choices();
+        while !app.poll_picker_search() || app.picker_search_pending() {
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        assert!(app.indexed_matches.borrow().is_some());
+        app.set_history_index(Some(index));
+        assert_eq!(app.picker_row_merges(), merges);
+        assert!(
+            app.indexed_matches.borrow().is_some(),
+            "the previous answer stays until the new one arrives"
+        );
+        let _ = app.hidden_choices();
+        while !app.poll_picker_search() || app.picker_search_pending() {
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+
+    #[test]
+    fn typing_a_burst_of_keys_orders_the_rows_at_most_once() {
+        let mut app = app_with_saved_sessions(5_000);
+        app.enable_async_picker_search();
+        let before = app.picker_choices_computed();
+        for key in "archivlicht kepler".chars() {
+            app.hidden_filter.push(key);
+            app.reconcile_picker_selection();
+        }
+        assert_eq!(
+            app.picker_choices_computed(),
+            before,
+            "keys only edit the text"
+        );
+        app.settle_hidden_selection();
+        let _ = app.hidden_choice_count();
+        let _ = app.hidden_choices_window(0, 20);
+        assert!(app.picker_choices_computed() - before <= 1);
+    }
+
+    #[test]
+    fn ordering_15k_rows_for_a_text_answer_stays_cheap() {
+        let mut app = app_with_saved_sessions(15_000);
+        let hit = |n: usize| {
+            (
+                format!("opencode:host:ses_{n:06}"),
+                crate::history_index::SearchHit {
+                    snippet: "text".into(),
+                    distance: 0,
+                    partial: false,
+                    created_ms: n as i64,
+                },
+            )
+        };
+        let answers: BTreeMap<String, crate::history_index::SearchHit> =
+            (0..300).map(|n| hit(n * 49)).collect();
+        app.history_indices = vec![crate::history_index::tests::fixture().1];
+        app.hidden_filter = "zzqx".into();
+        *app.indexed_matches.borrow_mut() = Some(("zzqx".into(), answers));
+        let mut best = Duration::MAX;
+        for _ in 0..8 {
+            app.touch_picker();
+            let started = Instant::now();
+            assert_eq!(app.hidden_choice_count(), 300);
+            best = best.min(started.elapsed());
+        }
+        // The same filter after more candidate changes pays for the labels once.
+        app.touch_candidates();
+        let started = Instant::now();
+        assert_eq!(app.hidden_choice_count(), 300);
+        let rebuilt = started.elapsed();
+        eprintln!("15k rows, 300 answers: order {best:?}, with label rebuild {rebuilt:?}");
+        let limit = if cfg!(debug_assertions) {
+            Duration::from_millis(25)
+        } else {
+            Duration::from_millis(3)
+        };
+        assert!(best < limit, "{best:?} >= {limit:?}");
+        // A window of rows does not copy the whole order.
+        assert_eq!(app.hidden_choices_window(0, 5).len(), 5);
+    }
+
+    #[test]
     fn picker_order_is_unchanged_by_memoizing_and_follows_a_new_search_opens_ranking() {
         let mut app = app_with_saved_sessions(200);
         let before: Vec<String> = app.hidden_choices().iter().map(|r| r.id.clone()).collect();
@@ -6716,6 +6944,7 @@ mod tests {
         }
         // "alpha", "beta", "gamma" all contain "a"; narrow further.
         app.push_input('m');
+        app.settle_hidden_selection();
         assert_eq!(app.hidden_choices().len(), 1);
         assert_eq!(app.hidden_selection, 0);
         assert_eq!(app.escape(), AppAction::None, "esc clears a typed query");

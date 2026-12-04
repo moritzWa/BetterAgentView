@@ -1120,6 +1120,7 @@ pub fn run_dashboard(
             }
         }
         if needs_draw {
+            app.settle_hidden_selection();
             watchdog::set_phase(watchdog::Phase::Draw);
             terminal.terminal.draw(|frame| ui::render(frame, &app))?;
             terminal.set_title(&ui::terminal_title(&app));

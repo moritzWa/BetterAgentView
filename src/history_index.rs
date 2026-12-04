@@ -17,6 +17,26 @@ use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 /// 300 ms on common words and favors the shortest documents.)
 const SEARCH_CANDIDATES: i64 = 3000;
 
+/// Rows read for a needle whose longest word is under five characters, once
+/// they hold enough sessions to fill the picker. Such words are in tens of
+/// thousands of documents and each row is read and ranked, so the newest
+/// few hundred answer the picker and a longer word narrows it further.
+const SHORT_NEEDLE_CANDIDATES: i64 = 800;
+
+/// Newest documents read for `lowered` before it may stop.
+fn candidate_limit(lowered: &str) -> i64 {
+    let longest = lowered
+        .split_whitespace()
+        .map(|word| word.chars().count())
+        .max()
+        .unwrap_or(0);
+    if longest < 5 {
+        SHORT_NEEDLE_CANDIDATES
+    } else {
+        SEARCH_CANDIDATES
+    }
+}
+
 pub const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
 
 /// Bump when the indexed content changes, so unchanged sessions are reindexed.
@@ -320,6 +340,16 @@ const PARTIAL_SESSIONS: usize = 10;
 const PARTIAL_MAX_ROWS: usize = 1000;
 /// ...or wait this long once something matched.
 const PARTIAL_AFTER: Duration = Duration::from_millis(30);
+/// Later early answers come no more often than this.
+const PARTIAL_AGAIN: Duration = Duration::from_millis(120);
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct IndexFingerprint {
+    path: PathBuf,
+    ready: bool,
+    newest_document: i64,
+    sessions: i64,
+}
 
 /// A reusable read-only connection to one index file.
 pub struct Searcher {
@@ -607,7 +637,12 @@ impl Worker {
                     return;
                 }
             };
+            // What each dashboard was last told. The dashboard rebuilds its
+            // picker rows when it hears about an index, so a refresh that
+            // changed nothing is not announced.
+            let mut announced: Vec<Option<IndexFingerprint>> = Vec::new();
             for index in &indices {
+                announced.push(Some(index.fingerprint()));
                 let _ = sender.send(index.clone());
             }
             loop {
@@ -615,7 +650,7 @@ impl Worker {
                     break;
                 }
                 let mut next_refresh = None;
-                for index in &indices {
+                for (position, index) in indices.iter().enumerate() {
                     if worker_cancelled.load(Ordering::Relaxed) {
                         break;
                     }
@@ -627,8 +662,12 @@ impl Worker {
                         next_refresh =
                             Some(next_refresh.map_or(due, |known: Instant| known.min(due)));
                     }
-                    if sender.send(index.clone()).is_err() {
-                        return;
+                    let now = index.fingerprint();
+                    if announced[position].as_ref() != Some(&now) {
+                        announced[position] = Some(now);
+                        if sender.send(index.clone()).is_err() {
+                            return;
+                        }
                     }
                 }
                 let delay = next_refresh
@@ -692,6 +731,41 @@ impl HistoryIndex {
 
     /// Whether searches read the v2 file (as opposed to the old one, while
     /// v2 is being built).
+    pub fn is_file_index(&self) -> bool {
+        self.provider.is_some()
+    }
+
+    /// Cheap summary of what searches would see: the file they read, whether
+    /// it is ready, and its newest document and session count. A refresh
+    /// that changed nothing leaves it as it was.
+    pub fn fingerprint(&self) -> IndexFingerprint {
+        let (ready, newest_document, sessions) = read_only(self.path())
+            .ok()
+            .map(|db| {
+                let ready = db
+                    .query_row("SELECT value FROM meta WHERE key='refreshed'", [], |r| {
+                        r.get::<_, i64>(0)
+                    })
+                    .is_ok();
+                let newest: i64 = db
+                    .query_row("SELECT COALESCE(max(id),0) FROM documents", [], |r| {
+                        r.get(0)
+                    })
+                    .unwrap_or(0);
+                let sessions: i64 = db
+                    .query_row("SELECT count(*) FROM sessions", [], |r| r.get(0))
+                    .unwrap_or(0);
+                (ready, newest, sessions)
+            })
+            .unwrap_or((false, 0, 0));
+        IndexFingerprint {
+            path: self.path().to_path_buf(),
+            ready,
+            newest_document,
+            sessions,
+        }
+    }
+
     pub fn uses_v2(&self) -> bool {
         self.legacy.is_none() || self.path.exists()
     }
@@ -847,11 +921,19 @@ impl HistoryIndex {
         }
         let started = Instant::now();
         let lowered = needle.trim().to_ascii_lowercase();
+        // A short word stops at its newest few hundred rows once they fill the
+        // picker; if they sit in fewer sessions it reads on, up to the limit.
+        let enough_rows = if searcher.v2 {
+            candidate_limit(&lowered) as usize
+        } else {
+            usize::MAX
+        };
         let queries = candidate_queries(searcher.v2, needle, &lowered, SEARCH_CANDIDATES);
         let mut best: BTreeMap<String, SearchHit> = BTreeMap::new();
         let mut scanned = 0;
         let mut partial_sent = false;
-        for (sql, values) in queries {
+        let mut last_partial = (Instant::now(), 0usize);
+        'queries: for (sql, values) in queries {
             let mut statement = searcher.db.prepare_cached(&sql)?;
             let mut rows = statement.query(rusqlite::params_from_iter(values))?;
             loop {
@@ -900,13 +982,22 @@ impl HistoryIndex {
                         );
                     }
                 }
-                if !partial_sent
-                    && ((scanned >= PARTIAL_MIN_ROWS
+                let due = if partial_sent {
+                    // The complete answer can take a while on a common word:
+                    // show what was found since, now and then.
+                    best.len() > last_partial.1 && last_partial.0.elapsed() >= PARTIAL_AGAIN
+                } else {
+                    (scanned >= PARTIAL_MIN_ROWS
                         && (best.len() >= PARTIAL_SESSIONS || scanned >= PARTIAL_MAX_ROWS))
-                        || (!best.is_empty() && started.elapsed() >= PARTIAL_AFTER))
-                {
+                        || (!best.is_empty() && started.elapsed() >= PARTIAL_AFTER)
+                };
+                if due {
                     partial_sent = true;
+                    last_partial = (Instant::now(), best.len());
                     on_partial(&best);
+                }
+                if scanned >= enough_rows && best.len() >= PARTIAL_SESSIONS {
+                    break 'queries;
                 }
             }
         }
@@ -3005,6 +3096,57 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn short_needles_read_fewer_candidates_than_long_ones() {
+        assert_eq!(candidate_limit("the"), SHORT_NEEDLE_CANDIDATES);
+        assert_eq!(candidate_limit("lead"), SHORT_NEEDLE_CANDIDATES);
+        assert_eq!(candidate_limit("go to it"), SHORT_NEEDLE_CANDIDATES);
+        assert_eq!(candidate_limit("error"), SEARCH_CANDIDATES);
+        assert_eq!(candidate_limit("the archiv"), SEARCH_CANDIDATES);
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        let db = Connection::open(index.path()).unwrap();
+        for n in 0..(SHORT_NEEDLE_CANDIDATES + 50) {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,'the common marker',NULL,?2,'user')",
+                params![format!("r{n:05}"), n],
+            )
+            .unwrap();
+        }
+        assert_eq!(
+            index.search("the").unwrap().len(),
+            SHORT_NEEDLE_CANDIDATES as usize
+        );
+        assert_eq!(
+            index.search("common marker").unwrap().len(),
+            SHORT_NEEDLE_CANDIDATES as usize + 50
+        );
+        // Rows that sit in too few sessions are read on, up to the limit.
+        db.execute(
+            "UPDATE documents SET root='one' WHERE text='the common marker'",
+            [],
+        )
+        .unwrap();
+        let few = index.search("the").unwrap();
+        assert!(few.len() < PARTIAL_SESSIONS && few.contains_key("opencode:host:one"));
+    }
+
+    #[test]
+    fn the_fingerprint_changes_only_when_searches_would_see_something_new() {
+        let (_dir, index) = fixture();
+        let empty = index.fingerprint();
+        assert!(!empty.ready);
+        assert!(refresh(&index));
+        let first = index.fingerprint();
+        assert!(first.ready && first != empty);
+        // A refresh that finds nothing new announces nothing.
+        make_due(&index);
+        assert!(refresh(&index));
+        assert_eq!(index.fingerprint(), first);
+        add_documents(&index, &[("ses_new", "something new", 9)]);
+        assert_ne!(index.fingerprint(), first);
+    }
+
+    #[test]
     fn migration_builds_v2_from_the_old_index_with_identical_results() {
         let (dir, mut index) = fixture();
         let legacy = dir.path().join("old.db");
@@ -3273,12 +3415,17 @@ pub(crate) mod tests {
             provider: None,
         };
         let queries = [
-            "archivlicht",
-            "archiv licht",
+            "lea",
             "lead",
+            "err",
             "error",
             "the",
+            "arch",
+            "archiv",
+            "archivlicht",
+            "archiv licht",
             "kepler",
+            "session",
             "opencode agentview",
         ];
         let time = |label: &str, index: &HistoryIndex, searcher: &Searcher| {
