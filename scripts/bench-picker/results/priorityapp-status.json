@@ -1,12 +1,33 @@
 {
   "status": "running",
-  "phase": "next matched APP harness prepared only; exact combined pushed commit and tests pending",
+  "phase": "queued serial matched release builds; automatic shell completion will resume short APP gate",
   "baseline": "ab08c27b9ee21506a5e1b834172c77483fad880f",
-  "candidate": null,
+  "candidate": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f",
   "do_not_stage_local_only": "42166e67c3650368c8e7a7a3f078ecc36afd1fbe",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_PRIORITY.md",
-  "live_shell": null,
+  "live_shell": "sh_2414bcf04001rOgrkgRC1j0y7B",
   "APP_cases_planned": 8,
   "typing_keys_per_arm": 84,
-  "updated_at": "2026-12-04T13:38:14.036Z"
+  "updated_at": "2026-12-04T13:43:26.892Z",
+  "source_validation": {
+    "status": "done",
+    "stage": "merged-priority-prepared-full-suite",
+    "commit": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f",
+    "log": "/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/picker-priority-validation.log",
+    "sourcehashes": {
+      "src/app.rs": "f37accbbe4f675a4d0cc2ff18e2f9de6fb0175c68cd6d6d4ea4bee17f49677eb",
+      "src/terminal.rs": "3737806b0012b644d1d2c244e61827cc0f6f0647ad695cdc81d89b76aca938a0",
+      "src/picker_search.rs": "e890767a4786fdf3de98b55a053811fc23f587c49cdfd576011ad2d7b379a18d",
+      "src/history_index.rs": "3c275be12153bcfa8f73313aa3e987dd3eff1087dbf3dbe1f6f9cba8aa2dbf44"
+    },
+    "started": 1796391642.2792509,
+    "final_sourcehashes": {
+      "src/app.rs": "f37accbbe4f675a4d0cc2ff18e2f9de6fb0175c68cd6d6d4ea4bee17f49677eb",
+      "src/terminal.rs": "3737806b0012b644d1d2c244e61827cc0f6f0647ad695cdc81d89b76aca938a0",
+      "src/picker_search.rs": "e890767a4786fdf3de98b55a053811fc23f587c49cdfd576011ad2d7b379a18d",
+      "src/history_index.rs": "3c275be12153bcfa8f73313aa3e987dd3eff1087dbf3dbe1f6f9cba8aa2dbf44"
+    },
+    "exit_code": 0,
+    "finished": 1796391739.4106822
+  }
 }
