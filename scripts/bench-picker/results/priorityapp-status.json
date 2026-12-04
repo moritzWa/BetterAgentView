@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "serialmatchedreleasebuilds armed aftersourcehashverification",
+  "phase": "matched release builds passed; eight counterbalanced actual APP cases active",
   "baseline": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522",
   "candidate": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_OWNED.md",
@@ -25,6 +25,10 @@
     "exit_code": 0,
     "finished": 1796392875.424577
   },
-  "live_shell": "sh_2415cdaf4001epwGIBUxCoKTJL",
-  "updated_at": "2026-12-04T14:02:04.579Z"
+  "live_shell": "sh_2415ecb80001hP9DJZBWxT6Klm",
+  "updated_at": "2026-12-04T14:04:30.622Z",
+  "binaries": {
+    "baseline": "ba0be8d3c9c85928b2452bcaa6217579e077ae1c8094c6b57f224319ef1eea48",
+    "integrated": "a0c7eb845994f3c68845ae9eb56fc4366c71fbd44a4cf11dbe3f1c7272ba1402"
+  }
 }
