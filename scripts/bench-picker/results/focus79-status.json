@@ -1,0 +1,14 @@
+{
+  "status": "done",
+  "candidate": "79b170cd43e97ed033612f5f1ba323bdb9500cec",
+  "baseline": "a2519de1aac06ef2b7b72d50e276422f38ddb507",
+  "verdict": "first eligible streaming improves; first-time and repeated complete tails still exceed100ms; no full harness",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/FOCUS79.md",
+  "evidence_commit": "50c94a0",
+  "catalog_ui_head_not_measured": "f633a7080a2741f8751b3f9c65514fd932ea1a9a",
+  "projected_empty_requests": 80,
+  "projected_empty_ineligible_receipts": 0,
+  "original_legacy_v2_checks": "27/27 each version;30/30 including archiv lic",
+  "next_authorized_profile_status": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/results/profile79-status.json",
+  "updated_at": "2026-12-04T10:24:27.142Z"
+}
