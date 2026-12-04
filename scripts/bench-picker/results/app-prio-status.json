@@ -1,0 +1,19 @@
+{
+  "status": "running",
+  "shell": "sh_2425d11ea001MiPzPYevswjmPG",
+  "source": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+  "space": "local:bench-picker2",
+  "staged_hashes_verified": true,
+  "review": {
+    "UI": "actual-byte static clear; requested same enqueue/receipt markers in both arms",
+    "runtime": "actual-byte static clear; required runtime priority and completeness measurements"
+  },
+  "order": [
+    "base-r0",
+    "global-r0",
+    "base-r1",
+    "global-r1"
+  ],
+  "query": "archiv lic",
+  "scope": "Only the global inventory CPU thread calls the existing demotion helper; no production change."
+}

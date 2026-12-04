@@ -1,0 +1,10 @@
+--- /Users/m/Code/agentview-app-prio-base/src/terminal.rs	2026-12-04 13:25:50
++++ /Users/m/Code/agentview-app-prio-global/src/terminal.rs	2026-12-04 13:25:50
+@@ -726,6 +726,7 @@
+         let inventory_fresh_queue = fresh_queue.clone();
+         let inventory_latest = latest.clone();
+         let worker = thread::spawn(move || {
++            {let _change=crate::bench_prio::Span::new("global-priority-change","",0,0);crate::history_index::lower_worker_priority();}
+             crate::bench_prio::identity("global-worker-entry");
+             let mut active: Option<ActiveCachedOpening> = None;
+             while let Ok(job) = requests.recv() {
