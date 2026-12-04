@@ -1,62 +1,30 @@
 {
-  "status": "done",
-  "phase": "published14bd177; actual prepared adoption4/4, initial latency still FAIL",
-  "baseline": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f",
-  "candidate": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522",
-  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_ADOPT.md",
+  "status": "running",
+  "phase": "serialmatchedreleasebuilds armed aftersourcehashverification",
+  "baseline": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522",
+  "candidate": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_OWNED.md",
   "source_validation": {
     "status": "done",
-    "stage": "semantic-snapshot-prepared-full-suite",
-    "commit": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522",
-    "log": "/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/picker-compatibility-validation.log",
+    "stage": "one-pass-owned-prepared-full-suite",
+    "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a",
+    "log": "/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/picker-ownership-validation.log",
     "sourcehashes": {
-      "src/app.rs": "8498ede9f0224cb1bf90217285592b98c356d09df27d7ef93b4f56950ff11768",
-      "src/terminal.rs": "3737806b0012b644d1d2c244e61827cc0f6f0647ad695cdc81d89b76aca938a0",
+      "src/app.rs": "502e8d77e02cc85c2002eb67876b0ba162bf77ca931d584a975591f78b0d1449",
+      "src/terminal.rs": "6b782a9662c953046a625bcf59325fabff986de7028634b7719016db24029b58",
       "src/picker_search.rs": "e890767a4786fdf3de98b55a053811fc23f587c49cdfd576011ad2d7b379a18d",
       "src/history_index.rs": "3c275be12153bcfa8f73313aa3e987dd3eff1087dbf3dbe1f6f9cba8aa2dbf44"
     },
-    "started": 1796392182.201129,
+    "started": 1796392784.224004,
     "final_sourcehashes": {
-      "src/app.rs": "8498ede9f0224cb1bf90217285592b98c356d09df27d7ef93b4f56950ff11768",
-      "src/terminal.rs": "3737806b0012b644d1d2c244e61827cc0f6f0647ad695cdc81d89b76aca938a0",
+      "src/app.rs": "502e8d77e02cc85c2002eb67876b0ba162bf77ca931d584a975591f78b0d1449",
+      "src/terminal.rs": "6b782a9662c953046a625bcf59325fabff986de7028634b7719016db24029b58",
       "src/picker_search.rs": "e890767a4786fdf3de98b55a053811fc23f587c49cdfd576011ad2d7b379a18d",
       "src/history_index.rs": "3c275be12153bcfa8f73313aa3e987dd3eff1087dbf3dbe1f6f9cba8aa2dbf44"
     },
     "exit_code": 0,
-    "finished": 1796392269.2931688
+    "finished": 1796392875.424577
   },
-  "live_shell": null,
-  "updated_at": "2026-12-04T13:55:50.570Z",
-  "binaries": {
-    "baseline": "d7cb16d5f9b16668c1b6ed2b7f23e3d18b0d36194919142a5b489fd5d89d6b94",
-    "integrated": "ba0be8d3c9c85928b2452bcaa6217579e077ae1c8094c6b57f224319ef1eea48"
-  },
-  "published_commit": "14bd177",
-  "report_pending": false,
-  "APP_cases": 8,
-  "APP_crashes": 0,
-  "map_exports": 32,
-  "full_map_order_parity_pass": true,
-  "typing_keys": 168,
-  "coalesced_keys": 0,
-  "candidate_first_history_ms": [
-    175.11669921875,
-    141.72021484375
-  ],
-  "candidate_complete_ms": [
-    205.212646484375,
-    207.11669921875,
-    183.72021484375,
-    211.683349609375
-  ],
-  "candidate_initial_full_p95_ms": 211.683349609375,
-  "candidate_max_UI_busy_ms": 15.2,
-  "candidate_UI_intervals_ge16": 0,
-  "candidate_typed_final_p95_ms": 83.4033203125,
-  "prepared_adopt_events": 4,
-  "prepared_reject_events": 0,
-  "atomic_inventory_EOF": true,
-  "latency_acceptance_pass": false,
-  "full_matrix_run": false,
-  "processes_stopped": true
+  "live_shell": "sh_2415cdaf4001epwGIBUxCoKTJL",
+  "updated_at": "2026-12-04T14:02:04.579Z"
 }

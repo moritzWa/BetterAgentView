@@ -1,0 +1,22 @@
+{
+  "baseline/src/app.rs": "a43ac19f7f074396fb2b79dff0045b4731544097e1bea297c926cff4365884ae",
+  "baseline/src/terminal.rs": "05011a08becda8a9e0bf8e9ed14a3d35067fc4777dbaf77742f67a3bf5787d91",
+  "baseline/src/history_index.rs": "5339a928e44a11efe09b7ee2b4a8220d620614b304502aee753be2465733f592",
+  "baseline/src/adapters/opencode.rs": "96094104398164cffc59b21a2a950560d8fd54570b3ee9c8ffab51bb244ca9fe",
+  "baseline/src/picker_search.rs": "e890767a4786fdf3de98b55a053811fc23f587c49cdfd576011ad2d7b379a18d",
+  "integrated/src/app.rs": "4e3f6704f8f5b9523fb13315a3d677f0c8f07610e8545490a5bf711f2bb4992f",
+  "integrated/src/terminal.rs": "b6b2e1745af8de7280037dd7ce5e1eb9aca2a8601fc49b1faf4a8e1b04fe8237",
+  "integrated/src/history_index.rs": "5339a928e44a11efe09b7ee2b4a8220d620614b304502aee753be2465733f592",
+  "integrated/src/adapters/opencode.rs": "96094104398164cffc59b21a2a950560d8fd54570b3ee9c8ffab51bb244ca9fe",
+  "integrated/src/picker_search.rs": "e890767a4786fdf3de98b55a053811fc23f587c49cdfd576011ad2d7b379a18d",
+  "harness/build_app_owned.py": "9b8be643567d006bef1e766eda23a073e6c37db2dd75e7a57d399c09ba29713a",
+  "harness/app_owned.py": "7c9a4dbb11045052b11d8cf8d5f14b4700b58706715bc709816146a012cd2d1b",
+  "harness/app_native.py": "b9b685e93e44246dc33515284d6769219f135d6875269678bba42206509a6f10",
+  "harness/bench.py": "7c0750cfbbbd1acd48e82fbcc3739312ecb7207db773fe3a323a2de6a34710c3",
+  "harness/fix4.py": "2b09837312ea92cc96dbaa84420c3e04a0d29ad5f573749c2f19cc14e7a5da93",
+  "harness/measure_next.py": "7eec7db187ef54a6ebd855af7705096248b02f7e07f467b49b06f4621f5e5bd1",
+  "harness/measure6ff.py": "56db6ef8d84666f9fe1405258ca419485d1ebcb61c53bbaeaac517a8374ead91",
+  "harness/navigation_next.py": "321b60f2aa0878e71014ef22199ddc94f6e1a83f6e28f6cbe2d84134a8a03121",
+  "harness/analyze_app_owned.py": "0985ea9ec1c1e0575ceb03eb252432a70eba580564e7a9a46b33967b85ac28cf",
+  "harness/setup_run_app_owned.py": "20d42aeea0a9999fe8baa49b8955b1e5be5ef0c93e7d82b52921dc5539dfac3b"
+}
