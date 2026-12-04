@@ -1,0 +1,27 @@
+{
+  "thread_clock": {
+    "implementation": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 1e-09
+  },
+  "rusage_thread": [
+    0.01,
+    0.01,
+    16956,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "schedstat_exists": false
+}

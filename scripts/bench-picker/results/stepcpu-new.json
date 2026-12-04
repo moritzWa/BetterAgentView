@@ -1,0 +1,556 @@
+[
+  {
+    "fast_counts": [
+      1,
+      67,
+      4
+    ],
+    "matches": 2510,
+    "pass": "fresh-trace",
+    "phases": [
+      {
+        "ascii_lower_ms": 0.027583999999999997,
+        "boundary": {
+          "provider_thread_cpu_ms": 0.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 93,
+            "read_bytes": 0,
+            "syscr": 4,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.001,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.05466699999999999,
+        "query": "lead",
+        "rank_ms": 0.019626,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.00125,
+        "snapshot_token_ms": 0.049,
+        "sqlite_step_ms": 0.317295,
+        "statements": [
+          {
+            "fullscan_step": 0,
+            "sort": 0,
+            "vm_step": 256
+          }
+        ],
+        "text_copy_ms": 0.029584,
+        "total_ms": 0.823753,
+        "visited_rows": 9
+      },
+      {
+        "ascii_lower_ms": 1.200629,
+        "boundary": {
+          "provider_thread_cpu_ms": 10.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 95,
+            "read_bytes": 0,
+            "syscr": 4,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.26830000000000004,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.036000000000000004,
+        "query": "lead",
+        "rank_ms": 0.680175,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.000375,
+        "snapshot_token_ms": 0.037126000000000006,
+        "sqlite_step_ms": 9.823122,
+        "statements": [],
+        "text_copy_ms": 1.6627939999999999,
+        "total_ms": 14.003804,
+        "visited_rows": 75
+      },
+      {
+        "ascii_lower_ms": 0.869376,
+        "boundary": {
+          "provider_thread_cpu_ms": 10.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 728295,
+            "read_bytes": 0,
+            "syscr": 182,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 620,
+        "cache_misses": 171,
+        "limit": 300,
+        "meta_ms": 0.237303,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.070917,
+        "query": "lead",
+        "rank_ms": 0.3185,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.0007080000000000001,
+        "snapshot_token_ms": 0.033459,
+        "sqlite_step_ms": 13.401008000000001,
+        "statements": [],
+        "text_copy_ms": 0.598708,
+        "total_ms": 15.990813,
+        "visited_rows": 75
+      },
+      {
+        "ascii_lower_ms": 0.0,
+        "boundary": {
+          "provider_thread_cpu_ms": 0.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 97,
+            "read_bytes": 0,
+            "syscr": 4,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "lead",
+        "rank_ms": 0.020208999999999998,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.000875,
+        "snapshot_token_ms": 0.035500000000000004,
+        "sqlite_step_ms": 0.0,
+        "statements": [],
+        "text_copy_ms": 0.0,
+        "total_ms": 0.135709,
+        "visited_rows": 9
+      },
+      {
+        "ascii_lower_ms": 1.3662590000000001,
+        "boundary": {
+          "provider_thread_cpu_ms": 90.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 97,
+            "read_bytes": 0,
+            "syscr": 4,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.227443,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.024624999999999998,
+        "query": "lead",
+        "rank_ms": 12.59502,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.001709,
+        "snapshot_token_ms": 0.012041999999999999,
+        "sqlite_step_ms": 69.297616,
+        "statements": [
+          {
+            "fullscan_step": 0,
+            "sort": 0,
+            "vm_step": 54709
+          }
+        ],
+        "text_copy_ms": 0.6324390000000001,
+        "total_ms": 87.807469,
+        "visited_rows": 3000
+      },
+      {
+        "ascii_lower_ms": 0.9928230000000001,
+        "boundary": {
+          "provider_thread_cpu_ms": 230.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 15279837,
+            "read_bytes": 0,
+            "syscr": 3736,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 20117,
+        "cache_misses": 3682,
+        "limit": 3000,
+        "meta_ms": 0.784712,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.065667,
+        "query": "lead",
+        "rank_ms": 11.920188,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.018583000000000002,
+        "snapshot_token_ms": 0.07975,
+        "sqlite_step_ms": 232.435727,
+        "statements": [
+          {
+            "fullscan_step": 0,
+            "sort": 0,
+            "vm_step": 55084
+          }
+        ],
+        "text_copy_ms": 1.0092700000000001,
+        "total_ms": 252.690615,
+        "visited_rows": 3000
+      }
+    ],
+    "signature": "73e690fe2fd69638d668927c40d959abe2f0f4da59b3a17602d74f51e64eeea2",
+    "wall_ms": 373.689714
+  },
+  {
+    "fast_counts": [
+      1,
+      67,
+      4
+    ],
+    "matches": 2510,
+    "pass": "repeat-trace",
+    "phases": [
+      {
+        "ascii_lower_ms": 0.004376,
+        "boundary": {
+          "provider_thread_cpu_ms": 0.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 103,
+            "read_bytes": 0,
+            "syscr": 4,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.000709,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.000917,
+        "query": "lead",
+        "rank_ms": 0.018501,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.008957999999999999,
+        "snapshot_token_ms": 0.050542,
+        "sqlite_step_ms": 0.174709,
+        "statements": [
+          {
+            "fullscan_step": 0,
+            "sort": 0,
+            "vm_step": 256
+          }
+        ],
+        "text_copy_ms": 0.007373,
+        "total_ms": 0.425876,
+        "visited_rows": 9
+      },
+      {
+        "ascii_lower_ms": 0.131251,
+        "boundary": {
+          "provider_thread_cpu_ms": 0.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 103,
+            "read_bytes": 0,
+            "syscr": 4,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.008581,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.000334,
+        "query": "lead",
+        "rank_ms": 0.313336,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.000583,
+        "snapshot_token_ms": 0.011375,
+        "sqlite_step_ms": 2.3070920000000004,
+        "statements": [],
+        "text_copy_ms": 0.250004,
+        "total_ms": 3.380221,
+        "visited_rows": 75
+      },
+      {
+        "ascii_lower_ms": 0.009127999999999999,
+        "boundary": {
+          "provider_thread_cpu_ms": 0.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 27887,
+            "read_bytes": 0,
+            "syscr": 11,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 783,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.00666,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.00033299999999999996,
+        "query": "lead",
+        "rank_ms": 0.064289,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.00175,
+        "snapshot_token_ms": 0.03325,
+        "sqlite_step_ms": 0.6471709999999999,
+        "statements": [],
+        "text_copy_ms": 0.01509,
+        "total_ms": 1.012963,
+        "visited_rows": 75
+      },
+      {
+        "ascii_lower_ms": 0.0,
+        "boundary": {
+          "provider_thread_cpu_ms": 0.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 103,
+            "read_bytes": 0,
+            "syscr": 4,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "lead",
+        "rank_ms": 0.017584,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.0006670000000000001,
+        "snapshot_token_ms": 0.013375,
+        "sqlite_step_ms": 0.0,
+        "statements": [],
+        "text_copy_ms": 0.0,
+        "total_ms": 0.097292,
+        "visited_rows": 9
+      },
+      {
+        "ascii_lower_ms": 0.960086,
+        "boundary": {
+          "provider_thread_cpu_ms": 40.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 103,
+            "read_bytes": 0,
+            "syscr": 4,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.196814,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.000417,
+        "query": "lead",
+        "rank_ms": 10.742647,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.00033299999999999996,
+        "snapshot_token_ms": 0.008167,
+        "sqlite_step_ms": 29.181499,
+        "statements": [
+          {
+            "fullscan_step": 0,
+            "sort": 0,
+            "vm_step": 54709
+          }
+        ],
+        "text_copy_ms": 0.370901,
+        "total_ms": 44.539675,
+        "visited_rows": 3000
+      },
+      {
+        "ascii_lower_ms": 0.140764,
+        "boundary": {
+          "provider_thread_cpu_ms": 20.0,
+          "rusage_minflt_majflt_nvcsw_nivcsw": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "schedstat_runtime_wait_ns_slices": null,
+          "thread_io_delta": {
+            "cancelled_write_bytes": 0,
+            "rchar": 198371,
+            "read_bytes": 0,
+            "syscr": 54,
+            "syscw": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "vfs": "unavailable: no VFS wrapper; proc read_bytes zero does not prove zero paging"
+        },
+        "cache_hits": 23799,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.16135,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.000959,
+        "query": "lead",
+        "rank_ms": 2.0889569999999997,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.002792,
+        "snapshot_token_ms": 0.066251,
+        "sqlite_step_ms": 13.535976999999999,
+        "statements": [
+          {
+            "fullscan_step": 0,
+            "sort": 0,
+            "vm_step": 55084
+          }
+        ],
+        "text_copy_ms": 0.058801,
+        "total_ms": 16.865690999999998,
+        "visited_rows": 3000
+      }
+    ],
+    "signature": "73e690fe2fd69638d668927c40d959abe2f0f4da59b3a17602d74f51e64eeea2",
+    "wall_ms": 66.98142899999999
+  },
+  {
+    "fast_counts": [
+      1,
+      67,
+      4
+    ],
+    "matches": 2510,
+    "pass": "repeat-off",
+    "phases": [],
+    "signature": "73e690fe2fd69638d668927c40d959abe2f0f4da59b3a17602d74f51e64eeea2",
+    "wall_ms": 58.573772000000005
+  }
+]

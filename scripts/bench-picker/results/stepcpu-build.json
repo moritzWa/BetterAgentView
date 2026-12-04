@@ -1,0 +1,10 @@
+{
+  "old": {
+    "binary": "/home/cua/bin-stepcpu/old-tests",
+    "sha256": "ec291e804dd70b05228c1e1c8a112412d95b21958f8df2e7b996e6b8a3bc3b91"
+  },
+  "new": {
+    "binary": "/home/cua/bin-stepcpu/new-tests",
+    "sha256": "f24d530111441100ed606e442d470a8d5aa5bd78ecd0b0598fa71d6e254406fb"
+  }
+}

@@ -1,0 +1,918 @@
+{
+  "rows": [
+    {
+      "variant": "old",
+      "pass_": "fresh-trace",
+      "provider": "claude-history-search-v2-88ccc742ba945d29.db",
+      "limit": 300,
+      "visited": 9,
+      "retained": 9,
+      "wall_ms": 1.860424,
+      "step_wall_ms": 0.639712,
+      "provider_cpu_ms": 10.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.639712
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 93,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 256,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 1.2207120000000002
+    },
+    {
+      "variant": "old",
+      "pass_": "fresh-trace",
+      "provider": "codex-history-search-v2-e40aabef3a78e99e.db",
+      "limit": 300,
+      "visited": 75,
+      "retained": 75,
+      "wall_ms": 8.373283,
+      "step_wall_ms": 5.973107,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        5.973107
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 97,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 2.400176000000001
+    },
+    {
+      "variant": "old",
+      "pass_": "fresh-trace",
+      "provider": "history-search-v2-49ae3dbe0efe6393.db",
+      "limit": 300,
+      "visited": 75,
+      "retained": 75,
+      "wall_ms": 4.644352,
+      "step_wall_ms": 3.5222640000000003,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        3.5222640000000003
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 728297,
+        "read_bytes": 0,
+        "syscr": 182,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 620,
+      "cache_misses": 171,
+      "nonstep_wall_ms": 1.1220879999999993
+    },
+    {
+      "variant": "old",
+      "pass_": "fresh-trace",
+      "provider": "claude-history-search-v2-88ccc742ba945d29.db",
+      "limit": 3000,
+      "visited": 9,
+      "retained": 9,
+      "wall_ms": 0.11062599999999999,
+      "step_wall_ms": 0.0,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.0
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 99,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 0.11062599999999999
+    },
+    {
+      "variant": "old",
+      "pass_": "fresh-trace",
+      "provider": "codex-history-search-v2-e40aabef3a78e99e.db",
+      "limit": 3000,
+      "visited": 3000,
+      "retained": 3000,
+      "wall_ms": 228.208144,
+      "step_wall_ms": 139.47641099999998,
+      "provider_cpu_ms": 220.0,
+      "step_cpu_quantized_envelope_ms": [
+        111.26826699999998,
+        139.47641099999998
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 99,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 54709,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 88.73173300000002
+    },
+    {
+      "variant": "old",
+      "pass_": "fresh-trace",
+      "provider": "history-search-v2-49ae3dbe0efe6393.db",
+      "limit": 3000,
+      "visited": 3000,
+      "retained": 3000,
+      "wall_ms": 220.24948799999999,
+      "step_wall_ms": 166.306434,
+      "provider_cpu_ms": 210.0,
+      "step_cpu_quantized_envelope_ms": [
+        136.056946,
+        166.306434
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 15279839,
+        "read_bytes": 0,
+        "syscr": 3736,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 55084,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 20117,
+      "cache_misses": 3682,
+      "nonstep_wall_ms": 53.94305399999999
+    },
+    {
+      "variant": "old",
+      "pass_": "repeat-trace",
+      "provider": "claude-history-search-v2-88ccc742ba945d29.db",
+      "limit": 300,
+      "visited": 9,
+      "retained": 9,
+      "wall_ms": 0.8133360000000001,
+      "step_wall_ms": 0.221042,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.221042
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 104,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 256,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 0.5922940000000001
+    },
+    {
+      "variant": "old",
+      "pass_": "repeat-trace",
+      "provider": "codex-history-search-v2-e40aabef3a78e99e.db",
+      "limit": 300,
+      "visited": 75,
+      "retained": 75,
+      "wall_ms": 3.7754730000000003,
+      "step_wall_ms": 2.4640109999999997,
+      "provider_cpu_ms": 10.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        2.4640109999999997
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 104,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 1.3114620000000006
+    },
+    {
+      "variant": "old",
+      "pass_": "repeat-trace",
+      "provider": "history-search-v2-49ae3dbe0efe6393.db",
+      "limit": 300,
+      "visited": 75,
+      "retained": 75,
+      "wall_ms": 1.123796,
+      "step_wall_ms": 0.707127,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.707127
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 27888,
+        "read_bytes": 0,
+        "syscr": 11,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 783,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 0.41666900000000007
+    },
+    {
+      "variant": "old",
+      "pass_": "repeat-trace",
+      "provider": "claude-history-search-v2-88ccc742ba945d29.db",
+      "limit": 3000,
+      "visited": 9,
+      "retained": 9,
+      "wall_ms": 0.106625,
+      "step_wall_ms": 0.0,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.0
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 104,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 0.106625
+    },
+    {
+      "variant": "old",
+      "pass_": "repeat-trace",
+      "provider": "codex-history-search-v2-e40aabef3a78e99e.db",
+      "limit": 3000,
+      "visited": 3000,
+      "retained": 3000,
+      "wall_ms": 51.121409,
+      "step_wall_ms": 31.327462,
+      "provider_cpu_ms": 40.0,
+      "step_cpu_quantized_envelope_ms": [
+        0.2060530000000007,
+        31.327462
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 104,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 54709,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 19.793947
+    },
+    {
+      "variant": "old",
+      "pass_": "repeat-trace",
+      "provider": "history-search-v2-49ae3dbe0efe6393.db",
+      "limit": 3000,
+      "visited": 3000,
+      "retained": 3000,
+      "wall_ms": 18.956574,
+      "step_wall_ms": 13.203235000000001,
+      "provider_cpu_ms": 10.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        13.203235000000001
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 198372,
+        "read_bytes": 0,
+        "syscr": 54,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 55084,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 23799,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 5.753338999999999
+    },
+    {
+      "variant": "new",
+      "pass_": "fresh-trace",
+      "provider": "claude-history-search-v2-88ccc742ba945d29.db",
+      "limit": 300,
+      "visited": 9,
+      "retained": 9,
+      "wall_ms": 0.823753,
+      "step_wall_ms": 0.317295,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.317295
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 93,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 256,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 0.506458
+    },
+    {
+      "variant": "new",
+      "pass_": "fresh-trace",
+      "provider": "codex-history-search-v2-e40aabef3a78e99e.db",
+      "limit": 300,
+      "visited": 75,
+      "retained": 75,
+      "wall_ms": 14.003804,
+      "step_wall_ms": 9.823122,
+      "provider_cpu_ms": 10.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        9.823122
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 95,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 4.180682000000001
+    },
+    {
+      "variant": "new",
+      "pass_": "fresh-trace",
+      "provider": "history-search-v2-49ae3dbe0efe6393.db",
+      "limit": 300,
+      "visited": 75,
+      "retained": 75,
+      "wall_ms": 15.990813,
+      "step_wall_ms": 13.401008000000001,
+      "provider_cpu_ms": 10.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        13.401008000000001
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 728295,
+        "read_bytes": 0,
+        "syscr": 182,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 620,
+      "cache_misses": 171,
+      "nonstep_wall_ms": 2.5898049999999984
+    },
+    {
+      "variant": "new",
+      "pass_": "fresh-trace",
+      "provider": "claude-history-search-v2-88ccc742ba945d29.db",
+      "limit": 3000,
+      "visited": 9,
+      "retained": 9,
+      "wall_ms": 0.135709,
+      "step_wall_ms": 0.0,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.0
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 97,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 0.135709
+    },
+    {
+      "variant": "new",
+      "pass_": "fresh-trace",
+      "provider": "codex-history-search-v2-e40aabef3a78e99e.db",
+      "limit": 3000,
+      "visited": 3000,
+      "retained": 75,
+      "wall_ms": 87.807469,
+      "step_wall_ms": 69.297616,
+      "provider_cpu_ms": 90.0,
+      "step_cpu_quantized_envelope_ms": [
+        51.49014700000001,
+        69.297616
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 97,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 54709,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 18.509852999999993
+    },
+    {
+      "variant": "new",
+      "pass_": "fresh-trace",
+      "provider": "history-search-v2-49ae3dbe0efe6393.db",
+      "limit": 3000,
+      "visited": 3000,
+      "retained": 75,
+      "wall_ms": 252.690615,
+      "step_wall_ms": 232.435727,
+      "provider_cpu_ms": 230.0,
+      "step_cpu_quantized_envelope_ms": [
+        189.745112,
+        232.435727
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 15279837,
+        "read_bytes": 0,
+        "syscr": 3736,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 55084,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 20117,
+      "cache_misses": 3682,
+      "nonstep_wall_ms": 20.254887999999994
+    },
+    {
+      "variant": "new",
+      "pass_": "repeat-trace",
+      "provider": "claude-history-search-v2-88ccc742ba945d29.db",
+      "limit": 300,
+      "visited": 9,
+      "retained": 9,
+      "wall_ms": 0.425876,
+      "step_wall_ms": 0.174709,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.174709
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 103,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 256,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 0.251167
+    },
+    {
+      "variant": "new",
+      "pass_": "repeat-trace",
+      "provider": "codex-history-search-v2-e40aabef3a78e99e.db",
+      "limit": 300,
+      "visited": 75,
+      "retained": 75,
+      "wall_ms": 3.380221,
+      "step_wall_ms": 2.3070920000000004,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        2.3070920000000004
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 103,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 1.0731289999999998
+    },
+    {
+      "variant": "new",
+      "pass_": "repeat-trace",
+      "provider": "history-search-v2-49ae3dbe0efe6393.db",
+      "limit": 300,
+      "visited": 75,
+      "retained": 75,
+      "wall_ms": 1.012963,
+      "step_wall_ms": 0.6471709999999999,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.6471709999999999
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 27887,
+        "read_bytes": 0,
+        "syscr": 11,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 783,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 0.3657920000000001
+    },
+    {
+      "variant": "new",
+      "pass_": "repeat-trace",
+      "provider": "claude-history-search-v2-88ccc742ba945d29.db",
+      "limit": 3000,
+      "visited": 9,
+      "retained": 9,
+      "wall_ms": 0.097292,
+      "step_wall_ms": 0.0,
+      "provider_cpu_ms": 0.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        0.0
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 103,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 0,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 0,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 0.097292
+    },
+    {
+      "variant": "new",
+      "pass_": "repeat-trace",
+      "provider": "codex-history-search-v2-e40aabef3a78e99e.db",
+      "limit": 3000,
+      "visited": 3000,
+      "retained": 75,
+      "wall_ms": 44.539675,
+      "step_wall_ms": 29.181499,
+      "provider_cpu_ms": 40.0,
+      "step_cpu_quantized_envelope_ms": [
+        4.641823999999996,
+        29.181499
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 103,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 54709,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 15.358176000000004
+    },
+    {
+      "variant": "new",
+      "pass_": "repeat-trace",
+      "provider": "history-search-v2-49ae3dbe0efe6393.db",
+      "limit": 3000,
+      "visited": 3000,
+      "retained": 75,
+      "wall_ms": 16.865690999999998,
+      "step_wall_ms": 13.535976999999999,
+      "provider_cpu_ms": 20.0,
+      "step_cpu_quantized_envelope_ms": [
+        0,
+        13.535976999999999
+      ],
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 198371,
+        "read_bytes": 0,
+        "syscr": 54,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "vm_step": 55084,
+      "fullscan_step": 0,
+      "sort": 0,
+      "statement_count": 1,
+      "cache_hits": 23799,
+      "cache_misses": 0,
+      "nonstep_wall_ms": 3.329713999999999
+    }
+  ],
+  "all_signatures_equal": true,
+  "note": "CPU boundary includes copy/lower/rank and counter-read overhead, not exact SQLite CPU. Envelope uses a deliberately conservative +/-20ms allowance for observed 10ms CPU quantization, then total wall minus aggregated step wall. Not exact SQLite CPU. schedstat/IO are sandbox-exposed counters, zero is not absence of physical paging."
+}

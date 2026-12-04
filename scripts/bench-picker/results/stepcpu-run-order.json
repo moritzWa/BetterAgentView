@@ -1,0 +1,32 @@
+[
+  {
+    "variant": "old",
+    "phase": "fresh-trace",
+    "done_wall": 1796386639.724127
+  },
+  {
+    "variant": "new",
+    "phase": "fresh-trace",
+    "done_wall": 1796386640.1044035
+  },
+  {
+    "variant": "old",
+    "phase": "repeat-trace",
+    "done_wall": 1796386640.1898026
+  },
+  {
+    "variant": "new",
+    "phase": "repeat-trace",
+    "done_wall": 1796386640.2602708
+  },
+  {
+    "variant": "old",
+    "phase": "repeat-off",
+    "done_wall": 1796386640.326646
+  },
+  {
+    "variant": "new",
+    "phase": "repeat-off",
+    "done_wall": 1796386640.388729
+  }
+]

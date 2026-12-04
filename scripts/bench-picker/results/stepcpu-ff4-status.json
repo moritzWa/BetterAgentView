@@ -1,0 +1,16 @@
+{
+  "status": "done",
+  "phase": "one interleaved pair plus repeat/off controls and report complete",
+  "baseline": "6ff54a7e14534e10472e6e9978827b7a828c50f7",
+  "candidate": "ff4d9082365476dcf3f1ed3d0f8983ecc15afee5",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/STEPCPU_FF4.md",
+  "updated_at": "2026-12-04T12:19:08.106520+00:00",
+  "live_shell": null,
+  "report_pending": false,
+  "all_six_final_signatures_equal": true,
+  "full_matrix_run": false,
+  "full_matrix_plausibility_pass": false,
+  "cpu_finding": "Observed fresh provider tails predominantly CPU-accounted; historical500ms step sample not reproduced; CPU counter10ms quantized",
+  "counter_limitations": "schedstat absent; fault/context-switch deltas allzero; read_bytes allzero and not physicalIOproof",
+  "next_runtime_target": "FTS/external-content text materialization and bytes touched, not scheduler-only explanation"
+}
