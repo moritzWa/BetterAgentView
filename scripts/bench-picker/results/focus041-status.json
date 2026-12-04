@@ -1,0 +1,23 @@
+{
+  "status": "done",
+  "phase": "focused report complete; candidate still fails full-completion bar",
+  "baseline": "79b170cd43e97ed033612f5f1ba323bdb9500cec",
+  "candidate": "041df3995ed89bbef5ec4d1f75558f0c7328112c",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/FOCUS041.md",
+  "updated_at": "2026-12-04T10:57:14.033693+00:00",
+  "live_shell": null,
+  "focused_completion_bar_pass": false,
+  "cross_head_recall_cases_passed": 576,
+  "cross_head_worker_receipts_passed": 288,
+  "preexisting_legacy_v2_divergence": "Codex eNvIrOnMeNt differs identically in79 and041",
+  "report_pending": false,
+  "full_harness_run": false,
+  "full_harness_recommended": false,
+  "implementation_merged": false,
+  "implementation_installed": false,
+  "tables": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/FOCUS041_TABLES.md",
+  "cross_head_recall_all_pass": true,
+  "legacy_v2_all_pass": false,
+  "first_ever_complete_p95_ms": 182.07367049999996,
+  "first_ever_complete_max_ms": 314.06492099999997
+}

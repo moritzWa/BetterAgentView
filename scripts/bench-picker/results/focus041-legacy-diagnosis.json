@@ -1,0 +1,294 @@
+{
+ "query": "eNvIrOnMeNt",
+ "forms": [
+  "environment",
+  "envi ronment",
+  "envir onment",
+  "enviro nment",
+  "environ ment"
+ ],
+ "fts_query": "\"environment\" OR \"envi ronment\" OR \"envir onment\" OR \"enviro nment\" OR \"environ ment\"",
+ "note": "Read-only candidate row-ID comparison only, no independent Rust rank recreation; limits3000 preserved.",
+ "legacy": {
+  "count": 3000,
+  "filters": [
+   {
+    "filter": "\"environment\" OR \"envi ronment\" OR \"envir onment\" OR \"enviro nment\" OR \"environ ment\"",
+    "rows": 3000,
+    "min_rowid": 45159,
+    "max_rowid": 55932
+   }
+  ]
+ },
+ "v2": {
+  "count": 3033,
+  "filters": [
+   {
+    "filter": "environment",
+    "rows": 3000,
+    "min_rowid": 45159,
+    "max_rowid": 55932
+   },
+   {
+    "filter": "envi ronment",
+    "rows": 3000,
+    "min_rowid": 45159,
+    "max_rowid": 55932
+   },
+   {
+    "filter": "envir onment",
+    "rows": 3000,
+    "min_rowid": 45159,
+    "max_rowid": 55932
+   },
+   {
+    "filter": "enviro nment",
+    "rows": 3000,
+    "min_rowid": 45162,
+    "max_rowid": 55932
+   },
+   {
+    "filter": "environ ment",
+    "rows": 3000,
+    "min_rowid": 45254,
+    "max_rowid": 55932
+   }
+  ]
+ },
+ "only_legacy": [],
+ "only_v2": [
+  45833,
+  45834,
+  45876,
+  45879,
+  45923,
+  45975,
+  46000,
+  46012,
+  46037,
+  46043,
+  46122,
+  46154,
+  46170,
+  46820,
+  46860,
+  46888,
+  47148,
+  47484,
+  47626,
+  48158,
+  48200,
+  48259,
+  48372,
+  48401,
+  48504,
+  48733,
+  48916,
+  48917,
+  48928,
+  48976,
+  49294,
+  49554,
+  49560
+ ],
+ "v2_extra_rows": [
+  {
+   "rowid": 45833,
+   "root": "codex:host:01a22047-323e-7ef3-90d2-886cd97bf7ef",
+   "created_ms": null,
+   "text_sha256": "3a277255cc7b8fd8c2d50c8f499425f5a971e789eda8acb22f8c6a3685259698"
+  },
+  {
+   "rowid": 45834,
+   "root": "codex:host:01a22047-323e-7ef3-90d2-886cd97bf7ef",
+   "created_ms": null,
+   "text_sha256": "0b3290bc30b22dcb527470672a846fa7d2d271eaa0cff6265737034a75062f08"
+  },
+  {
+   "rowid": 45876,
+   "root": "codex:host:01a22048-a6f2-7261-bcb1-c2964226f481",
+   "created_ms": null,
+   "text_sha256": "37e26f10b29630c1b03d24d147452e651ba10b7e98ca451732b267a59dfc469b"
+  },
+  {
+   "rowid": 45879,
+   "root": "codex:host:01a22048-b293-7a01-b874-18a1774cc275",
+   "created_ms": null,
+   "text_sha256": "44671cfd0a5ba035e77c64154309616880f09277d2a523261174226bbe7b5ad1"
+  },
+  {
+   "rowid": 45923,
+   "root": "codex:host:01a22049-d707-71c1-b3c8-43e98a9410d3",
+   "created_ms": null,
+   "text_sha256": "50cf2a08c18c2b3a8f8a5c88031715b3dcd55f4e20e3da38fa0138c0bfaa8630"
+  },
+  {
+   "rowid": 45975,
+   "root": "codex:host:01a2204b-5a79-7900-8945-0ab24b8edcaa",
+   "created_ms": null,
+   "text_sha256": "0080e7bfe524597061ed4e327dba1b21a4b5a2ef59087871e8cf802d833ed864"
+  },
+  {
+   "rowid": 46000,
+   "root": "codex:host:01a2204c-30ab-7943-b6d6-737b1886e619",
+   "created_ms": null,
+   "text_sha256": "8b10bcbe16990172af18c8d0c95e38882fec66f347db63a4a88c151f87d34133"
+  },
+  {
+   "rowid": 46012,
+   "root": "codex:host:01a2204c-afdd-7c20-8768-3656b9987ba1",
+   "created_ms": null,
+   "text_sha256": "7fea3981cfa110a40eceaf8f032a82e58d4abd23d38fa9b120312828afdb9836"
+  },
+  {
+   "rowid": 46037,
+   "root": "codex:host:01a2204d-7a9a-7ab3-9b36-4d83d0eecc29",
+   "created_ms": null,
+   "text_sha256": "fb3669a970d802d77ea9d51c6be4584773fb3d23f10681c2aaa5e0968ec56674"
+  },
+  {
+   "rowid": 46043,
+   "root": "codex:host:01a2204d-a42e-7fa0-9684-9155e3c46911",
+   "created_ms": null,
+   "text_sha256": "5bd746127a36c01579b04bbcd4806bf9fe90a1fbb9db44692d4ce989fd913eb9"
+  },
+  {
+   "rowid": 46122,
+   "root": "codex:host:01a22050-5c35-7542-bf98-050a441e2111",
+   "created_ms": null,
+   "text_sha256": "0eacb7b2f675d3f48b9e9618a70c13fc62c396087066870ce58b04dc43ab910a"
+  },
+  {
+   "rowid": 46154,
+   "root": "codex:host:01a22051-4f15-7e73-bc61-baef91769eb5",
+   "created_ms": null,
+   "text_sha256": "64a54072afdf49c0023694d4911e0c3b01af60bed2ba6d241734116177ab7b91"
+  },
+  {
+   "rowid": 46170,
+   "root": "codex:host:01a22051-af4c-7553-9f90-27b240789862",
+   "created_ms": null,
+   "text_sha256": "195cd93f035b87de20ed3f1cca44238b9590a0721a8cc7bd855bf66ab95224ec"
+  },
+  {
+   "rowid": 46820,
+   "root": "codex:host:01a22065-f5c1-7550-a1f3-dcfe36701345",
+   "created_ms": null,
+   "text_sha256": "dbd640dc7243561e9c870198b5216f9bab24f3c651dace7bf7e43707d7a046cb"
+  },
+  {
+   "rowid": 46860,
+   "root": "codex:host:01a22067-717d-7b30-a7bf-7879cbaae261",
+   "created_ms": null,
+   "text_sha256": "e931839285999030db85fe47654a550ff0dc93503dc5e024957ea9a467c98c34"
+  },
+  {
+   "rowid": 46888,
+   "root": "codex:host:01a22068-49cb-7f41-85bc-d6df4f677c23",
+   "created_ms": null,
+   "text_sha256": "95aa24c9380053cc13f4e2a628862adb46e55a9f1fd02814a6222422be872fb6"
+  },
+  {
+   "rowid": 47148,
+   "root": "codex:host:01a22070-26bc-7f93-841b-46f507661c50",
+   "created_ms": null,
+   "text_sha256": "71390291f90aa3f7ea6fd7a36479c74903e6ab297933ae0dbdc8d8184ce78668"
+  },
+  {
+   "rowid": 47484,
+   "root": "codex:host:01a2207b-8db8-74a0-b58b-4ab2af41b14c",
+   "created_ms": null,
+   "text_sha256": "91532ba18142dd74e0845000a76ea129e78d3d147f53ddf7cfab150107a165b1"
+  },
+  {
+   "rowid": 47626,
+   "root": "codex:host:01a22080-98b9-70a3-8e16-aea3b2d58cad",
+   "created_ms": null,
+   "text_sha256": "a625ae7c6cabe04af3b6c10594b0bfbb138c3856654110e133260522c937ab91"
+  },
+  {
+   "rowid": 48158,
+   "root": "codex:host:01a22091-787d-72a3-a799-4b4f1b72dc09",
+   "created_ms": null,
+   "text_sha256": "5c04adf1b58bad0880716a38ae406aaa6bd5d16373d69b4537cc8fc2d1d3f423"
+  },
+  {
+   "rowid": 48200,
+   "root": "codex:host:01a22092-f2ea-7932-b700-d24e0da8fe4f",
+   "created_ms": null,
+   "text_sha256": "433ac739fc273c212badecf3afd04e13b395952917c56184dec3fbb38de62d50"
+  },
+  {
+   "rowid": 48259,
+   "root": "codex:host:01a22094-ebd6-7ae1-be8b-4a06877a5ac5",
+   "created_ms": null,
+   "text_sha256": "c88dc04924368ff5f40bd922a5fa4b2e3f7973e9fc4059135edd3aac21201a66"
+  },
+  {
+   "rowid": 48372,
+   "root": "codex:host:01a22098-6a9d-78c1-a530-53b7db09752b",
+   "created_ms": null,
+   "text_sha256": "0b350049be78f6fec19a60d6be97b972bf19934d2e6f3b2f34fa6ac70ff8ca17"
+  },
+  {
+   "rowid": 48401,
+   "root": "codex:host:01a22099-254b-71f3-b5fe-e6efe38e8403",
+   "created_ms": null,
+   "text_sha256": "5cda022ecda774415c56844505d83e381d73b1ae769a391bb6ff51d6dc244029"
+  },
+  {
+   "rowid": 48504,
+   "root": "codex:host:01a2209c-611d-7252-af6c-bea82bf7ff79",
+   "created_ms": null,
+   "text_sha256": "1d24d01c0f98404d1743bdeb18bb2039a237a336caab8e3534a6962be8bcdc5d"
+  },
+  {
+   "rowid": 48733,
+   "root": "codex:host:01a220a4-2053-7e12-a4e4-53faf89ba717",
+   "created_ms": null,
+   "text_sha256": "9576e98b6328795d53ace9d4d65cb7fe33d0c269a21327dd36201b7a0d39d4aa"
+  },
+  {
+   "rowid": 48916,
+   "root": "codex:host:01a220aa-3f24-7450-9e94-a66569274fab",
+   "created_ms": null,
+   "text_sha256": "e115c8f456becf4680a08adc6c67d89ce50cc32f3149ffd9a4202319b775c581"
+  },
+  {
+   "rowid": 48917,
+   "root": "codex:host:01a220aa-3f24-7450-9e94-a66569274fab",
+   "created_ms": null,
+   "text_sha256": "6969b0a4633558674850ceec4258ec997dc252465242ebe4265bc6a9729113e5"
+  },
+  {
+   "rowid": 48928,
+   "root": "codex:host:01a220aa-a064-7cb1-8665-dd362efe6df4",
+   "created_ms": null,
+   "text_sha256": "4f07063af8e4264a20179c7255404e8ffbdf514c6f9fc4308b21aa092d095bb2"
+  },
+  {
+   "rowid": 48976,
+   "root": "codex:host:01a220ac-59ef-7de2-b978-26dc2631d408",
+   "created_ms": null,
+   "text_sha256": "9819644365c844c0ddc1309770b2ffc814a9c64a339c7a6398ff1603422f73fd"
+  },
+  {
+   "rowid": 49294,
+   "root": "codex:host:01a220b7-00fd-7c33-aebd-1f4b4b686baa",
+   "created_ms": null,
+   "text_sha256": "78527379d9123cff81b1923dc6126745c5634955ae9d0ca3111f2f32affc8687"
+  },
+  {
+   "rowid": 49554,
+   "root": "codex:host:01a220c0-3703-7802-90f3-6285ce8eda0a",
+   "created_ms": null,
+   "text_sha256": "24176817b437447f25872db89c63f399b3d92e5d699167ee263608d655dab265"
+  },
+  {
+   "rowid": 49560,
+   "root": "codex:host:01a220c0-701a-7d62-a981-382b48633e2d",
+   "created_ms": null,
+   "text_sha256": "47e8e736363ca62d882d29d7cf6ed468e57b77b25bf74c9eeb6949e81559d5ed"
+  }
+ ]
+}

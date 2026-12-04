@@ -1,0 +1,33 @@
+{
+  "old": {
+    "head": "79b170cd43e97ed033612f5f1ba323bdb9500cec",
+    "files": {
+      "src/history_index.rs": {
+        "head_sha256": "4ccc295ff688ed2aad55dcffaa2852b927db16ebb145e6a73fba630163c7a7d5",
+        "diagnostic_sha256": "08935c858f5b6aa329a7cf11eb9a99eb247c445a0d50ea3169d3b1712c82e8f7"
+      },
+      "src/picker_search.rs": {
+        "head_sha256": "298d6593dc78ec5465f850389b2b4c986647f890d963e3a85e45bfba9b9cc996",
+        "diagnostic_sha256": "b7989d0f26fde971e18c9f790a5630063003673e15c42527cf8b9134bf8b937e"
+      }
+    }
+  },
+  "new": {
+    "head": "041df3995ed89bbef5ec4d1f75558f0c7328112c",
+    "files": {
+      "src/history_index.rs": {
+        "head_sha256": "a1077f33e9e5ba590eaeba54c93aecc676c2402eb7238d7dfe8a6b934eb6a329",
+        "diagnostic_sha256": "ec0a81c1e53ee6c2756f0e1f273d64e6a3ea46b38bb0974516fe3e97528bd21d"
+      },
+      "src/picker_search.rs": {
+        "head_sha256": "1f5df3c7603ea49c7f0f998b8aaffca6a01415e9942dffd2f8e6b63eb4790f05",
+        "diagnostic_sha256": "273711fcbcc67219f2f04e814cfc086a1769a91ed1d09a19f59501425420d0df"
+      }
+    }
+  },
+  "probes": {
+    "focus041_typing.rs": "e44050b43562da8fef889ebc501e3dbe0fc6c359e4074f64faf2255c53295979",
+    "focus041_recall.rs": "95eac29817de424b7670e79318e6b1b5494c1426351ecffba1139d48e1d180d8",
+    "focus041_worker.rs": "95b0fec765e3049c6e7b2fa3a17c6bd3b40d2d86fe0ad72776423bd39e8090e8"
+  }
+}

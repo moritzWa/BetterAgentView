@@ -1,0 +1,21 @@
+diff --git a/src/history_index.rs b/src/history_index.rs
+index 0d45472..da7b82a 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -5273,4 +5273,5 @@ pub(crate) mod tests {
+         assert!(!refresh(&index));
+         println!("unchanged refresh: {:?}", start.elapsed());
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/focus041_recall.rs"));
+ }
+diff --git a/src/picker_search.rs b/src/picker_search.rs
+index 20c94f9..bc868c0 100644
+--- a/src/picker_search.rs
++++ b/src/picker_search.rs
+@@ -1579,4 +1579,6 @@ mod tests {
+             0
+         );
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/focus041_worker.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/focus041_typing.rs"));
+ }
