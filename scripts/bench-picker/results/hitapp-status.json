@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "exact190 pushed green verified; identicalglobal/freshbarriers andpropermetadataobserver staged; finite build+8casejob",
+  "status": "done",
+  "phase": "publishedcca4277; currentFAST99propermetadata+Enter independentofglobalinventory proven; unheldhistory/UI gate FAIL",
   "baseline": "3390175fa947f30ec7e936fa922e48e462970f0c",
   "candidate": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
   "cases": {
@@ -32,6 +32,36 @@
     "finished": 1796401668.381323
   },
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_HIT.md",
-  "updated_at": "2026-12-04T16:33:15.165Z",
-  "live_shell": "sh_241e71de2001yxXxIdajeR7rrd"
+  "updated_at": "2026-12-04T16:39:33.759Z",
+  "live_shell": null,
+  "published_commit": "cca4277",
+  "report_pending": false,
+  "APP_cases": 8,
+  "APP_crashes": 0,
+  "full_map_exports": 32,
+  "full_metadata_snippet_order_parity_pass": true,
+  "held_global_before_catalog_work_proof": true,
+  "held_archiv_current_FAST_render_ms": 45.140625,
+  "held_archiv_exact_Enter_pass": true,
+  "held_lead_proper_toprow_proof": false,
+  "unheld_history_first_ms": 104.044189453125,
+  "unheld_warm_final_p95_ms": 72.965087890625,
+  "unheld_candidate_max_UI_busy_ms": 64.6,
+  "unheld_candidate_UI_intervals_ge16": 1,
+  "metadata_archiv_counts": {
+    "hits": 89,
+    "probes": 89,
+    "hydrated": 89,
+    "FAST_total_matches": 99
+  },
+  "query_plan_NO_SCAN": true,
+  "global_work_while_held": 0,
+  "false_complete_while_global_held": 0,
+  "EOF_after_fresh_done_all": true,
+  "authority_selection_drift_cases": 0,
+  "typing_keys": 168,
+  "coalesced_keys": 0,
+  "short_acceptance_pass": false,
+  "full_matrix_run": false,
+  "processes_stopped": true
 }
