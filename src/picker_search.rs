@@ -39,8 +39,9 @@ const FAST_SESSIONS: usize = 10;
 const FAST_MAX_ROWS: i64 = 300;
 /// Rows of the full-depth answer.
 const DEEP_ROWS: i64 = 3000;
-/// The full depth starts when no key has come for this long.
-const DEEP_AFTER_IDLE: Duration = Duration::from_millis(35);
+/// Send the fast answer first, then refine as soon as the request queue is
+/// empty. New generations still interrupt full-depth work.
+const DEEP_AFTER_IDLE: Duration = Duration::ZERO;
 /// Earlier answers kept per index, to narrow from.
 const CACHE_ENTRIES: usize = 4;
 
@@ -603,8 +604,8 @@ fn run(
 ) {
     let mut states: States = HashMap::new();
     let mut applied_epoch = 0;
-    // A request whose fast answer was sent and whose full depth waits for
-    // the typing to pause.
+    // A request whose fast answer was sent. Queued keys take priority over
+    // its cancelable full-depth refinement.
     let mut deferred: Option<Request> = None;
     loop {
         let message = if deferred.is_some() {
@@ -1244,7 +1245,7 @@ mod tests {
         assert_eq!(refinement_wait(input, input), DEEP_AFTER_IDLE);
         assert_eq!(
             refinement_wait(input, input + Duration::from_millis(10)),
-            DEEP_AFTER_IDLE - Duration::from_millis(10)
+            DEEP_AFTER_IDLE.saturating_sub(Duration::from_millis(10))
         );
         assert_eq!(
             refinement_wait(input, input + DEEP_AFTER_IDLE),
@@ -1257,10 +1258,9 @@ mod tests {
     }
 
     #[test]
-    fn a_fast_answer_comes_first_and_the_full_depth_follows_when_typing_pauses() {
+    fn a_fast_answer_comes_first_and_the_full_depth_follows() {
         let (_dir, index) = index_with_documents(600);
         let mut search = PickerSearch::start();
-        let started = Instant::now();
         search.request("common marker", std::slice::from_ref(&index));
         assert!(search.awaiting_final());
         let seen = wait_for_complete(&mut search);
@@ -1270,11 +1270,6 @@ mod tests {
         assert!(fast.matches.len() >= FAST_SESSIONS && fast.matches.len() < 600);
         assert!(full.refinement && full.complete && full.matches.len() == 600);
         assert!(fast.matches.keys().all(|id| full.matches.contains_key(id)));
-        assert!(
-            fast.elapsed < full.elapsed + Duration::from_secs(1)
-                && started.elapsed() > DEEP_AFTER_IDLE,
-            "the full depth waited for the pause"
-        );
         assert!(!search.awaiting_final());
     }
 
