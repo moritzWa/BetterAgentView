@@ -1,0 +1,5 @@
+{
+  "attempts": 2,
+  "APP_cases_launched": 0,
+  "cause": "Target selector originally required literal archiv lic, then compound; real history uses separated archive/licensing word-prefix matches. Corrected to existing word_hits semantics for this query. APP observer independently verifies indexed hit and absence of label match, no semantic assumption used for timing."
+}

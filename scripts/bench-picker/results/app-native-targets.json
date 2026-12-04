@@ -1,0 +1,36 @@
+{
+  "lead": {
+    "query": "lead",
+    "full_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+    "provider": "Codex",
+    "catalog": {
+      "id": "01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "name": "<environment_context> <cwd>/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp4t3njsw7</cwd> <shell>zsh</shell> <current_date>2026-12-04</current_date> <timezone>America/New_York</timezone> <filesystem><workspace_roots><ro",
+      "cwd": "/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp4t3njsw7"
+    },
+    "source_rowid": 55930,
+    "metadata_label_contains_query": false,
+    "source_prefix_contains_exact_query": true,
+    "source_prefix_contains_compound": true,
+    "source_prefix_word_starts_all_tokens": true,
+    "absent_hidden": true,
+    "source_index": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db"
+  },
+  "archiv lic": {
+    "query": "archiv lic",
+    "full_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+    "provider": "Codex",
+    "catalog": {
+      "id": "01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "name": "<environment_context> <cwd>/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp4t3njsw7</cwd> <shell>zsh</shell> <current_date>2026-12-04</current_date> <timezone>America/New_York</timezone> <filesystem><workspace_roots><ro",
+      "cwd": "/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp4t3njsw7"
+    },
+    "source_rowid": 55930,
+    "metadata_label_contains_query": false,
+    "source_prefix_contains_exact_query": false,
+    "source_prefix_contains_compound": false,
+    "source_prefix_word_starts_all_tokens": true,
+    "absent_hidden": true,
+    "source_index": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db"
+  }
+}

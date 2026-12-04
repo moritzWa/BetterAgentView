@@ -1,11 +1,18 @@
 {
   "status": "running",
-  "phase": "all three exact sources hash-staged; one serial APP build job active",
+  "phase": "12 actual APP cases active; preflight targets now support exact existing phrase/compound/separate-word-prefix history semantics",
   "baseline": "fa8d3ae1834d530f566d274ad064da246a98acac",
   "native35": "d156897a86b22bf7ad34d14b8fb7307277a622d0",
   "native0": "c1d5f9468d46d999d0dc043174921953a8c921b1",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_NATIVE.md",
-  "updated_at": "2026-12-04T13:07:40.478Z",
-  "live_shell": "sh_241299765001mi4KbsfYXL66db",
-  "cleanup_commit": "24b63e7"
+  "updated_at": "2026-12-04T13:11:07.655298+00:00",
+  "live_shell": "sh_2412d7564001vwhUI0FAkcKOEh",
+  "cleanup_commit": "24b63e7",
+  "binaries": {
+    "fa8": "4c68f9d9443bac1f8d3cc57cf8f9af308f4ce28b4dffaa3ba481ca4e70636a85",
+    "native35": "8993958cac7be23c3c6c44e8fd454eb06bd900f2608a209eb99dda0087ed6960",
+    "native0": "686d95e7ee4d319bc88726965b294e9781101667a2786967c386cbb4493d9705"
+  },
+  "target_preflight_failures": 2,
+  "app_cases_before_target_fix": 0
 }

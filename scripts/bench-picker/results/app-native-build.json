@@ -1,0 +1,14 @@
+{
+  "fa8": {
+    "binary": "/home/cua/bin-app-native-fa8/agentview",
+    "sha256": "4c68f9d9443bac1f8d3cc57cf8f9af308f4ce28b4dffaa3ba481ca4e70636a85"
+  },
+  "native35": {
+    "binary": "/home/cua/bin-app-native-native35/agentview",
+    "sha256": "8993958cac7be23c3c6c44e8fd454eb06bd900f2608a209eb99dda0087ed6960"
+  },
+  "native0": {
+    "binary": "/home/cua/bin-app-native-native0/agentview",
+    "sha256": "686d95e7ee4d319bc88726965b294e9781101667a2786967c386cbb4493d9705"
+  }
+}
