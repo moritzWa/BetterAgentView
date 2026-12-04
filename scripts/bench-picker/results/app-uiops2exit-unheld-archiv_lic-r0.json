@@ -1,0 +1,1196 @@
+{
+  "label": "app-uiops2exit-unheld-archiv_lic-r0",
+  "build": {
+    "binary": "/home/cua/bin-app-uiops2/agentview",
+    "sha256": "d1a29e32dc142ce92fceb19ced34f10e0fdd812d61ebb46e7bdd099d39813c09",
+    "cargo_artifact_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "rustc": {
+      "code": 0,
+      "output": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-unknown-linux-gnu\nrelease: 1.98.1\nLLVM version: 22.1.8\n"
+    },
+    "uname": {
+      "code": 0,
+      "output": "aarch64\n"
+    },
+    "elf": {
+      "code": 0,
+      "output": "ELF Header:\n  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              DYN (Position-Independent Executable file)\n  Machine:                           AArch64\n  Version:                           0x1\n  Entry point address:               0x5e740\n  Start of program headers:          64 (bytes into file)\n  Start of section headers:          15433000 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               64 (bytes)\n  Size of program headers:           56 (bytes)\n  Number of program headers:         10\n  Size of section headers:           64 (bytes)\n  Number of section headers:         32\n  Section header string table index: 31\n"
+    },
+    "debugsections": {
+      "code": 0,
+      "output": "There are 32 section headers, starting at offset 0xeb7d28:\n\nSection Headers:\n  [Nr] Name              Type             Address           Offset\n       Size              EntSize          Flags  Link  Info  Align\n  [ 0]                   NULL             0000000000000000  00000000\n       0000000000000000  0000000000000000           0     0     0\n  [ 1] .interp           PROGBITS         0000000000000270  00000270\n       000000000000001b  0000000000000000   A       0     0     1\n  [ 2] .note.gnu.bu[...] NOTE             000000000000028c  0000028c\n       0000000000000024  0000000000000000   A       0     0     4\n  [ 3] .note.ABI-tag     NOTE             00000000000002b0  000002b0\n       0000000000000020  0000000000000000   A       0     0     4\n  [ 4] .gnu.hash         GNU_HASH         00000000000002d0  000002d0\n       000000000000001c  0000000000000000   A       5     0     8\n  [ 5] .dynsym           DYNSYM           00000000000002f0  000002f0\n       00000000000013b0  0000000000000018   A       6     3     8\n  [ 6] .dynstr           STRTAB           00000000000016a0  000016a0\n       0000000000000a34  0000000000000000   A       0     0     1\n  [ 7] .gnu.version      VERSYM           00000000000020d4  000020d4\n       00000000000001a4  0000000000000002   A       5     0     2\n  [ 8] .gnu.version_r    VERNEED          0000000000002278  00002278\n       0000000000000130  0000000000000000   A       6     4     8\n  [ 9] .rela.dyn         RELA             00000000000023a8  000023a8\n       0000000000034380  0000000000000018   A       5     0     8\n  [10] .rela.plt         RELA             0000000000036728  00036728\n       00000000000012c0  0000000000000018  AI       5    25     8\n  [11] .init             PROGBITS         00000000000379e8  000379e8\n       0000000000000018  0000000000000000  AX       0     0     4\n  [12] .plt              PROGBITS         0000000000037a00  00037a00\n       0000000000000ca0  0000000000000000  AX       0     0     16\n  [13] .text             PROGBITS         00000000000386c0  000386c0\n       000000000084ac68  0000000000000000  AX       0     0     64\n  [14] .fini             PROGBITS         0000000000883328  00883328\n       0000000000000014  0000000000000000  AX       0     0     4\n  [15] .rodata           PROGBITS         0000000000883380  00883380\n       00000000000b5288  0000000000000000   A       0     0     128\n  [16] .eh_frame_hdr     PROGBITS         0000000000938608  00938608\n       000000000001db0c  0000000000000000   A       0     0     4\n  [17] .eh_frame         PROGBITS         0000000000956118  00956118\n       00000000000f3d94  0000000000000000   A       0     0     8\n  [18] .gcc_except_table PROGBITS         0000000000a49eac  00a49eac\n       0000000000062388  0000000000000000   A       0     0     4\n  [19] .tdata            PROGBITS         0000000000abeda0  00aaeda0\n       0000000000000118  0000000000000000 WAT       0     0     16\n  [20] .tbss             NOBITS           0000000000abeeb8  00aaeeb8\n       00000000000000c0  0000000000000000 WAT       0     0     8\n  [21] .init_array       INIT_ARRAY       0000000000abeeb8  00aaeeb8\n       0000000000000020  0000000000000008  WA       0     0     8\n  [22] .fini_array       FINI_ARRAY       0000000000abeed8  00aaeed8\n       0000000000000008  0000000000000008  WA       0     0     8\n  [23] .data.rel.ro      PROGBITS         0000000000abeee0  00aaeee0\n       0000000000020428  0000000000000000  WA       0     0     16\n  [24] .dynamic          DYNAMIC          0000000000adf308  00acf308\n       0000000000000220  0000000000000010  WA       6     0     8\n  [25] .got              PROGBITS         0000000000adf528  00acf528\n       0000000000000ad8  0000000000000008  WA       0     0     8\n  [26] .data             PROGBITS         0000000000ae0000  00ad0000\n       0000000000004a80  0000000000000000  WA       0     0     16\n  [27] .bss              NOBITS           0000000000ae4a80  00ad4a80\n       0000000000000630  0000000000000000  WA       0     0     16\n  [28] .comment          PROGBITS         0000000000000000  00ad4a80\n       0000000000000072  0000000000000001  MS       0     0     1\n  [29] .symtab           SYMTAB           0000000000000000  00ad4af8\n       000000000015f7c8  0000000000000018          30   52902     8\n  [30] .strtab           STRTAB           0000000000000000  00c342c0\n       000000000028393c  0000000000000000           0     0     1\n  [31] .shstrtab         STRTAB           0000000000000000  00eb7bfc\n       0000000000000126  0000000000000000           0     0     1\nKey to Flags:\n  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),\n  L (link order), O (extra OS processing required), G (group), T (TLS),\n  C (compressed), x (unknown), o (OS specific), E (exclude),\n  D (mbind), p (processor specific)\n"
+    },
+    "symbol_probe": {
+      "code": 0,
+      "output": "000000000003f73c t <std::sys::thread_local::native::lazy::Storage<core::cell::RefCell<alloc::vec::Vec<agentview::bench_uiops2::Record>>, ()>>::get_or_init_slow::<agentview::bench_uiops2::ROWS::__rust_std_internal_init_fn>\n00000000003396c0 t <std::thread::local::LocalKey<core::cell::RefCell<core::option::Option<agentview::bench_uiops2::Span>>>>::with::<agentview::bench_uiops2::boundary::{closure#1}, ()>\n0000000000339814 t <std::thread::local::LocalKey<core::cell::RefCell<alloc::vec::Vec<agentview::bench_uiops2::Record>>>>::with::<agentview::bench_uiops2::push::{closure#0}, ()>\n0000000000389bc0 T core::slice::sort::stable::driftsort_main::<(alloc::string::String, agentview::control::RestorableSession), <[(alloc::string::String, agentview::control::RestorableSession)]>::sort_by<<alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession> as core::iter::traits::collect::FromIterator<(alloc::string::String, agentview::control::RestorableSession)>>::from_iter<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<(agentview::history_index::HistoryIndex, i64, alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession>)>, alloc::collections::btree::map::Values<alloc::string::String, agentview::control::RestorableSession>, agentview::terminal::cached_inventory::{closure#0}>, agentview::terminal::cached_inventory::{closure#1}>, agentview::terminal::cached_inventory::{closure#2}>>::{closure#0}>::{closure#0}, alloc::vec::Vec<(alloc::string::String, agentview::control::RestorableSession)>>\n0000000000202608 t std::sys::thread_local::native::lazy::destroy::<core::cell::RefCell<alloc::vec::Vec<agentview::bench_uiops2::Record>>>\n000000000020263c t std::sys::thread_local::native::eager::destroy::<core::cell::RefCell<core::option::Option<agentview::bench_uiops2::Span>>>\n0000000000205030 t core::slice::sort::shared::pivot::median3_rec::<(alloc::string::String, agentview::control::RestorableSession), <[(alloc::string::String, agentview::control::RestorableSession)]>::sort_by<<alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession> as core::iter::traits::collect::FromIterator<(alloc::string::String, agentview::control::RestorableSession)>>::from_iter<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<(agentview::history_index::HistoryIndex, i64, alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession>)>, alloc::collections::btree::map::Values<alloc::string::String, agentview::control::RestorableSession>, agentview::terminal::cached_inventory::{closure#0}>, agentview::terminal::cached_inventory::{closure#1}>, agentview::terminal::cached_inventory::{closure#2}>>::{closure#0}>::{closure#0}>\n0000000000215924 t core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(alloc::string::String, agentview::control::RestorableSession), <[(alloc::string::String, agentview::control::RestorableSession)]>::sort_by<<alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession> as core::iter::traits::collect::FromIterator<(alloc::string::String, agentview::control::RestorableSession)>>::from_iter<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<(agentview::history_index::HistoryIndex, i64, alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession>)>, alloc::collections::btree::map::Values<alloc::string::String, agentview::control::RestorableSession>, agentview::terminal::cached_inventory::{closure#0}>, agentview::terminal::cached_inventory::{closure#1}>, agentview::terminal::cached_inventory::{closure#2}>>::{closure#0}>::{closure#0}>\n000000000021eff4 t core::slice::sort::shared::smallsort::small_sort_general_with_scratch::<(alloc::string::String, agentview::control::RestorableSession), <[(alloc::string::String, agentview::control::RestorableSession)]>::sort_by<<alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession> as core::iter::traits::collect::FromIterator<(alloc::string::String, agentview::control::RestorableSession)>>::from_iter<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<(agentview::history_index::HistoryIndex, i64, alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession>)>, alloc::collections::btree::map::Values<alloc::string::String, agentview::control::RestorableSession>, agentview::terminal::cached_inventory::{closure#0}>, agentview::terminal::cached_inventory::{closure#1}>, agentview::terminal::cached_inventory::{closure#2}>>::{closure#0}>::{closure#0}>\n000000000034e5c0 t core::slice::sort::stable::drift::sort::<(alloc::string::String, agentview::control::RestorableSession), <[(alloc::string::String, agentview::control::RestorableSession)]>::sort_by<<alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession> as core::iter::traits::collect::FromIterator<(alloc::string::String, agentview::control::RestorableSession)>>::from_iter<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<(agentview::history_index::HistoryIndex, i64, alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession>)>, alloc::collections::btree::map::Values<alloc::string::String, agentview::control::RestorableSession>, agentview::terminal::cached_inventory::{closure#0}>, agentview::terminal::cached_inventory::{closure#1}>, agentview::terminal::cached_inventory::{closure#2}>>::{closure#0}>::{closure#0}>\n0000000000398b84 T core::slice::sort::stable::quicksort::quicksort::<(alloc::string::String, agentview::control::RestorableSession), <[(alloc::string::String, agentview::control::RestorableSession)]>::sort_by<<alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession> as core::iter::traits::collect::FromIterator<(alloc::string::String, agentview::control::RestorableSession)>>::from_iter<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<(agentview::history_index::HistoryIndex, i64, alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession>)>, alloc::collections::btree::map::Values<alloc::string::String, agentview::control::RestorableSession>, agentview::terminal::cached_inventory::{closure#0}>, agentview::terminal::cached_inventory::{closure#1}>, agentview::terminal::cached_inventory::{closure#2}>>::{closure#0}>::{closure#0}>\n00000000002298b4 t <agentview::bench_uiops2::Stamp as serde::ser::Serialize>::serialize::<serde_json::value::ser::Serializer>\n00000000002299d0 t <agentview::bench_uiops2::Stamp as serde::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut std::io::buffered::bufwriter::BufWriter<std::fs::File>>>\n0000000000229b24 t <agentview::bench_uiops2::Record as serde::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut std::io::buffered::bufwriter::BufWriter<std::fs::File>>>\n00000000001be2ec t <alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession> as core::iter::traits::collect::FromIterator<(alloc::string::String, agentview::control::RestorableSession)>>::from_iter::<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<(agentview::history_index::HistoryIndex, i64, alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession>)>, alloc::collections::btree::map::Values<alloc::string::String, agentview::control::RestorableSession>, agentview::terminal::cached_inventory::{closure#0}>, agentview::terminal::cached_inventory::{closure#1}>, agentview::terminal::cached_inventory::{closure#2}>>\n000000000028ffa8 t <serde_json::ser::Compound<&mut std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::CompactFormatter> as serde::ser::SerializeMap>::serialize_entry::<str, agentview::bench_uiops2::Stamp>\n0000000000297200 t <&mut serde_json::ser::Serializer<&mut std::io::buffered::bufwriter::BufWriter<std::fs::File>> as serde::ser::Serializer>::collect_seq::<&alloc::vec::Vec<agentview::bench_uiops2::Record>>\n00000000000ddff4 T __rustc::__rust_alloc\n00000000000de000 T __rustc::__rust_alloc_zeroed\n000000000005cb6c T __rustc::__rust_alloc_error_handler\n000000000030fcd0 t <agentview::app::App>::bench_uiops2_frame_state\n0000000000042da8 T <alloc::raw_vec::RawVec<agentview::bench_uiops2::Record>>::grow_one\n0000000000000000 d agentview::bench_uiops2::BUSY::{K#0}::{closure#0}::__RUST_STD_INTERNAL_VAL\n0000000000000140 B agentview::bench_uiops2::LOST::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL\n0000000000000118 b agentview::bench_uiops2::ROWS::{K#0}::{closure#0}::__RUST_STD_INTERNAL_VAL\n00000000002353ac T agentview::bench_uiops2::initialize\n0000000000235448 t agentview::bench_uiops2::stamp\n000000000023553c T agentview::bench_uiops2::boundary\n000000000032a2c0 t agentview::app::picker_label_haystack\n00000000004772ec t agentview::terminal::publish_cached_inventory\n0000000000252b9c t <alloc::vec::Vec<(alloc::string::String, agentview::control::RestorableSession)> as alloc::vec::spec_from_iter::SpecFromIter<(alloc::string::String, agentview::control::RestorableSession), core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<(agentview::history_index::HistoryIndex, i64, alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession>)>, alloc::collections::btree::map::Values<alloc::string::String, agentview::control::RestorableSession>, agentview::terminal::cached_inventory::{closure#0}>, agentview::terminal::cached_inventory::{closure#1}>, agentview::terminal::cached_inventory::{closure#2}>>>::from_iter\n0000000000237618 T <agentview::bench_uiops2::DumpOnExit as core::ops::drop::Drop>::drop\n000000000026ddc4 t <core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<(agentview::history_index::HistoryIndex, i64, alloc::collections::btree::map::BTreeMap<alloc::string::String, agentview::control::RestorableSession>)>, alloc::collections::btree::map::Values<alloc::string::String, agentview::control::RestorableSession>, agentview::terminal::cached_inventory::{closure#0}>, agentview::terminal::cached_inventory::{closure#1}>, agentview::terminal::cached_inventory::{closure#2}> as core::iter::traits::iterator::Iterator>::next\n000000000023c524 T <agentview::bench_uiops2::Span as core::ops::drop::Drop>::drop\n000000000023ccd4 T <agentview::bench_uiops2::BUSY::{K#0}::{closure#0} as core::ops::function::FnOnce<(core::option::Option<&mut core::option::Option<core::cell::RefCell<core::option::Option<agentview::bench_uiops2::Span>>>>,)>>::call_once\n"
+    },
+    "cargo_config": {
+      "code": 0,
+      "output": ""
+    },
+    "build_env": {
+      "CARGO_TARGET_DIR": "/home/cua/target-focused79",
+      "CARGO_BUILD_JOBS": "2"
+    }
+  },
+  "scope": "ONE paste; exactly two fresh APP launches; no typing/nav/export; native Stdout; all diagnostic serialization after measurement and dashboard exit",
+  "pid": 63432,
+  "launch_wall_ms": 1796403264831,
+  "popup_key_ms": 1796403264918.782,
+  "input_ms": 1796403264974.5925,
+  "measurement_end_ms": 1796403266975.595,
+  "exit_status": 0,
+  "exit_observed_ms": 1796403267378.4043,
+  "exit_escape_count": 3,
+  "dump_receipt": {
+    "arch": "aarch64",
+    "capacity": 8192,
+    "clock_getres_rc": 0,
+    "debug": false,
+    "dump_after_main_body": true,
+    "dump_end": {
+      "cpu_ns": 100000000,
+      "wall_ns": 1796403267362339858
+    },
+    "dump_start": {
+      "cpu_ns": 100000000,
+      "wall_ns": 1796403267361974112
+    },
+    "lost_records": 0,
+    "reported_resolution_ns": 1
+  },
+  "exit_time_dump_pass": true,
+  "process_samples": [
+    {
+      "t_ms": 1796403264866.5508,
+      "VmRSS": "23152 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t260072 kB\nVmRSS:\t33340 kB\nVmData:\t38280 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403264887.513,
+      "VmRSS": "32168 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t260072 kB\nVmRSS:\t33340 kB\nVmData:\t38280 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403264910.0662,
+      "VmRSS": "33420 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t261096 kB\nVmRSS:\t34512 kB\nVmData:\t39452 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403264930.8743,
+      "VmRSS": "35420 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t261096 kB\nVmRSS:\t34512 kB\nVmData:\t39452 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403264952.3574,
+      "VmRSS": "36244 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t261096 kB\nVmRSS:\t34576 kB\nVmData:\t39516 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403264975.1064,
+      "VmRSS": "39988 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t261096 kB\nVmRSS:\t34580 kB\nVmData:\t39520 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403264997.9636,
+      "VmRSS": "67952 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35604 kB\nVmData:\t40544 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265021.1897,
+      "VmRSS": "71596 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35604 kB\nVmData:\t40544 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265043.5396,
+      "VmRSS": "80488 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35604 kB\nVmData:\t40544 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265064.9275,
+      "VmRSS": "84048 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35604 kB\nVmData:\t40544 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265090.6975,
+      "VmRSS": "92592 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35604 kB\nVmData:\t40544 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265111.2197,
+      "VmRSS": "99120 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265132.5044,
+      "VmRSS": "105364 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265153.2783,
+      "VmRSS": "118148 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265174.6548,
+      "VmRSS": "132212 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265195.3982,
+      "VmRSS": "141140 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265217.3599,
+      "VmRSS": "160608 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265237.856,
+      "VmRSS": "171664 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265258.3442,
+      "VmRSS": "185368 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265280.6316,
+      "VmRSS": "191076 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265302.302,
+      "VmRSS": "199512 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265324.2148,
+      "VmRSS": "211788 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35608 kB\nVmData:\t40548 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265346.281,
+      "VmRSS": "227400 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35612 kB\nVmData:\t40552 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265366.728,
+      "VmRSS": "244036 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35612 kB\nVmData:\t40552 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265388.5742,
+      "VmRSS": "259640 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265410.7007,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265431.7449,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265453.0925,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265474.7095,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265495.8584,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265517.3425,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265537.9949,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265559.4412,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265580.0017,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265601.13,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265621.8274,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265643.7083,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265665.9995,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265690.7212,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265712.018,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265733.4978,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265754.4197,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265774.595,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265796.3855,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265816.8254,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265838.5542,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265859.6523,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265881.3298,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265903.7224,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265929.6128,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265953.1074,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265975.5415,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403265999.779,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266024.4812,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266050.4478,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266072.969,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266099.3276,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266125.857,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266149.5366,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266175.8596,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266204.4792,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266227.3015,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266252.279,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266273.6448,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266294.8472,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266317.597,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266338.9514,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266359.7349,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266381.2246,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266404.0522,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266426.2864,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266447.1519,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266467.8176,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266489.1833,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266513.545,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266535.9358,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266560.434,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tR (running)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266584.5396,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266609.495,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266635.4631,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266663.9102,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266687.0938,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266710.4465,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266733.4048,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266757.7957,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266782.0747,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266802.4214,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266824.2747,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266845.3484,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266867.2617,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266888.144,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266910.2156,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266931.587,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266955.4631,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266977.8005,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35624 kB\nVmData:\t40564 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403266999.588,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35628 kB\nVmData:\t40568 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267020.862,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35628 kB\nVmData:\t40568 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267042.5752,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35628 kB\nVmData:\t40568 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267065.228,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35628 kB\nVmData:\t40568 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267087.4207,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35628 kB\nVmData:\t40568 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267109.1667,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35628 kB\nVmData:\t40568 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267132.148,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35628 kB\nVmData:\t40568 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267153.6636,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35636 kB\nVmData:\t40576 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267174.959,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35636 kB\nVmData:\t40576 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267196.3718,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35636 kB\nVmData:\t40576 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267217.8613,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35636 kB\nVmData:\t40576 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267239.7441,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35636 kB\nVmData:\t40576 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267261.469,
+      "VmRSS": "260840 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35636 kB\nVmData:\t40576 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267283.007,
+      "VmRSS": "260640 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35636 kB\nVmData:\t40576 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267305.0747,
+      "VmRSS": "260640 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35640 kB\nVmData:\t40580 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267327.5444,
+      "VmRSS": "260640 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35644 kB\nVmData:\t40584 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267348.6724,
+      "VmRSS": "128416 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35644 kB\nVmData:\t40584 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    },
+    {
+      "t_ms": 1796403267370.9546,
+      "VmRSS": "0 kB",
+      "VmHWM": null,
+      "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t63431\nPid:\t63431\nPPid:\t63421\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t262120 kB\nVmRSS:\t35644 kB\nVmData:\t40584 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+    }
+  ],
+  "space_cpu_load_samples": [
+    {
+      "t_ms": 1796403264862.9692,
+      "cpu": "cpu  1232901 0 97258 13073065 0 0 0 0 0 0\ncpu0 308226 0 24316 3268267 0 0 0 0 0 0\ncpu1 308225 0 24314 3268266 0 0 0 0 0 0\ncpu2 308225 0 24314 3268266 0 0 0 0 0 0\ncpu3 308225 0 24314 3268266 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 3\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 1425275
+    },
+    {
+      "t_ms": 1796403265114.7693,
+      "cpu": "cpu  1232960 0 97289 13073075 0 0 0 0 0 0\ncpu0 308240 0 24323 3268271 0 0 0 0 0 0\ncpu1 308240 0 24322 3268268 0 0 0 0 0 0\ncpu2 308240 0 24322 3268268 0 0 0 0 0 0\ncpu3 308240 0 24322 3268268 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 5\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 248414
+    },
+    {
+      "t_ms": 1796403265366.024,
+      "cpu": "cpu  1233025 0 97308 13073095 0 0 0 0 0 0\ncpu0 308257 0 24327 3268276 0 0 0 0 0 0\ncpu1 308256 0 24327 3268273 0 0 0 0 0 0\ncpu2 308256 0 24327 3268273 0 0 0 0 0 0\ncpu3 308256 0 24327 3268273 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 3\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 274455
+    },
+    {
+      "t_ms": 1796403265616.342,
+      "cpu": "cpu  1233034 0 97310 13073184 0 0 0 0 0 0\ncpu0 308260 0 24329 3268296 0 0 0 0 0 0\ncpu1 308258 0 24327 3268296 0 0 0 0 0 0\ncpu2 308258 0 24327 3268296 0 0 0 0 0 0\ncpu3 308258 0 24327 3268296 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 1\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 832908
+    },
+    {
+      "t_ms": 1796403265869.8223,
+      "cpu": "cpu  1233049 0 97313 13073266 0 0 0 0 0 0\ncpu0 308263 0 24329 3268318 0 0 0 0 0 0\ncpu1 308262 0 24328 3268316 0 0 0 0 0 0\ncpu2 308262 0 24328 3268316 0 0 0 0 0 0\ncpu3 308262 0 24328 3268316 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 1\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 1348027
+    },
+    {
+      "t_ms": 1796403266124.9102,
+      "cpu": "cpu  1233072 0 97314 13073342 0 0 0 0 0 0\ncpu0 308268 0 24330 3268337 0 0 0 0 0 0\ncpu1 308268 0 24328 3268335 0 0 0 0 0 0\ncpu2 308268 0 24328 3268335 0 0 0 0 0 0\ncpu3 308268 0 24328 3268335 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 2\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 5834852
+    },
+    {
+      "t_ms": 1796403266380.9106,
+      "cpu": "cpu  1233088 0 97314 13073430 0 0 0 0 0 0\ncpu0 308272 0 24330 3268359 0 0 0 0 0 0\ncpu1 308272 0 24328 3268357 0 0 0 0 0 0\ncpu2 308272 0 24328 3268357 0 0 0 0 0 0\ncpu3 308272 0 24328 3268357 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 2\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 997198
+    },
+    {
+      "t_ms": 1796403266634.5452,
+      "cpu": "cpu  1233108 0 97314 13073514 0 0 0 0 0 0\ncpu0 308277 0 24330 3268380 0 0 0 0 0 0\ncpu1 308277 0 24328 3268378 0 0 0 0 0 0\ncpu2 308277 0 24328 3268378 0 0 0 0 0 0\ncpu3 308277 0 24328 3268378 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 4\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 8415575
+    },
+    {
+      "t_ms": 1796403266893.8777,
+      "cpu": "cpu  1233126 0 97316 13073594 0 0 0 0 0 0\ncpu0 308283 0 24329 3268400 0 0 0 0 0 0\ncpu1 308281 0 24329 3268398 0 0 0 0 0 0\ncpu2 308281 0 24329 3268398 0 0 0 0 0 0\ncpu3 308281 0 24329 3268398 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 1\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 3885666
+    },
+    {
+      "t_ms": 1796403267150.0078,
+      "cpu": "cpu  1233134 0 97317 13073689 0 0 0 0 0 0\ncpu0 308285 0 24330 3268423 0 0 0 0 0 0\ncpu1 308283 0 24329 3268422 0 0 0 0 0 0\ncpu2 308283 0 24329 3268422 0 0 0 0 0 0\ncpu3 308283 0 24329 3268422 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 1\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+      "load": "0.00 0.00 0.00 0/0 0\n",
+      "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+      "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+      "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+      "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+      "observer_read_ns": 869115
+    }
+  ],
+  "failure": null,
+  "screens": [
+    {
+      "t_ms": 1796403264978.214,
+      "rows": 23,
+      "text": "find session \u00b7 2467 of 2\ntype a name, folder, ID,\nUntitled session unknown\nimage deletion diff Open\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+      "screen": [
+        "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+        "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+        "   \u25cb \u25cb                                                                                                                                                          ",
+        "                                                                                                                                                                ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                                                                                ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591            \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                  \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591      \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                ",
+        "                                                                                                                                                                ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                                                                                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                            ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591          \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                      ",
+        "                                                                                                                                                                ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u250c find session \u00b7 2467 of 2467 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591    \u2502 type a name, folder, ID, or words from the chat                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502 \u203a Untitled session                                                                                     unknown   12h \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502   image deletion diff                                                                                 OpenCode   12h \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591      \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591      \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591        \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2502   Untitled session                                                                                     unknown   12h \u2502                    ",
+        "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc close                                                                                         "
+      ]
+    },
+    {
+      "t_ms": 1796403264981.694,
+      "rows": 23,
+      "text": "find session \u00b7 0 of 2467\narchiv lic\nLoading saved sessions\u2026\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+      "screen": [
+        "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+        "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+        "   \u25cb \u25cb                                                                                                                                                          ",
+        "                                                                                                                                                                ",
+        "\u2592\u2592\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                                                                                ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591            \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                  \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591      \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                ",
+        "                                                                                                                                                                ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                                                                                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                            ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591          \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                      ",
+        "                                                                                                                                                                ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u250c find session \u00b7 0 of 2467 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591    \u2502 archiv lic                                                                                                           \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502   Loading saved sessions\u2026                                                                                            \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591      \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591      \u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591    \u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  \u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591        \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+      ]
+    },
+    {
+      "t_ms": 1796403264985.8215,
+      "rows": 23,
+      "text": "find session \u00b7 0 of 2473\narchiv lic\nLoading saved sessions\u2026\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+      "screen": [
+        "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+        "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+        "   \u25cb \u25cb                                                                                                                                                          ",
+        "                                                                                                                                                                ",
+        "\u2592\u2592\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                                                                                ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591            \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                  \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591      \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                ",
+        "                                                                                                                                                                ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                                                                                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                            ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591          \u2591\u2591\u2591\u2591\u2591\u2591  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591                                                                                      ",
+        "                                                                                                                                                                ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u250c find session \u00b7 0 of 2473 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591    \u2502 archiv lic                                                                                                           \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502   Loading saved sessions\u2026                                                                                            \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591      \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591      \u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591    \u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  \u2502                                                                                                                      \u2502                    ",
+        "  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591        \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2502                                                                                                                      \u2502                    ",
+        "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+      ]
+    },
+    {
+      "t_ms": 1796403265110.5676,
+      "rows": 23,
+      "text": "find session \u00b7 89 of 256\narchiv lic\n<environment_context\u2026 Co\n\u2026sets.\", \"first_question\n<environment_context\u2026 Co\n\u20263115508649) | 9 | unkno\n<environment_context\u2026 Co\n\u20263115508649) | 9 | unkno\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026izes or ground-truth me\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+      "screen": [
+        "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+        "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+        "   \u25cb \u25cb                                                                                                                                                          ",
+        "                                                                                                                                                                ",
+        "Needs input                                                                                                                                                     ",
+        " Sessions that have a question or need your decision land here                                                                                                  ",
+        "                                                                                                                                                                ",
+        "Working                                                                                                                                                         ",
+        " Sessions your coding agents are actively working on                                                                                                            ",
+        "                                                                                                                                                                ",
+        "Completed                                                                                                                                                       ",
+        " Finished sessions wait here for you to review                                                                                                                  ",
+        "                                                                                                                                                                ",
+        "Hand off a substanti\u250c find session \u00b7 89 of 2562 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+        "/onboarding copies a\u2502 archiv lic                                                                                                           \u2502                    ",
+        "                    \u2502 \u203a <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmptekmtruw   10h \u2502                    ",
+        "                    \u2502   \u2026sets.\", \"first_question\": \"What assay archive does Neurozym currently retain and have rights to license, includi\u2026 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpcf1wmtcg   10h \u2502                    ",
+        "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmps82nubh0   10h \u2502                    ",
+        "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp19z2ws84   11h \u2502                    ",
+        "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpsfpqnl6d   11h \u2502                    ",
+        "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp3o03i4tb   10h \u2502                    ",
+        "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmprp9kp56j   10h \u2502                    ",
+        "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpqkburor2   10h \u2502                    ",
+        "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpyvfx7oao   10h \u2502                    ",
+        "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpoob7df37   11h \u2502                    ",
+        "                    \u2502   \u2026izes or ground-truth methods; website licensing references were not treated as approvals. | | 8. EU and national  \u2502                    ",
+        "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+      ]
+    },
+    {
+      "t_ms": 1796403265338.3765,
+      "rows": 23,
+      "text": "find session \u00b7 89 of 153\narchiv lic\n<environment_context\u2026 Co\n\u2026sets.\", \"first_question\n<environment_context\u2026 Co\n\u20263115508649) | 9 | unkno\n<environment_context\u2026 Co\n\u20263115508649) | 9 | unkno\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026izes or ground-truth me\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+      "screen": [
+        "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+        "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+        "   \u25cb \u25cb                                                                                                                                                          ",
+        "                                                                                                                                                                ",
+        "Needs input                                                                                                                                                     ",
+        " Sessions that have a question or need your decision land here                                                                                                  ",
+        "                                                                                                                                                                ",
+        "Working                                                                                                                                                         ",
+        " Sessions your coding agents are actively working on                                                                                                            ",
+        "                                                                                                                                                                ",
+        "Completed                                                                                                                                                       ",
+        " Finished sessions wait here for you to review                                                                                                                  ",
+        "                                                                                                                                                                ",
+        "Hand off a substanti\u250c find session \u00b7 89 of 15315 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+        "/onboarding copies a\u2502 archiv lic                                                                                                           \u2502                    ",
+        "                    \u2502 \u203a <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmptekmtruw   10h \u2502                    ",
+        "                    \u2502   \u2026sets.\", \"first_question\": \"What assay archive does Neurozym currently retain and have rights to license, includi\u2026 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpcf1wmtcg   10h \u2502                    ",
+        "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmps82nubh0   10h \u2502                    ",
+        "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp19z2ws84   11h \u2502                    ",
+        "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpsfpqnl6d   11h \u2502                    ",
+        "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp3o03i4tb   10h \u2502                    ",
+        "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmprp9kp56j   10h \u2502                    ",
+        "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpqkburor2   10h \u2502                    ",
+        "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpyvfx7oao   10h \u2502                    ",
+        "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+        "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpoob7df37   11h \u2502                    ",
+        "                    \u2502   \u2026izes or ground-truth methods; website licensing references were not treated as approvals. | | 8. EU and national  \u2502                    ",
+        "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+      ]
+    },
+    {
+      "t_ms": 1796403265388.5269,
+      "rows": 23,
+      "text": "find session \u00b7 2169 of 1\narchiv lic\n<environment_context> <c\n\u2026, \"Translation-memory s\n<environment_context> <c\n\u2026t_not_found\":[\"No propr\n<environment_context> <c\n\u2026or staff count.\",\"No re\n<environment_context> <c\n\u2026tatus.\",\"No staff count\n<environment_context\u2026 Co\n\u2026sets.\", \"first_question\n<environment_context> <c\n\u2026supplied pages.\",\"No re\n<environment_context> <c\n\u2026ion\":\"customer\",\"maturi\n<environment_context> <c\n\u2026 staff count was stated\n<environment_context> <c\n\u2026company_itself\",\"maturi\n<environment_context> <c\n\u2026tated.\",\"No proprietary\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+      "screen": [
+        "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+        "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+        "   \u25cb \u25cb                                                                                                                                                          ",
+        "                                                                                                                                                                ",
+        "Needs input                                                                                                                                                     ",
+        " Sessions that have a question or need your decision land here                                                                                                  ",
+        "                                                                                                                                                                ",
+        "Working                                                                                                                                                         ",
+        " Sessions your coding agents are actively working on                                                                                                            ",
+        "                                                                                                                                                                ",
+        "Completed                                                                                                                                                       ",
+        " Finished sessions wait here for you to review                                                                                                                  ",
+        "                                                                                                                                                                ",
+        "Hand off a substanti\u250c find session \u00b7 2169 of 15315 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+        "/onboarding copies a\u2502 archiv lic                                                                                                           \u2502                    ",
+        "                    \u2502   <environment_context> <cwd>/v\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/coresearch_o6qrofob    6d \u2502                    ",
+        "                    \u2502   \u2026, \"Translation-memory size, confirmed archive existence, customer ownership terms and onward licensing or AI-tra\u2026 \u2502                    ",
+        "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_dhu0suso    6d \u2502                    ",
+        "                    \u2502   \u2026t_not_found\":[\"No proprietary dataset archive, study-level patient or sample counts, or data licensing terms are\u2026 \u2502                    ",
+        "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_d2_wgkhc    6d \u2502                    ",
+        "                    \u2502   \u2026or staff count.\",\"No retained dataset archive, collection scale, dataset ownership, or reuse/licensing rights ar\u2026 \u2502                    ",
+        "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_iqt3ik9o    6d \u2502                    ",
+        "                    \u2502   \u2026tatus.\",\"No staff count.\",\"No dataset archive, scale, annotations or outcomes, ownership, or licensing terms; pr\u2026 \u2502                    ",
+        "                    \u2502 \u203a <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmptekmtruw   10h \u2502                    ",
+        "                    \u2502   \u2026sets.\", \"first_question\": \"What assay archive does Neurozym currently retain and have rights to license, includi\u2026 \u2502                    ",
+        "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_189sux_x    6d \u2502                    ",
+        "                    \u2502   \u2026supplied pages.\",\"No retained dataset archive, dataset scale, dataset holder, annotations, or licensing rights a\u2026 \u2502                    ",
+        "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_ig7a2vvz    6d \u2502                    ",
+        "                    \u2502   \u2026ion\":\"customer\",\"maturity\":\"existing_archive\",\"date\":null,\"restrictions\":\"No data ownership, licensing, consent,\u2026 \u2502                    ",
+        "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_yy8cz5oz    6d \u2502                    ",
+        "                    \u2502   \u2026 staff count was stated.\",\"No dataset archive, retained volume, annotations/outcomes, or data licensing terms we\u2026 \u2502                    ",
+        "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_17gllcuh    6d \u2502                    ",
+        "                    \u2502   \u2026company_itself\",\"maturity\":\"existing_archive\",\"date\":null,\"restrictions\":\"No dataset access, licensing, consent,\u2026 \u2502                    ",
+        "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_h0mh5vbu    6d \u2502                    ",
+        "                    \u2502   \u2026tated.\",\"No proprietary dataset, data archive, study cohort, research publication, or dataset licensing offering\u2026 \u2502                    ",
+        "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "                                                                                                                                                                ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+        "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+      ]
+    }
+  ]
+}

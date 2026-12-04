@@ -1,6 +1,8 @@
-# Corrected operation-boundary diagnostic: capture failed at exit
+# Corrected operation-boundary diagnostic: original capture failure (preserved)
 
-## Terminal result
+Recapture succeeded with the same binary. See APP_UIOPS2_RECAPTURE.md. The original failed launches below remain unchanged.
+
+## Original terminal result
 
 One corrected exact190 build and exactly TWO authorized fresh unheld archiv lic launches completed their two-second PTY measurement windows. Both then failed normal exit, so no in-memory operation records reached disk. Both were terminated at the bounded five-second exit deadline. No repeat was started.
 

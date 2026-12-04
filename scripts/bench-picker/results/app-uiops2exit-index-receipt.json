@@ -1,0 +1,59 @@
+{
+  "before": {
+    "/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db": {
+      "size": 8817995776,
+      "mtime_ns": 1796367423016069995
+    },
+    "/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db": {
+      "size": 620347392,
+      "mtime_ns": 1796367398035151399
+    },
+    "/home/cua/.local/state/agentview/claude-history-search-88ccc742ba945d29.db": {
+      "size": 1040384,
+      "mtime_ns": 1796367395998798766
+    },
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db": {
+      "size": 724992,
+      "mtime_ns": 1796377351732954619
+    },
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db": {
+      "size": 257667072,
+      "mtime_ns": 1796377379076686304
+    },
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db": {
+      "size": 1467871232,
+      "mtime_ns": 1796377561000186184
+    }
+  },
+  "binary_sha256": "d1a29e32dc142ce92fceb19ced34f10e0fdd812d61ebb46e7bdd099d39813c09",
+  "builds": 0,
+  "recapture_launches": 2,
+  "after": {
+    "/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db": {
+      "size": 8817995776,
+      "mtime_ns": 1796367423016069995
+    },
+    "/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db": {
+      "size": 620347392,
+      "mtime_ns": 1796367398035151399
+    },
+    "/home/cua/.local/state/agentview/claude-history-search-88ccc742ba945d29.db": {
+      "size": 1040384,
+      "mtime_ns": 1796367395998798766
+    },
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db": {
+      "size": 724992,
+      "mtime_ns": 1796377351732954619
+    },
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db": {
+      "size": 257667072,
+      "mtime_ns": 1796377379076686304
+    },
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db": {
+      "size": 1467871232,
+      "mtime_ns": 1796377561000186184
+    }
+  },
+  "unchanged": true,
+  "binary_unchanged": true
+}

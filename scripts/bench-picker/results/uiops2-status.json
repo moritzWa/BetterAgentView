@@ -1,5 +1,5 @@
 {
-  "status": "failed-exit-capture",
+  "status": "done-coarse-attribution-partial",
   "source": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
   "launches": 2,
   "repeats": 0,
@@ -8,8 +8,69 @@
   "reason": "two Escape keys clear query and close picker, but do not exit composer/dashboard; bounded kill lost in-memory-only buffer",
   "processes_stopped": true,
   "index_stats_unchanged": true,
-  "repair": "bounded separated Escape loop after measurement, alreadybuilt binary, new evidence labels",
+  "repair": "bounded normal Escape sequence verified from App::escape/close_hidden_picker/dismiss_new_session to main scope Drop dump; up to8 keys separated150ms after timing, stop on waitpid",
   "repair_run": false,
-  "extra_launch_authorization_required": true,
-  "shell": null
+  "extra_launch_authorization_required": false,
+  "shell": null,
+  "recapture_authorized": true,
+  "extra_builds": 0,
+  "recapture_shell": null,
+  "binary_sha256": "d1a29e32dc142ce92fceb19ced34f10e0fdd812d61ebb46e7bdd099d39813c09",
+  "recapture_launches_completed": 2,
+  "recapture_failures": 0,
+  "normal_exit_status": [
+    0,
+    0
+  ],
+  "normal_exit_escape_count": [
+    3,
+    3
+  ],
+  "boundary_records_recovered": [
+    337,
+    278
+  ],
+  "lost_records": [
+    0,
+    0
+  ],
+  "dump_after_measurement": true,
+  "dump_wall_ms": [
+    0.365746,
+    1.173071
+  ],
+  "opening_wall_ms": [
+    16.646397,
+    201.215004
+  ],
+  "opening_cpu_ms": [
+    0,
+    80
+  ],
+  "popup_open_wall_ms": [
+    1.408068,
+    63.597858
+  ],
+  "popup_open_cpu_ms": [
+    0,
+    10
+  ],
+  "seed_wall_ms": [
+    1.001156,
+    39.002872
+  ],
+  "seed_cpu_ms": [
+    0,
+    30
+  ],
+  "opening_draw_wall_ms": [
+    2.207226,
+    0.6883
+  ],
+  "unattributed_slow_open_wall_ms": 97.900115,
+  "original_64ms_cause_proven": false,
+  "acceptance_comparison": false,
+  "binary_unchanged": true,
+  "report": "APP_UIOPS2_RECAPTURE.md",
+  "updated_at": "2026-12-04T16:57:30.196Z"
 }
