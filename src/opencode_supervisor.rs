@@ -709,6 +709,11 @@ impl OpenCodeSupervisor {
                         && session["outcome"] == "failed"
                     {
                         (state, raw_state) = (SessionState::NeedsInput, "turn failed");
+                    } else if state == SessionState::Completed
+                        && !busy_parents.contains(&owned.id)
+                        && turn_never_closed(session, unix_ms())
+                    {
+                        (state, raw_state) = (SessionState::NeedsInput, "turn interrupted");
                     }
                 }
                 (state, raw_state) =
@@ -2592,6 +2597,36 @@ fn state_while_subagent_runs(
     } else {
         (state, raw_state)
     }
+}
+
+/// How long after its last write a session may show a turn as started but
+/// not ended, before that is more than the server closing the turn.
+const TURN_CLOSE_GRACE_MS: u64 = 15_000;
+
+/// The server marks a session busy when a turn starts and idle when it ends.
+/// A turn it stopped without ending it (a full disk, a crash) leaves the
+/// session busy, not running, and with the previous turn's outcome, so it
+/// would read as done.
+fn turn_never_closed(session: &Value, now_ms: u64) -> bool {
+    let time = |field: &str| {
+        session
+            .pointer(&format!("/time/{field}"))
+            .and_then(Value::as_u64)
+    };
+    let Some(busy) = time("busy") else {
+        return false;
+    };
+    if time("idle").is_some_and(|idle| idle >= busy) {
+        return false;
+    }
+    let last_write = time("updated").unwrap_or(0).max(busy);
+    now_ms.saturating_sub(last_write) >= TURN_CLOSE_GRACE_MS
+}
+
+fn unix_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_millis() as u64)
 }
 
 fn running_session_ids(statuses: &Value) -> Vec<String> {
@@ -5038,6 +5073,35 @@ mod tests {
         thread.join().unwrap();
     }
     use super::*;
+
+    #[test]
+    fn a_turn_the_server_stopped_without_ending_is_not_done() {
+        let session =
+            |time: serde_json::Value| serde_json::json!({"outcome": "succeeded", "time": time});
+        let now = 1_000_000;
+        // Started, never ended, quiet for minutes: the server lost it.
+        assert!(turn_never_closed(
+            &session(serde_json::json!({"updated": 700_000, "busy": 690_000, "idle": 300_000})),
+            now
+        ));
+        assert!(turn_never_closed(
+            &session(serde_json::json!({"updated": 700_000, "busy": 690_000})),
+            now
+        ));
+        // Ended after it started, or only just written: not lost.
+        assert!(!turn_never_closed(
+            &session(serde_json::json!({"updated": 700_000, "busy": 690_000, "idle": 700_000})),
+            now
+        ));
+        assert!(!turn_never_closed(
+            &session(serde_json::json!({"updated": 995_000, "busy": 990_000, "idle": 300_000})),
+            now
+        ));
+        assert!(!turn_never_closed(
+            &session(serde_json::json!({"updated": 700_000})),
+            now
+        ));
+    }
 
     #[test]
     fn encodes_basic_auth_and_url_components() {

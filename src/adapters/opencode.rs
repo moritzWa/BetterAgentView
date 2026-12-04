@@ -181,10 +181,11 @@ impl ShellProbe {
         let directories = idle
             .iter()
             .filter(|(directory, updated)| {
-                full
-                    || self.holding.contains(directory)
+                full || self.holding.contains(directory)
                     || updated.map_or(true, |at| {
-                        clock.duration_since(at).map_or(true, |age| age < SHELL_RECENT_ACTIVITY)
+                        clock
+                            .duration_since(at)
+                            .map_or(true, |age| age < SHELL_RECENT_ACTIVITY)
                     })
             })
             .map(|(directory, _)| directory.clone())
@@ -407,13 +408,15 @@ impl ProviderController for OpenCodeController {
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
                 .select(&idle_directories, Instant::now(), SystemTime::now());
-            let listed = supervisor.running_shells_in(&directories).map(|(shells, holding)| {
-                self.shell_probe
-                    .lock()
-                    .unwrap_or_else(|e| e.into_inner())
-                    .record(&directories, &holding, full, Instant::now());
-                shells
-            });
+            let listed = supervisor
+                .running_shells_in(&directories)
+                .map(|(shells, holding)| {
+                    self.shell_probe
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .record(&directories, &holding, full, Instant::now());
+                    shells
+                });
             if let Err(error) = &listed {
                 snapshot
                     .warnings
