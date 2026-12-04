@@ -641,8 +641,8 @@ pub(crate) fn session_rows(executable: &str, ids: &BTreeSet<&str>) -> Option<ser
     let wanted = serde_json::to_string(&ids.iter().collect::<Vec<_>>()).ok()?;
     let mut statement = db
         .prepare(
-            "SELECT id, COALESCE(title, ''), time_updated, time_archived, idle_outcome, directory \
-             FROM session_v2 WHERE id IN (SELECT value FROM json_each(?1))",
+            "SELECT id, COALESCE(title, ''), time_updated, time_archived, idle_outcome, directory, \
+             time_busy, time_idle FROM session_v2 WHERE id IN (SELECT value FROM json_each(?1))",
         )
         .ok()?;
     let rows = statement
@@ -650,6 +650,12 @@ pub(crate) fn session_rows(executable: &str, ids: &BTreeSet<&str>) -> Option<ser
             let mut time = serde_json::json!({"updated": row.get::<_, i64>(2)?});
             if let Some(archived) = row.get::<_, Option<i64>>(3)? {
                 time["archived"] = archived.into();
+            }
+            if let Some(busy) = row.get::<_, Option<i64>>(6)? {
+                time["busy"] = busy.into();
+            }
+            if let Some(idle) = row.get::<_, Option<i64>>(7)? {
+                time["idle"] = idle.into();
             }
             let mut session = serde_json::json!({
                 "id": row.get::<_, String>(0)?,

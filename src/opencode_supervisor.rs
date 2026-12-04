@@ -715,7 +715,8 @@ impl OpenCodeSupervisor {
                         && !busy_parents.contains(&owned.id)
                         && turn_never_closed(session, unix_ms())
                     {
-                        (state, raw_state) = (SessionState::NeedsInput, "turn interrupted");
+                        (state, raw_state) =
+                            (SessionState::NeedsInput, crate::domain::TURN_DIED_RAW_STATE);
                     }
                 }
                 (state, raw_state) =

@@ -13,6 +13,8 @@ use crate::app::{
 use crate::domain::{AgentSession, Capability, Provider, SessionState};
 use crate::usage::Pace;
 
+const TURN_DIED_SUMMARY: &str =
+    "Turn lost by the server, nothing is working on it. Send a message to continue.";
 const MIN_DASHBOARD_WIDTH: u16 = 32;
 const MIN_DASHBOARD_HEIGHT: u16 = 8;
 
@@ -997,6 +999,7 @@ fn render_tree_session_row(
         (true, Some(_)) if session.is_scheduled() && !waiting => "Scheduled",
         (true, Some(_)) => "Background",
         (true, None) if waiting => "Waiting",
+        (true, None) if session.turn_died() => "Died",
         (true, None) => short_state(session.state),
     };
     let children_summary = children.summary();
@@ -1004,6 +1007,7 @@ fn render_tree_session_row(
         Some(reason) => reason,
         None if queued.is_some() => queued.unwrap_or_default(),
         None if waiting => children_summary.as_str(),
+        None if session.turn_died() => TURN_DIED_SUMMARY,
         None => session.summary.as_str(),
     };
     let age = format_age(session.age(SystemTime::now()));
@@ -4189,6 +4193,40 @@ mod tests {
                 assert_eq!(display_width(&reminder), width as usize);
                 assert!(reminder.contains(" ↻ Mon 10:00"), "{reminder}");
             }
+        }
+    }
+
+    #[test]
+    fn a_turn_the_server_lost_reads_died_not_needs_input() {
+        let mut item = session("lost", SessionState::NeedsInput);
+        item.summary = "dont like that there is some white padding".into();
+        item.raw_state = Some(crate::domain::TURN_DIED_RAW_STATE.into());
+        let mut asking = session("asking", SessionState::NeedsInput);
+        asking.raw_state = Some("question asked".into());
+        for width in [70, 120] {
+            let render = |item: &AgentSession| {
+                let row = render_session_row(
+                    item,
+                    ViewMode::Directory,
+                    width,
+                    false,
+                    false,
+                    true,
+                    None,
+                    0,
+                );
+                row.spans
+                    .iter()
+                    .map(|span| span.content.as_ref())
+                    .collect::<String>()
+            };
+            let text = render(&item);
+            assert!(text.contains("Died"), "{text}");
+            assert!(!text.contains("Needs input"), "{text}");
+            assert!(!text.contains("white padding"), "{text}");
+            let text = render(&asking);
+            assert!(text.contains("Needs input"), "{text}");
+            assert!(!text.contains("Died"), "{text}");
         }
     }
 

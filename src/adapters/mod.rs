@@ -384,6 +384,7 @@ pub fn background_screen_working(snapshot: &SessionSnapshot) -> BTreeSet<String>
         .sessions
         .iter()
         .filter(|session| session.runtime == Runtime::Host)
+        .filter(|session| !session.turn_died())
         .filter(|session| {
             background_screen_state(session)
                 .is_some_and(|(state, _)| state == SessionState::Working)
@@ -433,6 +434,12 @@ fn apply_screen_states(
         let Some((state, raw_state)) = screen_state(session) else {
             continue;
         };
+        // A held TUI keeps showing a turn the server lost as running: it
+        // never saw it end. Only the server reporting a new turn running
+        // (apply_running_sessions) brings the row back to work.
+        if session.turn_died() && state == SessionState::Working {
+            continue;
+        }
         if session.state != state || session.raw_state.as_deref() != Some(raw_state) {
             session.state = state;
             session.raw_state = Some(raw_state.into());
@@ -1036,6 +1043,58 @@ mod tests {
         assert_eq!(order, sorted);
 
         assert!(!apply_screen_states(&mut snapshot, working));
+    }
+
+    #[test]
+    fn a_held_screen_that_still_shows_a_lost_turn_as_running_does_not_revive_the_row() {
+        let session = |id: &str, raw_state: &str| AgentSession {
+            id: id.into(),
+            provider_session_id: id.into(),
+            provider: Provider::OpenCode,
+            runtime: Runtime::Host,
+            kind: SessionKind::Interactive,
+            name: id.into(),
+            cwd: PathBuf::from("/workspace"),
+            state: SessionState::NeedsInput,
+            summary: String::new(),
+            wake: None,
+            raw_state: Some(raw_state.into()),
+            pid: Some(1),
+            started_at: None,
+            updated_at: None,
+            pull_requests: None,
+            capabilities: BTreeSet::new(),
+        };
+        let mut snapshot = SessionSnapshot {
+            sessions: vec![
+                session("lost", crate::domain::TURN_DIED_RAW_STATE),
+                session("replied", "waiting at prompt"),
+            ],
+            ..SessionSnapshot::default()
+        };
+        let working = |_: &AgentSession| Some((SessionState::Working, "running turn"));
+
+        assert!(apply_screen_states(&mut snapshot, working));
+        let state = |snapshot: &SessionSnapshot, id: &str| {
+            snapshot
+                .sessions
+                .iter()
+                .find(|s| s.id == id)
+                .map(|s| s.state)
+                .unwrap()
+        };
+        assert_eq!(state(&snapshot, "lost"), SessionState::NeedsInput);
+        assert_eq!(state(&snapshot, "replied"), SessionState::Working);
+        assert!(snapshot
+            .sessions
+            .iter()
+            .find(|s| s.id == "lost")
+            .unwrap()
+            .turn_died());
+
+        let running = BTreeMap::from([(Provider::OpenCode, BTreeSet::from(["lost".to_string()]))]);
+        assert!(apply_running_sessions(&mut snapshot, &running));
+        assert_eq!(state(&snapshot, "lost"), SessionState::Working);
     }
 
     #[test]
