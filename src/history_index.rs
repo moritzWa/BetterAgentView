@@ -568,9 +568,24 @@ pub struct Searcher {
     db: Connection,
     v2: bool,
     interrupt: Arc<rusqlite::InterruptHandle>,
+    interrupted: Arc<AtomicBool>,
 }
 
 impl Searcher {
+    #[cfg(test)]
+    pub(crate) fn test_leave_read_transaction_open(&self) {
+        self.db.execute_batch("BEGIN DEFERRED").unwrap();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn test_interrupt_every_operation(&self) {
+        self.db.progress_handler(1, Some(|| true));
+    }
+
+    pub fn is_usable(&self) -> bool {
+        self.db.is_autocommit()
+    }
+
     /// Stops whatever statement runs on this connection, from any thread.
     pub fn interrupt_handle(&self) -> Arc<rusqlite::InterruptHandle> {
         self.interrupt.clone()
@@ -580,6 +595,35 @@ impl Searcher {
     /// with `LIKE`, rather than the old one, searched with `MATCH`.
     pub fn is_v2(&self) -> bool {
         self.v2
+    }
+}
+
+/// Transaction cleanup must not run through the same progress cancellation
+/// flag that just stopped its query: that can interrupt ROLLBACK and poison a
+/// retained reader. A concurrent native interrupt can still race cleanup;
+/// callers verify autocommit and reopen such a reader before its next request.
+struct ReadSnapshot<'a> {
+    transaction: Option<rusqlite::Transaction<'a>>,
+    searcher: &'a Searcher,
+}
+
+impl std::ops::Deref for ReadSnapshot<'_> {
+    type Target = Connection;
+    fn deref(&self) -> &Connection {
+        self.transaction.as_ref().unwrap()
+    }
+}
+
+impl Drop for ReadSnapshot<'_> {
+    fn drop(&mut self) {
+        self.searcher.db.progress_handler(0, None::<fn() -> bool>);
+        if let Some(transaction) = self.transaction.take() {
+            let _ = transaction.rollback();
+        }
+        let interrupted = self.searcher.interrupted.clone();
+        self.searcher
+            .db
+            .progress_handler(500, Some(move || interrupted.load(Ordering::Relaxed)));
     }
 }
 
@@ -1211,9 +1255,15 @@ impl HistoryIndex {
         if v2 {
             db.pragma_update(None, "mmap_size", READER_MMAP_BYTES)?;
         }
-        db.progress_handler(500, Some(move || interrupted.load(Ordering::Relaxed)));
+        let progress = interrupted.clone();
+        db.progress_handler(500, Some(move || progress.load(Ordering::Relaxed)));
         let interrupt = Arc::new(db.get_interrupt_handle());
-        Ok(Searcher { db, v2, interrupt })
+        Ok(Searcher {
+            db,
+            v2,
+            interrupt,
+            interrupted,
+        })
     }
 
     /// `search` on a connection the caller keeps. `cancelled` is polled
@@ -1314,7 +1364,10 @@ impl HistoryIndex {
         let queries = candidate_queries(searcher.v2, needle, &lowered, limit);
         // Establish a coherent read snapshot before checking its token. The
         // transaction ends here, never across typing-idle or another request.
-        let snapshot = searcher.db.unchecked_transaction()?;
+        let snapshot = ReadSnapshot {
+            transaction: Some(searcher.db.unchecked_transaction()?),
+            searcher,
+        };
         let generation: Option<i64> = if searcher.v2 {
             snapshot
                 .query_row(
@@ -3552,6 +3605,45 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn interrupted_fetch_releases_read_snapshot_before_the_next_request() {
+        let (_dir, index) = fixture();
+        refresh(&index);
+        add_documents(
+            &index,
+            &[
+                ("one", "common first", 1),
+                ("two", "common second", 2),
+                ("three", "common third", 3),
+            ],
+        );
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let searcher = index.open_searcher(interrupted.clone()).unwrap();
+        let progress = interrupted.clone();
+        searcher
+            .db
+            .progress_handler(1, Some(move || progress.load(Ordering::SeqCst)));
+        let answer = index
+            .fetch_rows(&searcher, "common", 3000, &|| false, &mut |_| {
+                // Signal cancellation only after the read snapshot and a real
+                // statement have started. Keep it set through transaction Drop.
+                interrupted.store(true, Ordering::SeqCst);
+                false
+            })
+            .unwrap();
+        assert!(answer.is_none());
+        interrupted.store(false, Ordering::SeqCst);
+        assert!(
+            searcher.db.is_autocommit(),
+            "cancellation must not leave a read transaction on the retained connection"
+        );
+        let answer = index
+            .fetch_rows(&searcher, "common", 3000, &|| false, &mut |_| false)
+            .unwrap()
+            .unwrap();
+        assert_eq!(answer.rows.len(), 3);
+    }
+
+    #[test]
     fn mapped_readers_observe_wal_commits_and_keep_transaction_snapshots() {
         for requested in [0_i64, 256 * 1024 * 1024] {
             let (_dir, index) = fixture();
@@ -4547,19 +4639,23 @@ pub(crate) mod tests {
                 }
             }
             let deadline = Instant::now() + Duration::from_secs(30);
-            let mut last = None;
-            while Instant::now() < deadline {
+            let done = loop {
                 let answers = search.poll();
-                let finished = answers.iter().any(|done| done.complete);
-                last = answers.into_iter().last().or(last);
-                if finished {
-                    break;
+                for answer in &answers {
+                    assert!(
+                        answer.error.is_none(),
+                        "provider failed for {needle:?}: {:?}",
+                        answer.error
+                    );
                 }
+                if let Some(done) = answers.into_iter().find(|done| done.complete) {
+                    break done;
+                }
+                assert!(
+                    Instant::now() < deadline,
+                    "no explicit complete answer for {needle:?}"
+                );
                 std::thread::sleep(Duration::from_millis(1));
-            }
-            let Some(done) = last else {
-                assert_eq!(old, "{}", "needle {needle:?}");
-                continue;
             };
             assert_eq!(&format!("{:?}", done.matches), old, "needle {needle:?}");
         }

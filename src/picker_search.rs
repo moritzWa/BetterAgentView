@@ -60,6 +60,7 @@ const WARM_EVERY: Duration = Duration::from_secs(120);
 struct Request {
     generation: u64,
     requested_at: Instant,
+    retries: u8,
     needle: String,
     indices: Vec<HistoryIndex>,
     /// The index text changed since the last request: earlier rows are stale.
@@ -88,6 +89,8 @@ pub struct Done {
     /// the fast answer did not have above ones it did, so the dashboard
     /// applies it only where that cannot move rows under the cursor.
     pub refinement: bool,
+    /// A failed provider is never a successful empty complete answer.
+    pub error: Option<String>,
 }
 
 type Interrupts = Arc<Mutex<Vec<Arc<rusqlite::InterruptHandle>>>>;
@@ -162,6 +165,7 @@ impl PickerSearch {
             let _ = requests.send(Message::Search(Request {
                 generation,
                 requested_at: Instant::now(),
+                retries: 0,
                 needle: needle.to_owned(),
                 indices: indices.to_vec(),
                 cache_epoch: self.cache_epoch,
@@ -242,7 +246,7 @@ impl PickerSearch {
             if !self.accepts(&done) {
                 continue;
             }
-            if done.complete {
+            if done.complete || done.error.is_some() {
                 self.finished = Some(done.needle.clone());
             }
             answers.push(done);
@@ -382,8 +386,14 @@ fn state_for<'a>(
     index: &HistoryIndex,
     interrupted: &Arc<AtomicBool>,
     interrupts: &Interrupts,
-) -> Option<&'a mut IndexState> {
+) -> anyhow::Result<&'a mut IndexState> {
     let key = index.path().to_path_buf();
+    if states
+        .get(&key)
+        .is_some_and(|state| !state.searcher.is_usable())
+    {
+        states.remove(&key);
+    }
     if !states.contains_key(&key) {
         match index.open_searcher(interrupted.clone()) {
             Ok(searcher) => {
@@ -402,11 +412,11 @@ fn state_for<'a>(
             }
             Err(error) => {
                 crate::perf!("history-search", "open failed: {error:#}");
-                return None;
+                return Err(error);
             }
         }
     }
-    states.get_mut(&key)
+    Ok(states.get_mut(&key).unwrap())
 }
 
 fn rank_rows(
@@ -601,14 +611,18 @@ fn run(
         };
         let Some(message) = message else {
             if let Some(request) = deferred.take() {
-                deep(
+                if let Err(error) = deep(
                     &mut states,
                     &request,
                     &done,
                     &latest,
                     &interrupted,
                     &interrupts,
-                );
+                ) {
+                    states.clear();
+                    deferred = retry_or_fail(request, error, &done, &latest);
+                    continue;
+                }
                 // Pull rolling trigram pages of the last typed text into the
                 // same worker connection. Never delay a new key for priming.
                 for index in &request.indices {
@@ -705,7 +719,7 @@ fn prime(
     }
     interrupted.store(false, Ordering::SeqCst);
     for index in indices.iter().filter(|index| index.uses_v2()) {
-        let Some(state) = state_for(states, index, interrupted, interrupts) else {
+        let Ok(state) = state_for(states, index, interrupted, interrupts) else {
             continue;
         };
         let mut needles: Vec<String> = PRIMING_COMMON.iter().map(|word| word.to_string()).collect();
@@ -749,11 +763,11 @@ fn index_answers(
     interrupts: &Interrupts,
     deep: bool,
     mut arrived: impl FnMut(&IndexAnswer),
-) -> Option<Vec<IndexAnswer>> {
+) -> anyhow::Result<Option<Vec<IndexAnswer>>> {
     for index in &request.indices {
-        let _ = state_for(states, index, interrupted, interrupts);
+        state_for(states, index, interrupted, interrupts)?;
     }
-    let mut ordered = std::thread::scope(|scope| {
+    let ordered = std::thread::scope(|scope| {
         let (tx, rx) = channel();
         for (path, state) in states.iter_mut() {
             let Some((position, index)) = request
@@ -798,6 +812,7 @@ fn index_answers(
         drop(tx);
         let mut answers = Vec::new();
         let mut cancelled = false;
+        let mut failure = None;
         for (position, result) in rx {
             match result {
                 Ok(Some(answer)) => {
@@ -805,20 +820,59 @@ fn index_answers(
                     answers.push((position, answer));
                 }
                 Ok(None) => cancelled = true,
-                Err(error) => crate::perf!("history-search", "failed: {error:#}"),
+                Err(error) => {
+                    failure = Some(error);
+                }
             }
         }
-        if cancelled {
-            None
+        if let Some(error) = failure {
+            Err(error)
+        } else if cancelled {
+            Ok(None)
         } else {
-            Some(answers)
+            Ok(Some(answers))
         }
     })?;
+    let Some(mut ordered) = ordered else {
+        return Ok(None);
+    };
+    if request.generation != latest.load(Ordering::SeqCst) {
+        return Ok(None);
+    }
+    ordered.sort_by_key(|(position, _)| *position);
+    Ok(Some(
+        ordered.into_iter().map(|(_, answer)| answer).collect(),
+    ))
+}
+
+fn retry_or_fail(
+    mut request: Request,
+    error: anyhow::Error,
+    done: &Sender<Done>,
+    latest: &AtomicU64,
+) -> Option<Request> {
     if request.generation != latest.load(Ordering::SeqCst) {
         return None;
     }
-    ordered.sort_by_key(|(position, _)| *position);
-    Some(ordered.into_iter().map(|(_, answer)| answer).collect())
+    crate::perf!(
+        "history-search",
+        "provider failed for {:?}: {error:#}",
+        request.needle
+    );
+    if request.retries < 2 {
+        request.retries += 1;
+        return Some(request);
+    }
+    let _ = done.send(Done {
+        generation: request.generation,
+        needle: request.needle,
+        matches: Matches::new(),
+        elapsed: request.requested_at.elapsed(),
+        complete: false,
+        refinement: false,
+        error: Some(format!("History search failed: {error:#}")),
+    });
+    None
 }
 
 /// Answer `request` as fast as possible. Returns the request again when a
@@ -857,7 +911,7 @@ fn fast(
         *applied_epoch = request.cache_epoch;
     }
     let mut partial = Matches::new();
-    let answers = index_answers(
+    let answers = match index_answers(
         states,
         &request,
         latest,
@@ -874,10 +928,20 @@ fn fast(
                     elapsed: started.elapsed(),
                     complete: false,
                     refinement: false,
+                    error: None,
                 });
             }
         },
-    )?;
+    ) {
+        Ok(Some(answers)) => answers,
+        outcome => {
+            states.clear();
+            let error = outcome
+                .err()
+                .unwrap_or_else(|| anyhow::anyhow!("provider search interrupted"));
+            return retry_or_fail(request, error, done, latest);
+        }
+    };
     let mut merged = Matches::new();
     let mut exact = true;
     for answer in answers {
@@ -899,6 +963,7 @@ fn fast(
         elapsed: started.elapsed(),
         complete: exact,
         refinement: false,
+        error: None,
     });
     (!exact).then_some(request)
 }
@@ -911,14 +976,14 @@ fn deep(
     latest: &AtomicU64,
     interrupted: &Arc<AtomicBool>,
     interrupts: &Interrupts,
-) {
+) -> anyhow::Result<()> {
     if request.generation != latest.load(Ordering::SeqCst) {
-        return;
+        return Ok(());
     }
     let _interactive = crate::history_index::interactive_search_guard();
     interrupted.store(false, Ordering::SeqCst);
     if request.generation != latest.load(Ordering::SeqCst) {
-        return;
+        return Ok(());
     }
     let started = Instant::now();
     let stale = || request.generation != latest.load(Ordering::SeqCst);
@@ -930,15 +995,20 @@ fn deep(
         interrupts,
         true,
         |_| {},
-    ) else {
-        return;
+    )?
+    else {
+        anyhow::ensure!(
+            request.generation != latest.load(Ordering::SeqCst),
+            "provider search interrupted"
+        );
+        return Ok(());
     };
     let mut merged = Matches::new();
     for answer in answers {
         merge(&mut merged, answer.matches);
     }
     if stale() {
-        return;
+        return Ok(());
     }
     crate::perf!(
         "picker-search",
@@ -954,7 +1024,9 @@ fn deep(
         elapsed: started.elapsed(),
         complete: true,
         refinement: true,
+        error: None,
     });
+    Ok(())
 }
 
 /// Keep the best hit per session across indices.
@@ -1014,6 +1086,82 @@ mod tests {
 
     fn ids(matches: &Matches) -> Vec<String> {
         matches.keys().cloned().collect()
+    }
+
+    #[test]
+    fn an_unfinished_read_transaction_is_reopened_before_the_next_provider_request() {
+        let (_dir, index) = index_with_documents(50);
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let mut states = States::new();
+        let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
+        state.searcher.test_leave_read_transaction_open();
+        assert!(!state.searcher.is_usable());
+        let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
+        assert!(state.searcher.is_usable());
+        let answer = fast_answer(&index, state, "common", &|| false)
+            .unwrap()
+            .unwrap();
+        assert_eq!(answer.matches.len(), 50);
+    }
+
+    #[test]
+    fn provider_query_start_interrupt_propagates_instead_of_completing_empty() {
+        let (_dir, index) = index_with_documents(50);
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let mut states = States::new();
+        let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
+        // Fault the next SQLite start/prepare deterministically while this
+        // generation stays current. It must not be mistaken for no matches.
+        state.searcher.test_interrupt_every_operation();
+        let request = Request {
+            generation: 1,
+            requested_at: Instant::now(),
+            retries: 0,
+            needle: "common".into(),
+            indices: vec![index],
+            cache_epoch: 0,
+            eligible: None,
+        };
+        let result = index_answers(
+            &mut states,
+            &request,
+            &AtomicU64::new(1),
+            &interrupted,
+            &interrupts,
+            false,
+            |_| panic!("failed provider cannot answer"),
+        );
+        assert!(result.is_err(),"an interrupted start/prepare is a provider error, not an empty successful provider set");
+    }
+
+    #[test]
+    fn failed_provider_open_is_retried_then_reported_without_false_completion() {
+        let (_dir, index) = crate::history_index::tests::fixture(); // index file does not yet exist
+        let mut search = PickerSearch::start();
+        search.request("common", &[index]);
+        let deadline = Instant::now() + Duration::from_secs(30);
+        loop {
+            let answers = search.poll();
+            assert!(
+                answers.iter().all(|answer| !answer.complete),
+                "an unavailable provider is not a successful empty answer"
+            );
+            if let Some(error) = answers.iter().find_map(|answer| answer.error.as_ref()) {
+                assert!(error.contains("History search failed"));
+                assert!(
+                    !search.awaiting_final(),
+                    "a visible terminal error must not leave the picker spinning"
+                );
+                break;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "no explicit provider failure after bounded retries"
+            );
+            std::thread::sleep(Duration::from_millis(1));
+        }
     }
 
     #[test]
@@ -1197,6 +1345,7 @@ mod tests {
             let request = Request {
                 generation: 1,
                 requested_at: Instant::now(),
+                retries: 0,
                 needle: "common".into(),
                 indices: vec![first, second],
                 cache_epoch: 0,
@@ -1214,6 +1363,7 @@ mod tests {
                     arrived_tx.send(answer.matches.len()).unwrap();
                 },
             )
+            .unwrap()
             .unwrap()
         });
         entered_rx.recv_timeout(Duration::from_secs(30)).unwrap();
@@ -1523,6 +1673,7 @@ mod tests {
                 elapsed: Duration::ZERO,
                 complete: true,
                 refinement: false,
+                error: None,
             })
             .unwrap();
         }
@@ -1542,6 +1693,7 @@ mod tests {
             elapsed: Duration::ZERO,
             complete: true,
             refinement: false,
+            error: None,
         };
         assert!(search.accepts(&old));
         search.request("kepler", &[]);

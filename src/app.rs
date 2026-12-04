@@ -3808,6 +3808,10 @@ impl App {
         {
             return;
         }
+        if let Some(error) = &done.error {
+            self.set_notice(error.clone());
+            return;
+        }
         // An incomplete empty cache is not evidence of no matches.
         if !done.complete {
             let visible = self.with_label_haystacks(|hay| {
@@ -3843,7 +3847,9 @@ impl App {
         let selected = self
             .hidden_choice_at(self.hidden_selection)
             .map(|record| record.id.clone());
-        if self.notice.as_deref() == Some("Searching…") {
+        if self.notice.as_deref().is_some_and(|notice| {
+            notice == "Searching…" || notice.starts_with("History search failed:")
+        }) {
             self.notice = None;
         }
         self.picker_answer_generation = Some(done.generation);
@@ -6649,6 +6655,29 @@ mod tests {
     }
 
     #[test]
+    fn provider_failure_keeps_previous_rows_and_displays_the_error() {
+        let mut app = app_in_a_text_search("zzqx");
+        answer_with(&mut app, "zzqx", &[("ses_000001", 0)], false);
+        let before = app.indexed_matches.borrow().as_ref().unwrap().0.clone();
+        let generation = app.picker_search.borrow().as_ref().unwrap().generation();
+        app.apply_picker_answer(crate::picker_search::Done {
+            generation,
+            needle: "zzqx".into(),
+            matches: Default::default(),
+            elapsed: Duration::ZERO,
+            complete: false,
+            refinement: false,
+            error: Some("History search failed: interrupted provider".into()),
+        });
+        assert_eq!(app.indexed_matches.borrow().as_ref().unwrap().0, before);
+        assert_eq!(app.hidden_choice_count(), 1);
+        assert_eq!(
+            app.notice.as_deref(),
+            Some("History search failed: interrupted provider")
+        );
+    }
+
+    #[test]
     fn nonempty_unprojectable_partial_keeps_the_previous_visible_answer() {
         let mut app = app_in_a_text_search("zzqx");
         answer_with(&mut app, "zzqx", &[("ses_000001", 0)], false);
@@ -6668,14 +6697,28 @@ mod tests {
     #[test]
     fn new_text_in_a_known_index_asks_the_search_again_but_keeps_the_answer_on_screen() {
         let (_dir, index) = crate::history_index::tests::fixture();
+        index
+            .refresh(std::sync::Arc::new(std::sync::atomic::AtomicBool::new(
+                false,
+            )))
+            .unwrap();
         let mut app = app_with(Vec::new());
         app.enable_async_picker_search();
         app.open_restore_picker(vec![hidden("h", "unrelated", Provider::Claude, 1)]);
+        app.add_restorable_sessions(
+            vec![restorable("ses_chat", "Picker polish", "/work/a", 90)],
+            &[],
+        );
         app.set_history_index(Some(index.clone()));
         let merges = app.picker_row_merges();
         app.hidden_filter = "flaky Upload".into();
         let _ = app.hidden_choices();
+        let deadline = Instant::now() + Duration::from_secs(30);
         while !app.poll_picker_search() || app.picker_search_pending() {
+            assert!(
+                Instant::now() < deadline,
+                "no explicit answer for available index"
+            );
             std::thread::sleep(Duration::from_millis(2));
         }
         assert!(app.indexed_matches.borrow().is_some());
@@ -6686,7 +6729,12 @@ mod tests {
             "the previous answer stays until the new one arrives"
         );
         let _ = app.hidden_choices();
+        let deadline = Instant::now() + Duration::from_secs(30);
         while !app.poll_picker_search() || app.picker_search_pending() {
+            assert!(
+                Instant::now() < deadline,
+                "no explicit answer for available index"
+            );
             std::thread::sleep(Duration::from_millis(2));
         }
     }
@@ -6779,6 +6827,7 @@ mod tests {
             elapsed: Duration::ZERO,
             complete: refinement,
             refinement,
+            error: None,
         };
         if refinement {
             app.deferred_refinement = Some(done);
@@ -6885,6 +6934,7 @@ mod tests {
             elapsed: Duration::ZERO,
             complete: true,
             refinement: false,
+            error: None,
         };
         app.apply_picker_answer(done);
         assert!(top_ids(&app, 10).is_empty());
@@ -6938,6 +6988,7 @@ mod tests {
             elapsed: Duration::ZERO,
             complete: true,
             refinement: false,
+            error: None,
         };
         app.apply_picker_answer(done);
         assert!(app.indexed_matches.borrow().is_none());
