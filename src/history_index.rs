@@ -252,12 +252,13 @@ pub(crate) fn text_hit_lower(text: &str, needle: &str) -> Option<TextHit> {
 /// matcher above remains the reference and avoids eager setup for UI labels.
 pub(crate) struct PreparedRanker<'a> {
     needle: &'a str,
+    phrase: memchr::memmem::Finder<'a>,
     searchable: bool,
     fallback: std::cell::OnceCell<RankFallback<'a>>,
 }
 
 struct RankFallback<'a> {
-    forms: Vec<String>,
+    forms: Vec<memchr::memmem::Finder<'static>>,
     words: Vec<RankWord<'a>>,
     valid_word_cores: bool,
 }
@@ -265,7 +266,7 @@ struct RankFallback<'a> {
 struct RankWord<'a> {
     token: &'a str,
     stem: &'a str,
-    core: &'a str,
+    core: memchr::memmem::Finder<'a>,
 }
 
 impl<'a> PreparedRanker<'a> {
@@ -273,6 +274,7 @@ impl<'a> PreparedRanker<'a> {
         let needle = lowered.trim();
         Self {
             needle,
+            phrase: memchr::memmem::Finder::new(needle),
             searchable: needle.chars().take(3).count() == 3,
             fallback: std::cell::OnceCell::new(),
         }
@@ -297,16 +299,19 @@ impl<'a> PreparedRanker<'a> {
                 .map(|token| RankWord {
                     token,
                     stem: stem(token),
-                    core: word_core(token),
+                    core: memchr::memmem::Finder::new(word_core(token)),
                 })
                 .collect();
             (forms, words)
         };
         let valid_word_cores = words
             .iter()
-            .all(|word| word.core.chars().all(char::is_alphanumeric));
+            .all(|word| word_core(word.token).chars().all(char::is_alphanumeric));
         RankFallback {
-            forms,
+            forms: forms
+                .iter()
+                .map(|form| memchr::memmem::Finder::new(form).into_owned())
+                .collect(),
             words,
             valid_word_cores,
         }
@@ -316,7 +321,7 @@ impl<'a> PreparedRanker<'a> {
         if !self.searchable {
             return None;
         }
-        if let Some(hit) = phrase_hit(text, self.needle) {
+        if let Some(hit) = finder_phrase_hit(text, &self.phrase) {
             return Some(hit);
         }
         let fallback = self
@@ -325,13 +330,16 @@ impl<'a> PreparedRanker<'a> {
         if let Some(hit) = fallback
             .forms
             .iter()
-            .find_map(|form| phrase_hit(text, form))
+            .find_map(|form| finder_phrase_hit(text, form))
         {
             return Some(hit);
         }
         if fallback.words.is_empty()
             || !fallback.valid_word_cores
-            || fallback.words.iter().any(|word| !text.contains(word.core))
+            || fallback
+                .words
+                .iter()
+                .any(|word| word.core.find(text.as_bytes()).is_none())
         {
             return None;
         }
@@ -339,9 +347,12 @@ impl<'a> PreparedRanker<'a> {
             .words
             .iter()
             .map(|word| {
-                word_hits_with(text, word.token, word.core, |found| {
-                    found.starts_with(word.token) || stems_match(word.stem, found)
-                })
+                word_hits_from(
+                    text,
+                    word.token,
+                    word.core.find_iter(text.as_bytes()),
+                    |found| found.starts_with(word.token) || stems_match(word.stem, found),
+                )
             })
             .collect();
         if hits.iter().any(Vec::is_empty) {
@@ -354,9 +365,27 @@ impl<'a> PreparedRanker<'a> {
 /// `form` as a substring, preferring an occurrence that is not inside a
 /// longer word.
 fn phrase_hit(text: &str, form: &str) -> Option<TextHit> {
+    phrase_hit_from(
+        text,
+        form.len(),
+        text.match_indices(form).map(|(offset, _)| offset),
+    )
+}
+
+fn finder_phrase_hit(text: &str, finder: &memchr::memmem::Finder<'_>) -> Option<TextHit> {
+    // All needles are nonempty valid UTF-8, so any match in valid UTF-8
+    // starts and ends at character boundaries. Both iterators skip overlaps.
+    phrase_hit_from(
+        text,
+        finder.needle().len(),
+        finder.find_iter(text.as_bytes()),
+    )
+}
+
+fn phrase_hit_from(text: &str, len: usize, starts: impl Iterator<Item = usize>) -> Option<TextHit> {
     let mut first = None;
-    for (start, _) in text.match_indices(form) {
-        let end = start + form.len();
+    for start in starts {
+        let end = start + len;
         let whole = !text[..start]
             .chars()
             .next_back()
@@ -421,17 +450,22 @@ fn word_hits(text: &str, token: &str) -> Vec<(usize, usize, bool)> {
     if core.chars().any(|ch| !ch.is_alphanumeric()) {
         return Vec::new();
     }
-    word_hits_with(text, token, core, |word| word_matches(token, word))
+    word_hits_from(
+        text,
+        token,
+        text.match_indices(core).map(|(offset, _)| offset),
+        |word| word_matches(token, word),
+    )
 }
 
-fn word_hits_with(
+fn word_hits_from(
     text: &str,
     token: &str,
-    core: &str,
+    starts: impl Iterator<Item = usize>,
     matches: impl Fn(&str) -> bool,
 ) -> Vec<(usize, usize, bool)> {
     let mut hits = Vec::new();
-    for (start, _) in text.match_indices(core) {
+    for start in starts {
         if text[..start]
             .chars()
             .next_back()
@@ -5502,6 +5536,7 @@ pub(crate) mod tests {
         let texts = [
             "",
             "x",
+            "aaaaaa aaa aaaa; ääää äää",
             "Archiv license archiv lic",
             "Archivlicht versus archive Licht",
             "An archiv near a licensor; archived licenses",
@@ -5521,6 +5556,8 @@ pub(crate) mod tests {
             "  ",
             "a",
             "éß",
+            "aaa",
+            "äää",
             "光熱量",
             " ARCHIV LIC ",
             "archive licht",
