@@ -1,0 +1,10 @@
+{
+  "base": {
+    "binary": "/home/cua/bin-app-prio-base/agentview",
+    "sha256": "4e2dabff318975eae464ba3144e9c7c6bb139c20b899454a2c4b98986623d55e"
+  },
+  "global": {
+    "binary": "/home/cua/bin-app-prio-global/agentview",
+    "sha256": "85c94bd57d21e96307f5d5668d12c48e28ef75fb7563e90d096d63dd0bdf9b47"
+  }
+}

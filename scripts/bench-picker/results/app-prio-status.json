@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "shell": "sh_2425d11ea001MiPzPYevswjmPG",
+  "status": "done-no-repeatable-benefit-short-bars-fail",
+  "shell": null,
   "source": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
   "space": "local:bench-picker2",
   "staged_hashes_verified": true,
@@ -15,5 +15,16 @@
     "global-r1"
   ],
   "query": "archiv lic",
-  "scope": "Only the global inventory CPU thread calls the existing demotion helper; no production change."
+  "scope": "Only the global inventory CPU thread calls the existing demotion helper; no production change.",
+  "case_count": 4,
+  "normal_exits": 4,
+  "phase_counts_verified": true,
+  "actual_priority_verified": true,
+  "lost": 0,
+  "unpublished": 0,
+  "unchanged_frozen_data": true,
+  "map_and_order_parity": true,
+  "processes_stopped": true,
+  "warm_final_p95_measured": false,
+  "report": "APP_GLOBAL_PRIORITY.md"
 }

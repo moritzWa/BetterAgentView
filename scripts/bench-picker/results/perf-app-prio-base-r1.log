@@ -1,0 +1,79 @@
+1796409879327 - opencode-db path took=0.2ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796409879331 - discover-source source=session-migrate imports took=0.0ms
+1796409879332 - span partial-callback took=0.1ms
+1796409879332 - discover-source source=Terminal (agentview-owned) took=0.1ms
+1796409879332 - discover-source source=SSH hosts took=0.0ms
+1796409879332 - span partial-callback took=0.1ms
+1796409879333 - span partial-callback took=0.2ms
+1796409879335 - span opencode-shells-lookup took=2.6ms
+1796409879335 main startup snapshot sessions=0 complete=false since_start=9.7ms
+1796409879336 main startup snapshot sessions=0 complete=false since_start=10.2ms
+1796409879336 main startup snapshot sessions=0 complete=false since_start=10.4ms
+1796409879336 main picker-choices "": 0 of 0 rows in 1.042µs
+1796409879342 main picker-choices "": 0 of 0 rows in 542ns
+1796409879343 main startup first-draw since_start=17.6ms
+1796409879344 main bridge-dashboard-generated captured_at=1796409879344 session_count=0
+1796409879344 main bridge-dashboard-publish captured_at=1796409879344 session_count=0 result=ok
+1796409879377 picker-warm picker-search read ahead 0 MB in 389.173µs
+1796409879378 main picker-inventory-seed rows=2467 took=13.084µs
+1796409879378 main picker-choices "": 2467 of 2467 rows in 681.927µs
+1796409879378 - picker-inventory-list-start generation=1 indices=1 cached_indices=1
+1796409879380 - picker-inventory-cached-ready generation=1 indices=1 cached_rows=6
+1796409879381 main picker-choices "": 2467 of 2467 rows in 26.209µs
+1796409879382 - span opencode-holder-probe took=49.6ms
+1796409879382 - span opencode-live-server-pid took=0.1ms
+1796409879383 - opencode-db path took=0.2ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796409879384 - opencode-db direct took=1.2ms bytes=0
+1796409879384 - span opencode-history-incremental took=1.3ms
+1796409879388 - picker-inventory-prepare rows=2473 took=7.446039ms base_labels=7.407205ms merge_and_labels=38.834µs bulk_maps=8.666µs
+1796409879388 - picker-inventory-provisional generation=1 rows=6 took=9.551574ms
+1796409879388 - picker-inventory-fresh-start generation=1
+1796409879388 main picker-choices "": 2467 of 2467 rows in 26.584µs
+1796409879394 main picker-inventory-adopt provisional=true took=584ns
+1796409879395 main picker-choices "": 2473 of 2473 rows in 68.584µs
+1796409879403 - opencode-db cli took=19.2ms reason=no such table: session
+1796409879419 - span opencode-history-query took=36.7ms
+1796409879419 - discover-source source=OpenCode (host) took=87.9ms
+1796409879419 - span partial-callback took=0.2ms
+1796409879423 - discover-source source=Codex (managed host) took=91.6ms
+1796409879423 - span partial-callback took=0.1ms
+1796409879424 main startup snapshot sessions=0 complete=false since_start=97.8ms
+1796409879424 main startup snapshot sessions=0 complete=false since_start=97.8ms
+1796409879424 - discover-source source=Claude (host) took=93.4ms
+1796409879424 - enrich provider=Claude took=0.0ms
+1796409879425 - enrich provider=Codex took=0.5ms
+1796409879425 - enrich provider=OpenCode took=0.0ms
+1796409879425 - enrich provider=Terminal took=0.0ms
+1796409879425 - refresh discover=94.5ms enrich=0.6ms sessions=0
+1796409879430 main startup snapshot sessions=0 complete=true since_start=104.2ms
+1796409879440 main picker-choices "archiv lic": 0 of 2473 rows in 44.709µs
+1796409879446 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "archiv lic" fast in 2.592626ms
+1796409879490 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "archiv lic" fast in 47.227817ms
+1796409879515 - picker-hit-metadata hits=89 probes=89 hydrated=89 took=486.258µs
+1796409879515 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "archiv lic" fast in 72.076392ms
+1796409879519 picker-search picker-search "archiv lic" fast answer in 79.121466ms: 99 sessions, deeper to follow
+1796409879520 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "archiv lic" deep in 370.297µs
+1796409879522 main picker-priority-metadata generation=12 needle="archiv lic" consumed=64 changed=64 remaining=114 loading=true took=76.751µs
+1796409879522 main picker-search "archiv lic" first answer in 79.181342ms: 99 sessions
+1796409879523 main picker-choices "archiv lic": 0 of 2537 rows in 37.043µs
+1796409879523 main picker-choices "archiv lic": 64 of 2537 rows in 144.628µs
+1796409879525 main picker-priority-metadata generation=12 needle="archiv lic" consumed=64 changed=25 remaining=50 loading=true took=35.667µs
+1796409879525 main picker-choices "archiv lic": 89 of 2562 rows in 153.628µs
+1796409879528 main picker-priority-metadata generation=12 needle="archiv lic" consumed=50 changed=0 remaining=0 loading=true took=14.875µs
+1796409879540 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=152.249208ms
+1796409879547 - picker-inventory-late-catalog generation=1 ready=true before=None after=Some((0, 12850)) path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db
+1796409879553 - picker-inventory-cached-ready generation=1 indices=2 cached_rows=12856
+1796409879659 - picker-inventory-prepare rows=15315 took=103.625659ms base_labels=447.299µs merge_and_labels=103.17836ms bulk_maps=2.644126ms
+1796409879659 - picker-inventory-provisional generation=1 rows=12856 took=112.116633ms
+1796409879662 main picker-inventory-adopt provisional=true took=1.583µs
+1796409879668 main picker-choices "archiv lic": 89 of 15315 rows in 730.595µs
+1796409879737 - picker-inventory-prepare rows=15315 took=38.598883ms base_labels=296.88µs merge_and_labels=38.302003ms bulk_maps=1.769488ms
+1796409879741 main picker-inventory-received generation=1 rows=12856
+1796409879741 main picker-inventory-adopt provisional=false took=4.708µs
+1796409879749 main picker-choices "archiv lic": 89 of 15315 rows in 744.428µs
+1796409879772 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "archiv lic" deep in 251.824676ms
+1796409879785 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "archiv lic" deep in 265.729488ms
+1796409879786 picker-search picker-search "archiv lic" full answer in 266.867756ms: 2204 sessions
+1796409879789 main picker-search "archiv lic" full answer in 266.939591ms: 2204 sessions
+1796409879791 main picker-choices "archiv lic": 2169 of 15315 rows in 1.57786ms
+1796409880055 main picker-choices "": 15315 of 15315 rows in 3.14926ms

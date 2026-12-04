@@ -1,0 +1,7619 @@
+{
+  "runs": [
+    {
+      "label": "app-prio-base-r0",
+      "failure": null,
+      "exit_status": 0,
+      "priority_pid": 11204,
+      "lost": 0,
+      "unpublished": 0,
+      "arc_lost": 0,
+      "dump_after_measurement": true,
+      "schedstat": {
+        "Err": "No such file or directory (os error 2)"
+      },
+      "counts": {
+        "main-start": 1,
+        "fresh-worker-entry": 1,
+        "global-worker-entry": 1,
+        "maintenance-after-existing-demotion": 1,
+        "picker-search-entry": 1,
+        "whole-frame": 11,
+        "terminal-draw": 11,
+        "ui-render": 11,
+        "inventory-list-job": 1,
+        "fresh-provider-IO": 1,
+        "inventory-catalog-job": 2,
+        "picker-warm-after-existing-demotion": 1,
+        "global-prepare": 3,
+        "request-enqueue": 8,
+        "request-received": 3,
+        "FAST-coordinator": 3,
+        "request-received-coalesced": 5,
+        "provider-FAST": 3,
+        "provider-query-rank-meta": 3,
+        "native-fetch-stream-rank": 3,
+        "PK-metadata": 3,
+        "provider-DEEP": 3,
+        "inventory-fresh-final-job": 1,
+        "main-end": 1,
+        "cache-rank": 0,
+        "global-priority-change": 0
+      },
+      "expected_phases": {
+        "request": true,
+        "providers": true,
+        "children": true,
+        "required_threads": true,
+        "all_requests_accounted_for": true,
+        "inventory": true,
+        "frames": true,
+        "deep_providers": true
+      },
+      "identities": {
+        "main-start": [
+          [
+            11204,
+            0,
+            0,
+            0
+          ]
+        ],
+        "fresh-worker-entry": [
+          [
+            11208,
+            0,
+            0,
+            0
+          ]
+        ],
+        "global-worker-entry": [
+          [
+            11209,
+            0,
+            0,
+            0
+          ]
+        ],
+        "maintenance-after-existing-demotion": [
+          [
+            11210,
+            10,
+            0,
+            0
+          ]
+        ],
+        "picker-search-entry": [
+          [
+            11212,
+            0,
+            0,
+            0
+          ]
+        ],
+        "whole-frame": [
+          [
+            11204,
+            0,
+            0,
+            0
+          ]
+        ],
+        "terminal-draw": [
+          [
+            11204,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ui-render": [
+          [
+            11204,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inventory-list-job": [
+          [
+            11209,
+            0,
+            0,
+            0
+          ]
+        ],
+        "fresh-provider-IO": [
+          [
+            11208,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inventory-catalog-job": [
+          [
+            11209,
+            0,
+            0,
+            0
+          ]
+        ],
+        "picker-warm-after-existing-demotion": [
+          [
+            11242,
+            10,
+            0,
+            0
+          ]
+        ],
+        "global-prepare": [
+          [
+            11209,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-enqueue": [
+          [
+            11204,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-received": [
+          [
+            11212,
+            0,
+            0,
+            0
+          ]
+        ],
+        "FAST-coordinator": [
+          [
+            11212,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-received-coalesced": [
+          [
+            11212,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-FAST": [
+          [
+            11252,
+            0,
+            0,
+            0
+          ],
+          [
+            11253,
+            0,
+            0,
+            0
+          ],
+          [
+            11254,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-query-rank-meta": [
+          [
+            11252,
+            0,
+            0,
+            0
+          ],
+          [
+            11253,
+            0,
+            0,
+            0
+          ],
+          [
+            11254,
+            0,
+            0,
+            0
+          ]
+        ],
+        "native-fetch-stream-rank": [
+          [
+            11252,
+            0,
+            0,
+            0
+          ],
+          [
+            11253,
+            0,
+            0,
+            0
+          ],
+          [
+            11254,
+            0,
+            0,
+            0
+          ]
+        ],
+        "PK-metadata": [
+          [
+            11252,
+            0,
+            0,
+            0
+          ],
+          [
+            11253,
+            0,
+            0,
+            0
+          ],
+          [
+            11254,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-DEEP": [
+          [
+            11263,
+            0,
+            0,
+            0
+          ],
+          [
+            11264,
+            0,
+            0,
+            0
+          ],
+          [
+            11265,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inventory-fresh-final-job": [
+          [
+            11209,
+            0,
+            0,
+            0
+          ]
+        ],
+        "main-end": [
+          [
+            11204,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "priority_mismatch": {},
+      "global_change_verified": true,
+      "enqueue": [
+        {
+          "phase": "request-enqueue",
+          "provider": 0,
+          "gen": 12,
+          "start": 3.512451171875,
+          "end": 3.59326171875,
+          "wall": 0.081043,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.081043,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "receipt": [
+        {
+          "phase": "request-received-coalesced",
+          "provider": 0,
+          "gen": 12,
+          "start": 3.68115234375,
+          "end": 3.75634765625,
+          "wall": 0.075209,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.075209,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11212,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11212,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "fast": [
+        {
+          "phase": "FAST-coordinator",
+          "provider": 0,
+          "gen": 12,
+          "start": 3.7998046875,
+          "end": 137.398193359375,
+          "wall": 133.598488,
+          "cpu": 20.0,
+          "wall_minus_cpu": 113.598488,
+          "user": 10.0,
+          "system": 10.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11212,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11212,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "initial_providers": [
+        {
+          "phase": "provider-FAST",
+          "provider": 1,
+          "gen": 12,
+          "start": 11.43505859375,
+          "end": 13.933837890625,
+          "wall": 2.498666,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.498666,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11252,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11252,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 1,
+                "gen": 0,
+                "start": 11.62109375,
+                "end": 13.919677734375,
+                "wall": 2.298703,
+                "cpu": 0.0,
+                "wall_minus_cpu": 2.298703,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11252,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11252,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 1,
+                "gen": 0,
+                "start": 11.68505859375,
+                "end": 13.719482421875,
+                "wall": 2.034574,
+                "cpu": 0.0,
+                "wall_minus_cpu": 2.034574,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11252,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11252,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 1,
+                "gen": 0,
+                "start": 13.890380859375,
+                "end": 13.905029296875,
+                "wall": 0.014834,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.014834,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11252,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11252,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        },
+        {
+          "phase": "provider-FAST",
+          "provider": 2,
+          "gen": 12,
+          "start": 11.624755859375,
+          "end": 127.009033203125,
+          "wall": 115.38436,
+          "cpu": 60.0,
+          "wall_minus_cpu": 55.38436,
+          "user": 30.0,
+          "system": 30.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11253,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11253,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 2,
+                "gen": 0,
+                "start": 11.69189453125,
+                "end": 126.936279296875,
+                "wall": 115.244608,
+                "cpu": 60.0,
+                "wall_minus_cpu": 55.244608,
+                "user": 30.0,
+                "system": 30.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11253,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11253,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 2,
+                "gen": 0,
+                "start": 11.794921875,
+                "end": 125.648193359375,
+                "wall": 113.853003,
+                "cpu": 60.0,
+                "wall_minus_cpu": 53.853003,
+                "user": 30.0,
+                "system": 30.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11253,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11253,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 2,
+                "gen": 0,
+                "start": 125.697265625,
+                "end": 126.8642578125,
+                "wall": 1.166811,
+                "cpu": 0.0,
+                "wall_minus_cpu": 1.166811,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11253,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11253,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        },
+        {
+          "phase": "provider-FAST",
+          "provider": 3,
+          "gen": 12,
+          "start": 11.72900390625,
+          "end": 98.84912109375,
+          "wall": 87.120197,
+          "cpu": 50.0,
+          "wall_minus_cpu": 37.120197000000005,
+          "user": 30.0,
+          "system": 20.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11254,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11254,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 3,
+                "gen": 0,
+                "start": 11.79736328125,
+                "end": 98.822998046875,
+                "wall": 87.02557,
+                "cpu": 50.0,
+                "wall_minus_cpu": 37.02557,
+                "user": 30.0,
+                "system": 20.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11254,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11254,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 3,
+                "gen": 0,
+                "start": 11.845947265625,
+                "end": 98.076416015625,
+                "wall": 86.230432,
+                "cpu": 50.0,
+                "wall_minus_cpu": 36.23043199999999,
+                "user": 30.0,
+                "system": 20.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11254,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11254,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 3,
+                "gen": 0,
+                "start": 98.26904296875,
+                "end": 98.66064453125,
+                "wall": 0.391715,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.391715,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11254,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11254,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        }
+      ],
+      "global_work": [
+        {
+          "phase": "global-worker-entry",
+          "provider": 0,
+          "gen": 0,
+          "start": -108.760009765625,
+          "end": -108.678466796875,
+          "wall": 0.081627,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.081627,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11209,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11209,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": -26.9794921875,
+          "end": -18.501708984375,
+          "wall": 8.478053,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 0.0,
+          "system": 10.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11209,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11209,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": 330.66064453125,
+          "end": 470.359375,
+          "wall": 139.698503,
+          "cpu": 130.0,
+          "wall_minus_cpu": 9.698502999999988,
+          "user": 80.0,
+          "system": 50.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11209,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11209,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": 528.15087890625,
+          "end": 568.55615234375,
+          "wall": 40.405443,
+          "cpu": 40.0,
+          "wall_minus_cpu": 0.4054429999999982,
+          "user": 20.0,
+          "system": 20.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11209,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11209,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-list-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -57.994140625,
+          "end": -57.775146484375,
+          "wall": 0.21892,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.21892,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11209,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11209,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-fresh-final-job",
+          "provider": 0,
+          "gen": 0,
+          "start": 470.6728515625,
+          "end": 568.713623046875,
+          "wall": 98.040747,
+          "cpu": 100.0,
+          "wall_minus_cpu": null,
+          "user": 60.0,
+          "system": 40.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11209,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11209,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-catalog-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -57.593017578125,
+          "end": -18.4599609375,
+          "wall": 39.133382,
+          "cpu": 20.0,
+          "wall_minus_cpu": 19.133381999999997,
+          "user": 10.0,
+          "system": 10.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11209,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11209,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-catalog-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -18.43994140625,
+          "end": 470.43701171875,
+          "wall": 488.876758,
+          "cpu": 430.0,
+          "wall_minus_cpu": 58.876757999999995,
+          "user": 260.0,
+          "system": 170.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11209,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11209,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "fresh-provider-IO",
+          "provider": 0,
+          "gen": 0,
+          "start": -57.70947265625,
+          "end": 202.260009765625,
+          "wall": 259.969525,
+          "cpu": 150.0,
+          "wall_minus_cpu": 109.96952499999998,
+          "user": 110.0,
+          "system": 40.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11208,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11208,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -102.793212890625,
+          "end": -96.5537109375,
+          "wall": 6.239475,
+          "cpu": 0.0,
+          "wall_minus_cpu": 6.239475,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -48.90380859375,
+          "end": -44.6484375,
+          "wall": 4.255693,
+          "cpu": 0.0,
+          "wall_minus_cpu": 4.255693,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -20.2802734375,
+          "end": -19.006591796875,
+          "wall": 1.273604,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.273604,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -5.2333984375,
+          "end": -4.33935546875,
+          "wall": 0.893764,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.893764,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 3.796630859375,
+          "end": 4.710693359375,
+          "wall": 0.913973,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.913973,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 143.799560546875,
+          "end": 144.75634765625,
+          "wall": 0.956724,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.956724,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 145.04443359375,
+          "end": 149.297119140625,
+          "wall": 4.252694,
+          "cpu": 0.0,
+          "wall_minus_cpu": 4.252694,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 474.409423828125,
+          "end": 483.980224609375,
+          "wall": 9.570946,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 581.550537109375,
+          "end": 582.792236328125,
+          "wall": 1.24152,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.24152,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -102.1455078125,
+          "end": -96.644287109375,
+          "wall": 5.501172,
+          "cpu": 0.0,
+          "wall_minus_cpu": 5.501172,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -48.862548828125,
+          "end": -46.183837890625,
+          "wall": 2.678501,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.678501,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -20.23193359375,
+          "end": -19.093994140625,
+          "wall": 1.137769,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.137769,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -5.19921875,
+          "end": -4.417724609375,
+          "wall": 0.781512,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.781512,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 3.8955078125,
+          "end": 4.644775390625,
+          "wall": 0.749137,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.749137,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 143.839111328125,
+          "end": 144.696044921875,
+          "wall": 0.856888,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.856888,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 147.78369140625,
+          "end": 149.213134765625,
+          "wall": 1.429356,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.429356,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 482.958984375,
+          "end": 483.913330078125,
+          "wall": 0.954474,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.954474,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 581.6513671875,
+          "end": 582.756591796875,
+          "wall": 1.105226,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.105226,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -101.642822265625,
+          "end": -101.274169921875,
+          "wall": 0.368547,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.368547,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -48.816162109375,
+          "end": -48.519287109375,
+          "wall": 0.296629,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.296629,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -19.9990234375,
+          "end": -19.39013671875,
+          "wall": 0.60876,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.60876,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -5.122314453125,
+          "end": -4.810546875,
+          "wall": 0.31163,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.31163,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 3.97802734375,
+          "end": 4.199951171875,
+          "wall": 0.22217,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.22217,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 143.91552734375,
+          "end": 144.30615234375,
+          "wall": 0.390589,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.390589,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 148.168212890625,
+          "end": 148.778076171875,
+          "wall": 0.609593,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.609593,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 483.10400390625,
+          "end": 483.549072265625,
+          "wall": 0.445007,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.445007,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 581.8720703125,
+          "end": 582.3408203125,
+          "wall": 0.468966,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.468966,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11204,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11204,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "echo_ms": 4.703857421875,
+      "first_meaningful_ms": 144.75,
+      "first_history_ms": 144.75,
+      "final_ms": 582.781005859375,
+      "fresh_done_ms": 201.951904296875,
+      "eof_ms": 582.781005859375,
+      "eof_after_fresh": true,
+      "ui_max": {
+        "phase": "busy-envelope",
+        "provider": null,
+        "gen": null,
+        "start": -61.135009765625,
+        "end": -44.580322265625,
+        "wall": 16.554892,
+        "cpu": 0.0,
+        "wall_minus_cpu": 16.554892,
+        "user": null,
+        "system": null,
+        "voluntary": null,
+        "involuntary": null,
+        "a": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "b": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "geometry": {
+        "23": 7
+      },
+      "false_empty": 0,
+      "exports": [
+        {
+          "choice_count": 2169,
+          "choice_order_sha256": "fa1f4392fb86500391eca76ec7b2a9947c17fdc2da81f4fc17d06fe0330870cd",
+          "map": {
+            "count": 2204,
+            "query": "archiv lic",
+            "signature": "a5c2987480794a3fef0730f2f16b0737793d27acf94553c992d9dd71971bfafa"
+          }
+        }
+      ]
+    },
+    {
+      "label": "app-prio-global-r0",
+      "failure": null,
+      "exit_status": 0,
+      "priority_pid": 11280,
+      "lost": 0,
+      "unpublished": 0,
+      "arc_lost": 0,
+      "dump_after_measurement": true,
+      "schedstat": {
+        "Err": "No such file or directory (os error 2)"
+      },
+      "counts": {
+        "main-start": 1,
+        "fresh-worker-entry": 1,
+        "global-priority-change": 1,
+        "global-worker-entry": 1,
+        "maintenance-after-existing-demotion": 1,
+        "picker-search-entry": 1,
+        "inventory-catalog-job": 2,
+        "whole-frame": 15,
+        "terminal-draw": 15,
+        "ui-render": 15,
+        "picker-warm-after-existing-demotion": 1,
+        "inventory-list-job": 1,
+        "global-prepare": 3,
+        "fresh-provider-IO": 1,
+        "request-enqueue": 8,
+        "request-received": 2,
+        "FAST-coordinator": 2,
+        "request-received-coalesced": 6,
+        "provider-FAST": 3,
+        "provider-query-rank-meta": 3,
+        "native-fetch-stream-rank": 3,
+        "PK-metadata": 3,
+        "provider-DEEP": 3,
+        "inventory-fresh-final-job": 1,
+        "main-end": 1,
+        "cache-rank": 0
+      },
+      "expected_phases": {
+        "request": true,
+        "providers": true,
+        "children": true,
+        "required_threads": true,
+        "all_requests_accounted_for": true,
+        "inventory": true,
+        "frames": true,
+        "deep_providers": true
+      },
+      "identities": {
+        "main-start": [
+          [
+            11280,
+            0,
+            0,
+            0
+          ]
+        ],
+        "fresh-worker-entry": [
+          [
+            11284,
+            0,
+            0,
+            0
+          ]
+        ],
+        "global-priority-change": [
+          [
+            11285,
+            0,
+            0,
+            0
+          ],
+          [
+            11285,
+            10,
+            0,
+            0
+          ]
+        ],
+        "global-worker-entry": [
+          [
+            11285,
+            10,
+            0,
+            0
+          ]
+        ],
+        "maintenance-after-existing-demotion": [
+          [
+            11286,
+            10,
+            0,
+            0
+          ]
+        ],
+        "picker-search-entry": [
+          [
+            11288,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inventory-catalog-job": [
+          [
+            11285,
+            10,
+            0,
+            0
+          ]
+        ],
+        "whole-frame": [
+          [
+            11280,
+            0,
+            0,
+            0
+          ]
+        ],
+        "terminal-draw": [
+          [
+            11280,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ui-render": [
+          [
+            11280,
+            0,
+            0,
+            0
+          ]
+        ],
+        "picker-warm-after-existing-demotion": [
+          [
+            11321,
+            10,
+            0,
+            0
+          ]
+        ],
+        "inventory-list-job": [
+          [
+            11285,
+            10,
+            0,
+            0
+          ]
+        ],
+        "global-prepare": [
+          [
+            11285,
+            10,
+            0,
+            0
+          ]
+        ],
+        "fresh-provider-IO": [
+          [
+            11284,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-enqueue": [
+          [
+            11280,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-received": [
+          [
+            11288,
+            0,
+            0,
+            0
+          ]
+        ],
+        "FAST-coordinator": [
+          [
+            11288,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-received-coalesced": [
+          [
+            11288,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-FAST": [
+          [
+            11325,
+            0,
+            0,
+            0
+          ],
+          [
+            11326,
+            0,
+            0,
+            0
+          ],
+          [
+            11327,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-query-rank-meta": [
+          [
+            11325,
+            0,
+            0,
+            0
+          ],
+          [
+            11326,
+            0,
+            0,
+            0
+          ],
+          [
+            11327,
+            0,
+            0,
+            0
+          ]
+        ],
+        "native-fetch-stream-rank": [
+          [
+            11325,
+            0,
+            0,
+            0
+          ],
+          [
+            11326,
+            0,
+            0,
+            0
+          ],
+          [
+            11327,
+            0,
+            0,
+            0
+          ]
+        ],
+        "PK-metadata": [
+          [
+            11325,
+            0,
+            0,
+            0
+          ],
+          [
+            11326,
+            0,
+            0,
+            0
+          ],
+          [
+            11327,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-DEEP": [
+          [
+            11331,
+            0,
+            0,
+            0
+          ],
+          [
+            11332,
+            0,
+            0,
+            0
+          ],
+          [
+            11333,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inventory-fresh-final-job": [
+          [
+            11285,
+            10,
+            0,
+            0
+          ]
+        ],
+        "main-end": [
+          [
+            11280,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "priority_mismatch": {},
+      "global_change_verified": true,
+      "enqueue": [
+        {
+          "phase": "request-enqueue",
+          "provider": 0,
+          "gen": 12,
+          "start": 2.845458984375,
+          "end": 2.900146484375,
+          "wall": 0.054751,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.054751,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "receipt": [
+        {
+          "phase": "request-received-coalesced",
+          "provider": 0,
+          "gen": 12,
+          "start": 3.022705078125,
+          "end": 3.103759765625,
+          "wall": 0.081126,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.081126,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11288,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11288,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "fast": [
+        {
+          "phase": "FAST-coordinator",
+          "provider": 0,
+          "gen": 12,
+          "start": 3.13671875,
+          "end": 112.49755859375,
+          "wall": 109.360813,
+          "cpu": 20.0,
+          "wall_minus_cpu": 89.360813,
+          "user": 10.0,
+          "system": 10.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11288,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11288,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "initial_providers": [
+        {
+          "phase": "provider-FAST",
+          "provider": 2,
+          "gen": 12,
+          "start": 8.31591796875,
+          "end": 108.528076171875,
+          "wall": 100.211999,
+          "cpu": 60.0,
+          "wall_minus_cpu": 40.211999000000006,
+          "user": 20.0,
+          "system": 40.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11325,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11325,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 2,
+                "gen": 0,
+                "start": 8.40576171875,
+                "end": 108.501953125,
+                "wall": 100.09633,
+                "cpu": 60.0,
+                "wall_minus_cpu": 40.096329999999995,
+                "user": 20.0,
+                "system": 40.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11325,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11325,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 2,
+                "gen": 0,
+                "start": 8.910888671875,
+                "end": 107.292724609375,
+                "wall": 98.381719,
+                "cpu": 60.0,
+                "wall_minus_cpu": 38.381719000000004,
+                "user": 20.0,
+                "system": 40.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11325,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11325,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 2,
+                "gen": 0,
+                "start": 107.481201171875,
+                "end": 108.43603515625,
+                "wall": 0.955057,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.955057,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11325,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11325,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        },
+        {
+          "phase": "provider-FAST",
+          "provider": 1,
+          "gen": 12,
+          "start": 8.342041015625,
+          "end": 14.611572265625,
+          "wall": 6.269434,
+          "cpu": 0.0,
+          "wall_minus_cpu": 6.269434,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11326,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11326,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 1,
+                "gen": 0,
+                "start": 8.540771484375,
+                "end": 14.465087890625,
+                "wall": 5.924428,
+                "cpu": 0.0,
+                "wall_minus_cpu": 5.924428,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11326,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11326,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 1,
+                "gen": 0,
+                "start": 8.770751953125,
+                "end": 13.37158203125,
+                "wall": 4.600824,
+                "cpu": 0.0,
+                "wall_minus_cpu": 4.600824,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11326,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11326,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 1,
+                "gen": 0,
+                "start": 13.4814453125,
+                "end": 14.072021484375,
+                "wall": 0.590468,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.590468,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11326,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11326,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        },
+        {
+          "phase": "provider-FAST",
+          "provider": 3,
+          "gen": 12,
+          "start": 8.5634765625,
+          "end": 94.203125,
+          "wall": 85.639636,
+          "cpu": 40.0,
+          "wall_minus_cpu": 45.639635999999996,
+          "user": 40.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11327,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11327,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 3,
+                "gen": 0,
+                "start": 8.814697265625,
+                "end": 94.13330078125,
+                "wall": 85.318673,
+                "cpu": 40.0,
+                "wall_minus_cpu": 45.318673000000004,
+                "user": 40.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11327,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11327,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 3,
+                "gen": 0,
+                "start": 8.93310546875,
+                "end": 93.8349609375,
+                "wall": 84.902041,
+                "cpu": 40.0,
+                "wall_minus_cpu": 44.902041,
+                "user": 40.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11327,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11327,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 3,
+                "gen": 0,
+                "start": 93.97021484375,
+                "end": 94.101806640625,
+                "wall": 0.131544,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.131544,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11327,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11327,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        }
+      ],
+      "global_work": [
+        {
+          "phase": "global-worker-entry",
+          "provider": 0,
+          "gen": 0,
+          "start": -110.81494140625,
+          "end": -110.765625,
+          "wall": 0.049334,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.049334,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11285,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11285,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": -55.0908203125,
+          "end": -44.609130859375,
+          "wall": 10.481752,
+          "cpu": 0.0,
+          "wall_minus_cpu": 10.481752,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11285,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11285,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": 215.21826171875,
+          "end": 321.325439453125,
+          "wall": 106.107145,
+          "cpu": 100.0,
+          "wall_minus_cpu": 6.107145000000003,
+          "user": 60.0,
+          "system": 40.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11285,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11285,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": 359.021240234375,
+          "end": 386.77490234375,
+          "wall": 27.753453,
+          "cpu": 30.0,
+          "wall_minus_cpu": null,
+          "user": 20.0,
+          "system": 10.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11285,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11285,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-list-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -59.735595703125,
+          "end": -44.442626953125,
+          "wall": 15.292871,
+          "cpu": 0.0,
+          "wall_minus_cpu": 15.292871,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11285,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11285,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-fresh-final-job",
+          "provider": 0,
+          "gen": 0,
+          "start": 321.722900390625,
+          "end": 386.835693359375,
+          "wall": 65.112852,
+          "cpu": 70.0,
+          "wall_minus_cpu": null,
+          "user": 50.0,
+          "system": 20.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11285,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11285,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-catalog-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -107.15087890625,
+          "end": -81.678955078125,
+          "wall": 25.471703,
+          "cpu": 20.0,
+          "wall_minus_cpu": 5.4717030000000015,
+          "user": 20.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11285,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11285,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-catalog-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -44.388916015625,
+          "end": 321.37744140625,
+          "wall": 365.766067,
+          "cpu": 330.0,
+          "wall_minus_cpu": 35.76606700000002,
+          "user": 260.0,
+          "system": 70.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11285,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11285,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "fresh-provider-IO",
+          "provider": 0,
+          "gen": 0,
+          "start": -44.4306640625,
+          "end": 171.90625,
+          "wall": 216.336882,
+          "cpu": 170.0,
+          "wall_minus_cpu": 46.336882,
+          "user": 140.0,
+          "system": 30.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11284,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11284,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -99.59619140625,
+          "end": -97.123291015625,
+          "wall": 2.472998,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.472998,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -42.9580078125,
+          "end": -40.653564453125,
+          "wall": 2.304662,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.304662,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -34.763671875,
+          "end": -32.519287109375,
+          "wall": 2.244286,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -27.37451171875,
+          "end": -25.8046875,
+          "wall": 1.569816,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.569816,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -17.067626953125,
+          "end": -15.944580078125,
+          "wall": 1.122977,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.122977,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -10.23828125,
+          "end": -9.34326171875,
+          "wall": 0.89489,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.89489,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 3.087158203125,
+          "end": 4.80029296875,
+          "wall": 1.713152,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.713152,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 18.679931640625,
+          "end": 21.65869140625,
+          "wall": 2.978798,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.978798,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 114.836181640625,
+          "end": 116.51416015625,
+          "wall": 1.677694,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.677694,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 116.94970703125,
+          "end": 120.568603515625,
+          "wall": 3.618934,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 321.505615234375,
+          "end": 328.284423828125,
+          "wall": 6.778735,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 383.475830078125,
+          "end": 384.39599609375,
+          "wall": 0.920473,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.920473,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 390.164306640625,
+          "end": 401.030517578125,
+          "wall": 10.86601,
+          "cpu": 10.0,
+          "wall_minus_cpu": 0.8660099999999993,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -99.500732421875,
+          "end": -97.205322265625,
+          "wall": 2.295495,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.295495,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -42.876708984375,
+          "end": -40.8359375,
+          "wall": 2.040449,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.040449,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -33.623779296875,
+          "end": -32.67431640625,
+          "wall": 0.949515,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -27.346435546875,
+          "end": -26.5,
+          "wall": 0.846389,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.846389,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -17.0498046875,
+          "end": -16.260009765625,
+          "wall": 0.789638,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.789638,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -10.1943359375,
+          "end": -9.453125,
+          "wall": 0.741553,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.741553,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 3.231201171875,
+          "end": 4.707275390625,
+          "wall": 1.476107,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.476107,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 18.73681640625,
+          "end": 21.170166015625,
+          "wall": 2.433372,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.433372,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 114.884765625,
+          "end": 116.43310546875,
+          "wall": 1.548525,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.548525,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 118.406005859375,
+          "end": 120.3876953125,
+          "wall": 1.981615,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 326.688720703125,
+          "end": 328.152099609375,
+          "wall": 1.463357,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.463357,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 383.52978515625,
+          "end": 384.36328125,
+          "wall": 0.833472,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.833472,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 398.305419921875,
+          "end": 400.9033203125,
+          "wall": 2.598042,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.598042,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -99.04931640625,
+          "end": -98.55517578125,
+          "wall": 0.494508,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.494508,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -42.82568359375,
+          "end": -42.53955078125,
+          "wall": 0.286171,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.286171,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -33.555419921875,
+          "end": -33.283447265625,
+          "wall": 0.271879,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.271879,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -27.31103515625,
+          "end": -26.994873046875,
+          "wall": 0.316005,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.316005,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -17.0078125,
+          "end": -16.688232421875,
+          "wall": 0.319297,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.319297,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -10.111083984375,
+          "end": -9.759765625,
+          "wall": 0.351464,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.351464,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 3.408203125,
+          "end": 4.00244140625,
+          "wall": 0.594093,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.594093,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 19.239013671875,
+          "end": 19.519775390625,
+          "wall": 0.280797,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.280797,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 114.995849609375,
+          "end": 115.50146484375,
+          "wall": 0.50555,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.50555,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 118.48193359375,
+          "end": 118.809326171875,
+          "wall": 0.32738,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.32738,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 326.98388671875,
+          "end": 327.515625,
+          "wall": 0.531551,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.531551,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 383.605712890625,
+          "end": 384.00048828125,
+          "wall": 0.394756,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.394756,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 398.663330078125,
+          "end": 399.1806640625,
+          "wall": 0.517425,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.517425,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11280,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11280,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "echo_ms": 4.79052734375,
+      "first_meaningful_ms": 116.50244140625,
+      "first_history_ms": 116.50244140625,
+      "final_ms": 401.0185546875,
+      "fresh_done_ms": 171.50244140625,
+      "eof_ms": 401.0185546875,
+      "eof_after_fresh": true,
+      "ui_max": {
+        "phase": "busy-envelope",
+        "provider": null,
+        "gen": null,
+        "start": -63.89892578125,
+        "end": -40.358642578125,
+        "wall": 23.540254,
+        "cpu": 10.0,
+        "wall_minus_cpu": 13.540254000000001,
+        "user": null,
+        "system": null,
+        "voluntary": null,
+        "involuntary": null,
+        "a": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "b": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "geometry": {
+        "23": 7
+      },
+      "false_empty": 0,
+      "exports": [
+        {
+          "choice_count": 2169,
+          "choice_order_sha256": "fa1f4392fb86500391eca76ec7b2a9947c17fdc2da81f4fc17d06fe0330870cd",
+          "map": {
+            "count": 2204,
+            "query": "archiv lic",
+            "signature": "a5c2987480794a3fef0730f2f16b0737793d27acf94553c992d9dd71971bfafa"
+          }
+        }
+      ]
+    },
+    {
+      "label": "app-prio-base-r1",
+      "failure": null,
+      "exit_status": 0,
+      "priority_pid": 11343,
+      "lost": 0,
+      "unpublished": 0,
+      "arc_lost": 0,
+      "dump_after_measurement": true,
+      "schedstat": {
+        "Err": "No such file or directory (os error 2)"
+      },
+      "counts": {
+        "main-start": 1,
+        "global-worker-entry": 1,
+        "fresh-worker-entry": 1,
+        "maintenance-after-existing-demotion": 1,
+        "picker-search-entry": 1,
+        "inventory-catalog-job": 2,
+        "whole-frame": 13,
+        "terminal-draw": 13,
+        "ui-render": 13,
+        "picker-warm-after-existing-demotion": 1,
+        "inventory-list-job": 1,
+        "global-prepare": 3,
+        "fresh-provider-IO": 1,
+        "request-enqueue": 8,
+        "request-received": 3,
+        "request-received-coalesced": 5,
+        "FAST-coordinator": 3,
+        "provider-FAST": 3,
+        "provider-query-rank-meta": 3,
+        "native-fetch-stream-rank": 3,
+        "PK-metadata": 3,
+        "provider-DEEP": 3,
+        "inventory-fresh-final-job": 1,
+        "main-end": 1,
+        "cache-rank": 0,
+        "global-priority-change": 0
+      },
+      "expected_phases": {
+        "request": true,
+        "providers": true,
+        "children": true,
+        "required_threads": true,
+        "all_requests_accounted_for": true,
+        "inventory": true,
+        "frames": true,
+        "deep_providers": true
+      },
+      "identities": {
+        "main-start": [
+          [
+            11343,
+            0,
+            0,
+            0
+          ]
+        ],
+        "global-worker-entry": [
+          [
+            11348,
+            0,
+            0,
+            0
+          ]
+        ],
+        "fresh-worker-entry": [
+          [
+            11347,
+            0,
+            0,
+            0
+          ]
+        ],
+        "maintenance-after-existing-demotion": [
+          [
+            11349,
+            10,
+            0,
+            0
+          ]
+        ],
+        "picker-search-entry": [
+          [
+            11351,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inventory-catalog-job": [
+          [
+            11348,
+            0,
+            0,
+            0
+          ]
+        ],
+        "whole-frame": [
+          [
+            11343,
+            0,
+            0,
+            0
+          ]
+        ],
+        "terminal-draw": [
+          [
+            11343,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ui-render": [
+          [
+            11343,
+            0,
+            0,
+            0
+          ]
+        ],
+        "picker-warm-after-existing-demotion": [
+          [
+            11381,
+            10,
+            0,
+            0
+          ]
+        ],
+        "inventory-list-job": [
+          [
+            11348,
+            0,
+            0,
+            0
+          ]
+        ],
+        "global-prepare": [
+          [
+            11348,
+            0,
+            0,
+            0
+          ]
+        ],
+        "fresh-provider-IO": [
+          [
+            11347,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-enqueue": [
+          [
+            11343,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-received": [
+          [
+            11351,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-received-coalesced": [
+          [
+            11351,
+            0,
+            0,
+            0
+          ]
+        ],
+        "FAST-coordinator": [
+          [
+            11351,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-FAST": [
+          [
+            11391,
+            0,
+            0,
+            0
+          ],
+          [
+            11392,
+            0,
+            0,
+            0
+          ],
+          [
+            11393,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-query-rank-meta": [
+          [
+            11391,
+            0,
+            0,
+            0
+          ],
+          [
+            11392,
+            0,
+            0,
+            0
+          ],
+          [
+            11393,
+            0,
+            0,
+            0
+          ]
+        ],
+        "native-fetch-stream-rank": [
+          [
+            11391,
+            0,
+            0,
+            0
+          ],
+          [
+            11392,
+            0,
+            0,
+            0
+          ],
+          [
+            11393,
+            0,
+            0,
+            0
+          ]
+        ],
+        "PK-metadata": [
+          [
+            11391,
+            0,
+            0,
+            0
+          ],
+          [
+            11392,
+            0,
+            0,
+            0
+          ],
+          [
+            11393,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-DEEP": [
+          [
+            11394,
+            0,
+            0,
+            0
+          ],
+          [
+            11395,
+            0,
+            0,
+            0
+          ],
+          [
+            11396,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inventory-fresh-final-job": [
+          [
+            11348,
+            0,
+            0,
+            0
+          ]
+        ],
+        "main-end": [
+          [
+            11343,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "priority_mismatch": {},
+      "global_change_verified": true,
+      "enqueue": [
+        {
+          "phase": "request-enqueue",
+          "provider": 0,
+          "gen": 12,
+          "start": 2.434326171875,
+          "end": 2.48291015625,
+          "wall": 0.0485,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.0485,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "receipt": [
+        {
+          "phase": "request-received-coalesced",
+          "provider": 0,
+          "gen": 12,
+          "start": 2.541015625,
+          "end": 2.596923828125,
+          "wall": 0.055709,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.055709,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11351,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11351,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "fast": [
+        {
+          "phase": "FAST-coordinator",
+          "provider": 0,
+          "gen": 12,
+          "start": 2.630126953125,
+          "end": 81.853515625,
+          "wall": 79.223214,
+          "cpu": 10.0,
+          "wall_minus_cpu": 69.223214,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11351,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11351,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "initial_providers": [
+        {
+          "phase": "provider-FAST",
+          "provider": 1,
+          "gen": 12,
+          "start": 5.9697265625,
+          "end": 8.4306640625,
+          "wall": 2.46079,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.46079,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11391,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11391,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 1,
+                "gen": 0,
+                "start": 6.105712890625,
+                "end": 8.37158203125,
+                "wall": 2.265828,
+                "cpu": 0.0,
+                "wall_minus_cpu": 2.265828,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11391,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11391,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 1,
+                "gen": 0,
+                "start": 6.19580078125,
+                "end": 7.938720703125,
+                "wall": 1.742862,
+                "cpu": 0.0,
+                "wall_minus_cpu": 1.742862,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11391,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11391,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 1,
+                "gen": 0,
+                "start": 8.043212890625,
+                "end": 8.103271484375,
+                "wall": 0.059668,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.059668,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11391,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11391,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        },
+        {
+          "phase": "provider-FAST",
+          "provider": 2,
+          "gen": 12,
+          "start": 6.11767578125,
+          "end": 78.126220703125,
+          "wall": 72.008387,
+          "cpu": 50.0,
+          "wall_minus_cpu": 22.008387,
+          "user": 30.0,
+          "system": 20.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11392,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11392,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 2,
+                "gen": 0,
+                "start": 6.208251953125,
+                "end": 78.069580078125,
+                "wall": 71.861218,
+                "cpu": 50.0,
+                "wall_minus_cpu": 21.861217999999994,
+                "user": 30.0,
+                "system": 20.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11392,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11392,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 2,
+                "gen": 0,
+                "start": 6.33154296875,
+                "end": 77.37158203125,
+                "wall": 71.040163,
+                "cpu": 50.0,
+                "wall_minus_cpu": 21.040163000000007,
+                "user": 30.0,
+                "system": 20.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11392,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11392,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 2,
+                "gen": 0,
+                "start": 77.4248046875,
+                "end": 77.9990234375,
+                "wall": 0.574135,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.574135,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11392,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11392,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        },
+        {
+          "phase": "provider-FAST",
+          "provider": 3,
+          "gen": 12,
+          "start": 6.18408203125,
+          "end": 53.36083984375,
+          "wall": 47.177064,
+          "cpu": 40.0,
+          "wall_minus_cpu": 7.177064000000001,
+          "user": 30.0,
+          "system": 10.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11393,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11393,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 3,
+                "gen": 0,
+                "start": 6.29443359375,
+                "end": 53.326416015625,
+                "wall": 47.032229,
+                "cpu": 40.0,
+                "wall_minus_cpu": 7.032229000000001,
+                "user": 30.0,
+                "system": 10.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11393,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11393,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 3,
+                "gen": 0,
+                "start": 6.50634765625,
+                "end": 53.1708984375,
+                "wall": 46.664889,
+                "cpu": 40.0,
+                "wall_minus_cpu": 6.664889000000002,
+                "user": 30.0,
+                "system": 10.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11393,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11393,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 3,
+                "gen": 0,
+                "start": 53.270751953125,
+                "end": 53.301513671875,
+                "wall": 0.03075,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.03075,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11393,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11393,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        }
+      ],
+      "global_work": [
+        {
+          "phase": "global-worker-entry",
+          "provider": 0,
+          "gen": 0,
+          "start": -110.7919921875,
+          "end": -110.677490234375,
+          "wall": 0.114336,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.114336,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11348,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11348,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": -56.537353515625,
+          "end": -49.01416015625,
+          "wall": 7.522998,
+          "cpu": 0.0,
+          "wall_minus_cpu": 7.522998,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11348,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11348,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": 117.911376953125,
+          "end": 221.63427734375,
+          "wall": 103.72299,
+          "cpu": 100.0,
+          "wall_minus_cpu": 3.722989999999996,
+          "user": 70.0,
+          "system": 30.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11348,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11348,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": 261.648681640625,
+          "end": 300.36328125,
+          "wall": 38.71455,
+          "cpu": 40.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 30.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11348,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11348,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-list-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -59.35107421875,
+          "end": -48.981689453125,
+          "wall": 10.369128,
+          "cpu": 10.0,
+          "wall_minus_cpu": 0.3691279999999999,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11348,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11348,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-fresh-final-job",
+          "provider": 0,
+          "gen": 0,
+          "start": 221.944580078125,
+          "end": 300.450439453125,
+          "wall": 78.505703,
+          "cpu": 80.0,
+          "wall_minus_cpu": null,
+          "user": 40.0,
+          "system": 40.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11348,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11348,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-catalog-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -100.778076171875,
+          "end": -80.776611328125,
+          "wall": 20.001411,
+          "cpu": 0.0,
+          "wall_minus_cpu": 20.001411,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11348,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11348,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-catalog-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -48.95166015625,
+          "end": 221.739990234375,
+          "wall": 270.691891,
+          "cpu": 240.0,
+          "wall_minus_cpu": 30.691891,
+          "user": 190.0,
+          "system": 50.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11348,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11348,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "fresh-provider-IO",
+          "provider": 0,
+          "gen": 0,
+          "start": -48.96533203125,
+          "end": 103.180908203125,
+          "wall": 152.146075,
+          "cpu": 100.0,
+          "wall_minus_cpu": 52.146074999999996,
+          "user": 80.0,
+          "system": 20.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11347,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11347,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -95.13720703125,
+          "end": -93.71435546875,
+          "wall": 1.422773,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.422773,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -48.61328125,
+          "end": -47.000732421875,
+          "wall": 1.612526,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.612526,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -42.454833984375,
+          "end": -41.388916015625,
+          "wall": 1.065726,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.065726,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -13.352783203125,
+          "end": -12.40087890625,
+          "wall": 0.952224,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.952224,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -6.97021484375,
+          "end": -6.36328125,
+          "wall": 0.607051,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.607051,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 2.585205078125,
+          "end": 3.222412109375,
+          "wall": 0.637344,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.637344,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 86.647216796875,
+          "end": 87.519287109375,
+          "wall": 0.872014,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.872014,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 87.7373046875,
+          "end": 90.217041015625,
+          "wall": 2.479749,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.479749,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 224.81591796875,
+          "end": 232.151611328125,
+          "wall": 7.33587,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 303.766845703125,
+          "end": 312.505859375,
+          "wall": 8.73906,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 354.093994140625,
+          "end": 355.887451171875,
+          "wall": 1.793529,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.793529,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -94.942626953125,
+          "end": -93.78369140625,
+          "wall": 1.158978,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.158978,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -48.587646484375,
+          "end": -47.041259765625,
+          "wall": 1.546567,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.546567,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -42.3017578125,
+          "end": -41.47216796875,
+          "wall": 0.829306,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.829306,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -13.196533203125,
+          "end": -12.55615234375,
+          "wall": 0.640177,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.640177,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -6.9345703125,
+          "end": -6.391845703125,
+          "wall": 0.542801,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.542801,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 2.6982421875,
+          "end": 3.185791015625,
+          "wall": 0.48755,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.48755,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 86.7080078125,
+          "end": 87.493896484375,
+          "wall": 0.786054,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.786054,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 88.89892578125,
+          "end": 90.137451171875,
+          "wall": 1.238479,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.238479,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 231.3369140625,
+          "end": 232.108642578125,
+          "wall": 0.771679,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.771679,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 311.647705078125,
+          "end": 312.451171875,
+          "wall": 0.803305,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.803305,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 354.11083984375,
+          "end": 355.854248046875,
+          "wall": 1.74357,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.74357,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -94.795654296875,
+          "end": -94.40576171875,
+          "wall": 0.389798,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.389798,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -48.52783203125,
+          "end": -48.20751953125,
+          "wall": 0.320213,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.320213,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -42.009765625,
+          "end": -41.73193359375,
+          "wall": 0.277588,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.277588,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -13.11669921875,
+          "end": -12.805908203125,
+          "wall": 0.310755,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.310755,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -6.8974609375,
+          "end": -6.66455078125,
+          "wall": 0.232795,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.232795,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 2.793701171875,
+          "end": 2.94970703125,
+          "wall": 0.156086,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.156086,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 86.800537109375,
+          "end": 87.156005859375,
+          "wall": 0.355589,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.355589,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 89.29638671875,
+          "end": 89.712890625,
+          "wall": 0.416506,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.416506,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 231.532958984375,
+          "end": 231.87060546875,
+          "wall": 0.337714,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.337714,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 311.716552734375,
+          "end": 312.0634765625,
+          "wall": 0.346839,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.346839,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 354.146240234375,
+          "end": 354.492919921875,
+          "wall": 0.34638,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.34638,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11343,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11343,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "echo_ms": 3.217529296875,
+      "first_meaningful_ms": 87.514404296875,
+      "first_history_ms": 87.514404296875,
+      "final_ms": 355.87841796875,
+      "fresh_done_ms": 102.449462890625,
+      "eof_ms": 312.49951171875,
+      "eof_after_fresh": true,
+      "ui_max": {
+        "phase": "busy-envelope",
+        "provider": null,
+        "gen": null,
+        "start": -62.701904296875,
+        "end": -46.97021484375,
+        "wall": 15.7318,
+        "cpu": 10.0,
+        "wall_minus_cpu": 5.7318,
+        "user": null,
+        "system": null,
+        "voluntary": null,
+        "involuntary": null,
+        "a": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "b": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "geometry": {
+        "23": 7
+      },
+      "false_empty": 0,
+      "exports": [
+        {
+          "choice_count": 2169,
+          "choice_order_sha256": "fa1f4392fb86500391eca76ec7b2a9947c17fdc2da81f4fc17d06fe0330870cd",
+          "map": {
+            "count": 2204,
+            "query": "archiv lic",
+            "signature": "a5c2987480794a3fef0730f2f16b0737793d27acf94553c992d9dd71971bfafa"
+          }
+        }
+      ]
+    },
+    {
+      "label": "app-prio-global-r1",
+      "failure": null,
+      "exit_status": 0,
+      "priority_pid": 11406,
+      "lost": 0,
+      "unpublished": 0,
+      "arc_lost": 0,
+      "dump_after_measurement": true,
+      "schedstat": {
+        "Err": "No such file or directory (os error 2)"
+      },
+      "counts": {
+        "main-start": 1,
+        "fresh-worker-entry": 1,
+        "global-priority-change": 1,
+        "maintenance-after-existing-demotion": 1,
+        "global-worker-entry": 1,
+        "picker-search-entry": 1,
+        "inventory-catalog-job": 2,
+        "whole-frame": 14,
+        "terminal-draw": 14,
+        "ui-render": 14,
+        "picker-warm-after-existing-demotion": 1,
+        "inventory-list-job": 1,
+        "global-prepare": 3,
+        "fresh-provider-IO": 1,
+        "request-enqueue": 8,
+        "request-received": 2,
+        "FAST-coordinator": 2,
+        "request-received-coalesced": 6,
+        "provider-FAST": 3,
+        "provider-query-rank-meta": 3,
+        "native-fetch-stream-rank": 3,
+        "PK-metadata": 3,
+        "provider-DEEP": 3,
+        "inventory-fresh-final-job": 1,
+        "main-end": 1,
+        "cache-rank": 0
+      },
+      "expected_phases": {
+        "request": true,
+        "providers": true,
+        "children": true,
+        "required_threads": true,
+        "all_requests_accounted_for": true,
+        "inventory": true,
+        "frames": true,
+        "deep_providers": true
+      },
+      "identities": {
+        "main-start": [
+          [
+            11406,
+            0,
+            0,
+            0
+          ]
+        ],
+        "fresh-worker-entry": [
+          [
+            11410,
+            0,
+            0,
+            0
+          ]
+        ],
+        "global-priority-change": [
+          [
+            11411,
+            0,
+            0,
+            0
+          ],
+          [
+            11411,
+            10,
+            0,
+            0
+          ]
+        ],
+        "maintenance-after-existing-demotion": [
+          [
+            11412,
+            10,
+            0,
+            0
+          ]
+        ],
+        "global-worker-entry": [
+          [
+            11411,
+            10,
+            0,
+            0
+          ]
+        ],
+        "picker-search-entry": [
+          [
+            11414,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inventory-catalog-job": [
+          [
+            11411,
+            10,
+            0,
+            0
+          ]
+        ],
+        "whole-frame": [
+          [
+            11406,
+            0,
+            0,
+            0
+          ]
+        ],
+        "terminal-draw": [
+          [
+            11406,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ui-render": [
+          [
+            11406,
+            0,
+            0,
+            0
+          ]
+        ],
+        "picker-warm-after-existing-demotion": [
+          [
+            11444,
+            10,
+            0,
+            0
+          ]
+        ],
+        "inventory-list-job": [
+          [
+            11411,
+            10,
+            0,
+            0
+          ]
+        ],
+        "global-prepare": [
+          [
+            11411,
+            10,
+            0,
+            0
+          ]
+        ],
+        "fresh-provider-IO": [
+          [
+            11410,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-enqueue": [
+          [
+            11406,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-received": [
+          [
+            11414,
+            0,
+            0,
+            0
+          ]
+        ],
+        "FAST-coordinator": [
+          [
+            11414,
+            0,
+            0,
+            0
+          ]
+        ],
+        "request-received-coalesced": [
+          [
+            11414,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-FAST": [
+          [
+            11454,
+            0,
+            0,
+            0
+          ],
+          [
+            11455,
+            0,
+            0,
+            0
+          ],
+          [
+            11456,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-query-rank-meta": [
+          [
+            11454,
+            0,
+            0,
+            0
+          ],
+          [
+            11455,
+            0,
+            0,
+            0
+          ],
+          [
+            11456,
+            0,
+            0,
+            0
+          ]
+        ],
+        "native-fetch-stream-rank": [
+          [
+            11454,
+            0,
+            0,
+            0
+          ],
+          [
+            11455,
+            0,
+            0,
+            0
+          ],
+          [
+            11456,
+            0,
+            0,
+            0
+          ]
+        ],
+        "PK-metadata": [
+          [
+            11454,
+            0,
+            0,
+            0
+          ],
+          [
+            11455,
+            0,
+            0,
+            0
+          ],
+          [
+            11456,
+            0,
+            0,
+            0
+          ]
+        ],
+        "provider-DEEP": [
+          [
+            11457,
+            0,
+            0,
+            0
+          ],
+          [
+            11458,
+            0,
+            0,
+            0
+          ],
+          [
+            11459,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inventory-fresh-final-job": [
+          [
+            11411,
+            10,
+            0,
+            0
+          ]
+        ],
+        "main-end": [
+          [
+            11406,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "priority_mismatch": {},
+      "global_change_verified": true,
+      "enqueue": [
+        {
+          "phase": "request-enqueue",
+          "provider": 0,
+          "gen": 12,
+          "start": 0.807861328125,
+          "end": 0.829345703125,
+          "wall": 0.021292,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.021292,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "receipt": [
+        {
+          "phase": "request-received-coalesced",
+          "provider": 0,
+          "gen": 12,
+          "start": 0.838134765625,
+          "end": 0.879638671875,
+          "wall": 0.04146,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.04146,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11414,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11414,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "fast": [
+        {
+          "phase": "FAST-coordinator",
+          "provider": 0,
+          "gen": 12,
+          "start": 0.902587890625,
+          "end": 102.040283203125,
+          "wall": 101.137706,
+          "cpu": 0.0,
+          "wall_minus_cpu": 101.137706,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11414,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11414,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "initial_providers": [
+        {
+          "phase": "provider-FAST",
+          "provider": 1,
+          "gen": 12,
+          "start": 5.3095703125,
+          "end": 7.115478515625,
+          "wall": 1.805905,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.805905,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11454,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11454,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 1,
+                "gen": 0,
+                "start": 5.566650390625,
+                "end": 7.030517578125,
+                "wall": 1.463941,
+                "cpu": 0.0,
+                "wall_minus_cpu": 1.463941,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11454,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11454,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 1,
+                "gen": 0,
+                "start": 5.756591796875,
+                "end": 6.45166015625,
+                "wall": 0.695053,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.695053,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11454,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11454,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 1,
+                "gen": 0,
+                "start": 6.902587890625,
+                "end": 6.985107421875,
+                "wall": 0.082502,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.082502,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11454,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11454,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        },
+        {
+          "phase": "provider-FAST",
+          "provider": 2,
+          "gen": 12,
+          "start": 5.654296875,
+          "end": 94.710693359375,
+          "wall": 89.056299,
+          "cpu": 70.0,
+          "wall_minus_cpu": 19.056298999999996,
+          "user": 50.0,
+          "system": 20.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11455,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11455,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 2,
+                "gen": 0,
+                "start": 5.82666015625,
+                "end": 94.63671875,
+                "wall": 88.810087,
+                "cpu": 70.0,
+                "wall_minus_cpu": 18.810086999999996,
+                "user": 50.0,
+                "system": 20.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11455,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11455,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 2,
+                "gen": 0,
+                "start": 6.8984375,
+                "end": 94.02001953125,
+                "wall": 87.121184,
+                "cpu": 70.0,
+                "wall_minus_cpu": 17.121184,
+                "user": 50.0,
+                "system": 20.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11455,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11455,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 2,
+                "gen": 0,
+                "start": 94.056396484375,
+                "end": 94.59765625,
+                "wall": 0.541342,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.541342,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11455,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11455,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        },
+        {
+          "phase": "provider-FAST",
+          "provider": 3,
+          "gen": 12,
+          "start": 5.79931640625,
+          "end": 76.1748046875,
+          "wall": 70.37545,
+          "cpu": 70.0,
+          "wall_minus_cpu": 0.3754500000000007,
+          "user": 40.0,
+          "system": 30.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11456,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11456,
+            0,
+            0,
+            0
+          ],
+          "children": {
+            "provider-query-rank-meta": [
+              {
+                "phase": "provider-query-rank-meta",
+                "provider": 3,
+                "gen": 0,
+                "start": 6.896484375,
+                "end": 76.130126953125,
+                "wall": 69.233722,
+                "cpu": 70.0,
+                "wall_minus_cpu": null,
+                "user": 40.0,
+                "system": 30.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11456,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11456,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "native-fetch-stream-rank": [
+              {
+                "phase": "native-fetch-stream-rank",
+                "provider": 3,
+                "gen": 0,
+                "start": 8.046142578125,
+                "end": 76.044189453125,
+                "wall": 67.998078,
+                "cpu": 70.0,
+                "wall_minus_cpu": null,
+                "user": 40.0,
+                "system": 30.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11456,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11456,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "PK-metadata": [
+              {
+                "phase": "PK-metadata",
+                "provider": 3,
+                "gen": 0,
+                "start": 76.09228515625,
+                "end": 76.1123046875,
+                "wall": 0.019959,
+                "cpu": 0.0,
+                "wall_minus_cpu": 0.019959,
+                "user": 0.0,
+                "system": 0.0,
+                "voluntary": 0.0,
+                "involuntary": 0.0,
+                "a": [
+                  11456,
+                  0,
+                  0,
+                  0
+                ],
+                "b": [
+                  11456,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "cache-rank": []
+          }
+        }
+      ],
+      "global_work": [
+        {
+          "phase": "global-worker-entry",
+          "provider": 0,
+          "gen": 0,
+          "start": -111.316650390625,
+          "end": -111.05517578125,
+          "wall": 0.261462,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.261462,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11411,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11411,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": -52.828369140625,
+          "end": -46.07421875,
+          "wall": 6.753944,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11411,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11411,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": 177.33642578125,
+          "end": 300.43603515625,
+          "wall": 123.099526,
+          "cpu": 120.0,
+          "wall_minus_cpu": 3.0995259999999973,
+          "user": 90.0,
+          "system": 30.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11411,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11411,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "global-prepare",
+          "provider": 0,
+          "gen": 0,
+          "start": 345.808837890625,
+          "end": 383.309326171875,
+          "wall": 37.500617,
+          "cpu": 40.0,
+          "wall_minus_cpu": null,
+          "user": 30.0,
+          "system": 10.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11411,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11411,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-list-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -59.135498046875,
+          "end": -45.9755859375,
+          "wall": 13.159633,
+          "cpu": 10.0,
+          "wall_minus_cpu": 3.1596329999999995,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11411,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11411,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-fresh-final-job",
+          "provider": 0,
+          "gen": 0,
+          "start": 300.976318359375,
+          "end": 383.365234375,
+          "wall": 82.388939,
+          "cpu": 80.0,
+          "wall_minus_cpu": 2.3889389999999935,
+          "user": 60.0,
+          "system": 20.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11411,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11411,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-catalog-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -105.760498046875,
+          "end": -69.900390625,
+          "wall": 35.859841,
+          "cpu": 10.0,
+          "wall_minus_cpu": 25.859841000000003,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11411,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11411,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "inventory-catalog-job",
+          "provider": 0,
+          "gen": 0,
+          "start": -45.916259765625,
+          "end": 300.7373046875,
+          "wall": 346.653622,
+          "cpu": 280.0,
+          "wall_minus_cpu": 66.65362199999998,
+          "user": 200.0,
+          "system": 80.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11411,
+            10,
+            0,
+            0
+          ],
+          "b": [
+            11411,
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "fresh-provider-IO",
+          "provider": 0,
+          "gen": 0,
+          "start": -45.94091796875,
+          "end": 120.9306640625,
+          "wall": 166.871496,
+          "cpu": 140.0,
+          "wall_minus_cpu": 26.871496000000008,
+          "user": 130.0,
+          "system": 10.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11410,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11410,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -98.05322265625,
+          "end": -96.28662109375,
+          "wall": 1.766737,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.766737,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -58.09912109375,
+          "end": -55.72216796875,
+          "wall": 2.376956,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.376956,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -36.0087890625,
+          "end": -35.362548828125,
+          "wall": 0.646427,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.646427,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -28.94091796875,
+          "end": -27.83935546875,
+          "wall": 1.10156,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.10156,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -14.907470703125,
+          "end": -13.99951171875,
+          "wall": 0.908015,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.908015,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": -9.16455078125,
+          "end": -8.505126953125,
+          "wall": 0.659094,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.659094,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 0.92626953125,
+          "end": 1.6015625,
+          "wall": 0.675219,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.675219,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 109.207275390625,
+          "end": 110.460693359375,
+          "wall": 1.253271,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.253271,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 112.558349609375,
+          "end": 115.21484375,
+          "wall": 2.656377,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 302.7099609375,
+          "end": 314.45458984375,
+          "wall": 11.744735,
+          "cpu": 10.0,
+          "wall_minus_cpu": 1.7447350000000004,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 385.86474609375,
+          "end": 396.159423828125,
+          "wall": 10.294502,
+          "cpu": 10.0,
+          "wall_minus_cpu": 0.2945019999999996,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "whole-frame",
+          "provider": 0,
+          "gen": 0,
+          "start": 407.5029296875,
+          "end": 408.298095703125,
+          "wall": 0.795096,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.795096,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -97.99560546875,
+          "end": -96.4150390625,
+          "wall": 1.580609,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.580609,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -58.05419921875,
+          "end": -55.856689453125,
+          "wall": 2.197577,
+          "cpu": 0.0,
+          "wall_minus_cpu": 2.197577,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -35.984375,
+          "end": -35.40478515625,
+          "wall": 0.579426,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.579426,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -28.771728515625,
+          "end": -28.04296875,
+          "wall": 0.728762,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.728762,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -14.871337890625,
+          "end": -14.1689453125,
+          "wall": 0.702553,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.702553,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": -9.1201171875,
+          "end": -8.53662109375,
+          "wall": 0.583302,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.583302,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 1.0859375,
+          "end": 1.568603515625,
+          "wall": 0.482549,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.482549,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 109.362548828125,
+          "end": 110.3955078125,
+          "wall": 1.032767,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.032767,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 113.71630859375,
+          "end": 115.181640625,
+          "wall": 1.465441,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 312.610107421875,
+          "end": 314.403564453125,
+          "wall": 1.793447,
+          "cpu": 0.0,
+          "wall_minus_cpu": 1.793447,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 395.13330078125,
+          "end": 395.876220703125,
+          "wall": 0.743096,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.743096,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "terminal-draw",
+          "provider": 0,
+          "gen": 0,
+          "start": 407.538818359375,
+          "end": 408.26953125,
+          "wall": 0.730762,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.730762,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -97.8701171875,
+          "end": -97.441162109375,
+          "wall": 0.428965,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.428965,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -57.90673828125,
+          "end": -57.4912109375,
+          "wall": 0.415631,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.415631,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -35.91357421875,
+          "end": -35.60546875,
+          "wall": 0.30838,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.30838,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -28.6748046875,
+          "end": -28.360595703125,
+          "wall": 0.314047,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.314047,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -14.700927734375,
+          "end": -14.396484375,
+          "wall": 0.304422,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.304422,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": -9.073486328125,
+          "end": -8.82275390625,
+          "wall": 0.250963,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.250963,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 1.15576171875,
+          "end": 1.317626953125,
+          "wall": 0.162002,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.162002,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 109.484375,
+          "end": 109.865478515625,
+          "wall": 0.381423,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.381423,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 113.97900390625,
+          "end": 114.355224609375,
+          "wall": 0.376422,
+          "cpu": 10.0,
+          "wall_minus_cpu": null,
+          "user": 10.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 313.33984375,
+          "end": 314.0517578125,
+          "wall": 0.712053,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.712053,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 395.190673828125,
+          "end": 395.521484375,
+          "wall": 0.33063,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.33063,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "ui-render",
+          "provider": 0,
+          "gen": 0,
+          "start": 407.58154296875,
+          "end": 407.951171875,
+          "wall": 0.369798,
+          "cpu": 0.0,
+          "wall_minus_cpu": 0.369798,
+          "user": 0.0,
+          "system": 0.0,
+          "voluntary": 0.0,
+          "involuntary": 0.0,
+          "a": [
+            11406,
+            0,
+            0,
+            0
+          ],
+          "b": [
+            11406,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "echo_ms": 1.595947265625,
+      "first_meaningful_ms": 110.455078125,
+      "first_history_ms": 110.455078125,
+      "final_ms": 408.2890625,
+      "fresh_done_ms": 121.571044921875,
+      "eof_ms": 396.14599609375,
+      "eof_after_fresh": true,
+      "ui_max": {
+        "phase": "busy-envelope",
+        "provider": null,
+        "gen": null,
+        "start": -51.615234375,
+        "end": -35.28173828125,
+        "wall": 16.33331,
+        "cpu": 20.0,
+        "wall_minus_cpu": null,
+        "user": null,
+        "system": null,
+        "voluntary": null,
+        "involuntary": null,
+        "a": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "b": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "geometry": {
+        "23": 7
+      },
+      "false_empty": 0,
+      "exports": [
+        {
+          "choice_count": 2169,
+          "choice_order_sha256": "fa1f4392fb86500391eca76ec7b2a9947c17fdc2da81f4fc17d06fe0330870cd",
+          "map": {
+            "count": 2204,
+            "query": "archiv lic",
+            "signature": "a5c2987480794a3fef0730f2f16b0737793d27acf94553c992d9dd71971bfafa"
+          }
+        }
+      ]
+    }
+  ],
+  "execution_order_matches": true,
+  "freeze_unchanged": true,
+  "same_frozen_receipt_as_short8": true,
+  "map_and_order_parity": true,
+  "warm_final_p95_measured": false
+}

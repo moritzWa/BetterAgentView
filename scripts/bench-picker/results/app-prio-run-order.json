@@ -1,0 +1,26 @@
+[
+  {
+    "label": "app-prio-base-r0",
+    "arm": "base",
+    "repeat": 0,
+    "failure": null
+  },
+  {
+    "label": "app-prio-global-r0",
+    "arm": "global",
+    "repeat": 0,
+    "failure": null
+  },
+  {
+    "label": "app-prio-base-r1",
+    "arm": "base",
+    "repeat": 1,
+    "failure": null
+  },
+  {
+    "label": "app-prio-global-r1",
+    "arm": "global",
+    "repeat": 1,
+    "failure": null
+  }
+]

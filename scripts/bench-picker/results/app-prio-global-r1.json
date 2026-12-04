@@ -1,0 +1,3663 @@
+{
+ "label": "app-prio-global-r1",
+ "launch_wall_ms": 1796409880604,
+ "popup_key_ms": 1796409880677.4077,
+ "measurement_end_ms": 1796409881409.7715,
+ "keys": [
+  {
+   "t_ms": 1796409880740.429,
+   "state": "archiv lic",
+   "kind": "paste",
+   "mode": "fresh-unheld-priority-diagnostic",
+   "query": "archiv lic",
+   "end_ms": 1796409881158.1907
+  }
+ ],
+ "frames": [
+  {
+   "t_ms": 1796409880684.701,
+   "filter": "",
+   "display_needle": "",
+   "current": false,
+   "initial_loading": true,
+   "search_complete": true,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": false,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": false,
+   "late_label_match": false,
+   "indexed_count": 0,
+   "candidates": 2467,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 20,
+   "choice_count": 2467,
+   "selected": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+   "top": true,
+   "generation": 1,
+   "answered": null
+  },
+  {
+   "t_ms": 1796409880705.061,
+   "filter": "",
+   "display_needle": "",
+   "current": false,
+   "initial_loading": true,
+   "search_complete": true,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": false,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": false,
+   "late_label_match": false,
+   "indexed_count": 0,
+   "candidates": 2467,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 20,
+   "choice_count": 2467,
+   "selected": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+   "top": true,
+   "generation": 3,
+   "answered": null
+  },
+  {
+   "t_ms": 1796409880712.583,
+   "filter": "",
+   "display_needle": "",
+   "current": false,
+   "initial_loading": true,
+   "search_complete": true,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": false,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": false,
+   "late_label_match": false,
+   "indexed_count": 0,
+   "candidates": 2473,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 20,
+   "choice_count": 2473,
+   "selected": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+   "top": true,
+   "generation": 3,
+   "answered": null
+  },
+  {
+   "t_ms": 1796409880726.424,
+   "filter": "",
+   "display_needle": "",
+   "current": false,
+   "initial_loading": true,
+   "search_complete": true,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": false,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": false,
+   "late_label_match": false,
+   "indexed_count": 0,
+   "candidates": 2473,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 20,
+   "choice_count": 2473,
+   "selected": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+   "top": true,
+   "generation": 3,
+   "answered": null
+  },
+  {
+   "t_ms": 1796409880731.918,
+   "filter": "",
+   "display_needle": "",
+   "current": false,
+   "initial_loading": true,
+   "search_complete": true,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": false,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": false,
+   "late_label_match": false,
+   "indexed_count": 0,
+   "candidates": 2473,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 20,
+   "choice_count": 2473,
+   "selected": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+   "top": true,
+   "generation": 3,
+   "answered": null
+  },
+  {
+   "t_ms": 1796409880742.025,
+   "filter": "archiv lic",
+   "display_needle": "archiv lic",
+   "current": false,
+   "initial_loading": true,
+   "search_complete": false,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": false,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": false,
+   "late_label_match": false,
+   "indexed_count": 0,
+   "candidates": 2473,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 10,
+   "choice_count": 0,
+   "selected": "",
+   "top": false,
+   "generation": 12,
+   "answered": null
+  },
+  {
+   "t_ms": 1796409880850.884,
+   "filter": "archiv lic",
+   "display_needle": "archiv lic",
+   "current": true,
+   "initial_loading": true,
+   "search_complete": false,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": true,
+   "priority_drained": false,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": true,
+   "late_label_match": false,
+   "indexed_count": 99,
+   "candidates": 2537,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 10,
+   "choice_count": 64,
+   "selected": "codex:host:01a23fb2-262c-7a73-aef5-2a5f70f6102b",
+   "top": true,
+   "generation": 12,
+   "answered": "archiv lic"
+  },
+  {
+   "t_ms": 1796409880855.64,
+   "filter": "archiv lic",
+   "display_needle": "archiv lic",
+   "current": true,
+   "initial_loading": true,
+   "search_complete": false,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": true,
+   "priority_drained": false,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": true,
+   "late_label_match": false,
+   "indexed_count": 99,
+   "candidates": 2562,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 10,
+   "choice_count": 89,
+   "selected": "codex:host:01a23fb2-262c-7a73-aef5-2a5f70f6102b",
+   "top": true,
+   "generation": 12,
+   "answered": "archiv lic"
+  },
+  {
+   "t_ms": 1796409881054.877,
+   "filter": "archiv lic",
+   "display_needle": "archiv lic",
+   "current": true,
+   "initial_loading": true,
+   "search_complete": false,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": true,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": true,
+   "late_label_match": false,
+   "indexed_count": 99,
+   "candidates": 15315,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 10,
+   "choice_count": 89,
+   "selected": "codex:host:01a23fb2-262c-7a73-aef5-2a5f70f6102b",
+   "top": true,
+   "generation": 12,
+   "answered": "archiv lic"
+  },
+  {
+   "t_ms": 1796409881136.575,
+   "filter": "archiv lic",
+   "display_needle": "archiv lic",
+   "current": true,
+   "initial_loading": false,
+   "search_complete": false,
+   "complete": false,
+   "label_top_ids": false,
+   "history_top_ids": true,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": true,
+   "late_history_match": true,
+   "late_label_match": false,
+   "indexed_count": 99,
+   "candidates": 15315,
+   "selection": 0,
+   "page_start": 0,
+   "page_len": 10,
+   "choice_count": 89,
+   "selected": "codex:host:01a23fb2-262c-7a73-aef5-2a5f70f6102b",
+   "top": true,
+   "generation": 12,
+   "answered": "archiv lic"
+  },
+  {
+   "t_ms": 1796409881148.718,
+   "filter": "archiv lic",
+   "display_needle": "archiv lic",
+   "current": true,
+   "initial_loading": false,
+   "search_complete": true,
+   "complete": true,
+   "label_top_ids": false,
+   "history_top_ids": true,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": false,
+   "late_history_match": true,
+   "late_label_match": false,
+   "indexed_count": 2204,
+   "candidates": 15315,
+   "selection": 774,
+   "page_start": 770,
+   "page_len": 10,
+   "choice_count": 2169,
+   "selected": "codex:host:01a23fb2-262c-7a73-aef5-2a5f70f6102b",
+   "top": true,
+   "generation": 12,
+   "answered": "archiv lic"
+  },
+  {
+   "t_ms": 1796409881414.763,
+   "filter": "",
+   "display_needle": "",
+   "current": false,
+   "initial_loading": false,
+   "search_complete": true,
+   "complete": true,
+   "label_top_ids": false,
+   "history_top_ids": false,
+   "priority_drained": true,
+   "label_cache_known": true,
+   "choices_cache_known": true,
+   "pending": false,
+   "late_history_match": false,
+   "late_label_match": true,
+   "indexed_count": 0,
+   "candidates": 15315,
+   "selection": 774,
+   "page_start": 760,
+   "page_len": 20,
+   "choice_count": 15315,
+   "selected": "opencode:host:ses_dd29249d4ffexUeoIkZnTpm5hP",
+   "top": true,
+   "generation": 13,
+   "answered": null
+  }
+ ],
+ "screens": [
+  {
+   "t_ms": 1796409880738.0234,
+   "rows": 23,
+   "text": "find session \u00b7 2473 of 2\ntype a name, folder, ID,\nUntitled session unknown\nimage deletion diff Open\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+   "screen": [
+    "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+    "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+    "   \u25cb \u25cb                                                                                                                                                          ",
+    "                                                                                                                                                                ",
+    "Needs input                                                                                                                                                     ",
+    " Sessions that have a question or need your decision land here                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Working                                                                                                                                                         ",
+    " Sessions your coding agents are actively working on                                                                                                            ",
+    "                                                                                                                                                                ",
+    "Completed                                                                                                                                                       ",
+    " Finished sessions wait here for you to review                                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Hand off a substanti\u250c find session \u00b7 2473 of 2473 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+    "/onboarding copies a\u2502 type a name, folder, ID, or words from the chat                                                                      \u2502                    ",
+    "                    \u2502 \u203a Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   image deletion diff                                                                                 OpenCode   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown   14h \u2502                    ",
+    "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc close                                                                                         "
+   ]
+  },
+  {
+   "t_ms": 1796409880749.9937,
+   "rows": 23,
+   "text": "find session \u00b7 0 of 2473\narchiv lic\nLoading saved sessions\u2026\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+   "screen": [
+    "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+    "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+    "   \u25cb \u25cb                                                                                                                                                          ",
+    "                                                                                                                                                                ",
+    "Needs input                                                                                                                                                     ",
+    " Sessions that have a question or need your decision land here                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Working                                                                                                                                                         ",
+    " Sessions your coding agents are actively working on                                                                                                            ",
+    "                                                                                                                                                                ",
+    "Completed                                                                                                                                                       ",
+    " Finished sessions wait here for you to review                                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Hand off a substanti\u250c find session \u00b7 0 of 2473 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+    "/onboarding copies a\u2502 archiv lic                                                                                                           \u2502                    ",
+    "                    \u2502   Loading saved sessions\u2026                                                                                            \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2502                                                                                                                      \u2502                    ",
+    "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+   ]
+  },
+  {
+   "t_ms": 1796409880860.7942,
+   "rows": 23,
+   "text": "find session \u00b7 64 of 253\narchiv lic\n<environment_context\u2026 Co\n\u2026sets.\", \"first_question\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026izes or ground-truth me\n<environment_context\u2026 Co\n\u2026izes or ground-truth me\n<environment_context\u2026 Co\n\u2026 in press reporting. | \n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+   "screen": [
+    "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+    "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+    "   \u25cb \u25cb                                                                                                                                                          ",
+    "                                                                                                                                                                ",
+    "Needs input                                                                                                                                                     ",
+    " Sessions that have a question or need your decision land here                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Working                                                                                                                                                         ",
+    " Sessions your coding agents are actively working on                                                                                                            ",
+    "                                                                                                                                                                ",
+    "Completed                                                                                                                                                       ",
+    " Finished sessions wait here for you to review                                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Hand off a substanti\u250c find session \u00b7 89 of 2562 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+    "/onboarding copies a\u2502 archiv lic                                                                                                           \u2502                    ",
+    "                    \u2502 \u203a <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmptekmtruw   12h \u2502                    ",
+    "                    \u2502   \u2026sets.\", \"first_question\": \"What assay archive does Neurozym currently retain and have rights to license, includi\u2026 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpcf1wmtcg   12h \u2502                    ",
+    "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmps82nubh0   12h \u2502                    ",
+    "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp19z2ws84   12h \u2502                    ",
+    "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpsfpqnl6d   12h \u2502                    ",
+    "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp3o03i4tb   12h \u2502                    ",
+    "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmprp9kp56j   12h \u2502                    ",
+    "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpqkburor2   12h \u2502                    ",
+    "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpyvfx7oao   12h \u2502                    ",
+    "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpoob7df37   13h \u2502                    ",
+    "                    \u2502   \u2026izes or ground-truth methods; website licensing references were not treated as approvals. | | 8. EU and national  \u2502                    ",
+    "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+   ]
+  },
+  {
+   "t_ms": 1796409880869.0132,
+   "rows": 23,
+   "text": "find session \u00b7 89 of 256\narchiv lic\n<environment_context\u2026 Co\n\u2026sets.\", \"first_question\n<environment_context\u2026 Co\n\u20263115508649) | 9 | unkno\n<environment_context\u2026 Co\n\u20263115508649) | 9 | unkno\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026izes or ground-truth me\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+   "screen": [
+    "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+    "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+    "   \u25cb \u25cb                                                                                                                                                          ",
+    "                                                                                                                                                                ",
+    "Needs input                                                                                                                                                     ",
+    " Sessions that have a question or need your decision land here                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Working                                                                                                                                                         ",
+    " Sessions your coding agents are actively working on                                                                                                            ",
+    "                                                                                                                                                                ",
+    "Completed                                                                                                                                                       ",
+    " Finished sessions wait here for you to review                                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Hand off a substanti\u250c find session \u00b7 89 of 2562 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+    "/onboarding copies a\u2502 archiv lic                                                                                                           \u2502                    ",
+    "                    \u2502 \u203a <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmptekmtruw   12h \u2502                    ",
+    "                    \u2502   \u2026sets.\", \"first_question\": \"What assay archive does Neurozym currently retain and have rights to license, includi\u2026 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpcf1wmtcg   12h \u2502                    ",
+    "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmps82nubh0   12h \u2502                    ",
+    "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp19z2ws84   12h \u2502                    ",
+    "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpsfpqnl6d   12h \u2502                    ",
+    "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp3o03i4tb   12h \u2502                    ",
+    "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmprp9kp56j   12h \u2502                    ",
+    "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpqkburor2   12h \u2502                    ",
+    "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpyvfx7oao   12h \u2502                    ",
+    "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpoob7df37   13h \u2502                    ",
+    "                    \u2502   \u2026izes or ground-truth methods; website licensing references were not treated as approvals. | | 8. EU and national  \u2502                    ",
+    "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+   ]
+  },
+  {
+   "t_ms": 1796409881064.7285,
+   "rows": 23,
+   "text": "find session \u00b7 89 of 153\narchiv lic\n<environment_context\u2026 Co\n\u2026sets.\", \"first_question\n<environment_context\u2026 Co\n\u20263115508649) | 9 | unkno\n<environment_context\u2026 Co\n\u20263115508649) | 9 | unkno\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026l PhD funding and a mod\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026agreement, \u00a75.6](https:\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026000000/https://inzipio-\n<environment_context\u2026 Co\n\u2026izes or ground-truth me\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+   "screen": [
+    "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+    "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+    "   \u25cb \u25cb                                                                                                                                                          ",
+    "                                                                                                                                                                ",
+    "Needs input                                                                                                                                                     ",
+    " Sessions that have a question or need your decision land here                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Working                                                                                                                                                         ",
+    " Sessions your coding agents are actively working on                                                                                                            ",
+    "                                                                                                                                                                ",
+    "Completed                                                                                                                                                       ",
+    " Finished sessions wait here for you to review                                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Hand off a substanti\u250c find session \u00b7 89 of 15315 \u00b7 loading saved sessions\u2026 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+    "/onboarding copies a\u2502 archiv lic                                                                                                           \u2502                    ",
+    "                    \u2502 \u203a <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmptekmtruw   12h \u2502                    ",
+    "                    \u2502   \u2026sets.\", \"first_question\": \"What assay archive does Neurozym currently retain and have rights to license, includi\u2026 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpcf1wmtcg   12h \u2502                    ",
+    "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmps82nubh0   12h \u2502                    ",
+    "                    \u2502   \u20263115508649) | 9 | unknown | | 33 | An archived psychiatrist vacancy requires a Greek psychiatrist licence, diagn\u2026 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp19z2ws84   12h \u2502                    ",
+    "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpsfpqnl6d   12h \u2502                    ",
+    "                    \u2502   \u2026l PhD funding and a model-publication licence were documented; targeted CORDIS searches found no attributable pro \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmp3o03i4tb   12h \u2502                    ",
+    "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmprp9kp56j   12h \u2502                    ",
+    "                    \u2502   \u2026agreement, \u00a75.6](https://www.sec.gov/Archives/edgar/data/1831283/000119312521289805/d168979dex1017.htm) | 13 | 20 \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpqkburor2   12h \u2502                    ",
+    "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpyvfx7oao   12h \u2502                    ",
+    "                    \u2502   \u2026000000/https://inzipio-medical.com/); archive access failed, so no historical snapshot evidence was harvested. |  \u2502                    ",
+    "                    \u2502   <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmpoob7df37   13h \u2502                    ",
+    "                    \u2502   \u2026izes or ground-truth methods; website licensing references were not treated as approvals. | | 8. EU and national  \u2502                    ",
+    "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+   ]
+  },
+  {
+   "t_ms": 1796409881155.8376,
+   "rows": 23,
+   "text": "find session \u00b7 2169 of 1\narchiv lic\n<environment_context> <c\n\u2026, \"Translation-memory s\n<environment_context> <c\n\u2026t_not_found\":[\"No propr\n<environment_context> <c\n\u2026or staff count.\",\"No re\n<environment_context> <c\n\u2026tatus.\",\"No staff count\n<environment_context\u2026 Co\n\u2026sets.\", \"first_question\n<environment_context> <c\n\u2026supplied pages.\",\"No re\n<environment_context> <c\n\u2026ion\":\"customer\",\"maturi\n<environment_context> <c\n\u2026 staff count was stated\n<environment_context> <c\n\u2026company_itself\",\"maturi\n<environment_context> <c\n\u2026tated.\",\"No proprietary\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+   "screen": [
+    "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+    "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+    "   \u25cb \u25cb                                                                                                                                                          ",
+    "                                                                                                                                                                ",
+    "Needs input                                                                                                                                                     ",
+    " Sessions that have a question or need your decision land here                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Working                                                                                                                                                         ",
+    " Sessions your coding agents are actively working on                                                                                                            ",
+    "                                                                                                                                                                ",
+    "Completed                                                                                                                                                       ",
+    " Finished sessions wait here for you to review                                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Hand off a substanti\u250c find session \u00b7 2169 of 15315 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+    "/onboarding copies a\u2502 archiv lic                                                                                                           \u2502                    ",
+    "                    \u2502   <environment_context> <cwd>/v\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/coresearch_o6qrofob    6d \u2502                    ",
+    "                    \u2502   \u2026, \"Translation-memory size, confirmed archive existence, customer ownership terms and onward licensing or AI-tra\u2026 \u2502                    ",
+    "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_dhu0suso    7d \u2502                    ",
+    "                    \u2502   \u2026t_not_found\":[\"No proprietary dataset archive, study-level patient or sample counts, or data licensing terms are\u2026 \u2502                    ",
+    "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_d2_wgkhc    7d \u2502                    ",
+    "                    \u2502   \u2026or staff count.\",\"No retained dataset archive, collection scale, dataset ownership, or reuse/licensing rights ar\u2026 \u2502                    ",
+    "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_iqt3ik9o    7d \u2502                    ",
+    "                    \u2502   \u2026tatus.\",\"No staff count.\",\"No dataset archive, scale, annotations or outcomes, ownership, or licensing terms; pr\u2026 \u2502                    ",
+    "                    \u2502 \u203a <environment_context\u2026  Codex \u00b7 /private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/tmptekmtruw   12h \u2502                    ",
+    "                    \u2502   \u2026sets.\", \"first_question\": \"What assay archive does Neurozym currently retain and have rights to license, includi\u2026 \u2502                    ",
+    "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_189sux_x    6d \u2502                    ",
+    "                    \u2502   \u2026supplied pages.\",\"No retained dataset archive, dataset scale, dataset holder, annotations, or licensing rights a\u2026 \u2502                    ",
+    "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_ig7a2vvz    6d \u2502                    ",
+    "                    \u2502   \u2026ion\":\"customer\",\"maturity\":\"existing_archive\",\"date\":null,\"restrictions\":\"No data ownership, licensing, consent,\u2026 \u2502                    ",
+    "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_yy8cz5oz    6d \u2502                    ",
+    "                    \u2502   \u2026 staff count was stated.\",\"No dataset archive, retained volume, annotations/outcomes, or data licensing terms we\u2026 \u2502                    ",
+    "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_17gllcuh    6d \u2502                    ",
+    "                    \u2502   \u2026company_itself\",\"maturity\":\"existing_archive\",\"date\":null,\"restrictions\":\"No dataset access, licensing, consent,\u2026 \u2502                    ",
+    "                    \u2502   <environment_context> <cwd>/var/\u2026  Codex \u00b7 /var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/extract_h0mh5vbu    6d \u2502                    ",
+    "                    \u2502   \u2026tated.\",\"No proprietary dataset, data archive, study cohort, research publication, or dataset licensing offering\u2026 \u2502                    ",
+    "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc clear                                                                                         "
+   ]
+  },
+  {
+   "t_ms": 1796409881425.6125,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+   "screen": [
+    "   \u25cb \u25cb   BetterAgentView v0.3.0                                                                                                                                 ",
+    "  \u25cb \u25cf \u25cb                                                                                                                                                         ",
+    "   \u25cb \u25cb                                                                                                                                                          ",
+    "                                                                                                                                                                ",
+    "Needs input                                                                                                                                                     ",
+    " Sessions that have a question or need your decision land here                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Working                                                                                                                                                         ",
+    " Sessions your coding agents are actively working on                                                                                                            ",
+    "                                                                                                                                                                ",
+    "Completed                                                                                                                                                       ",
+    " Finished sessions wait here for you to review                                                                                                                  ",
+    "                                                                                                                                                                ",
+    "Hand off a substanti\u250c find session \u00b7 15315 of 15315 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                    ",
+    "/onboarding copies a\u2502 type a name, folder, ID, or words from the chat                                                                      \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502 \u203a Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2502   Untitled session                                                                                     unknown    1d \u2502                    ",
+    "                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "                                                                                                                                                                ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "\u276f describe a task \u00b7 /help for commands                                                                                                                          ",
+    "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+    "current, hidden, and older sessions \u00b7 \u2191/\u2193 move \u00b7 enter open \u00b7 esc close                                                                                         "
+   ]
+  }
+ ],
+ "process_samples": [
+  {
+   "t_ms": 1796409880617.8088,
+   "VmRSS": "1068 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t297556 kB\nVmRSS:\t51656 kB\nVmData:\t58640 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880640.2122,
+   "VmRSS": "47128 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t297556 kB\nVmRSS:\t51656 kB\nVmData:\t58640 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880666.899,
+   "VmRSS": "48244 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52804 kB\nVmData:\t59788 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880697.1184,
+   "VmRSS": "49760 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52868 kB\nVmData:\t59852 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880718.1501,
+   "VmRSS": "52284 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52872 kB\nVmData:\t59856 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880738.5298,
+   "VmRSS": "54212 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52936 kB\nVmData:\t59856 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880758.8167,
+   "VmRSS": "80948 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52936 kB\nVmData:\t59856 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880782.4126,
+   "VmRSS": "88732 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52936 kB\nVmData:\t59856 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880804.7,
+   "VmRSS": "96324 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52936 kB\nVmData:\t59856 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880827.8037,
+   "VmRSS": "104860 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52936 kB\nVmData:\t59856 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880866.6,
+   "VmRSS": "119756 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880887.5183,
+   "VmRSS": "128640 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880909.9744,
+   "VmRSS": "140856 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880930.6755,
+   "VmRSS": "153484 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880955.7246,
+   "VmRSS": "173736 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409880977.1157,
+   "VmRSS": "188084 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881001.2947,
+   "VmRSS": "200888 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881021.7244,
+   "VmRSS": "208764 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881042.5308,
+   "VmRSS": "218000 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881065.1208,
+   "VmRSS": "233480 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881085.5903,
+   "VmRSS": "247480 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881106.5046,
+   "VmRSS": "254556 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881128.6396,
+   "VmRSS": "264204 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52944 kB\nVmData:\t59864 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881152.7908,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881174.181,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881197.6348,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881218.8086,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881240.7964,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881263.0771,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881285.3884,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881307.3264,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881328.433,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881352.4312,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881374.9211,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881397.8718,
+   "VmRSS": "272088 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881419.6406,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52956 kB\nVmData:\t59876 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881442.4924,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52956 kB\nVmData:\t59876 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881463.7473,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52956 kB\nVmData:\t59876 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881485.305,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52956 kB\nVmData:\t59876 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881507.9314,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52956 kB\nVmData:\t59876 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881531.8145,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52956 kB\nVmData:\t59876 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881556.1646,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52956 kB\nVmData:\t59876 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881577.4402,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52956 kB\nVmData:\t59876 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881599.9111,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52960 kB\nVmData:\t59880 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881621.8542,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52960 kB\nVmData:\t59880 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881645.9517,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52960 kB\nVmData:\t59880 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881667.9316,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52960 kB\nVmData:\t59880 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881692.9326,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52960 kB\nVmData:\t59880 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881715.3608,
+   "VmRSS": "272816 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52960 kB\nVmData:\t59880 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881741.741,
+   "VmRSS": "271028 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52964 kB\nVmData:\t59884 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881764.629,
+   "VmRSS": "271028 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52964 kB\nVmData:\t59884 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881790.2117,
+   "VmRSS": "140860 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52964 kB\nVmData:\t59884 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881811.1882,
+   "VmRSS": "115796 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298580 kB\nVmRSS:\t52964 kB\nVmData:\t59884 kB\nThreads:\t4\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  },
+  {
+   "t_ms": 1796409881832.151,
+   "VmRSS": "0 kB",
+   "VmHWM": null,
+   "runner_status": "Name:\tpython3\nState:\tS (sleeping)\nTgid:\t11202\nPid:\t11202\nPPid:\t9849\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t512\nGroups:\t1000 27 29 44 \nVmSize:\t298564 kB\nVmRSS:\t52948 kB\nVmData:\t59868 kB\nThreads:\t3\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t00000000a82405fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nMems_allowed:\t1\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n"
+  }
+ ],
+ "space_cpu_load_samples": [
+  {
+   "t_ms": 1796409880617.5513,
+   "cpu": "cpu  1412436 0 110132 15526960 0 0 0 0 0 0\ncpu0 353109 0 27533 3881740 0 0 0 0 0 0\ncpu1 353109 0 27533 3881740 0 0 0 0 0 0\ncpu2 353109 0 27533 3881740 0 0 0 0 0 0\ncpu3 353109 0 27533 3881740 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 3\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+   "load": "0.00 0.00 0.00 0/0 0\n",
+   "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+   "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+   "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+   "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+   "observer_read_ns": 3202970
+  },
+  {
+   "t_ms": 1796409880871.9995,
+   "cpu": "cpu  1412515 0 110147 15526966 0 0 0 0 0 0\ncpu0 353131 0 27539 3881743 0 0 0 0 0 0\ncpu1 353128 0 27536 3881741 0 0 0 0 0 0\ncpu2 353128 0 27536 3881741 0 0 0 0 0 0\ncpu3 353128 0 27536 3881741 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 6\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+   "load": "0.00 0.00 0.00 0/0 0\n",
+   "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+   "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+   "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+   "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+   "observer_read_ns": 1813321
+  },
+  {
+   "t_ms": 1796409881125.3208,
+   "cpu": "cpu  1412581 0 110168 15526979 0 0 0 0 0 0\ncpu0 353146 0 27542 3881747 0 0 0 0 0 0\ncpu1 353145 0 27542 3881744 0 0 0 0 0 0\ncpu2 353145 0 27542 3881744 0 0 0 0 0 0\ncpu3 353145 0 27542 3881744 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 5\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+   "load": "0.00 0.00 0.00 0/0 0\n",
+   "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+   "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+   "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+   "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+   "observer_read_ns": 3288596
+  },
+  {
+   "t_ms": 1796409881379.9116,
+   "cpu": "cpu  1412601 0 110169 15527062 0 0 0 0 0 0\ncpu0 353151 0 27543 3881767 0 0 0 0 0 0\ncpu1 353150 0 27542 3881765 0 0 0 0 0 0\ncpu2 353150 0 27542 3881765 0 0 0 0 0 0\ncpu3 353150 0 27542 3881765 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 1\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+   "load": "0.00 0.00 0.00 0/0 0\n",
+   "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+   "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+   "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+   "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+   "observer_read_ns": 437882
+  },
+  {
+   "t_ms": 1796409881631.6726,
+   "cpu": "cpu  1412610 0 110169 15527153 0 0 0 0 0 0\ncpu0 353154 0 27543 3881789 0 0 0 0 0 0\ncpu1 353152 0 27542 3881788 0 0 0 0 0 0\ncpu2 353152 0 27542 3881788 0 0 0 0 0 0\ncpu3 353152 0 27542 3881788 0 0 0 0 0 0\nintr 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nctxt 0\nbtime 1796367256\nprocesses 0\nprocs_running 1\nprocs_blocked 0\nsoftirq 0 0 0 0 0 0 0 0 0 0 0\n",
+   "load": "0.00 0.00 0.00 0/0 0\n",
+   "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+   "cgroup": "7:pids:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n6:memory:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n5:job:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n4:devices:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n3:cpuset:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n2:cpuacct:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n1:cpu:/6683beaf84c06c16dc47612201bc06c586cfe7d4fd868689dd1e3ad2790294f3\n",
+   "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+   "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'",
+   "observer_read_ns": 1797279
+  }
+ ],
+ "exit_status": 0,
+ "exit_escape_count": 3,
+ "boundaries": [
+  {
+   "end": {
+    "cpu_ns": 40000000,
+    "wall_ns": 1796409880642289063
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 40000000,
+    "wall_ns": 1796409880642260438
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 40000000,
+    "wall_ns": 1796409880646850889
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 30000000,
+    "wall_ns": 1796409880634516977
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 40000000,
+    "wall_ns": 1796409880678405033
+   },
+   "name": "hidden-list-lock-and-clone",
+   "start": {
+    "cpu_ns": 40000000,
+    "wall_ns": 1796409880678109695
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681077744
+   },
+   "name": "popup-open",
+   "start": {
+    "cpu_ns": 40000000,
+    "wall_ns": 1796409880678485368
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681137328
+   },
+   "name": "pending-replacement-drop",
+   "start": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681130661
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681151911
+   },
+   "name": "history-indices-capture",
+   "start": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681140661
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681219121
+   },
+   "name": "seed-capture",
+   "start": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681155370
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681257497
+   },
+   "name": "job-construction",
+   "start": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681254538
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681291914
+   },
+   "name": "worker-send",
+   "start": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681261622
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880681296539
+   },
+   "name": "browse-hidden-dispatch",
+   "start": {
+    "cpu_ns": 40000000,
+    "wall_ns": 1796409880678093903
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880682198345
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880682180428
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880684773221
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 40000000,
+    "wall_ns": 1796409880678078653
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 70000000,
+    "wall_ns": 1796409880704368252
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 70000000,
+    "wall_ns": 1796409880704360210
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 70000000,
+    "wall_ns": 1796409880705147181
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 50000000,
+    "wall_ns": 1796409880688813871
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 70000000,
+    "wall_ns": 1796409880711406784
+   },
+   "name": "adopt-inventory",
+   "start": {
+    "cpu_ns": 70000000,
+    "wall_ns": 1796409880711370117
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 70000000,
+    "wall_ns": 1796409880711441702
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 70000000,
+    "wall_ns": 1796409880711434952
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880712608637
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 70000000,
+    "wall_ns": 1796409880711324283
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880716772873
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880716748706
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880716808915
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880716681288
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880720866898
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880720860482
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880720905816
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880720837315
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880725470141
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880725462432
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880726479866
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880725307263
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880731233152
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880731227652
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880731959331
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 80000000,
+    "wall_ns": 1796409880731098900
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880736404779
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880736397737
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880736525198
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880736369779
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880741313818
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880741309402
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880742051914
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880740465138
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880746243816
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880746224191
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880747321084
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880746114814
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880751528320
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880751504611
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880751592112
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880751450943
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880756352274
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880756341107
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880756399775
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880756292606
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880760462717
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880760452258
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880760534843
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880760427591
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880764603035
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880764597576
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880764637452
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880764563618
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880768835188
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880768823896
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880768881564
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880768786270
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880772998381
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880772987090
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880773094175
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880772938255
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880777486997
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880777472955
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880777588832
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880777323828
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880781876944
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880781862361
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880781950445
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880781827402
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880786041721
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880786007637
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880786150681
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880785972512
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880790270332
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880790255165
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880790344334
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880790217831
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880794456235
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880794435484
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880794547278
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880794381525
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880798654595
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880798644262
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880798811931
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880798609178
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880802930832
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880802907290
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880802991833
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880802848623
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880807097484
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880807093443
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880807178777
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880807048025
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880811255636
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880811248678
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880811309720
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880811211969
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880815515039
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880815499748
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880815658292
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880815424496
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880819848027
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880819841694
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880819892570
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880819789902
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880824103348
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880824090306
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880824148140
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880824054597
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880828327167
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880828293583
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880828468378
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880828230624
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880832713989
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880832669572
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880832924076
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880832536695
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880836989143
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880836983809
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880837039269
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880836952184
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880841122086
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880841110502
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880841180795
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880841063127
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880849512224
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880845866414
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880850942039
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880845746162
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880852418564
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880852075225
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880855670075
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 90000000,
+    "wall_ns": 1796409880852006223
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880855780494
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880855701868
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880855904621
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880855681201
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880862001346
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880861979388
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880862468146
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880861793218
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880866640423
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880866637131
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880866674298
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880866621631
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880870974327
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880870969369
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880871039953
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 100000000,
+    "wall_ns": 1796409880870927701
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880875936701
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880875924742
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880875983576
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880875535236
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880880097769
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880880081644
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880880134061
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880880006768
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880884924140
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880884918598
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880884961599
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880884880764
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880890142018
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880890027224
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880890293020
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880890007641
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880894824511
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880894775469
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880895472730
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880894559590
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880899535089
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880899522630
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880899713425
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880899502713
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880904032205
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880903976120
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880904183665
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880903750117
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880908592113
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880908588530
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880908625905
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880908559363
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880912762932
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880912735931
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880912833058
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880912666305
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880917418217
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880917412758
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880917486801
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880916934625
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880921598702
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880921582869
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880921646786
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880921528493
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880925969941
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880925873272
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880926049692
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880925729895
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880930244886
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880930239761
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880930322929
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880930104925
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880934475372
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880934449247
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880934526665
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880934379162
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880938691400
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880938643691
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880938799235
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880938612149
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880942920928
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880942911428
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880943000096
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880942880511
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880947081122
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880947055538
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880947116497
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880947028496
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880951447943
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880951424401
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880951521028
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880951381109
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880955916017
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880955901892
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880956015685
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880955865891
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880960285631
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880960216504
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880960449925
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880960106878
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880964805122
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880964784205
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880964880206
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880964725245
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880969382155
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880969372863
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880969481115
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880969333113
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880973758519
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880973755227
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880973854562
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880973742977
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880978016547
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880978012797
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880978107340
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880977948171
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880982221325
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880982205158
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880982410328
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880982153449
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880986572480
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880986568105
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880986734191
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880986541104
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880991003469
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880990996803
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880991084721
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880990972677
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880995610129
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880995602337
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880995653004
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880995294290
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880999693821
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880999689779
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880999741030
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409880999670487
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881003818389
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881003804597
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881003887140
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881003770513
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881007954832
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881007945582
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881008043500
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881007916623
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881012138401
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881012134901
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881012179943
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881012110900
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881016309761
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881016298886
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881016389929
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881016263385
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881020632124
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881020559789
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881020759084
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881020471371
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881024971945
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881024959028
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881025027404
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881024917694
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881029214390
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881029206431
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881029318808
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881029097263
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881033487169
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881033423334
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881033634671
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881033371750
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881038828548
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881038812965
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881038872549
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881038769547
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881043082993
+   },
+   "name": "adopt-inventory",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881043060243
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881043096910
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881043091702
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881054995273
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 110000000,
+    "wall_ns": 1796409881042914157
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881059211925
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881059202175
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881059260843
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881059177633
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881063412744
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881063404244
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881063601873
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881063352368
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881068227740
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881068097238
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881068357618
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881067990695
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881072479185
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881072475519
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881072509811
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881072447268
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881076680588
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881076672796
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881076744422
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881076636379
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881080961617
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881080950658
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881081109202
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881080878532
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881085428523
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881085418732
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881085459816
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881085374314
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881089663385
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881089531258
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881089729594
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881089484299
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881094705468
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881094679009
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881094789178
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881094632425
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881098949329
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881098936996
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881098989788
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881098862786
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881103243525
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881103178316
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881103356860
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881103024230
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881107507012
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881107497220
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881107613014
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881107456636
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881112693514
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881112652222
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881112884559
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881112523636
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881116988126
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881116983834
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881117025585
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881116946959
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881121218196
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881121177862
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881121399324
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881121121361
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881126185111
+   },
+   "name": "adopt-inventory",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881126165902
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881126202070
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881126193778
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881136680159
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 120000000,
+    "wall_ns": 1796409881125463307
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881140955146
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881140944562
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881140997438
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881140871936
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881147759341
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881145512846
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881148741732
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881145399594
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881199921950
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881199912074
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881200631211
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881199859532
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881251665305
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881251615846
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881251923434
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881251489719
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881303029821
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881302987320
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881303107947
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881302886569
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881353889579
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881353882912
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881353944163
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881353769285
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881405172719
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881405124343
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881405400723
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881404986341
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881413693777
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881413649901
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881414779086
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 130000000,
+    "wall_ns": 1796409881409964298
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881466008684
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881466004350
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881466048101
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881465969766
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881516316766
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881516252473
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881516578687
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881516115888
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 150000000,
+    "wall_ns": 1796409881576379843
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 150000000,
+    "wall_ns": 1796409881576309050
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 160000000,
+    "wall_ns": 1796409881583180747
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 140000000,
+    "wall_ns": 1796409881566781642
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 160000000,
+    "wall_ns": 1796409881633610998
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 160000000,
+    "wall_ns": 1796409881633594789
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 170000000,
+    "wall_ns": 1796409881633832793
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 160000000,
+    "wall_ns": 1796409881633535163
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 170000000,
+    "wall_ns": 1796409881685590024
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 170000000,
+    "wall_ns": 1796409881685544232
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 170000000,
+    "wall_ns": 1796409881686001656
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 170000000,
+    "wall_ns": 1796409881685377521
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 170000000,
+    "wall_ns": 1796409881720179513
+   },
+   "name": "search-project",
+   "start": {
+    "cpu_ns": 170000000,
+    "wall_ns": 1796409881720107970
+   }
+  },
+  {
+   "end": {
+    "cpu_ns": 180000000,
+    "wall_ns": 1796409881805255295
+   },
+   "name": "busy-envelope",
+   "start": {
+    "cpu_ns": 170000000,
+    "wall_ns": 1796409881719751506
+   }
+  }
+ ],
+ "proofs": [],
+ "exports": [
+  {
+   "begin_ms": 1796409881158.1907,
+   "end_ms": 1796409881201.4219,
+   "data": {
+    "choice_count": 2169,
+    "choice_order_sha256": "fa1f4392fb86500391eca76ec7b2a9947c17fdc2da81f4fc17d06fe0330870cd",
+    "map": {
+     "count": 2204,
+     "query": "archiv lic",
+     "signature": "a5c2987480794a3fef0730f2f16b0737793d27acf94553c992d9dd71971bfafa"
+    }
+   }
+  }
+ ],
+ "dump_summary": {
+  "arch": "aarch64",
+  "clock_getres_ns": 1,
+  "debug": false,
+  "end": {
+   "cpu_ns": 190000000,
+   "wall_ns": 1796409881814156984
+  },
+  "lost": 0,
+  "start": {
+   "cpu_ns": 180000000,
+   "wall_ns": 1796409881805319255
+  }
+ },
+ "diagnostic_intervals": [],
+ "identity": {
+  "arm": "global",
+  "repeat": 1,
+  "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+  "binary": "/home/cua/bin-app-prio-global/agentview",
+  "sha256": "85c94bd57d21e96307f5d5668d12c48e28ef75fb7563e90d096d63dd0bdf9b47"
+ },
+ "query": "archiv lic",
+ "failure": null,
+ "scope": "priority-only scratch, final historyquery unchanged; one paste, no typing/nav/migration/matrix; pure observer + identical coarse worker CPU/priority boundaries"
+}
