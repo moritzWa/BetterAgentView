@@ -222,6 +222,9 @@ pub struct OpenCodeSupervisor {
     /// The latest `list()` answer, so the discovery and the enrichment of one
     /// refresh share a single pass over the server.
     recent_list: Mutex<Option<(Instant, Vec<ManagedOpenCodeSession>)>>,
+    /// Pending questions and permission requests per folder, so the list and
+    /// the activity probe of one refresh ask each folder's Location once.
+    blocked_recent: Mutex<BTreeMap<PathBuf, (Instant, BTreeSet<String>, BTreeSet<String>)>>,
 }
 
 /// How far `/tui/select-session` can move one attached TUI.
@@ -273,6 +276,7 @@ impl OpenCodeSupervisor {
             state_dir,
             client_targeting: Mutex::new(None),
             recent_list: Mutex::new(None),
+            blocked_recent: Mutex::new(BTreeMap::new()),
         };
         supervisor.discover_v2_service()?;
         Ok(supervisor)
@@ -517,6 +521,14 @@ impl OpenCodeSupervisor {
         // at once, and the session list pages through the whole history, so
         // one answer serves all folders.
         let mut v2_answers: Option<(Value, Value)> = None;
+        // The rows of the owned sessions come from the server's own database
+        // when it can be read, instead of paging its whole history over HTTP.
+        let db_rows = if record.api == ApiVersion::V2 {
+            let ids = record.sessions.keys().map(String::as_str).collect();
+            crate::adapters::opencode_db::session_rows(&self.executable, &ids)
+        } else {
+            None
+        };
         for owned in record.sessions.values() {
             if !owned.cwd.is_dir() {
                 continue;
@@ -533,9 +545,15 @@ impl OpenCodeSupervisor {
                 let Ok(statuses) = self.request_json(&record, "GET", &path, None) else {
                     continue;
                 };
-                let path = with_directory_query("/session", &owned.cwd);
-                let Ok(sessions) = self.request_json(&record, "GET", &path, None) else {
-                    continue;
+                let sessions = match &db_rows {
+                    Some(rows) => rows.clone(),
+                    None => {
+                        let path = with_directory_query("/session", &owned.cwd);
+                        let Ok(sessions) = self.request_json(&record, "GET", &path, None) else {
+                            continue;
+                        };
+                        sessions
+                    }
                 };
                 if record.api == ApiVersion::V2 {
                     v2_answers = Some((statuses.clone(), sessions.clone()));
@@ -638,29 +656,29 @@ impl OpenCodeSupervisor {
                 record = current;
             }
         }
-        let mut questions = BTreeSet::new();
-        let mut permissions = BTreeSet::new();
-        if record.api == ApiVersion::V2 && !record.sessions.is_empty() {
-            for directory in statuses_by_directory.keys() {
-                for (route, blocked) in [
-                    ("/question", &mut questions),
-                    ("/permission", &mut permissions),
-                ] {
-                    if let Ok(found) = self.request_json(
-                        &record,
-                        "GET",
-                        &with_directory_query(route, directory),
-                        None,
-                    ) {
-                        blocked.extend(request_session_ids(&found));
-                    }
-                }
-            }
-        }
         let running_now = statuses_by_directory
             .values()
             .flat_map(running_session_ids)
             .collect::<BTreeSet<_>>();
+        let mut questions = BTreeSet::new();
+        let mut permissions = BTreeSet::new();
+        if record.api == ApiVersion::V2 {
+            // A question or permission request holds its turn open, so only
+            // folders with a running owned session can have one. Asking every
+            // folder boots its Location on the server for nothing.
+            let asking = record
+                .sessions
+                .values()
+                .filter(|owned| running_now.contains(&owned.id))
+                .map(|owned| &owned.cwd)
+                .filter(|cwd| statuses_by_directory.contains_key(*cwd))
+                .collect::<BTreeSet<_>>();
+            for directory in asking {
+                let (asked, permitted) = self.blocked_in(&record, directory);
+                questions.extend(asked);
+                permissions.extend(permitted);
+            }
+        }
         let busy_parents =
             crate::adapters::opencode_db::subagent_parents(&self.executable, &running_now);
         Ok(record
@@ -1207,12 +1225,22 @@ impl OpenCodeSupervisor {
         &self,
         directories: &BTreeSet<PathBuf>,
     ) -> Result<BTreeMap<String, String>> {
+        Ok(self.running_shells_in(directories)?.0)
+    }
+
+    /// [`Self::running_shells`], and the folders among `directories` that
+    /// hold at least one of those shells.
+    pub fn running_shells_in(
+        &self,
+        directories: &BTreeSet<PathBuf>,
+    ) -> Result<(BTreeMap<String, String>, BTreeSet<PathBuf>)> {
         let mut shells = BTreeMap::new();
+        let mut holding = BTreeSet::new();
         let Some(record) = self.live_record()? else {
-            return Ok(shells);
+            return Ok((shells, holding));
         };
         if record.api != ApiVersion::V2 {
-            return Ok(shells);
+            return Ok((shells, holding));
         }
         for directory in directories.iter().filter(|path| path.is_dir()) {
             let listed = match self.request_json(
@@ -1228,13 +1256,14 @@ impl OpenCodeSupervisor {
                 Err(error) => return Err(error),
             };
             for (session, command) in attention_shell_entries(&listed) {
+                holding.insert(directory.clone());
                 shells.entry(session).or_insert(command);
             }
         }
         let ids = shells.keys().cloned().collect();
         let roots = crate::adapters::opencode_db::subagent_root_by_id(&self.executable, &ids);
         copy_shells_to_parents(&mut shells, &roots);
-        Ok(shells)
+        Ok((shells, holding))
     }
 
     /// Up to six live shells belonging to this session. Output is only a recent
@@ -1308,13 +1337,22 @@ impl OpenCodeSupervisor {
             activity.running.extend(running_session_ids(&statuses));
             include_subagent_parents(&self.executable, &mut activity.running);
             let mut locations = directories.clone();
+            // The database knows where each running session lives; only a
+            // session it does not list is asked of the server.
+            let ids = activity.running.iter().map(String::as_str).collect();
+            let known = crate::adapters::opencode_db::session_rows(&self.executable, &ids)
+                .and_then(|rows| rows.as_array().cloned())
+                .unwrap_or_default();
             for id in &activity.running {
-                let session = self.request_json(
-                    &record,
-                    "GET",
-                    &format!("/session/{}", url_path_segment(id)),
-                    None,
-                )?;
+                let session = match known.iter().find(|row| row["id"] == id.as_str()) {
+                    Some(row) => row.clone(),
+                    None => self.request_json(
+                        &record,
+                        "GET",
+                        &format!("/session/{}", url_path_segment(id)),
+                        None,
+                    )?,
+                };
                 if let Some(directory) = session
                     .pointer("/location/directory")
                     .and_then(Value::as_str)
@@ -1327,22 +1365,9 @@ impl OpenCodeSupervisor {
                 if !directory.is_dir() {
                     continue;
                 }
-                if let Ok(found) = self.request_json(
-                    &record,
-                    "GET",
-                    &with_directory_query("/question", &directory),
-                    None,
-                ) {
-                    activity.questions.extend(request_session_ids(&found));
-                }
-                if let Ok(found) = self.request_json(
-                    &record,
-                    "GET",
-                    &with_directory_query("/permission", &directory),
-                    None,
-                ) {
-                    activity.permissions.extend(request_session_ids(&found));
-                }
+                let (asked, permitted) = self.blocked_in(&record, &directory);
+                activity.questions.extend(asked);
+                activity.permissions.extend(permitted);
             }
             return Ok(activity);
         }
@@ -1376,6 +1401,47 @@ impl OpenCodeSupervisor {
         }
         include_subagent_parents(&self.executable, &mut activity.running);
         Ok(activity)
+    }
+
+    /// Sessions with a pending question and with a pending permission request
+    /// in `directory`. A failed request counts as none. Answers from the last
+    /// couple of seconds are reused: one refresh asks from two places.
+    fn blocked_in(
+        &self,
+        record: &ServerRecord,
+        directory: &Path,
+    ) -> (BTreeSet<String>, BTreeSet<String>) {
+        const BLOCKED_SHARED_FOR: Duration = Duration::from_millis(2500);
+        if let Some((at, asked, permitted)) = self
+            .blocked_recent
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .get(directory)
+        {
+            if at.elapsed() < BLOCKED_SHARED_FOR {
+                return (asked.clone(), permitted.clone());
+            }
+        }
+        let started = Instant::now();
+        let mut found = [BTreeSet::new(), BTreeSet::new()];
+        let mut complete = true;
+        for (slot, route) in ["/question", "/permission"].into_iter().enumerate() {
+            match self.request_json(record, "GET", &with_directory_query(route, directory), None) {
+                Ok(requests) => found[slot].extend(request_session_ids(&requests)),
+                Err(_) => complete = false,
+            }
+        }
+        let [asked, permitted] = found;
+        if complete {
+            self.blocked_recent
+                .lock()
+                .unwrap_or_else(|error| error.into_inner())
+                .insert(
+                    directory.to_path_buf(),
+                    (started, asked.clone(), permitted.clone()),
+                );
+        }
+        (asked, permitted)
     }
 
     /// The live server's pid, which changes when the server restarts.
