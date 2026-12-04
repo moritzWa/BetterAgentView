@@ -92,7 +92,13 @@ impl History {
                 / SPAN as u128)
                 .min((width - 1) as u128) as usize;
             if let Some(prior) = previous {
-                if sample.resets_at != prior.resets_at || sample.percent < prior.percent {
+                // The live API can round the same reset a second either way.
+                // Do not draw a false reset for that timestamp jitter.
+                let reset_changed = match (sample.resets_at, prior.resets_at) {
+                    (Some(current), Some(previous)) => current.abs_diff(previous) > 60,
+                    (current, previous) => current != previous,
+                };
+                if reset_changed || sample.percent < prior.percent {
                     resets[slot] = true;
                 }
             }
@@ -486,6 +492,19 @@ mod tests {
         assert_eq!(chars[23], '│');
         assert_eq!(history.sparkline("week", now, 8), "        ");
         assert_eq!(history.sparkline("5h", now, 0), "");
+    }
+
+    #[test]
+    fn quota_history_reset_timestamp_jitter_does_not_invent_a_reset() {
+        let mut history = History::default();
+        let mut current = usage(100.0);
+        history.observe(&current, 100_000);
+        current.windows[0].resets_at = Some(199_999);
+        history.observe(&current, 100_300);
+        assert!(!history.sparkline("5h", 100_300, 24).contains('│'));
+        current.windows[0].resets_at = Some(218_000);
+        history.observe(&current, 100_600);
+        assert!(history.sparkline("5h", 100_600, 24).contains('│'));
     }
 
     #[test]
