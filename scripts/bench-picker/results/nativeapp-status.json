@@ -1,0 +1,11 @@
+{
+  "status": "running",
+  "phase": "all three exact sources hash-staged; one serial APP build job active",
+  "baseline": "fa8d3ae1834d530f566d274ad064da246a98acac",
+  "native35": "d156897a86b22bf7ad34d14b8fb7307277a622d0",
+  "native0": "c1d5f9468d46d999d0dc043174921953a8c921b1",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_NATIVE.md",
+  "updated_at": "2026-12-04T13:07:40.478Z",
+  "live_shell": "sh_241299765001mi4KbsfYXL66db",
+  "cleanup_commit": "24b63e7"
+}

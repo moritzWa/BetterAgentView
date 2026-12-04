@@ -1,0 +1,22 @@
+{
+  "fa8/src/app.rs": "71d065c54ddade8ef3596bc25a24ef2feae77b3ed74a1b564f43e54d92d6d505",
+  "fa8/src/terminal.rs": "3e251f9b379fdb3b707e2495db3a6463b5d1e18d67471aa848948682fc78953c",
+  "fa8/src/history_index.rs": "9aea08291c99b8320835bd2c7cfb5e6468c6f0864f47d3ef295fe6ca6f373ffb",
+  "fa8/src/adapters/opencode.rs": "4971a4e95bb498f995cf89741030740ab18906d96f18d90ce0a872d9bc6f3b4c",
+  "native35/src/app.rs": "71d065c54ddade8ef3596bc25a24ef2feae77b3ed74a1b564f43e54d92d6d505",
+  "native35/src/terminal.rs": "3e251f9b379fdb3b707e2495db3a6463b5d1e18d67471aa848948682fc78953c",
+  "native35/src/history_index.rs": "f558dbb35fe41fb3b033a4d8191647fc446492e9022d322a2ee5afcf708a7e55",
+  "native35/src/adapters/opencode.rs": "4971a4e95bb498f995cf89741030740ab18906d96f18d90ce0a872d9bc6f3b4c",
+  "native0/src/app.rs": "71d065c54ddade8ef3596bc25a24ef2feae77b3ed74a1b564f43e54d92d6d505",
+  "native0/src/terminal.rs": "3e251f9b379fdb3b707e2495db3a6463b5d1e18d67471aa848948682fc78953c",
+  "native0/src/history_index.rs": "f558dbb35fe41fb3b033a4d8191647fc446492e9022d322a2ee5afcf708a7e55",
+  "native0/src/adapters/opencode.rs": "4971a4e95bb498f995cf89741030740ab18906d96f18d90ce0a872d9bc6f3b4c",
+  "harness/build_app_native.py": "4a53012dd957af3ac6aecafc12445e433ac26d25d443f0b8bdff32a957fca596",
+  "harness/app_native.py": "6c19f28e47881fb25c27307ef2838fd9ffa0b8baa1232bc1e1a1fc9c18db739a",
+  "harness/pick_app_native_targets.py": "594394cf316af319de9ab5260e299cdf056112ef5741b5e715270f326d1a4239",
+  "harness/bench.py": "7c0750cfbbbd1acd48e82fbcc3739312ecb7207db773fe3a323a2de6a34710c3",
+  "harness/fix4.py": "2b09837312ea92cc96dbaa84420c3e04a0d29ad5f573749c2f19cc14e7a5da93",
+  "harness/measure_next.py": "7eec7db187ef54a6ebd855af7705096248b02f7e07f467b49b06f4621f5e5bd1",
+  "harness/measure6ff.py": "56db6ef8d84666f9fe1405258ca419485d1ebcb61c53bbaeaac517a8374ead91",
+  "harness/navigation_next.py": "321b60f2aa0878e71014ef22199ddc94f6e1a83f6e28f6cbe2d84134a8a03121"
+}
