@@ -1,0 +1,239 @@
+1796407749639 - opencode-db path took=0.8ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796407749645 - discover-source source=session-migrate imports took=0.1ms
+1796407749645 main picker-choices "": 0 of 0 rows in 1.375µs
+1796407749648 - span partial-callback took=0.2ms
+1796407749649 - discover-source source=Terminal (agentview-owned) took=0.1ms
+1796407749649 - span partial-callback took=0.3ms
+1796407749649 - discover-source source=SSH hosts took=0.0ms
+1796407749651 - span partial-callback took=1.4ms
+1796407749651 - span opencode-shells-lookup took=1.9ms
+1796407749660 main picker-choices "": 0 of 0 rows in 875ns
+1796407749664 main startup first-draw since_start=27.9ms
+1796407749666 main bridge-dashboard-generated captured_at=1796407749666 session_count=0
+1796407749668 main bridge-dashboard-publish captured_at=1796407749666 session_count=0 result=ok
+1796407749721 main picker-inventory-seed rows=2467 took=3.465249ms
+1796407749722 picker-warm picker-search read ahead 0 MB in 2.61356ms
+1796407749724 - picker-inventory-list-start generation=1 indices=1 cached_indices=1
+1796407749727 main startup snapshot sessions=0 complete=false since_start=91.1ms
+1796407749727 main startup snapshot sessions=0 complete=false since_start=91.4ms
+1796407749728 main startup snapshot sessions=0 complete=false since_start=92.0ms
+1796407749733 main picker-choices "": 2467 of 2467 rows in 160.556µs
+1796407749804 main picker-choices "lead": 12 of 2467 rows in 1.785032ms
+1796407749816 - picker-hit-metadata hits=1 probes=1 hydrated=1 took=5.746197ms
+1796407749817 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 10.438823ms
+1796407749817 picker-search picker-search "lead" fast answer in 20.003334ms: 1 sessions
+1796407749819 main picker-search "lead" first answer in 19.984796ms: 1 sessions
+1796407749820 main picker-choices "lead": 12 of 2467 rows in 71.238µs
+1796407749820 main picker-search "lead" answered in 20.08507ms: 1 sessions
+1796407749820 main picker-choices "lead": 12 of 2467 rows in 75.696µs
+1796407749820 main picker-priority-metadata generation=4 needle="lead" consumed=2 changed=1 remaining=0 loading=true took=404.682µs
+1796407749822 main picker-choices "lead": 13 of 2468 rows in 73.196µs
+1796407749855 - picker-inventory-cached-ready generation=1 indices=1 cached_rows=6
+1796407749888 - span opencode-holder-probe took=238.1ms
+1796407749891 - span opencode-live-server-pid took=3.3ms
+1796407749893 - opencode-db path took=1.2ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796407749915 - opencode-db direct took=24.1ms bytes=0
+1796407749915 - span opencode-history-incremental took=24.2ms
+1796407749982 - picker-inventory-prepare rows=2473 took=45.793735ms base_labels=45.143053ms merge_and_labels=650.723µs bulk_maps=18.371µs
+1796407749982 - picker-inventory-provisional generation=1 rows=6 took=167.858146ms
+1796407749982 - picker-inventory-fresh-start generation=1
+1796407749986 main picker-inventory-adopt provisional=true took=3.041µs
+1796407749991 main picker-choices "lead": 13 of 2473 rows in 63.406µs
+1796407750013 - discover-source source=Claude (host) took=365.3ms
+1796407750016 - span partial-callback took=1.0ms
+1796407750049 main picker-choices "lead": 12 of 2473 rows in 55.449µs
+1796407750054 - opencode-db cli took=138.3ms reason=no such table: session
+1796407750063 main startup snapshot sessions=0 complete=false since_start=426.5ms
+1796407750072 - picker-hit-metadata hits=1 probes=1 hydrated=1 took=175.178µs
+1796407750072 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 1.328151ms
+1796407750088 - discover-source source=Codex (managed host) took=441.1ms
+1796407750089 - span partial-callback took=0.1ms
+1796407750098 - span opencode-history-query took=207.1ms
+1796407750099 - discover-source source=OpenCode (host) took=451.3ms
+1796407750099 - enrich provider=Claude took=0.0ms
+1796407750109 - enrich provider=Codex took=9.7ms
+1796407750109 - enrich provider=OpenCode took=0.1ms
+1796407750110 - enrich provider=Terminal took=0.0ms
+1796407750111 - refresh discover=455.2ms enrich=11.8ms sessions=0
+1796407750126 main picker-choices "lead": 12 of 2473 rows in 72.946µs
+1796407750128 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 57.466808ms
+1796407750136 main startup snapshot sessions=0 complete=false since_start=500.2ms
+1796407750136 main startup snapshot sessions=0 complete=true since_start=500.3ms
+1796407750182 - picker-hit-metadata hits=1 probes=1 hydrated=1 took=2.0297ms
+1796407750183 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 5.505071ms
+1796407750185 main picker-search "lead" first answer in 51.257146ms: 1 sessions
+1796407750185 main picker-choices "lead": 13 of 2473 rows in 90.776µs
+1796407750186 main picker-priority-metadata generation=8 needle="lead" consumed=1 changed=0 remaining=0 loading=true took=30.786µs
+1796407750471 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 293.793826ms
+1796407750474 main picker-search "lead" first answer in 339.891345ms: 5 sessions
+1796407750474 main picker-choices "lead": 13 of 2473 rows in 98.525µs
+1796407750474 main picker-priority-metadata generation=8 needle="lead" consumed=1 changed=0 remaining=0 loading=true took=4.374µs
+1796407751136 - picker-hit-metadata hits=255 probes=255 hydrated=255 took=25.533793ms
+1796407751137 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 958.839403ms
+1796407751223 picker-search picker-search "lead" fast answer in 1.091396074s: 260 sessions, deeper to follow
+1796407751225 main picker-search "lead" first answer in 1.090814629s: 260 sessions
+1796407751227 main picker-choices "lead": 13 of 2473 rows in 2.180095ms
+1796407751228 main picker-search "lead" first answer in 1.092272303s: 260 sessions
+1796407751229 main picker-choices "lead": 13 of 2473 rows in 235.252µs
+1796407751229 main picker-priority-metadata generation=8 needle="lead" consumed=64 changed=63 remaining=448 loading=true took=338.235µs
+1796407751230 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" deep in 854.733µs
+1796407751240 main picker-choices "lead": 76 of 2536 rows in 306.532µs
+1796407751246 main picker-priority-metadata generation=8 needle="lead" consumed=64 changed=64 remaining=384 loading=true took=130.061µs
+1796407751250 main picker-choices "lead": 140 of 2600 rows in 297.909µs
+1796407751252 main picker-priority-metadata generation=8 needle="lead" consumed=64 changed=64 remaining=320 loading=true took=188.635µs
+1796407751253 main picker-choices "lead": 204 of 2664 rows in 371.022µs
+1796407751258 main picker-priority-metadata generation=8 needle="lead" consumed=64 changed=64 remaining=256 loading=true took=174.096µs
+1796407751273 main picker-choices "lead": 268 of 2728 rows in 413.389µs
+1796407751280 main picker-priority-metadata generation=8 needle="lead" consumed=64 changed=0 remaining=192 loading=true took=68.405µs
+1796407751293 main picker-priority-metadata generation=8 needle="lead" consumed=64 changed=0 remaining=128 loading=true took=3.588153ms
+1796407751295 main picker-priority-metadata generation=8 needle="lead" consumed=64 changed=0 remaining=64 loading=true took=88.86µs
+1796407751296 main picker-priority-metadata generation=8 needle="lead" consumed=64 changed=0 remaining=0 loading=true took=66.239µs
+1796407751642 main bridge-dashboard-generated captured_at=1796407751642 session_count=0
+1796407751645 main bridge-dashboard-publish captured_at=1796407751642 session_count=0 result=ok
+1796407751981 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=2.064438963s
+1796407752051 - picker-inventory-late-catalog generation=1 ready=true before=None after=Some((0, 12850)) path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db
+1796407752225 - picker-inventory-cached-ready generation=1 indices=2 cached_rows=12856
+1796407753567 main bridge-dashboard-generated captured_at=1796407753567 session_count=0
+1796407753574 main bridge-dashboard-publish captured_at=1796407753567 session_count=0 result=ok
+1796407755740 running-poll state-lock-wait at=src/opencode_supervisor.rs:2208 waited=84.6ms
+1796407755844 main bridge-dashboard-generated captured_at=1796407755844 session_count=0
+1796407755973 main bridge-dashboard-publish captured_at=1796407755844 session_count=0 result=ok
+1796407756390 - picker-inventory-prepare rows=15315 took=4.181913928s base_labels=1.474172ms merge_and_labels=4.180439965s bulk_maps=76.251925ms
+1796407756454 - picker-inventory-provisional generation=1 rows=12856 took=4.443220085s
+1796407756457 main picker-inventory-adopt provisional=true took=1.005482ms
+1796407756650 main picker-choices "lead": 269 of 15315 rows in 8.339717ms
+1796407757292 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" deep in 6.176800366s
+1796407757399 - picker-inventory-prepare rows=15315 took=265.875291ms base_labels=696.363µs merge_and_labels=265.17897ms bulk_maps=11.286393ms
+1796407757401 main picker-inventory-received generation=1 rows=12856
+1796407757401 main picker-inventory-adopt provisional=false took=45.402µs
+1796407757444 main picker-choices "lead": 269 of 15315 rows in 4.979635ms
+1796407757507 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" deep in 6.393131286s
+1796407757509 picker-search picker-search "lead" full answer in 6.398712743s: 2510 sessions
+1796407757514 main picker-search "lead" full answer in 6.398902798s: 2510 sessions
+1796407757518 main picker-choices "lead": 2506 of 15315 rows in 3.289754ms
+1796407757732 main picker-choices "": 15315 of 15315 rows in 5.885928ms
+1796407757762 main picker-choices "l": 14232 of 15315 rows in 498.967µs
+1796407757821 main picker-choices "le": 13112 of 15315 rows in 1.201033ms
+1796407757877 main bridge-dashboard-generated captured_at=1796407757877 session_count=0
+1796407757879 main bridge-dashboard-publish captured_at=1796407757877 session_count=0 result=ok
+1796407757891 main picker-choices "lead": 2506 of 15315 rows in 2.900864ms
+1796407757913 - picker-hit-metadata hits=2 probes=2 hydrated=2 took=548.383µs
+1796407757914 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lea" fast in 20.350869ms
+1796407757918 main picker-search "lea" first answer in 31.911767ms: 2 sessions
+1796407757920 main picker-choices "lea": 46 of 15315 rows in 1.127703ms
+1796407757952 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lea" fast in 53.486537ms
+1796407757952 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lea" fast in 59.317531ms
+1796407757988 - picker-hit-metadata hits=1 probes=1 hydrated=1 took=152.638µs
+1796407757988 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 1.559486ms
+1796407757990 main picker-search "lead" first answer in 19.920758ms: 1 sessions
+1796407757993 main picker-choices "lead": 14 of 15315 rows in 652.816µs
+1796407758062 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 76.562806ms
+1796407758069 main picker-search "lead" first answer in 94.568593ms: 5 sessions
+1796407758070 main picker-choices "lead": 14 of 15315 rows in 987.983µs
+1796407758095 - picker-hit-metadata hits=67 probes=67 hydrated=67 took=2.050677ms
+1796407758095 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 108.593515ms
+1796407758096 picker-search picker-search "lead" fast answer in 127.783361ms: 72 sessions, deeper to follow
+1796407758096 main picker-search "lead" first answer in 127.749957ms: 72 sessions
+1796407758097 main picker-choices "lead": 81 of 15315 rows in 912.396µs
+1796407758102 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" deep in 800.688µs
+1796407758113 main picker-search "lead" first answer in 128.33768ms: 72 sessions
+1796407758115 main picker-choices "lead": 81 of 15315 rows in 1.250448ms
+1796407759725 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" deep in 1.622950761s
+1796407759780 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" deep in 1.679851784s
+1796407759781 picker-search picker-search "lead" full answer in 1.684772812s: 2510 sessions
+1796407759785 main picker-search "lead" full answer in 1.684818686s: 2510 sessions
+1796407759788 main picker-choices "lead": 2506 of 15315 rows in 2.396652ms
+1796407759851 main picker-choices "": 15315 of 15315 rows in 2.846577ms
+1796407759869 main picker-choices "l": 14232 of 15315 rows in 480.467µs
+1796407759921 main bridge-dashboard-generated captured_at=1796407759921 session_count=0
+1796407759922 main bridge-dashboard-publish captured_at=1796407759921 session_count=0 result=ok
+1796407759962 main picker-choices "le": 13112 of 15315 rows in 1.18575ms
+1796407760057 main picker-choices "lead": 2506 of 15315 rows in 1.830662ms
+1796407760060 - picker-hit-metadata hits=2 probes=2 hydrated=2 took=1.009022ms
+1796407760060 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lea" fast in 2.104987ms
+1796407760067 main picker-search "lea" first answer in 5.431029ms: 2 sessions
+1796407760069 - picker-hit-metadata hits=58 probes=58 hydrated=58 took=376.017µs
+1796407760069 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lea" fast in 10.514576ms
+1796407760071 main picker-choices "lea": 46 of 15315 rows in 727.301µs
+1796407760079 main picker-search "lea" first answer in 14.339425ms: 60 sessions
+1796407760080 main picker-choices "lea": 104 of 15315 rows in 764.527µs
+1796407760107 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lea" fast in 51.46083ms
+1796407760108 picker-search picker-search "lea" fast answer in 52.668096ms: 64 sessions, deeper to follow
+1796407760108 main picker-search "lea" first answer in 52.636594ms: 64 sessions
+1796407760109 main picker-choices "lea": 104 of 15315 rows in 689.449µs
+1796407760112 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lea" deep in 2.081005ms
+1796407760116 main picker-search "lea" first answer in 52.920738ms: 64 sessions
+1796407760117 main picker-choices "lea": 104 of 15315 rows in 777.604µs
+1796407760149 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lea" deep in 35.464003ms
+1796407760149 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lea" deep in 39.193637ms
+1796407760151 - picker-hit-metadata hits=1 probes=1 hydrated=1 took=247.169µs
+1796407760151 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 773.886µs
+1796407760153 - picker-hit-metadata hits=67 probes=67 hydrated=67 took=1.923413ms
+1796407760153 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 2.953994ms
+1796407760154 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 3.410896ms
+1796407760154 picker-search picker-search "lead" fast answer in 4.634959ms: 72 sessions, deeper to follow
+1796407760155 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" deep in 499.435µs
+1796407760157 main picker-search "lead" first answer in 1.568369ms: 1 sessions
+1796407760158 main picker-choices "lead": 14 of 15315 rows in 675.578µs
+1796407760158 main picker-search "lead" first answer in 4.129675ms: 68 sessions
+1796407760159 main picker-choices "lead": 81 of 15315 rows in 921.953µs
+1796407760163 main picker-search "lead" first answer in 4.611478ms: 72 sessions
+1796407760164 main picker-choices "lead": 81 of 15315 rows in 1.083599ms
+1796407760165 main picker-search "lead" first answer in 4.831866ms: 72 sessions
+1796407760167 main picker-choices "lead": 81 of 15315 rows in 941.84µs
+1796407760207 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" deep in 51.807268ms
+1796407760291 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" deep in 135.255735ms
+1796407760292 picker-search picker-search "lead" full answer in 137.284683ms: 2510 sessions
+1796407760292 main picker-search "lead" full answer in 137.393311ms: 2510 sessions
+1796407760294 main picker-choices "lead": 2506 of 15315 rows in 2.107578ms
+1796407760370 main picker-choices "": 15315 of 15315 rows in 5.428773ms
+1796407760395 main picker-choices "l": 14232 of 15315 rows in 478.66µs
+1796407760516 main picker-choices "le": 13112 of 15315 rows in 864.094µs
+1796407760647 main picker-choices "lead": 2506 of 15315 rows in 6.439772ms
+1796407760649 - picker-hit-metadata hits=2 probes=2 hydrated=2 took=1.688467ms
+1796407760649 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lea" fast in 2.818038ms
+1796407760650 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lea" fast in 8.222676ms
+1796407760656 main picker-search "lea" first answer in 10.702351ms: 2 sessions
+1796407760659 main picker-choices "lea": 46 of 15315 rows in 1.791424ms
+1796407760659 main picker-search "lea" first answer in 10.889179ms: 6 sessions
+1796407760661 main picker-choices "lea": 46 of 15315 rows in 1.30462ms
+1796407760692 - picker-hit-metadata hits=58 probes=58 hydrated=58 took=835.817µs
+1796407760694 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lea" fast in 45.58935ms
+1796407760695 picker-search picker-search "lea" fast answer in 54.302756ms: 64 sessions, deeper to follow
+1796407760700 main picker-search "lea" first answer in 54.276859ms: 64 sessions
+1796407760703 main picker-choices "lea": 104 of 15315 rows in 1.658602ms
+1796407760703 main picker-search "lea" first answer in 54.619941ms: 64 sessions
+1796407760706 main picker-choices "lea": 104 of 15315 rows in 1.637259ms
+1796407760707 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lea" deep in 7.105176ms
+1796407760779 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lea" deep in 78.701213ms
+1796407760779 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lea" deep in 78.003982ms
+1796407760789 - picker-hit-metadata hits=1 probes=1 hydrated=1 took=635.122µs
+1796407760789 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 835.608µs
+1796407760794 - picker-hit-metadata hits=67 probes=67 hydrated=67 took=2.174478ms
+1796407760794 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 3.721101ms
+1796407760795 main picker-search "lead" first answer in 9.180622ms: 1 sessions
+1796407760798 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 13.79259ms
+1796407760798 main picker-choices "lead": 14 of 15315 rows in 3.561714ms
+1796407760802 picker-search picker-search "lead" fast answer in 21.937702ms: 72 sessions, deeper to follow
+1796407760807 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" deep in 1.479669ms
+1796407760812 main picker-search "lead" first answer in 15.483646ms: 68 sessions
+1796407760817 main picker-choices "lead": 81 of 15315 rows in 4.831249ms
+1796407760818 main picker-search "lead" first answer in 21.862353ms: 72 sessions
+1796407760820 main picker-choices "lead": 81 of 15315 rows in 1.355076ms
+1796407760822 main picker-search "lead" first answer in 22.507834ms: 72 sessions
+1796407760824 main picker-choices "lead": 81 of 15315 rows in 1.407535ms
+1796407760890 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" deep in 83.697153ms
+1796407761034 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" deep in 223.601467ms
+1796407761037 picker-search picker-search "lead" full answer in 232.243367ms: 2510 sessions
+1796407761041 main picker-search "lead" full answer in 233.238571ms: 2510 sessions
+1796407761057 main picker-choices "lead": 2506 of 15315 rows in 15.181998ms
+1796407761186 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "leazz" fast in 648.279µs
+1796407761187 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "leazz" fast in 2.223597ms
+1796407761188 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "leazz" fast in 1.088388ms
+1796407761294 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "leazzq" fast in 2.56601ms
+1796407761308 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "leazzq" fast in 15.388958ms
+1796407761320 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "leazzq" fast in 34.568768ms
+1796407761321 picker-search picker-search "leazzq" fast answer in 79.611586ms: 0 sessions
+1796407761330 main picker-search "leazzq" answered in 80.045262ms: 0 sessions
+1796407761333 main picker-choices "leazzq": 0 of 15315 rows in 2.397267ms
+1796407761497 main picker-choices "": 15315 of 15315 rows in 9.31983ms

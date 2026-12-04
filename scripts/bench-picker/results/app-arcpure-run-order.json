@@ -1,0 +1,98 @@
+[
+  {
+    "label": "app-arcpure-held-base-lead",
+    "identity": {
+      "mode": "held",
+      "arm": "base",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-arcpure-base/agentview",
+      "sha256": "75ce611ec590f8f28b9b55ff4d2c5e31a2a5171e2256553ce450a1f0d5a1b10f"
+    },
+    "failure": null,
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcpure-held-base-archiv_lic",
+    "identity": {
+      "mode": "held",
+      "arm": "base",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-arcpure-base/agentview",
+      "sha256": "75ce611ec590f8f28b9b55ff4d2c5e31a2a5171e2256553ce450a1f0d5a1b10f"
+    },
+    "failure": null,
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcpure-held-candidate-lead",
+    "identity": {
+      "mode": "held",
+      "arm": "candidate",
+      "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+      "binary": "/home/cua/bin-app-arcpure-candidate/agentview",
+      "sha256": "08d9d4e457c438d15a8c4ca7e52b9beae8914f1605315e653a8d2c2e3254961a"
+    },
+    "failure": null,
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcpure-held-candidate-archiv_lic",
+    "identity": {
+      "mode": "held",
+      "arm": "candidate",
+      "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+      "binary": "/home/cua/bin-app-arcpure-candidate/agentview",
+      "sha256": "08d9d4e457c438d15a8c4ca7e52b9beae8914f1605315e653a8d2c2e3254961a"
+    },
+    "failure": null,
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcpure-unheld-candidate-archiv_lic",
+    "identity": {
+      "mode": "unheld",
+      "arm": "candidate",
+      "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+      "binary": "/home/cua/bin-app-arcpure-candidate/agentview",
+      "sha256": "08d9d4e457c438d15a8c4ca7e52b9beae8914f1605315e653a8d2c2e3254961a"
+    },
+    "failure": null,
+    "checks_pass": false
+  },
+  {
+    "label": "app-arcpure-unheld-candidate-lead",
+    "identity": {
+      "mode": "unheld",
+      "arm": "candidate",
+      "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+      "binary": "/home/cua/bin-app-arcpure-candidate/agentview",
+      "sha256": "08d9d4e457c438d15a8c4ca7e52b9beae8914f1605315e653a8d2c2e3254961a"
+    },
+    "failure": null,
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcpure-unheld-base-archiv_lic",
+    "identity": {
+      "mode": "unheld",
+      "arm": "base",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-arcpure-base/agentview",
+      "sha256": "75ce611ec590f8f28b9b55ff4d2c5e31a2a5171e2256553ce450a1f0d5a1b10f"
+    },
+    "failure": null,
+    "checks_pass": false
+  },
+  {
+    "label": "app-arcpure-unheld-base-lead",
+    "identity": {
+      "mode": "unheld",
+      "arm": "base",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-arcpure-base/agentview",
+      "sha256": "75ce611ec590f8f28b9b55ff4d2c5e31a2a5171e2256553ce450a1f0d5a1b10f"
+    },
+    "failure": null,
+    "checks_pass": true
+  }
+]

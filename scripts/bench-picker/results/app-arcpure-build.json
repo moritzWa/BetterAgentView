@@ -1,0 +1,10 @@
+{
+  "base": {
+    "binary": "/home/cua/bin-app-arcpure-base/agentview",
+    "sha256": "75ce611ec590f8f28b9b55ff4d2c5e31a2a5171e2256553ce450a1f0d5a1b10f"
+  },
+  "candidate": {
+    "binary": "/home/cua/bin-app-arcpure-candidate/agentview",
+    "sha256": "08d9d4e457c438d15a8c4ca7e52b9beae8914f1605315e653a8d2c2e3254961a"
+  }
+}

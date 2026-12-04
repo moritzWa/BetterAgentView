@@ -1,6 +1,6 @@
 {
-  "status": "resource-recovery-resuming",
-  "shell": "sh_24239527a001t7YWyEmk5MYvZn",
+  "status": "done-short-bars-fail",
+  "shell": null,
   "baseline": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
   "candidate": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
   "scope": "corrected matched SHORT8 only; identical source-static-reviewed pure observer; no production variant/SQL/full matrix",
@@ -9,7 +9,7 @@
   "green_receipt": "app-arc-candidate-green-receipt.json",
   "normal_failure_recovery": "closed PTY detected before latency claims; normal shutdown/dump attempted when possible; stderr/perf/dumps preserved",
   "old_failures_preserved": true,
-  "updated_at": "2026-12-04T17:58:41.634Z",
+  "updated_at": "2026-12-04T18:22:07.144Z",
   "ENOSPC_failures_preserved": [
     "compilefailed-app-arcpure-build-base.log",
     "diskretryfailed-app-arcpure-build-base.log"
@@ -20,5 +20,40 @@
   "verified_guest_tar_bytes_reclaimed": 1346037760,
   "all_archive_bytes_preserved_on_host": true,
   "real64MiB_write_fsync_probe_pass": true,
-  "indices_bins_raw_extracted_sources_preserved": true
+  "indices_bins_raw_extracted_sources_preserved": true,
+  "cases": 8,
+  "APP_exceptions": 0,
+  "exit_status_all_zero": true,
+  "source_baseline": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+  "source_candidate": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+  "full_parity_exports": 32,
+  "full_metadata_snippet_order_parity": true,
+  "held_FAST_proof_pass": 4,
+  "held_lead_canonical_ordinal": 12,
+  "held_lead_navigation": "one PageDown, two Down; no rank/query/cursor override",
+  "unheld_candidate_first_history_ms": 177.41943359375,
+  "unheld_candidate_warm_final_p95_ms": 133.62646484375,
+  "unheld_candidate_UImax_ms": 57.635155,
+  "candidate_seed_ms_range": [
+    0.02612,
+    0.115809
+  ],
+  "baseline_seed_ms_range": [
+    0.98787,
+    3.617806
+  ],
+  "zero_selected_ID_drift_all": true,
+  "EOF_after_fresh_done_all": true,
+  "unknown_cache_frames": 0,
+  "lost_records": 0,
+  "false_complete_held": 0,
+  "global_work_held": 0,
+  "geometry_rows": 23,
+  "geometry_observations": 640,
+  "processes_stopped": true,
+  "data_frozen_unchanged": true,
+  "full_matrix": false,
+  "merge_install": false,
+  "report": "APP_SHARED_SEED_SHORT.md",
+  "priority_inversion_claim": false
 }
