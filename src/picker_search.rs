@@ -178,16 +178,25 @@ impl PickerSearch {
         }
     }
 
-    /// Snapshot eligible picker IDs only when the candidate inventory/scope changes.
+    /// Snapshot IDs used only to stop/stream the fast stage. Candidate SQL and
+    /// cached rows always cover the global per-predicate budget, not this scope.
+    /// Appending same-scope IDs cannot invalidate a running or complete answer.
     pub fn set_inventory(&mut self, key: (u64, bool), build: impl FnOnce() -> HashSet<String>) {
         if self.inventory.as_ref().map(|inventory| inventory.key) == Some(key) {
             return;
         }
+        let ids = build();
+        let append_only = self
+            .inventory
+            .as_ref()
+            .is_some_and(|previous| previous.key.1 == key.1 && previous.ids.is_subset(&ids));
         self.inventory = Some(Inventory {
             key,
-            ids: Arc::new(build()),
+            ids: Arc::new(ids),
         });
-        self.cancel();
+        if !append_only {
+            self.cancel();
+        }
     }
 
     /// Wake a query that is already running, on every connection, so it
@@ -1394,6 +1403,143 @@ mod tests {
         assert!(
             answer.matches.is_empty(),
             "pre-refresh rows must not survive a superseded invalidation request"
+        );
+    }
+
+    #[test]
+    fn appending_inventory_keeps_a_blocked_full_query_and_its_complete_map() {
+        let (_dir, index) = index_with_documents(600);
+        let mut search = PickerSearch::start();
+        // Replace only the transport, then join the now-disconnected empty
+        // worker. The real deep/provider path below has an explicit barrier.
+        let (tx, rx) = channel();
+        search.requests = Some(tx);
+        search.worker.take().unwrap().join().unwrap();
+        let (done, answers) = channel();
+        search.results = answers;
+        let old = "opencode:host:r00599".to_owned();
+        let added = "opencode:host:r00000".to_owned();
+        let later = "opencode:host:r00001".to_owned();
+        search.set_inventory((1, false), || HashSet::from([old.clone()]));
+        search.request("common marker", std::slice::from_ref(&index));
+        let request = match rx.recv().unwrap() {
+            Message::Search(request) => request,
+            _ => unreachable!(),
+        };
+        let generation = search.generation();
+        let mut states = States::new();
+        let (entered_tx, entered_rx) = channel();
+        let (release_tx, release_rx) = channel();
+        state_for(&mut states, &index, &search.interrupted, &search.interrupts)
+            .unwrap()
+            .before_answer = Some((entered_tx, release_rx));
+        let latest = search.latest.clone();
+        let interrupted = search.interrupted.clone();
+        let interrupts = search.interrupts.clone();
+        let worker = std::thread::spawn(move || {
+            deep(
+                &mut states,
+                &request,
+                &done,
+                &latest,
+                &interrupted,
+                &interrupts,
+            )
+            .unwrap();
+            assert!(states.values().all(|state| state.searcher.is_usable()));
+        });
+        entered_rx.recv_timeout(Duration::from_secs(30)).unwrap();
+        search.set_inventory((2, false), || HashSet::from([old.clone(), added.clone()]));
+        search.request("common marker", std::slice::from_ref(&index));
+        assert_eq!(search.generation(), generation);
+        assert_eq!(search.requested(), Some("common marker"));
+        assert!(!search.interrupted.load(Ordering::SeqCst));
+        assert!(matches!(
+            rx.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Empty)
+        ));
+        release_tx.send(()).unwrap();
+        worker.join().unwrap();
+        let results = search.poll();
+        let full = results.last().unwrap();
+        assert!(full.complete && full.refinement);
+        assert_eq!(
+            ids(&full.matches),
+            ids(&index.search("common marker").unwrap())
+        );
+        assert!(
+            full.matches.contains_key(&added),
+            "new IDs were never filtered out of the global query"
+        );
+        assert!(!search.awaiting_final());
+        search.set_inventory((3, false), || {
+            HashSet::from([old.clone(), added.clone(), later.clone()])
+        });
+        search.request("common marker", std::slice::from_ref(&index));
+        assert_eq!(search.generation(), generation);
+        assert!(!search.awaiting_final());
+        assert!(search.accepts(full));
+        let projected: HashSet<_> = full
+            .matches
+            .keys()
+            .filter(|id| search.inventory.as_ref().unwrap().ids.contains(*id))
+            .cloned()
+            .collect();
+        assert_eq!(
+            projected,
+            HashSet::from([old.clone(), added.clone(), later.clone()])
+        );
+        // Removal and scope flips must still fence an otherwise exact map.
+        search.set_inventory((4, false), || HashSet::from([old.clone()]));
+        assert!(search.generation() > generation);
+        assert!(!search.accepts(full));
+        assert!(search.interrupted.load(Ordering::SeqCst));
+        search.request("common marker", std::slice::from_ref(&index));
+        let before_scope = search.generation();
+        search.set_inventory((5, true), || HashSet::from([old.clone()]));
+        assert!(search.generation() > before_scope);
+        assert_eq!(search.requested(), None);
+        search.request("common marker", std::slice::from_ref(&index));
+        let before_needle = search.generation();
+        search.request("common", std::slice::from_ref(&index));
+        assert!(search.generation() > before_needle);
+        let before_epoch = search.generation();
+        let epoch = search.cache_epoch;
+        search.forget();
+        search.set_inventory((6, true), || HashSet::from([old, added, later]));
+        assert!(search.generation() > before_epoch);
+        assert!(search.cache_epoch > epoch);
+        assert_eq!(
+            search.requested(),
+            None,
+            "growth cannot revive an invalidated index answer"
+        );
+    }
+
+    #[test]
+    fn complete_fast_cache_is_global_not_the_old_eligible_projection() {
+        let (_dir, index) = index_with_documents(50);
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let mut states = States::new();
+        let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
+        let old = HashSet::from(["opencode:host:r00049".to_owned()]);
+        let first = fast_eligible_answer(&index, state, "common marker", &|| false, Some(&old))
+            .unwrap()
+            .unwrap();
+        assert!(first.exact);
+        assert!(first.matches.contains_key("opencode:host:r00000"));
+        let grown = HashSet::from([
+            "opencode:host:r00049".to_owned(),
+            "opencode:host:r00000".to_owned(),
+        ]);
+        let replay = fast_eligible_answer(&index, state, "common marker", &|| false, Some(&grown))
+            .unwrap()
+            .unwrap();
+        assert!(replay.exact);
+        assert_eq!(
+            ids(&replay.matches),
+            ids(&index.search("common marker").unwrap())
         );
     }
 
