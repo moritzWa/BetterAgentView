@@ -408,20 +408,22 @@ struct WorkReturn {
     launch_directory: Option<LaunchDirectory>,
 }
 
-/// Query-independent inventory copied at picker opening. No live App or search
-/// worker crosses threads. Candidate/snapshot epochs reject superseded seeds.
+/// Query-independent opening view. Rows and immutable scope maps share ownership;
+/// derived position keys are rebuilt on the inventory worker. No live App or
+/// search worker crosses threads. Epochs reject superseded seeds.
 #[derive(Clone)]
 pub(crate) struct PickerInventorySeed {
     generation: u64,
     candidates_epoch: u64,
     snapshot_epoch: u64,
-    open: Vec<HiddenSessionRecord>,
-    hidden: Vec<HiddenSessionRecord>,
-    hidden_ids: BTreeSet<String>,
-    snapshot_cwds: HashMap<String, PathBuf>,
+    open: Vec<Arc<HiddenSessionRecord>>,
+    hidden: Vec<Arc<HiddenSessionRecord>>,
+    hidden_ids: Arc<BTreeSet<String>>,
+    snapshot_cwds: Arc<HashMap<String, PathBuf>>,
     restorable: BTreeMap<String, RestorableSession>,
     transcripts: BTreeMap<String, String>,
     positions: BTreeMap<String, (bool, usize)>,
+    positions_pending: bool,
 }
 
 pub(crate) struct PreparedPickerInventory {
@@ -465,7 +467,7 @@ pub(crate) struct PickerInventoryRebase {
     generation: u64,
     candidates_epoch: u64,
     snapshot_epoch: u64,
-    snapshot_cwds: HashMap<String, PathBuf>,
+    snapshot_cwds: Arc<HashMap<String, PathBuf>>,
     mutations: BTreeMap<String, RestorableSession>,
 }
 
@@ -485,6 +487,7 @@ impl PreparedPickerInventory {
         origin.candidates_epoch = context.candidates_epoch;
         origin.snapshot_epoch = context.snapshot_epoch;
         origin.snapshot_cwds = context.snapshot_cwds;
+        origin.ensure_positions();
         let mut base_updates = Vec::new();
         for (_, row) in context.mutations {
             if origin.positions.contains_key(&row.id) {
@@ -521,6 +524,26 @@ impl PreparedPickerInventory {
 }
 
 impl PickerInventorySeed {
+    // Worker-only preparation: preserve the same last-physical-row precedence
+    // as show_restore_picker without copying a second tree on the input path.
+    fn ensure_positions(&mut self) {
+        if self.positions_pending {
+            self.positions = self
+                .open
+                .iter()
+                .enumerate()
+                .map(|(n, row)| (row.id.clone(), (true, n)))
+                .chain(
+                    self.hidden
+                        .iter()
+                        .enumerate()
+                        .map(|(n, row)| (row.id.clone(), (false, n))),
+                )
+                .collect();
+            self.positions_pending = false;
+        }
+    }
+
     pub(crate) fn prepare_final(self, sessions: Vec<RestorableSession>) -> PreparedPickerInventory {
         let origin = Box::new(self.clone());
         let mut prepared = self.prepare(sessions);
@@ -529,6 +552,7 @@ impl PickerInventorySeed {
     }
 
     fn apply_catalog_updates(&mut self, updates: Vec<RestorableSession>) {
+        self.ensure_positions();
         for mut session in updates {
             let position = self.positions.get(&session.id).copied();
             if session.transcript.is_empty() {
@@ -540,23 +564,23 @@ impl PickerInventorySeed {
                     .insert(session.id.clone(), session.transcript.to_ascii_lowercase());
             }
             if let Some((open, position)) = position {
-                let row = if open {
+                let row = Arc::make_mut(if open {
                     &mut self.open[position]
                 } else {
                     &mut self.hidden[position]
-                };
+                });
                 row.name = Some(session.name.clone());
                 row.provider = Some(session.provider.clone());
                 row.hidden_at_ms = session.updated_at_ms;
             } else {
                 self.positions
                     .insert(session.id.clone(), (false, self.hidden.len()));
-                self.hidden.push(HiddenSessionRecord {
+                self.hidden.push(Arc::new(HiddenSessionRecord {
                     id: session.id.clone(),
                     name: Some(session.name.clone()),
                     provider: Some(session.provider.clone()),
                     hidden_at_ms: session.updated_at_ms,
-                });
+                }));
             }
             self.restorable.insert(session.id.clone(), session);
         }
@@ -564,6 +588,7 @@ impl PickerInventorySeed {
 
     pub(crate) fn prepare(mut self, sessions: Vec<RestorableSession>) -> PreparedPickerInventory {
         let started = Instant::now();
+        self.ensure_positions();
         let mut labels = Vec::with_capacity(self.open.len() + self.hidden.len() + sessions.len());
         // Existing rows need no provider-catalog lookup. An open row's cwd
         // comes from the snapshot until provider metadata supersedes it.
@@ -622,7 +647,7 @@ impl PickerInventorySeed {
                     } else {
                         &mut self.hidden
                     };
-                    let record = &mut rows[position];
+                    let record = Arc::make_mut(&mut rows[position]);
                     record.name = Some(session.name.clone());
                     record.provider = Some(session.provider.clone());
                     labels[physical] = picker_label_haystack(record, Some(&session.cwd));
@@ -638,7 +663,7 @@ impl PickerInventorySeed {
                     // Metadata and physical position are already in hand. Do
                     // not walk both B-trees again to rebuild all 15k labels.
                     labels.push(picker_label_haystack(&record, Some(&session.cwd)));
-                    self.hidden.push(record);
+                    self.hidden.push(Arc::new(record));
                 }
             }
             fallback.push(InitialInventoryRow::Stored(session.id.clone()));
@@ -766,7 +791,7 @@ pub struct App {
     pub migration_selection: usize,
     pub paused: BTreeMap<String, u64>,
     pub sort_keys: BTreeMap<String, u64>,
-    pub hidden_candidates: Vec<HiddenSessionRecord>,
+    pub hidden_candidates: Vec<Arc<HiddenSessionRecord>>,
     pub hidden_filter: String,
     pub hidden_selection: usize,
     hidden_picker_rows: usize,
@@ -776,10 +801,10 @@ pub struct App {
     /// ASCII-lowercased `RestorableSession::transcript` by row ID. ASCII
     /// lowercasing keeps byte offsets, so a match maps back onto the original.
     transcripts_lower: BTreeMap<String, String>,
-    hidden_ids: BTreeSet<String>,
+    hidden_ids: Arc<BTreeSet<String>>,
     /// Sessions the list already shows. The picker offers them only when
     /// their message text matches, and choosing one selects its row.
-    open_candidates: Vec<HiddenSessionRecord>,
+    open_candidates: Vec<Arc<HiddenSessionRecord>>,
     /// Opens from the picker; when set, the default view ranks by them.
     search_opens: Option<crate::search_opens::SearchOpens>,
     /// The time the picker ranks against, fixed while it is open.
@@ -819,7 +844,7 @@ pub struct App {
     catalog_selected_id: Option<String>,
     picker_load_generation: u64,
     picker_snapshot_epoch: u64,
-    picker_snapshot_cwds: HashMap<String, PathBuf>,
+    picker_snapshot_cwds: Arc<HashMap<String, PathBuf>>,
     provisional_inventory: Option<ProvisionalInventory>,
     priority_metadata: Option<PriorityPickerMetadata>,
     priority_view: Option<PriorityPickerView>,
@@ -965,7 +990,7 @@ impl App {
             hidden_candidates: Vec::new(),
             restorable: BTreeMap::new(),
             transcripts_lower: BTreeMap::new(),
-            hidden_ids: BTreeSet::new(),
+            hidden_ids: Arc::new(BTreeSet::new()),
             open_candidates: Vec::new(),
             search_opens: None,
             picker_now_ms: 0,
@@ -990,7 +1015,7 @@ impl App {
             catalog_selected_id: None,
             picker_load_generation: 0,
             picker_snapshot_epoch: 0,
-            picker_snapshot_cwds: HashMap::new(),
+            picker_snapshot_cwds: Arc::new(HashMap::new()),
             provisional_inventory: None,
             priority_metadata: None,
             priority_view: None,
@@ -3699,9 +3724,9 @@ impl App {
         // Picker preparation depends on membership and cwd, not busy status,
         // activity timestamps or discovery order. Exact maps avoid hash-based
         // compatibility guesses and let equivalent startup refreshes adopt.
-        if snapshot_cwds != self.picker_snapshot_cwds {
+        if snapshot_cwds != *self.picker_snapshot_cwds {
             self.picker_snapshot_epoch += 1;
-            self.picker_snapshot_cwds = snapshot_cwds;
+            self.picker_snapshot_cwds = Arc::new(snapshot_cwds);
         }
         self.rebuild_group_cache();
     }
@@ -3796,8 +3821,8 @@ impl App {
             return;
         }
         records.sort_by(|left, right| right.hidden_at_ms.cmp(&left.hidden_at_ms));
-        self.hidden_ids = records.iter().map(|record| record.id.clone()).collect();
-        self.hidden_candidates = records;
+        self.hidden_ids = Arc::new(records.iter().map(|record| record.id.clone()).collect());
+        self.hidden_candidates = records.into_iter().map(Arc::new).collect();
         self.restorable.clear();
         self.transcripts_lower.clear();
         self.text_rank_cache.replace(None);
@@ -3820,7 +3845,7 @@ impl App {
                 })
                 .collect::<Vec<_>>();
             open.sort_by_key(|record| std::cmp::Reverse(record.hidden_at_ms));
-            self.open_candidates = open;
+            self.open_candidates = open.into_iter().map(Arc::new).collect();
         }
         self.picker_load_generation += 1;
         self.provisional_inventory = None;
@@ -3872,7 +3897,8 @@ impl App {
             snapshot_cwds: self.picker_snapshot_cwds.clone(),
             restorable: self.restorable.clone(),
             transcripts: self.transcripts_lower.clone(),
-            positions: self.catalog_positions.clone(),
+            positions: BTreeMap::new(),
+            positions_pending: true,
         };
         crate::perf!(
             "picker-inventory-seed",
@@ -4140,23 +4166,24 @@ impl App {
                     } else {
                         &mut self.hidden_candidates
                     };
-                    rows[position].name = Some(session.name.clone());
-                    rows[position].provider = Some(session.provider.clone());
+                    let record = Arc::make_mut(&mut rows[position]);
+                    record.name = Some(session.name.clone());
+                    record.provider = Some(session.provider.clone());
                     // Initial metadata used to rename hidden rows without
                     // changing their registry order/activity timestamp.
                     if !initial {
-                        rows[position].hidden_at_ms = session.updated_at_ms;
+                        record.hidden_at_ms = session.updated_at_ms;
                     }
                     (open, position)
                 }
                 None => {
                     let position = self.hidden_candidates.len();
-                    self.hidden_candidates.push(HiddenSessionRecord {
+                    self.hidden_candidates.push(Arc::new(HiddenSessionRecord {
                         id: session.id.clone(),
                         provider: Some(session.provider.clone()),
                         name: Some(session.name.clone()),
                         hidden_at_ms: session.updated_at_ms,
-                    });
+                    }));
                     self.catalog_positions
                         .insert(session.id.clone(), (false, position));
                     (false, position)
@@ -7491,6 +7518,105 @@ mod tests {
         );
     }
 
+    #[test]
+    fn shared_seed_keeps_payload_pointers_and_builds_exact_positions_on_worker() {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(
+            (0..256)
+                .map(|n| {
+                    hidden(
+                        &format!("row{n}"),
+                        &"Payload ".repeat(256),
+                        Provider::OpenCode,
+                        n,
+                    )
+                })
+                .collect(),
+        );
+        let expected = app.catalog_positions.clone();
+        let seed = app.picker_inventory_seed();
+        assert!(seed.positions_pending);
+        assert!(
+            seed.positions.is_empty(),
+            "no opening-time position-key copies"
+        );
+        assert!(Arc::ptr_eq(&seed.hidden_ids, &app.hidden_ids));
+        assert!(Arc::ptr_eq(&seed.snapshot_cwds, &app.picker_snapshot_cwds));
+        for (saved, current) in seed.hidden.iter().zip(&app.hidden_candidates) {
+            assert!(Arc::ptr_eq(saved, current));
+            assert_eq!(saved.id.as_ptr(), current.id.as_ptr());
+            assert_eq!(
+                saved.name.as_ref().unwrap().as_ptr(),
+                current.name.as_ref().unwrap().as_ptr()
+            );
+        }
+        let mut prepared = std::thread::spawn(move || seed.prepare_final(Vec::new()))
+            .join()
+            .unwrap();
+        assert!(!prepared.seed.positions_pending);
+        assert_eq!(prepared.seed.positions, expected);
+        assert!(app.adopt_picker_inventory(&mut prepared));
+        assert_eq!(app.catalog_positions, expected);
+        assert_eq!(app.hidden_candidates.len(), 256);
+    }
+
+    #[test]
+    fn shared_seed_row_mutations_are_local_even_while_global_worker_is_held() {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(vec![
+            hidden("opencode:host:kept", "Original", Provider::OpenCode, 10),
+            hidden(
+                "opencode:host:untouched",
+                "Unchanged",
+                Provider::OpenCode,
+                1,
+            ),
+        ]);
+        let mut seed = app.picker_inventory_seed();
+        let untouched = seed.hidden[1].clone();
+        app.merge_initial_batch(vec![restorable("kept", "Priority", "/priority", 99)].into_iter());
+        assert_eq!(seed.hidden[0].name.as_deref(), Some("Original"));
+        assert_eq!(app.hidden_candidates[0].name.as_deref(), Some("Priority"));
+        assert!(
+            Arc::ptr_eq(&untouched, &app.hidden_candidates[1]),
+            "a row rename never clones the whole inventory"
+        );
+        seed.apply_catalog_updates(vec![restorable("kept", "Worker", "/worker", 100)]);
+        assert_eq!(seed.hidden[0].name.as_deref(), Some("Worker"));
+        assert_eq!(app.hidden_candidates[0].name.as_deref(), Some("Priority"));
+        assert!(Arc::ptr_eq(&untouched, &seed.hidden[1]));
+        app.close_hidden_picker();
+        app.open_restore_picker(vec![hidden("new", "New opening", Provider::OpenCode, 101)]);
+        let mut stale = seed.prepare_final(Vec::new());
+        assert!(!app.adopt_picker_inventory(&mut stale));
+        assert_eq!(
+            app.hidden_candidates[0].name.as_deref(),
+            Some("New opening")
+        );
+    }
+
+    #[test]
+    fn shared_seed_snapshot_cwds_keep_semantic_epoch_and_old_view() {
+        let mut app = app_with(vec![session("opencode:host:one", SessionState::Working)]);
+        app.open_restore_picker(Vec::new());
+        let seed = app.picker_inventory_seed();
+        let epoch = app.picker_snapshot_epoch;
+        let old_cwd = seed.snapshot_cwds["opencode:host:one"].clone();
+        let mut status = app.snapshot.clone();
+        status.sessions[0].state = SessionState::Completed;
+        app.replace_snapshot(status);
+        assert_eq!(app.picker_snapshot_epoch, epoch);
+        assert!(Arc::ptr_eq(&seed.snapshot_cwds, &app.picker_snapshot_cwds));
+        let mut changed = app.snapshot.clone();
+        changed.sessions[0].cwd = PathBuf::from("/changed-scope");
+        app.replace_snapshot(changed);
+        assert_ne!(app.picker_snapshot_epoch, epoch);
+        assert!(!Arc::ptr_eq(&seed.snapshot_cwds, &app.picker_snapshot_cwds));
+        assert_eq!(seed.snapshot_cwds["opencode:host:one"], old_cwd);
+        let mut prepared = seed.prepare_final(Vec::new());
+        assert!(!app.adopt_picker_inventory(&mut prepared));
+    }
+
     fn priority_hit_answer(app: &App, count: usize) -> crate::picker_search::Done {
         let metadata: Vec<_> = (0..count)
             .map(|n| RestorableSession {
@@ -7908,8 +8034,7 @@ mod tests {
         let skipped = restorable("skipped", "Listed elsewhere", "/skipped", 2);
         // A snapshot member without a candidate is excluded during Initial
         // preparation, but must remain available if a later snapshot changes.
-        seed.snapshot_cwds
-            .insert(skipped.id.clone(), skipped.cwd.clone());
+        Arc::make_mut(&mut seed.snapshot_cwds).insert(skipped.id.clone(), skipped.cwd.clone());
         let rows = vec![accepted, duplicate, skipped];
         let expected = rows.clone();
         let prepared = seed.prepare(rows);
