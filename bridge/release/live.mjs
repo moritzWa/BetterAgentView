@@ -11,12 +11,35 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {openDatabase} from '../private/database.mjs';
 import {digest} from '../sync/projection.mjs';
-import {nativeConnection,verifyTransitions} from './gate.mjs';
+import {nativeConnection,verifyTransitions,describeFailure} from './gate.mjs';
 
 const json=async path=>JSON.parse(await readFile(path,'utf8'));
 // lsof lives in /usr/sbin, which agent shells often lack; without it spawn fails with EACCES.
 const env={...process.env,PATH:[process.env.PATH,'/usr/sbin','/sbin','/usr/bin','/bin'].filter(Boolean).join(':')};
-const exec=(bin,args)=>execFileSync(bin,args,{encoding:'utf8',timeout:30_000,stdio:['ignore','pipe','pipe'],env}).trim();
+// Failures name the command and the real cause (exit code, spawn error code, stderr tail), never its stdout or full arguments.
+const exec=(bin,args)=>{
+  try{return execFileSync(bin,args,{encoding:'utf8',timeout:30_000,stdio:['ignore','pipe','pipe'],env}).trim();}
+  catch(error){
+    const label=['launchctl','neonctl'].includes(bin)?`${bin} ${args[0]}`:bin;
+    const why=error.status!=null?`exit ${error.status}`:[error.code,error.signal&&`signal ${error.signal}`].filter(Boolean).join(' ')||'unknown error';
+    const hint=['ENOENT','EACCES'].includes(error.code)?' (not found or not executable on PATH)':'';
+    const stderr=String(error.stderr??'').trim().split('\n').slice(-3).join('\n');
+    throw Object.assign(new Error(`${label} failed: ${why}${hint}${stderr?'\n'+stderr:''}`),{code:error.code});
+  }
+};
+// Names the step in progress so a failure says where it happened.
+let stage='start';
+const at=name=>{stage=name;};
+// Records which transition operation failed on the error itself, because cleanup
+// calls made after a failure would otherwise overwrite the step in progress.
+const tagged=io=>Object.fromEntries(Object.entries(io).map(([key,fn])=>{
+  const name={create:'create fixture session',start:'start probe shell',stop:'stop probe shell',read:'poll deployed MCP',describe:'describe native state',remove:'remove fixture session',finish:'credential cleanup'}[key];
+  return [key,name?async(...args)=>{at(name);try{return await fn(...args);}catch(error){if(error&&typeof error==='object')error.gateStep??=name;throw error;}}:fn];
+}));
+export function reportFailure(error) {
+  console.error(`FAIL live bridge release gate at step "${error?.gateStep??stage}": ${describeFailure(error)}. Rollout is not healthy.`);
+  process.exitCode=1;
+}
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const home=homedir();
 export const stateDir=()=>join(process.env.XDG_STATE_HOME??join(home,'.local/state'),'agentview/bridge');
@@ -40,23 +63,28 @@ async function installedDaemon(config,binary) {
 
 export async function runLiveGate() {
   const lock=join(stateDir(),'release-check.lock');
-  await mkdir(lock,{mode:0o700}).catch(()=>{throw new Error('Release gate lock unavailable; another gate may be running');});
+  at('acquire gate lock');
+  await mkdir(lock,{mode:0o700}).catch(error=>{throw new Error(`Release gate lock unavailable (${error.code??'error'}); another gate may be running`);});
   try{return await checkLiveGate();}finally{
     try{await rmdir(lock);}catch(error){await invalidateReceipt();throw error;}
   }
 }
 
 async function checkLiveGate() {
+  at('read bridge config');
   const dir=stateDir();await invalidateReceipt(dir);
   const config=await json(join(dir,'config.json'));
   const endpoint=new URL(config.endpoint);
   assert(endpoint.protocol==='https:'&&!endpoint.username&&!endpoint.password&&endpoint.origin===config.endpoint,'Release gate requires the paired HTTPS origin');
   // The login item runs betteragentview, not the agentview alias.
   const binary=resolve(process.env.AGENTVIEW_GATE_BINARY??join(home,'.local/share/opencode-v2/bin/native/betteragentview'));
+  at('installed daemon preflight');
   const daemon=await installedDaemon(config,binary);
+  at('read OpenCode service record');
   const service=process.env.AGENTVIEW_OPENCODE_SERVICE_FILE??join(home,'.local/state/agentview/opencode/server.json');
   const server=await json(service);
   const {base:localBase,authorization:nativeAuth}=nativeConnection(server);
+  at('prepare gate fixture folder');
   const title='Bridge release probe '+randomUUID();
   // An existing folder avoids native location creation, and an empty one of the
   // gate's own means no project files are read and no project code runs.
@@ -104,16 +132,21 @@ async function checkLiveGate() {
     assert(!shellPid,'Probe shell process did not exit');shellId=null;
   }
   process.once('SIGINT',cancel);process.once('SIGTERM',cancel);
+  let primary;
   try {
+    at('database preflight (neonctl)');
     const url=exec('neonctl',['connection-string','--project-id','frosty-pond-48075355','--role-name','neondb_owner','--pooled']);
+    at('database preflight (connect and read source)');
     db=await openDatabase(url);
     const source=(await db.query('SELECT device_id,database_epoch FROM av_owner_source WHERE owner_id=$1',[owner])).rows[0];
     assert.equal(source?.device_id,config.device_id,'Installed connector is not the primary source');
     assert.equal(source.database_epoch,config.database_epoch,'Wrong source database epoch');
+    at('database preflight (insert diagnostic credential)');
     hash=await digest(reader);
     await db.query('INSERT INTO av_credentials(token_hash,owner_id,device_id,database_epoch,audience,expires_at,scopes) VALUES($1,$2,$3,$4,$5,$6,$7)',
       [hash,owner,config.device_id,config.database_epoch,'read',Date.now()+15*60_000,'history:read']);
-    const observations=await verifyTransitions({now:Date.now,sleep,
+    at('transitions');
+    const observations=await verifyTransitions(tagged({now:Date.now,sleep,
       create:async()=>{
         if(cancelled)throw new Error('Release gate interrupted');
         const value=await native('POST','/api/session',{title,location:{directory:cwd}});
@@ -149,31 +182,33 @@ async function checkLiveGate() {
         assert.equal(value.title,title,'Refusing to remove a session not created by this gate');
         await native('DELETE',`/api/session/${fixtureId}`);fixtureId=null;
       },finish,
-    });
+    }));
+    at('daemon re-check');
     const after=await installedDaemon(config,binary);
     assert.deepEqual(after,daemon,'Daemon changed during the release gate');
     const receipt={healthy:true,checked_at:new Date().toISOString(),endpoint:config.endpoint,daemon,observations,elapsed_ms:Date.now()-started};
+    at('write release receipt');
     await mkdir(dir,{recursive:true,mode:0o700});
     await writeFile(join(dir,'release-check.json'),JSON.stringify(receipt,null,2)+'\n',{mode:0o600});
     passed=true;
     console.log(`PASS installed bridge -> deployed MCP: idle -> working -> idle -> removed (${Math.round(receipt.elapsed_ms/1000)}s)`);
     return receipt;
+  } catch(error) {
+    error.gateStep??=stage;primary=error;throw error;
   } finally {
+    at('cleanup');
     // Also cover failure during create/start, before the generic runner receives
     // the returned resource handle. Never touch any other session or process.
     const failures=[];
-    if(shellId)try{await stopProbe();}catch{failures.push('probe shell cleanup failed');}
-    if(fixtureId)try{const value=await native('GET',`/api/session/${fixtureId}`);assert.equal(value.title,title);await native('DELETE',`/api/session/${fixtureId}`);}catch{failures.push('probe session cleanup failed');}
-    try{await finish();}catch{failures.push('credential cleanup failed');}
+    if(shellId)try{await stopProbe();}catch(error){failures.push('probe shell cleanup failed: '+describeFailure(error));}
+    if(fixtureId)try{const value=await native('GET',`/api/session/${fixtureId}`);assert.equal(value.title,title);await native('DELETE',`/api/session/${fixtureId}`);}catch(error){failures.push('probe session cleanup failed: '+describeFailure(error));}
+    try{await finish();}catch(error){failures.push('credential cleanup failed: '+describeFailure(error));}
     process.removeListener('SIGINT',cancel);process.removeListener('SIGTERM',cancel);
     if(!passed||failures.length)await invalidateReceipt(dir);
-    if(failures.length)throw new Error(failures.join('; '));
+    if(failures.length)throw Object.assign(new Error(failures.join('; ')+(primary?`; earlier failure at step "${primary.gateStep}": ${describeFailure(primary)}`:'')),{gateStep:'cleanup'});
   }
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
-  runLiveGate().catch(error=>{
-    const safe=/^(Release gate|Native release probe HTTP|Deployed MCP|Bridge is not running|Bridge login item is not running)/.test(error.message)?error.message.split('\n')[0]:'Operator preflight or fixture cleanup failed';
-    console.error(`FAIL live bridge release gate: ${safe}. Rollout is not healthy.`);process.exitCode=1;
-  });
+  runLiveGate().catch(reportFailure);
 }

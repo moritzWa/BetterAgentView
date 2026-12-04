@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import {nativeConnection,matchesObservation,verifyTransitions} from '../release/gate.mjs';
+import {readFile,mkdtemp,mkdir,writeFile,chmod,rm} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {nativeConnection,matchesObservation,verifyTransitions,describeFailure,redact} from '../release/gate.mjs';
 
 test('native service and retained supervisor discovery both work, remote endpoints fail closed',()=>{
   const native=nativeConnection({version:'2.0.32-local.test',url:'http://127.0.0.1:1234',password:'fixture'});
@@ -96,4 +100,53 @@ test('operator deploys cannot report success without the live gate',async()=>{
   assert(!driver.includes('/prompt'),'the gate must never invoke a model');
   assert(!driver.includes('/v1/connector/runtime'),'the gate must not simulate status publications');
   assert(!driver.includes('sync-once'),'the gate must observe the actual daemon, not manually sync');
+});
+
+test('failure text names the real cause and never carries credentials',()=>{
+  const secret='abcDEF0123456789abcDEF0123456789abcDEF0123456789';
+  assert.equal(describeFailure(Object.assign(new Error('spawn lsof EACCES'),{code:'EACCES'})),'spawn lsof EACCES');
+  assert.equal(describeFailure(Object.assign(new Error('fetch failed'),{cause:Object.assign(new Error('x'),{code:'ECONNREFUSED'})})),'fetch failed cause: ECONNREFUSED');
+  assert.equal(describeFailure(new SyntaxError('Unexpected token, "{"password":"'+secret+'"}" is not valid JSON')),'invalid JSON (content withheld)');
+  const text=redact(`Authorization: Bearer ${secret} postgres://neondb_owner:hunter2@ep-x.neon.tech/neondb?sslmode=require https://mcp.example.com/k/${secret}?key=1 password=hunter2 ${secret}`);
+  for(const leak of [secret,'hunter2','sslmode','/k/'])assert(!text.includes(leak),`leaked ${leak}: ${text}`);
+  assert(text.includes('ep-x.neon.tech')&&text.includes('mcp.example.com'));
+  assert.match(describeFailure(new Error('line one\nline two')),/line one \| line two/);
+});
+test('cleanup failures carry their cause',async()=>{
+  const io=driver({stopFails:true});
+  await assert.rejects(verifyTransitions(io,{timeoutMs:3,pollMs:1}),/probe shell cleanup failed: .+/);
+});
+
+// Run the real gate CLI against a throwaway state dir and fake tools on PATH, so a
+// preflight step fails for real without touching the installed bridge or its receipt.
+async function runGate(setup) {
+  const root=await mkdtemp(join(tmpdir(),'gate-cli-'));
+  try {
+    const state=join(root,'agentview/bridge'),bin=join(root,'bin');
+    await mkdir(state,{recursive:true});await mkdir(bin);
+    await writeFile(join(state,'config.json'),JSON.stringify({device_id:'dev1',endpoint:'https://example.invalid'}));
+    await setup(bin);
+    const live=fileURLToPath(new URL('../release/live.mjs',import.meta.url));
+    return spawnSync(process.execPath,[live],{encoding:'utf8',env:{...process.env,XDG_STATE_HOME:root,PATH:bin+':'+process.env.PATH,AGENTVIEW_GATE_BINARY:fileURLToPath(import.meta.url)}});
+  } finally {await rm(root,{recursive:true,force:true});}
+}
+const script=async(path,body)=>{await writeFile(path,'#!/bin/sh\n'+body+'\n');await chmod(path,0o755);};
+const darwin={skip:process.platform!=='darwin'};
+
+test('a failing preflight command is reported with its step, exit code and stderr, not a generic line',darwin,async()=>{
+  const result=await runGate(bin=>script(join(bin,'launchctl'),'echo "boom: Bearer abcDEF0123456789abcDEF0123456789abcDEF0123456789 refused" >&2; exit 7'));
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/^FAIL live bridge release gate at step "installed daemon preflight": launchctl print failed: exit 7 \| ?boom/);
+  assert.match(result.stderr,/Rollout is not healthy/);
+  assert(!result.stderr.includes('Operator preflight or fixture cleanup failed'));
+  assert(!result.stderr.includes('abcDEF0123'),'tokens must be redacted');
+});
+
+test('a failing second preflight command is named with its exit code and stderr',darwin,async()=>{
+  const result=await runGate(async bin=>{
+    await script(join(bin,'launchctl'),'echo "pid = 4242"');
+    await script(join(bin,'lsof'),'echo "lsof: permission denied" >&2; exit 3');
+  });
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/at step "installed daemon preflight": lsof failed: exit 3 \| ?lsof: permission denied/);
 });

@@ -1,3 +1,25 @@
+/** Strip anything that could carry a credential from text printed by the gate:
+ * URLs keep only scheme, host and port; bearer/basic tokens, key=value secrets and long opaque tokens go. */
+export function redact(text) {
+  return String(text)
+    .replace(/\b([a-z][a-z0-9+.-]*):\/\/(?:[^\s/@'"]*@)?([^\s/?#'"]+)[^\s'"]*/gi,'$1://$2')
+    .replace(/\b(Bearer|Basic)\s+\S+/gi,'$1 <redacted>')
+    .replace(/\b(token|password|passwd|secret|api[_-]?key|authorization)(["']?\s*[=:]\s*)("[^"]*"|'[^']*'|\S+)/gi,'$1$2<redacted>')
+    .replace(/[A-Za-z0-9_-]{40,}/g,'<redacted>');
+}
+
+/** The real, credential-free reason for a failure: message, error code and nested cause. */
+export function describeFailure(error,limit=800) {
+  // JSON.parse messages quote the start of the document, which can be a credentials file.
+  if(error instanceof SyntaxError)return 'invalid JSON (content withheld)';
+  const raw=error instanceof Error?error.message:String(error);
+  const parts=[raw];
+  if(typeof error?.code==='string'&&!raw.includes(error.code))parts.push(`(${error.code})`);
+  const cause=error?.cause&&(error.cause.code??error.cause.message);
+  if(cause&&!raw.includes(cause))parts.push(`cause: ${cause}`);
+  return redact(parts.join(' ')).replace(/\s*\n\s*/g,' | ').slice(0,limit);
+}
+
 /** Accept native V2 service discovery and AgentView's retained supervisor record. */
 export function nativeConnection(server) {
   if(server.api!=='v2'&&!String(server.version).startsWith('2.'))throw new Error('Release gate requires the actual V2 service');
@@ -40,7 +62,7 @@ export async function verifyTransitions(io,{timeoutMs=120_000,pollMs=1000}={}) {
     }
     let native=null;
     try{native=(await io.describe?.(fixture))??null;}catch{/* Diagnostics must not mask the timeout. */}
-    throw new Error(`Release gate timed out waiting for fresh ${status} status: ${JSON.stringify({phase,since,polls,last,native})}`);
+    throw Object.assign(new Error(`Release gate timed out waiting for fresh ${status} status: ${JSON.stringify({phase,since,polls,last,native})}`),{gateStep:`wait for ${status} status (${phase})`});
   }
   try {
     let since=io.now();fixture=await io.create();
@@ -51,11 +73,11 @@ export async function verifyTransitions(io,{timeoutMs=120_000,pollMs=1000}={}) {
     await wait('done',since,'after_stop');
   } catch(error) {originalError=error;}
   const failures=[];
-  if(work)try{await io.stop(work);}catch{failures.push('probe shell cleanup failed');}
+  if(work)try{await io.stop(work);}catch(error){failures.push('probe shell cleanup failed: '+describeFailure(error));}
   if(fixture)try{
     const since=io.now();await io.remove(fixture);await wait('absent',since,'after_remove');
-  }catch{failures.push('probe session cleanup failed');}
-  try{await io.finish();}catch{failures.push('diagnostic credential cleanup failed');}
-  if(originalError||failures.length)throw new Error([originalError?.message,...failures].filter(Boolean).join('; '));
+  }catch(error){failures.push('probe session cleanup failed: '+describeFailure(error));}
+  try{await io.finish();}catch(error){failures.push('diagnostic credential cleanup failed: '+describeFailure(error));}
+  if(originalError||failures.length)throw Object.assign(new Error([originalError?.message,...failures].filter(Boolean).join('; ')),{gateStep:originalError?.gateStep??(failures.length?'transition cleanup':undefined)});
   return observations;
 }
