@@ -1,14 +1,14 @@
 {
-  "status": "running",
-  "phase": "both release builds passed and full source/harness hashes verified; eight matched actual APP cases running",
+  "status": "done",
+  "phase": "published441e31f; short APP FAIL initial history/full latency; prepared adopt not exercised",
   "baseline": "ab08c27b9ee21506a5e1b834172c77483fad880f",
   "candidate": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f",
   "do_not_stage_local_only": "42166e67c3650368c8e7a7a3f078ecc36afd1fbe",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_PRIORITY.md",
-  "live_shell": "sh_2414d444c001M0apj86T053hR2",
+  "live_shell": null,
   "APP_cases_planned": 8,
   "typing_keys_per_arm": 84,
-  "updated_at": "2026-12-04T13:45:21.428Z",
+  "updated_at": "2026-12-04T13:48:22.160Z",
   "source_validation": {
     "status": "done",
     "stage": "merged-priority-prepared-full-suite",
@@ -33,5 +33,30 @@
   "binaries": {
     "baseline": "2462f94a38b697f693534f7bd45a8101892d43629976ce3279de03934bd387c9",
     "integrated": "d7cb16d5f9b16668c1b6ed2b7f23e3d18b0d36194919142a5b489fd5d89d6b94"
-  }
+  },
+  "published_commit": "441e31f",
+  "report_pending": false,
+  "APP_cases": 8,
+  "APP_crashes": 0,
+  "map_exports": 32,
+  "full_map_order_parity_pass": true,
+  "typing_keys": 168,
+  "coalesced_keys": 0,
+  "candidate_first_history_ms": [
+    212.426513671875,
+    217.472900390625
+  ],
+  "candidate_complete_ms": [
+    246.612548828125,
+    215.426513671875,
+    300.472900390625,
+    235.815185546875
+  ],
+  "candidate_max_UI_busy_ms": 10.2,
+  "candidate_UI_intervals_ge16": 0,
+  "candidate_typed_final_p95_ms": 97.58984375,
+  "prepared_adopt_events": 0,
+  "latency_acceptance_pass": false,
+  "full_matrix_run": false,
+  "processes_stopped": true
 }
