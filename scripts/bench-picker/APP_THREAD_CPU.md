@@ -96,3 +96,22 @@ ObservedprepareworkusesroughlyitswalltimeinthreadCPU. Actualhotphaseisrowmerge/l
 After the diagnostic completed, parent relayed a concrete notice that another session used the SAMEbench-picker2 under /home/cua/usage-history-check for queued Rust builds/tests+PTY. Their work is reportedfinished/no corpusmutation; exactoverlap/cleanupwindow is not yetrelayed. Old failedpairs remainretained, and thisnotice is NOTyetclaimedastheircause.
 
 This diagnostic's observedprocesswindows are2026-12-04T16:09:49.814625–16:09:51.620598Z (lead) and16:09:52.138771–16:09:56.027338Z (archivlic). Every250mssnapshot includesallguestprocesscommands/stat; ZEROcapturedcommandscontainusage-history-check,cargoorrustc. That doesnotruleoutsub250msoverlaporworkoutsideobservedwindows. Build-stageoverlapisnotruledout,butbuildtimingsarenotusedasAPPphaseCPUevidence. No furtherbuild/tests/APPs startedbecauseoftheadvisory. Parentreservedrigagainstfutureunrelatedwork. ActualphaseCPUmeasurementsstandwiththesecoveragelimits; exactoverlapawaitsauthoritativepeerwindow.
+
+## Authoritative peer overlap bounds (UTC, Dec4)
+
+Parentrelayedconservativepeerbounds fromsession-d007c5efe7b235f5e5e080a7, recordedread-only; NOTarunreason:
+
+|Usage-history work|UTCbound|Caveat|
+|---|---|---|
+|Baselinebuild|14:48–14:50|conservativebound|
+|BaselinePTY|14:50–14:51|conservativebound|
+|Baseline librarytests|14:51–14:53|conservativebound|
+|Featurebuild+PTY|14:51–15:24|includesqueuewait|
+|Featurelibrarytests|14:53–15:24|includesqueuewait; actualcompile~39s/PTY~12s/lib~28s, notcontinuousCPU|
+|Compatibilitybuild+PTY|15:56–15:57|conservativebound|
+|Clippy|15:58–15:59|conservativebound|
+|MatchedPTY|15:59–16:00|conservativebound|
+|Jitterbuild/tests/PTY|16:07–16:09|survivingmetadataEXACTouterjob16:08:02–16:08:59|
+|Cleanupcomplete|16:10|cleanupmayoverlapdiagnostic; nomorejobs|
+
+OurCPUdiagnosticprocesssnapshots16:09:49.815–16:09:56.027Z startAFTERlast exactjobend16:08:59. Cleanupmayoverlap; nocontinuousCPUclaim. Earlierbroadboundsincludequeuewait anddonotprovethreadsusedCPUthroughout. AlloldfailedAPPpairsremainpublishedunchanged; nofailurediscardedandnocauseretroactivelyasserted. TheSpaceisnowreservedagainstunrelatedjobs. Noextratest/build/APP/SQLquerybecauseofthisnotice. Runtime/UI next O(fast-hit-ID)metadataAPIcandidateisinprogress; norununtilpushedgreenexactreceipt.

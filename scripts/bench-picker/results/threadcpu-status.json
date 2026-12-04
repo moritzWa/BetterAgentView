@@ -59,6 +59,24 @@
   "instruction_stack_profile_available": false,
   "UI_intervals_ge16": 0,
   "prior_373ms_outlier_reproduced": false,
-  "unrelated_usage_peer_overlap_window": "awaiting parent relayed timestamps; no usage-history-check/cargo/rustc in diagnostic250ms snapshots",
+  "unrelated_usage_peer_overlap_window": {
+    "timezone": "UTC",
+    "date": "2026-12-04",
+    "last_exact_outer_job": [
+      "16:08:02",
+      "16:08:59"
+    ],
+    "diagnostic_process_window": [
+      "16:09:49.815",
+      "16:09:56.027"
+    ],
+    "cleanup_complete": "16:10",
+    "diagnostic_after_exact_job_end": true,
+    "cleanup_may_overlap": true,
+    "continuous_CPU_claim": false,
+    "old_failures_discarded": false,
+    "rig_reserved": true,
+    "full_bounds_in": "APP_THREAD_CPU.md"
+  },
   "processes_stopped": true
 }
