@@ -1284,4 +1284,6 @@ mod tests {
             0
         );
     }
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/focus79_probe.rs"));
+
 }

@@ -4458,6 +4458,7 @@ pub(crate) mod tests {
             rows.into_iter().map(|(id, _)| id.clone()).collect::<Vec<_>>()
         };
         for needle in [
+            "archiv lic",
             "archivlicht",
             "archiv licht",
             "lead",

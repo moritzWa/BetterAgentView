@@ -1,0 +1,9 @@
+
+running 1 test
+test picker_search::tests::focused_real_worker_benchmark ... FOCUS79 inventory=15315 paths=["/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db", "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db", "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db"]
+FOCUS79 saved focus79-old
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1229 filtered out; finished in 28.86s
+
+

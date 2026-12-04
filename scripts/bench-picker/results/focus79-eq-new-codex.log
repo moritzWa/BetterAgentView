@@ -1,0 +1,37 @@
+
+running 1 test
+test history_index::tests::bench_picker_final_equivalence ... FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="archiv lic" total_ms=248.843 rank_ms=47.945
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="archiv lic" total_ms=125.409 rank_ms=28.548
+FEQ archiv lic           old=2092 v2=2092 only_old=0 only_v2=0 same_rank=2092 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="archivlicht" total_ms=9.453 rank_ms=0.000
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="archivlicht" total_ms=8.516 rank_ms=0.000
+FEQ archivlicht          old=0 v2=0 only_old=0 only_v2=0 same_rank=0 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="archiv licht" total_ms=6.730 rank_ms=1.320
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="archiv licht" total_ms=19.998 rank_ms=1.288
+FEQ archiv licht         old=11 v2=11 only_old=0 only_v2=0 same_rank=11 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="lead" total_ms=138.798 rank_ms=14.192
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="lead" total_ms=141.002 rank_ms=12.672
+FEQ lead                 old=2486 v2=2486 only_old=0 only_v2=0 same_rank=2486 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="error" total_ms=16.068 rank_ms=2.352
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="error" total_ms=31.447 rank_ms=2.380
+FEQ error                old=789 v2=789 only_old=0 only_v2=0 same_rank=789 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="the" total_ms=17.064 rank_ms=0.985
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="the" total_ms=19.981 rank_ms=1.018
+FEQ the                  old=1277 v2=1277 only_old=0 only_v2=0 same_rank=1277 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="kepler" total_ms=1.356 rank_ms=0.050
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="kepler" total_ms=2.418 rank_ms=0.036
+FEQ kepler               old=14 v2=14 only_old=0 only_v2=0 same_rank=14 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="opencode agentview" total_ms=2.590 rank_ms=0.000
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="opencode agentview" total_ms=2.135 rank_ms=0.000
+FEQ opencode agentview   old=0 v2=0 only_old=0 only_v2=0 same_rank=0 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="err" total_ms=104.434 rank_ms=14.382
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="err" total_ms=201.001 rank_ms=15.340
+FEQ err                  old=2659 v2=2659 only_old=0 only_v2=0 same_rank=2659 top10_equal=true order_equal=true
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db needle="arch" total_ms=29.329 rank_ms=5.566
+FETCH_TIMING path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db needle="arch" total_ms=33.573 rank_ms=5.565
+FEQ arch                 old=1602 v2=1602 only_old=0 only_v2=0 same_rank=1602 top10_equal=true order_equal=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1234 filtered out; finished in 1.18s
+
+
