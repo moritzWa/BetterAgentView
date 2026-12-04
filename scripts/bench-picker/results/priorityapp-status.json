@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "serial matched release builds armed after full hash verification; exact c357 vs1e6",
+  "phase": "both matched release builds passed; eight actual APP cases active",
   "baseline": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f",
   "candidate": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_ADOPT.md",
@@ -25,6 +25,10 @@
     "exit_code": 0,
     "finished": 1796392269.2931688
   },
-  "live_shell": "sh_241538fa50015UfQt1NR6D79or",
-  "updated_at": "2026-12-04T13:51:52.106Z"
+  "live_shell": "sh_24154eeb0001MyMW8O6W6M49OD",
+  "updated_at": "2026-12-04T13:53:47.529Z",
+  "binaries": {
+    "baseline": "d7cb16d5f9b16668c1b6ed2b7f23e3d18b0d36194919142a5b489fd5d89d6b94",
+    "integrated": "ba0be8d3c9c85928b2452bcaa6217579e077ae1c8094c6b57f224319ef1eea48"
+  }
 }
