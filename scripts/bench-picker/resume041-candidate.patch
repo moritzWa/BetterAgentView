@@ -1,0 +1,275 @@
+diff --git a/src/history_index.rs b/src/history_index.rs
+index 0d45472..bb99b5c 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -11,6 +11,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+ use anyhow::{bail, Context, Result};
+ use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
+ 
++#[cfg(test)]
++macro_rules! resume041_trace {($event:expr,$detail:expr)=>{if crate::history_index::tests::resume041_enabled(){crate::history_index::tests::resume041_event($event,$detail);}};}
++
+ /// Full-text candidates read per query, newest indexed first. A rare query has
+ /// fewer, so nothing is dropped; a very common word keeps the most recent
+ /// documents instead of an arbitrary prefix. (Ordering by bm25 instead costs
+@@ -1213,6 +1216,7 @@ impl HistoryIndex {
+         }
+         db.progress_handler(500, Some(move || interrupted.load(Ordering::Relaxed)));
+         let interrupt = Arc::new(db.get_interrupt_handle());
++        #[cfg(test)] resume041_trace!("reader.open",serde_json::json!({"path":self.path(),"mmap_size":db.query_row("PRAGMA mmap_size",[],|r|r.get::<_,i64>(0)).ok(),"cache_size":db.query_row("PRAGMA cache_size",[],|r|r.get::<_,i64>(0)).ok(),"v2":v2}));
+         Ok(Searcher { db, v2, interrupt })
+     }
+ 
+@@ -1310,12 +1314,18 @@ impl HistoryIndex {
+         visit: &mut dyn FnMut(&CachedRow) -> bool,
+         prefix: Option<(Vec<CachedRow>, Continuation)>,
+     ) -> Result<Option<Fetched>> {
++        #[cfg(test)] let trace=tests::resume041_enabled();
++        #[cfg(test)] let diag_start=Instant::now();
++        #[cfg(test)] let before=if trace {Some(tests::resume041_cache(searcher))}else{None};
++        #[cfg(test)] let mut diag=tests::Resume041Profile::default();
++        macro_rules! timed {($bucket:ident,$expr:expr)=>{{#[cfg(test)] let t=if trace{Some(Instant::now())}else{None};let out=$expr;#[cfg(test)] if let Some(t)=t{diag.$bucket+=t.elapsed();}out}};}
++        #[cfg(test)] resume041_trace!("fetch.start",serde_json::json!({"path":self.path(),"needle":needle,"limit":limit,"prefix_input_rows":prefix.as_ref().map(|p|p.0.len())}));
+         let lowered = needle.trim().to_ascii_lowercase();
+-        let queries = candidate_queries(searcher.v2, needle, &lowered, limit);
++        let queries = timed!(generation,candidate_queries(searcher.v2, needle, &lowered, limit));
+         // Establish a coherent read snapshot before checking its token. The
+         // transaction ends here, never across typing-idle or another request.
+-        let snapshot = searcher.db.unchecked_transaction()?;
+-        let generation: Option<i64> = if searcher.v2 {
++        let snapshot = timed!(snapshot_begin,searcher.db.unchecked_transaction())?;
++        let generation: Option<i64> = timed!(snapshot_token, if searcher.v2 {
+             snapshot
+                 .query_row(
+                     "SELECT value FROM meta WHERE key='content_generation'",
+@@ -1325,7 +1335,7 @@ impl HistoryIndex {
+                 .optional()?
+         } else {
+             None
+-        };
++        });
+         let (mut rows, mut progress) = match prefix {
+             Some((rows, continuation))
+                 if generation == Some(continuation.generation)
+@@ -1337,12 +1347,13 @@ impl HistoryIndex {
+             }
+             _ => (Vec::new(), vec![QueryProgress::default(); queries.len()]),
+         };
++        #[cfg(test)] resume041_trace!("fetch.snapshot_prefix",serde_json::json!({"path":self.path(),"needle":needle,"limit":limit,"snapshot_generation":generation,"prefix_rows_used":rows.len(),"cursor_counts":progress.iter().map(|p|(p.count,p.last_id,p.exhausted)).collect::<Vec<_>>()}));
+         let mut seen: std::collections::HashSet<i64> = rows.iter().map(|r| r.id).collect();
+         for row in &rows {
+             if cancelled() {
+                 return Ok(None);
+             }
+-            if visit(row) {
++            if timed!(visit,visit(row)) {
+                 return Ok(Some(Fetched {
+                     rows,
+                     complete: false,
+@@ -1367,14 +1378,14 @@ impl HistoryIndex {
+                 sql.insert_str(order, &format!("AND {column} < ?{} ", values.len() + 1));
+                 values.push(rusqlite::types::Value::Integer(last_id));
+             }
+-            let mut statement = snapshot.prepare_cached(&sql)?;
+-            let mut found = statement.query(rusqlite::params_from_iter(values))?;
++            let mut statement = timed!(prepare,snapshot.prepare_cached(&sql))?;
++            let mut found = timed!(query,statement.query(rusqlite::params_from_iter(values)))?;
+             let mut count = 0i64;
+             loop {
+                 if cancelled() {
+                     return Ok(None);
+                 }
+-                let row = match found.next() {
++                let row = match timed!(step,found.next()) {
+                     Err(rusqlite::Error::SqliteFailure(error, _))
+                         if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                     {
+@@ -1388,20 +1399,20 @@ impl HistoryIndex {
+                 };
+                 count += 1;
+                 cursor.count += 1;
+-                let id: i64 = row.get(0)?;
++                let id: i64 = timed!(get_meta,row.get(0))?;
+                 cursor.last_id = Some(id);
+                 if !seen.insert(id) {
+                     continue;
+                 }
+-                let text: String = row.get(2)?;
++                let text: String = timed!(get_text,row.get(2))?;
+                 let cached = CachedRow {
+                     id,
+-                    root: row.get(1)?,
+-                    lower: text.to_ascii_lowercase(),
++                    root: timed!(get_meta,row.get(1))?,
++                    lower: timed!(lowercase,text.to_ascii_lowercase()),
+                     text,
+-                    created_ms: row.get(3)?,
++                    created_ms: timed!(get_meta,row.get(3))?,
+                 };
+-                let stop = visit(&cached);
++                let stop = timed!(visit,visit(&cached));
+                 rows.push(cached);
+                 if stop {
+                     break 'queries;
+@@ -1420,6 +1431,7 @@ impl HistoryIndex {
+                 needle: lowered,
+                 queries: progress,
+             });
++        #[cfg(test)] if trace {let after=tests::resume041_cache(searcher);tests::resume041_event("fetch.end",serde_json::json!({"path":self.path(),"needle":needle,"limit":limit,"rows":rows.len(),"elapsed_ms":diag_start.elapsed().as_secs_f64()*1000.0,"phases":tests::resume041_profile(&diag),"cache_hits":after.0-before.unwrap().0,"cache_misses":after.1-before.unwrap().1}));}
+         Ok(Some(Fetched {
+             rows,
+             complete,
+@@ -5273,4 +5285,6 @@ pub(crate) mod tests {
+         assert!(!refresh(&index));
+         println!("unchanged refresh: {:?}", start.elapsed());
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/focus041_recall.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/resume041_probe.rs"));
+ }
+diff --git a/src/picker_search.rs b/src/picker_search.rs
+index 20c94f9..626d55e 100644
+--- a/src/picker_search.rs
++++ b/src/picker_search.rs
+@@ -90,6 +90,9 @@ pub struct Done {
+     pub refinement: bool,
+ }
+ 
++#[cfg(test)]
++macro_rules! resume041_trace {($event:expr,$detail:expr)=>{if crate::history_index::tests::resume041_enabled(){crate::history_index::tests::resume041_event($event,$detail);}};}
++
+ type Interrupts = Arc<Mutex<Vec<Arc<rusqlite::InterruptHandle>>>>;
+ 
+ struct Inventory {
+@@ -161,7 +164,7 @@ impl PickerSearch {
+         if let Some(requests) = &self.requests {
+             let _ = requests.send(Message::Search(Request {
+                 generation,
+-                requested_at: Instant::now(),
++                requested_at: {let now=Instant::now(); #[cfg(test)] resume041_trace!("input.request",serde_json::json!({"generation":generation,"needle":needle})); now},
+                 needle: needle.to_owned(),
+                 indices: indices.to_vec(),
+                 cache_epoch: self.cache_epoch,
+@@ -476,6 +479,7 @@ fn fast_eligible_answer(
+             };
+             let exact = class == Narrowing::Exact && complete;
+             if exact || has_eligible(&matches, eligible) {
++                #[cfg(test)] resume041_trace!("fast.cached_narrow",serde_json::json!({"path":index.path(),"needle":needle,"exact":exact,"rows":rows.len()}));
+                 remember(
+                     state,
+                     CacheEntry {
+@@ -492,9 +496,11 @@ fn fast_eligible_answer(
+     let mut best = Matches::new();
+     let limit = FAST_MAX_ROWS;
+     let mut seen = 0usize;
++    #[cfg(test)] let mut trace_first=false;
+     let fetched = index.fetch_rows(&state.searcher, needle, limit, stale, &mut |row| {
+         seen += 1;
+         index.rank_row(&mut best, row, &lowered);
++        #[cfg(test)] if !trace_first && has_eligible(&best,eligible) {trace_first=true;resume041_trace!("provider.first_eligible",serde_json::json!({"path":index.path(),"needle":needle,"seen":seen}));}
+         seen >= FAST_ROWS && has_eligible(&best, eligible)
+     })?;
+     let Some(fetched) = fetched else {
+@@ -536,6 +542,7 @@ fn deep_answer(
+             let rows = Arc::try_unwrap(entry.rows).unwrap_or_else(|shared| shared.as_ref().clone());
+             (rows, entry.continuation.unwrap())
+         });
++    #[cfg(test)] resume041_trace!("deep.prefix_selected",serde_json::json!({"path":index.path(),"needle":needle,"prefix_rows":prefix.as_ref().map(|p|p.0.len())}));
+     let mut best = Matches::new();
+     let fetched = index.fetch_rows_resuming(
+         &state.searcher,
+@@ -588,6 +595,7 @@ fn run(
+             let remaining = deferred.as_ref().map_or(DEEP_AFTER_IDLE, |request| {
+                 refinement_wait(request.requested_at, Instant::now())
+             });
++#[cfg(test)] resume041_trace!("deep.wait",serde_json::json!({"remaining_ms":remaining.as_secs_f64()*1000.0,"generation":deferred.as_ref().map(|r|r.generation),"needle":deferred.as_ref().map(|r|&r.needle)}));
+             match requests.recv_timeout(remaining) {
+                 Ok(message) => Some(message),
+                 Err(RecvTimeoutError::Timeout) => None,
+@@ -601,6 +609,7 @@ fn run(
+         };
+         let Some(message) = message else {
+             if let Some(request) = deferred.take() {
++                #[cfg(test)] resume041_trace!("deep.dispatch",serde_json::json!({"generation":request.generation,"needle":request.needle}));
+                 deep(
+                     &mut states,
+                     &request,
+@@ -611,6 +620,7 @@ fn run(
+                 );
+                 // Pull rolling trigram pages of the last typed text into the
+                 // same worker connection. Never delay a new key for priming.
++                #[cfg(test)] resume041_trace!("post_final.priming_start",serde_json::json!({"generation":request.generation,"needle":request.needle}));
+                 for index in &request.indices {
+                     if request.generation != latest.load(Ordering::SeqCst) {
+                         break;
+@@ -649,6 +659,7 @@ fn run(
+                     &interrupts,
+                 ),
+                 Message::Search(mut request) => {
++                    #[cfg(test)] resume041_trace!("worker.receive",serde_json::json!({"generation":request.generation,"needle":request.needle}));
+                     let mut other = None;
+                     while let Ok(newer) = requests.try_recv() {
+                         match newer {
+@@ -658,6 +669,7 @@ fn run(
+                             prime => other = Some(prime),
+                         }
+                     }
++                    #[cfg(test)] resume041_trace!("worker.selected",serde_json::json!({"generation":request.generation,"needle":request.needle}));
+                     deferred = fast(
+                         &mut states,
+                         request,
+@@ -773,6 +785,7 @@ fn index_answers(
+                     release.recv_timeout(Duration::from_secs(30)).unwrap();
+                 }
+                 let started = Instant::now();
++                #[cfg(test)] resume041_trace!("provider.start",serde_json::json!({"path":index.path(),"generation":request.generation,"needle":request.needle,"deep":deep}));
+                 let result = if deep {
+                     deep_answer(index, state, &request.needle, &stale)
+                 } else {
+@@ -792,6 +805,7 @@ fn index_answers(
+                     if deep { "deep" } else { "fast" },
+                     started.elapsed()
+                 );
++                #[cfg(test)] resume041_trace!("provider.end",serde_json::json!({"path":index.path(),"generation":request.generation,"needle":request.needle,"deep":deep,"elapsed_ms":started.elapsed().as_secs_f64()*1000.0}));
+                 let _ = tx.send((position, result));
+             });
+         }
+@@ -817,6 +831,7 @@ fn index_answers(
+     if request.generation != latest.load(Ordering::SeqCst) {
+         return None;
+     }
++    #[cfg(test)] resume041_trace!("providers.joined",serde_json::json!({"generation":request.generation,"needle":request.needle,"deep":deep}));
+     ordered.sort_by_key(|(position, _)| *position);
+     Some(ordered.into_iter().map(|(_, answer)| answer).collect())
+ }
+@@ -867,6 +882,7 @@ fn fast(
+         |answer| {
+             merge(&mut partial, answer.matches.clone());
+             if has_eligible(&partial, request.eligible.as_deref()) && !stale() {
++                #[cfg(test)] resume041_trace!("fast.partial_send",serde_json::json!({"generation":request.generation,"needle":request.needle,"matches":partial.len()}));
+                 let _ = done.send(Done {
+                     generation: request.generation,
+                     needle: request.needle.clone(),
+@@ -892,6 +908,7 @@ fn fast(
+         merged.len(),
+         if exact { "" } else { ", deeper to follow" }
+     );
++    #[cfg(test)] resume041_trace!("fast.final_send",serde_json::json!({"generation":request.generation,"needle":request.needle,"complete":exact}));
+     let _ = done.send(Done {
+         generation: request.generation,
+         needle: request.needle.clone(),
+@@ -947,6 +964,7 @@ fn deep(
+         started.elapsed(),
+         merged.len()
+     );
++    #[cfg(test)] resume041_trace!("deep.final_send",serde_json::json!({"generation":request.generation,"needle":request.needle,"matches":merged.len()}));
+     let _ = done.send(Done {
+         generation: request.generation,
+         needle: request.needle.clone(),
+@@ -1579,4 +1597,7 @@ mod tests {
+             0
+         );
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/focus041_worker.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/focus041_typing.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/resume041_worker.rs"));
+ }

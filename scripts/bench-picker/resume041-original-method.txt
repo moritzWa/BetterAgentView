@@ -1,0 +1,126 @@
+    pub fn fetch_rows_resuming(
+        &self,
+        searcher: &Searcher,
+        needle: &str,
+        limit: i64,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        visit: &mut dyn FnMut(&CachedRow) -> bool,
+        prefix: Option<(Vec<CachedRow>, Continuation)>,
+    ) -> Result<Option<Fetched>> {
+        let lowered = needle.trim().to_ascii_lowercase();
+        let queries = candidate_queries(searcher.v2, needle, &lowered, limit);
+        // Establish a coherent read snapshot before checking its token. The
+        // transaction ends here, never across typing-idle or another request.
+        let snapshot = searcher.db.unchecked_transaction()?;
+        let generation: Option<i64> = if searcher.v2 {
+            snapshot
+                .query_row(
+                    "SELECT value FROM meta WHERE key='content_generation'",
+                    [],
+                    |r| r.get(0),
+                )
+                .optional()?
+        } else {
+            None
+        };
+        let (mut rows, mut progress) = match prefix {
+            Some((rows, continuation))
+                if generation == Some(continuation.generation)
+                    && continuation.needle == lowered
+                    && continuation.queries.len() == queries.len()
+                    && continuation.queries.iter().all(|p| p.count <= limit) =>
+            {
+                (rows, continuation.queries)
+            }
+            _ => (Vec::new(), vec![QueryProgress::default(); queries.len()]),
+        };
+        let mut seen: std::collections::HashSet<i64> = rows.iter().map(|r| r.id).collect();
+        for row in &rows {
+            if cancelled() {
+                return Ok(None);
+            }
+            if visit(row) {
+                return Ok(Some(Fetched {
+                    rows,
+                    complete: false,
+                    continuation: None,
+                }));
+            }
+        }
+        'queries: for (position, (mut sql, mut values)) in queries.into_iter().enumerate() {
+            let cursor = &mut progress[position];
+            if cursor.exhausted || cursor.count >= limit {
+                continue;
+            }
+            let remaining = limit - cursor.count;
+            *values.last_mut().unwrap() = rusqlite::types::Value::Integer(remaining);
+            if let Some(last_id) = cursor.last_id {
+                let order = sql.find("ORDER BY").expect("candidate row order");
+                let column = if sql.contains("FROM messages_fts f") {
+                    "f.rowid"
+                } else {
+                    "d.id"
+                };
+                sql.insert_str(order, &format!("AND {column} < ?{} ", values.len() + 1));
+                values.push(rusqlite::types::Value::Integer(last_id));
+            }
+            let mut statement = snapshot.prepare_cached(&sql)?;
+            let mut found = statement.query(rusqlite::params_from_iter(values))?;
+            let mut count = 0i64;
+            loop {
+                if cancelled() {
+                    return Ok(None);
+                }
+                let row = match found.next() {
+                    Err(rusqlite::Error::SqliteFailure(error, _))
+                        if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                    {
+                        return Ok(None)
+                    }
+                    row => row?,
+                };
+                let Some(row) = row else {
+                    cursor.exhausted = count < remaining;
+                    break;
+                };
+                count += 1;
+                cursor.count += 1;
+                let id: i64 = row.get(0)?;
+                cursor.last_id = Some(id);
+                if !seen.insert(id) {
+                    continue;
+                }
+                let text: String = row.get(2)?;
+                let cached = CachedRow {
+                    id,
+                    root: row.get(1)?,
+                    lower: text.to_ascii_lowercase(),
+                    text,
+                    created_ms: row.get(3)?,
+                };
+                let stop = visit(&cached);
+                rows.push(cached);
+                if stop {
+                    break 'queries;
+                }
+            }
+        }
+        let complete = progress.iter().all(|p| p.exhausted);
+        // If the fast stage already entered another alternative, its rows
+        // would precede newly read rows of the first alternative. Reordering
+        // those ties can change snippets, so restart unless all alternatives
+        // were exhausted (a complete set can be replayed without new rows).
+        let continuation = generation
+            .filter(|_| complete || progress.iter().skip(1).all(|p| p.count == 0))
+            .map(|generation| Continuation {
+                generation,
+                needle: lowered,
+                queries: progress,
+            });
+        Ok(Some(Fetched {
+            rows,
+            complete,
+            continuation,
+        }))
+    }
+

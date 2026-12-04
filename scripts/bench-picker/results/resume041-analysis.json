@@ -1,0 +1,13 @@
+{
+  "worker_all_original79_signatures": true,
+  "direct_all_orderedrow_snippet_signatures": true,
+  "worker_on_complete_ms": [
+    250.968342,
+    169.584711
+  ],
+  "worker_off_complete_ms": [
+    290.669027,
+    135.215398
+  ],
+  "cross_join_experiments_run": 0
+}

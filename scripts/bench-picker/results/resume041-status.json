@@ -1,0 +1,20 @@
+{
+  "status": "done",
+  "phase": "same-sample tail accounted; report complete",
+  "candidate": "041df3995ed89bbef5ec4d1f75558f0c7328112c",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/RESUME041.md",
+  "updated_at": "2026-12-04T11:08:09.498834+00:00",
+  "live_shell": null,
+  "report_pending": false,
+  "tables": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/RESUME041_TABLES.md",
+  "worker_sample_complete_ms": 250.968342,
+  "findings": "35ms input-anchored deep dispatch +214ms slowest deep provider +~1ms merge/collector; actualmmap256MiB; full/resume plans remainFTSdriven; noCROSSJOINexperiment; freshfullalso tails; repeats muchfaster",
+  "worker_original79_signatures_pass": true,
+  "direct_orderedrow_snippet_parity_pass": true,
+  "cross_join_experiments_run": 0,
+  "full_harness_run": false,
+  "peak_guard_used_mb": {
+    "mem-resume041-build.csv": 2690,
+    "mem-resume041-run.csv": 893
+  }
+}
