@@ -1,0 +1,48 @@
+{
+  "method": "read-only frozen registry JSON; UTF-8 field byte counts, no SQL or APP launch",
+  "registry": {
+    "space": "local:bench-picker2",
+    "path": "/home/cua/.local/state/agentview/hidden-sessions.json",
+    "bytes": 372653,
+    "mtime_ns": "1796367398231360332",
+    "sha256": "0169709d8764ad7b245deb11f7655a2b8a00bb4386a29939d6082745eda6906c",
+    "read_stat_unchanged": true,
+    "rows": 2467,
+    "unique_ids": 2467,
+    "id_utf8_bytes": 108618,
+    "max_id_bytes": 48,
+    "names_present": 1419,
+    "name_utf8_bytes": 35741,
+    "max_name_bytes": 79,
+    "providers_present": 1419,
+    "provider_serialized_label_bytes": 11137,
+    "provider_counts": {
+      "opencode": 1342,
+      "codex": 56,
+      "cursor": 14,
+      "devin": 5,
+      "claude": 2,
+      "none": 1048
+    }
+  },
+  "seed_fields_code_derived_not_runtime_lengths": {
+    "hidden_rows": 2467,
+    "open_rows": 0,
+    "hidden_id_count": 2467,
+    "positions_count": 2467,
+    "position_key_bytes": 108618,
+    "restorable": 0,
+    "transcripts": 0,
+    "snapshot_cwds": 0,
+    "snapshot_cwds_evidence": "new() initializes empty and every observed startup snapshot has zero sessions; not a separately sampled runtime LEN"
+  },
+  "seed_heap_payload_estimate": {
+    "utf8_bytes_ids_names_and_duplicate_id_keys": 361595,
+    "string_clone_count": 8820,
+    "excludes": "BTreeMap/HashSet nodes, Vec capacity, allocator overhead; builtin Provider enums do not clone serialized label strings"
+  },
+  "raw_timeline": "app-uiops2exit-unheld-archiv_lic-r1-boundaries.json",
+  "measured_seed_wall_ms": 39.002872,
+  "measured_seed_quantized_cpu_ms": 30,
+  "production_seed_log_prewrite_wall_ms": 37.19427
+}
