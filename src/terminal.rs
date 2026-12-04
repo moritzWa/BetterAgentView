@@ -269,6 +269,11 @@ enum RestorableUpdate {
     Catalog(Vec<RestorableSession>),
 }
 
+// Bound merge CPU independently of the input-poll cadence. Return to the
+// outer loop after at most four 64-row chunks, even on a very fast machine.
+const INITIAL_CHUNKS_PER_TICK: usize = 4;
+const INITIAL_SLICE_BUDGET: Duration = Duration::from_millis(2);
+
 /// One initial inventory belongs to one opening of the picker. Keeping the
 /// iterator here makes receiving a 15k-row result constant work on the UI thread.
 struct InitialRestorables {
@@ -305,8 +310,14 @@ impl PendingRestorables {
         }
     }
 
-    /// At most 64 rows TOTAL per UI tick, including the initial inventory.
     fn tick(&mut self, app: &mut App) -> bool {
+        let started = Instant::now();
+        self.tick_with_budget(app, || started.elapsed() < INITIAL_SLICE_BUDGET)
+    }
+
+    /// At most 256 initial rows per outer iteration, with a wall budget checked
+    /// between 64-row chunks. Drawing/ranking/input still happen once per tick.
+    fn tick_with_budget(&mut self, app: &mut App, mut more_time: impl FnMut() -> bool) -> bool {
         if app.overlay != Overlay::HiddenPicker {
             *self = Self::default();
             return false;
@@ -316,11 +327,17 @@ impl PendingRestorables {
                 self.initial = None;
                 return false;
             }
-            let changed = app.merge_initial_batch(&mut initial.sessions) > 0;
-            if initial.sessions.len() == 0 {
-                let initial = self.initial.take().unwrap();
-                app.finish_restorable_load(&initial.errors);
-                return true;
+            let mut changed = false;
+            for chunk in 0..INITIAL_CHUNKS_PER_TICK {
+                if chunk > 0 && !more_time() {
+                    break;
+                }
+                changed |= app.merge_initial_batch(&mut initial.sessions) > 0;
+                if initial.sessions.len() == 0 {
+                    let initial = self.initial.take().unwrap();
+                    app.finish_restorable_load(&initial.errors);
+                    return true;
+                }
             }
             return changed;
         }
@@ -330,6 +347,20 @@ impl PendingRestorables {
         }
         let batch = self.catalog.len().min(64);
         app.merge_catalog_batch(self.catalog.drain(..batch)) > 0
+    }
+
+    fn input_poll_delay(&self, pending_open: bool, picker_pending: bool) -> Duration {
+        // An owned queue is runnable work, not an I/O wait. Poll zero still
+        // visits the normal input reader on EVERY bounded outer iteration.
+        if self.initial.is_some() {
+            Duration::ZERO
+        } else if pending_open {
+            DEFERRED_OPEN_POLL
+        } else if picker_pending || !self.catalog.is_empty() {
+            Duration::from_millis(4)
+        } else {
+            Duration::from_millis(50)
+        }
     }
 }
 
@@ -1340,16 +1371,8 @@ pub fn run_dashboard(
         } else {
             refresh_interval.saturating_sub(last_refresh.elapsed())
         };
-        let poll = if pending_open.is_some() {
-            DEFERRED_OPEN_POLL
-        } else if app.picker_search_pending()
-            || restorable_pending.initial.is_some()
-            || !restorable_pending.catalog.is_empty()
-        {
-            Duration::from_millis(4)
-        } else {
-            Duration::from_millis(50)
-        };
+        let poll = restorable_pending
+            .input_poll_delay(pending_open.is_some(), app.picker_search_pending());
         watchdog::set_phase(watchdog::Phase::Wait);
         if event_reader.poll(until_refresh.min(poll))? {
             watchdog::set_phase(watchdog::Phase::Key);
@@ -4250,6 +4273,81 @@ mod tests {
     }
 
     #[test]
+    fn initial_slice_caps_rows_checks_budget_and_returns_for_input_without_poll_delay() {
+        use super::*;
+        let mut app = App::new(SessionSnapshot::default());
+        app.open_restore_picker(Vec::new());
+        let mut pending = PendingRestorables::default();
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(
+                app.picker_load_generation(),
+                (0..1025).map(queued_session).collect(),
+                Vec::new(),
+            ),
+        );
+        assert_eq!(pending.input_poll_delay(false, true), Duration::ZERO);
+        assert_eq!(pending.input_poll_delay(true, true), Duration::ZERO);
+        let computed = app.picker_choices_computed();
+        let mut checks = 0;
+        assert!(pending.tick_with_budget(&mut app, || {
+            checks += 1;
+            true
+        }));
+        assert_eq!(checks, INITIAL_CHUNKS_PER_TICK - 1);
+        assert_eq!(app.picker_candidate_count(), 256);
+        assert_eq!(
+            app.picker_choices_computed(),
+            computed,
+            "no per-chunk full ranking/draw"
+        );
+        app.settle_hidden_selection();
+        // Work returns to the normal caller/input path while inventory remains.
+        app.push_input('S');
+        app.move_hidden_selection(5);
+        let mut checks = 0;
+        assert!(pending.tick_with_budget(&mut app, || {
+            checks += 1;
+            false
+        }));
+        assert_eq!(
+            checks, 1,
+            "expired wall budget is checked at the first chunk boundary"
+        );
+        assert_eq!(
+            app.picker_candidate_count(),
+            320,
+            "one chunk always makes progress"
+        );
+        app.settle_hidden_selection();
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            "opencode:host:s0005"
+        );
+        while pending.initial.is_some() {
+            let before = app.picker_candidate_count();
+            assert!(pending.tick_with_budget(&mut app, || true));
+            assert!(app.picker_candidate_count() - before <= 256);
+            app.settle_hidden_selection();
+            assert_eq!(
+                app.hidden_choice_at(app.hidden_selection).unwrap().id,
+                "opencode:host:s0005"
+            );
+        }
+        assert_eq!(app.picker_candidate_count(), 1025);
+        assert!(!app.restorable_loading);
+        assert_eq!(
+            pending.input_poll_delay(false, false),
+            Duration::from_millis(50)
+        );
+        pending.receive(&app, RestorableUpdate::Catalog(vec![queued_session(1026)]));
+        assert_eq!(
+            pending.input_poll_delay(false, false),
+            Duration::from_millis(4)
+        );
+    }
+
+    #[test]
     fn initial_inventory_is_bounded_per_tick_and_accepts_navigation_during_load() {
         use super::*;
         let mut app = App::new(SessionSnapshot::default());
@@ -4264,7 +4362,7 @@ mod tests {
             ),
         );
         for tick in 0..4 {
-            assert!(pending.tick(&mut app));
+            assert!(pending.tick_with_budget(&mut app, || false));
             app.settle_hidden_selection();
             assert_eq!(app.picker_candidate_count(), ((tick + 1) * 64).min(193));
             if tick == 0 {
@@ -4287,7 +4385,7 @@ mod tests {
             Some("could not list every saved session: one provider failed")
         );
         assert!(pending.initial.is_none());
-        assert!(!pending.tick(&mut app));
+        assert!(!pending.tick_with_budget(&mut app, || false));
         let ids: Vec<_> = app.hidden_choices().iter().map(|r| r.id.clone()).collect();
         assert_eq!(
             ids,
@@ -4311,7 +4409,7 @@ mod tests {
             ),
         );
         for _ in 0..3 {
-            pending.tick(&mut app);
+            pending.tick_with_budget(&mut app, || false);
             app.settle_hidden_selection();
             assert_eq!(app.hidden_choice_count(), 0);
             assert!(
@@ -4321,7 +4419,7 @@ mod tests {
             assert!(app.restorable_loading);
             assert_eq!(app.overlay, Overlay::HiddenPicker);
         }
-        pending.tick(&mut app);
+        pending.tick_with_budget(&mut app, || false);
         app.settle_hidden_selection();
         assert!(!app.picker_search_pending());
         assert!(!app.restorable_loading);
@@ -4344,10 +4442,10 @@ mod tests {
                 Vec::new(),
             ),
         );
-        pending.tick(&mut app);
+        pending.tick_with_budget(&mut app, || false);
         assert!(app.restorable_loading);
         app.close_hidden_picker();
-        pending.tick(&mut app);
+        pending.tick_with_budget(&mut app, || false);
         app.open_restore_picker(Vec::new());
         pending.receive(
             &app,
@@ -4357,7 +4455,7 @@ mod tests {
                 vec!["stale error".into()],
             ),
         );
-        assert!(!pending.tick(&mut app));
+        assert!(!pending.tick_with_budget(&mut app, || false));
         assert!(app.restorable_loading);
         assert_eq!(app.picker_candidate_count(), 0);
         assert_eq!(app.overlay, Overlay::HiddenPicker);
@@ -4367,7 +4465,7 @@ mod tests {
             RestorableUpdate::Initial(current, (0..130).map(queued_session).collect(), Vec::new()),
         );
         for _ in 0..3 {
-            pending.tick(&mut app);
+            pending.tick_with_budget(&mut app, || false);
         }
         assert_eq!(
             app.picker_candidate_count(),
@@ -4383,7 +4481,7 @@ mod tests {
             RestorableUpdate::Initial(app.picker_load_generation(), Vec::new(), Vec::new()),
         );
         assert_eq!(app.overlay, Overlay::HiddenPicker);
-        assert!(pending.tick(&mut app));
+        assert!(pending.tick_with_budget(&mut app, || false));
         assert_eq!(app.overlay, Overlay::None);
         assert_eq!(
             app.notice.as_deref(),
@@ -4398,7 +4496,7 @@ mod tests {
                 vec!["provider failure".into()],
             ),
         );
-        pending.tick(&mut app);
+        pending.tick_with_budget(&mut app, || false);
         assert_eq!(app.overlay, Overlay::None);
         assert_eq!(
             app.notice.as_deref(),
@@ -4423,8 +4521,8 @@ mod tests {
                 Vec::new(),
             ),
         );
-        pending.tick(&mut app);
-        pending.tick(&mut app);
+        pending.tick_with_budget(&mut app, || false);
+        pending.tick_with_budget(&mut app, || false);
         assert_eq!(
             app.hidden_choice_at(0).unwrap().name.as_deref(),
             Some("Session 0000")
@@ -4432,7 +4530,7 @@ mod tests {
         let mut new = queued_session(0);
         new.name = "Later catalog".into();
         pending.receive(&app, RestorableUpdate::Catalog(vec![new]));
-        pending.tick(&mut app);
+        pending.tick_with_budget(&mut app, || false);
         assert_eq!(
             app.hidden_choice_at(0).unwrap().name.as_deref(),
             Some("Later catalog")
@@ -4456,19 +4554,19 @@ mod tests {
         let mut renamed = queued_session(0);
         renamed.name = "Renamed after initial".into();
         pending.receive(&app, RestorableUpdate::Catalog(vec![renamed]));
-        pending.tick(&mut app);
+        pending.tick_with_budget(&mut app, || false);
         assert_eq!(app.picker_candidate_count(), 64);
         assert_eq!(
             app.hidden_choice_at(0).unwrap().name.as_deref(),
             Some("Session 0000")
         );
-        pending.tick(&mut app);
+        pending.tick_with_budget(&mut app, || false);
         assert_eq!(app.picker_candidate_count(), 65);
         assert_eq!(
             app.hidden_choice_at(0).unwrap().name.as_deref(),
             Some("Session 0000")
         );
-        pending.tick(&mut app);
+        pending.tick_with_budget(&mut app, || false);
         assert_eq!(
             app.hidden_choice_at(0).unwrap().name.as_deref(),
             Some("Renamed after initial")

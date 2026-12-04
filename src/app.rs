@@ -511,6 +511,9 @@ pub struct App {
     candidates_epoch: Cell<u64>,
     /// A full-depth search answer held back until it is safe to show.
     deferred_refinement: Option<crate::picker_search::Done>,
+    /// A current answer whose matching IDs have not reached the inventory yet.
+    /// Keep its full map, but never replace the displayed query with empty rows.
+    unprojected_answer: Option<(u64, bool, crate::picker_search::Done)>,
     refinement_check: Option<((u64, u64, usize, usize), bool)>,
     picker_answer_generation: Option<u64>,
     /// When the user last typed or moved in the picker.
@@ -679,6 +682,7 @@ impl App {
             picker_epoch: Cell::new(0),
             candidates_epoch: Cell::new(0),
             deferred_refinement: None,
+            unprojected_answer: None,
             refinement_check: None,
             picker_answer_generation: None,
             picker_last_input: Cell::new(Instant::now()),
@@ -1330,6 +1334,7 @@ impl App {
         self.text_rank_cache.replace(None);
         self.touch_candidates();
         self.deferred_refinement = None;
+        self.unprojected_answer = None;
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         self.notice = None;
@@ -3505,6 +3510,7 @@ impl App {
             self.open_candidates = open;
         }
         self.picker_load_generation += 1;
+        self.unprojected_answer = None;
         self.choices_cache.replace(None);
         self.catalog_selected_id = None;
         self.catalog_positions = self
@@ -3844,28 +3850,53 @@ impl App {
             if done.refinement {
                 self.deferred_refinement = Some(done);
             } else {
-                self.apply_picker_answer(done);
-                changed = true;
+                changed |= self.apply_picker_answer(done);
             }
         }
-        changed | self.apply_ready_refinement()
+        changed |= self.apply_ready_refinement();
+        changed | self.project_pending_picker_answer()
     }
 
-    fn apply_picker_answer(&mut self, done: crate::picker_search::Done) {
-        if self
-            .picker_search
+    /// Reproject only after the inventory or its EOF state changed. A rejected
+    /// partial must not repeatedly scan all labels on otherwise idle UI ticks.
+    fn project_pending_picker_answer(&mut self) -> bool {
+        let Some((epoch, loading, done)) = self.unprojected_answer.take() else {
+            return false;
+        };
+        if !self.picker_answer_is_current(&done) {
+            return false;
+        }
+        if epoch == self.candidates_epoch.get() && loading == self.restorable_loading {
+            self.unprojected_answer = Some((epoch, loading, done));
+            return false;
+        }
+        if done.refinement {
+            self.deferred_refinement = Some(done);
+            self.apply_ready_refinement()
+        } else {
+            self.apply_picker_answer(done)
+        }
+    }
+
+    fn picker_answer_is_current(&self, done: &crate::picker_search::Done) -> bool {
+        self.picker_search
             .borrow()
             .as_ref()
-            .is_some_and(|search| !search.accepts(&done))
-        {
-            return;
+            .map_or(true, |search| search.accepts(done))
+    }
+
+    fn apply_picker_answer(&mut self, done: crate::picker_search::Done) -> bool {
+        if !self.picker_answer_is_current(&done) {
+            return false;
         }
         if let Some(error) = &done.error {
+            self.unprojected_answer = None;
             self.set_notice(error.clone());
-            return;
+            return true;
         }
-        // An incomplete empty cache is not evidence of no matches.
-        if !done.complete {
+        // Neither a partial nor a complete SQL map proves a true empty picker
+        // before inventory EOF. Retain valid matches for IDs arriving later.
+        if !done.complete || self.restorable_loading {
             let visible = self.with_label_haystacks(|hay| {
                 self.open_candidates
                     .iter()
@@ -3879,7 +3910,9 @@ impl App {
                     })
             });
             if !visible {
-                return;
+                self.unprojected_answer =
+                    Some((self.candidates_epoch.get(), self.restorable_loading, done));
+                return false;
             }
         }
         crate::perf!(
@@ -3900,6 +3933,12 @@ impl App {
         let selected = self
             .hidden_choice_at(self.hidden_selection)
             .map(|record| record.id.clone());
+        // Resolving the displayed cursor calls picker_needle; a scope/removal
+        // inventory update may have superseded this answer during that lookup.
+        if !self.picker_answer_is_current(&done) {
+            return false;
+        }
+        self.unprojected_answer = None;
         if self.notice.as_deref().is_some_and(|notice| {
             notice == "Searching…" || notice.starts_with("History search failed:")
         }) {
@@ -3915,6 +3954,7 @@ impl App {
                 self.hidden_selection = position;
             }
         }
+        true
     }
 
     /// Apply the held full-depth answer once it cannot surprise the user.
@@ -3938,8 +3978,7 @@ impl App {
         let Some(done) = self.deferred_refinement.take() else {
             return false;
         };
-        self.apply_picker_answer(done);
-        true
+        self.apply_picker_answer(done)
     }
 
     /// Compare the actual selected page and the page that would contain its
@@ -4016,6 +4055,7 @@ impl App {
     pub fn picker_search_pending(&self) -> bool {
         // SQL completion is not picker completion while eligible IDs still arrive.
         self.restorable_loading
+            || self.unprojected_answer.is_some()
             || self.deferred_refinement.is_some()
             || self
                 .picker_search
@@ -4519,6 +4559,7 @@ impl App {
         self.text_rank_cache.replace(None);
         self.touch_candidates();
         self.deferred_refinement = None;
+        self.unprojected_answer = None;
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         if open {
@@ -6834,6 +6875,134 @@ mod tests {
     }
 
     #[test]
+    fn unprojectable_answers_survive_until_late_inventory_without_query_restart() {
+        for complete in [false, true] {
+            let mut app = app_in_a_text_search("oldneedle");
+            answer_with(&mut app, "oldneedle", &[("ses_000001", 0)], false);
+            app.restorable_loading = true;
+            app.hidden_filter = "newneedle".into();
+            let _ = app.picker_needle();
+            let generation = app.picker_search.borrow().as_ref().unwrap().generation();
+            let done = crate::picker_search::Done {
+                generation,
+                needle: "newneedle".into(),
+                matches: BTreeMap::from([(
+                    "opencode:host:late".into(),
+                    crate::history_index::SearchHit {
+                        snippet: "newneedle in history, not the label".into(),
+                        distance: 0,
+                        partial: false,
+                        created_ms: 1,
+                    },
+                )]),
+                elapsed: Duration::ZERO,
+                complete,
+                refinement: false,
+                error: None,
+            };
+            assert!(!app.apply_picker_answer(done));
+            assert!(app.unprojected_answer.is_some());
+            assert_eq!(
+                app.indexed_matches.borrow().as_ref().unwrap().0,
+                "oldneedle"
+            );
+            assert_eq!(app.hidden_choice_count(), 1, "no transient empty flash");
+            assert!(
+                matches!(app.confirm_hidden_selection(), AppAction::None),
+                "old answer cannot be opened for a new query"
+            );
+            let computed = app.picker_choices_computed();
+            assert!(
+                !app.project_pending_picker_answer(),
+                "unchanged inventory is not rescanned"
+            );
+            assert_eq!(app.picker_choices_computed(), computed);
+            app.merge_initial_batch(
+                vec![restorable("late", "Unrelated label", "/work", 9)].into_iter(),
+            );
+            assert!(app.project_pending_picker_answer());
+            assert!(app.unprojected_answer.is_none());
+            assert_eq!(
+                app.indexed_matches.borrow().as_ref().unwrap().0,
+                "newneedle"
+            );
+            assert_eq!(app.hidden_choice_at(0).unwrap().id, "opencode:host:late");
+            assert_eq!(
+                app.picker_search.borrow().as_ref().unwrap().generation(),
+                generation,
+                "append-only inventory growth must reproject the same complete/partial answer"
+            );
+        }
+    }
+
+    #[test]
+    fn pending_complete_empty_is_applied_only_at_inventory_eof_and_stale_maps_are_dropped() {
+        let mut app = app_in_a_text_search("oldneedle");
+        answer_with(&mut app, "oldneedle", &[("ses_000001", 0)], false);
+        app.restorable_loading = true;
+        app.hidden_filter = "newneedle".into();
+        let _ = app.picker_needle();
+        let done = crate::picker_search::Done {
+            generation: app.picker_search.borrow().as_ref().unwrap().generation(),
+            needle: "newneedle".into(),
+            matches: BTreeMap::new(),
+            elapsed: Duration::ZERO,
+            complete: true,
+            refinement: false,
+            error: None,
+        };
+        assert!(!app.apply_picker_answer(done));
+        assert_eq!(app.hidden_choice_count(), 1);
+        app.finish_restorable_load(&[]);
+        assert!(app.project_pending_picker_answer());
+        assert_eq!(app.hidden_choice_count(), 0);
+        assert!(app.unprojected_answer.is_none());
+
+        app.restorable_loading = true;
+        answer_with(&mut app, "newneedle", &[("not-yet-loaded", 0)], false);
+        assert!(app.unprojected_answer.is_some());
+        // A scope change removes eligible IDs and must supersede the held map.
+        let old = app.picker_search.borrow().as_ref().unwrap().generation();
+        app.work_only = true;
+        let _ = app.picker_needle();
+        assert_ne!(
+            app.picker_search.borrow().as_ref().unwrap().generation(),
+            old
+        );
+        assert!(!app.project_pending_picker_answer());
+        assert!(app.unprojected_answer.is_none());
+        assert_eq!(app.hidden_choice_count(), 0);
+    }
+
+    #[test]
+    fn full_map_reprojects_future_rows_without_moving_the_selected_id() {
+        let mut app = app_in_a_text_search("needle");
+        answer_with(
+            &mut app,
+            "needle",
+            &[("ses_000001", 5), ("future", 0)],
+            false,
+        );
+        let generation = app.picker_search.borrow().as_ref().unwrap().generation();
+        assert_eq!(
+            app.hidden_choice_at(0).unwrap().id,
+            "opencode:host:ses_000001"
+        );
+        app.restorable_loading = true;
+        app.merge_initial_batch(vec![restorable("future", "Unrelated", "/work", 9)].into_iter());
+        app.settle_hidden_selection();
+        assert_eq!(app.hidden_choice_at(0).unwrap().id, "opencode:host:future");
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            "opencode:host:ses_000001"
+        );
+        assert_eq!(
+            app.picker_search.borrow().as_ref().unwrap().generation(),
+            generation
+        );
+    }
+
+    #[test]
     fn provider_failure_keeps_previous_rows_and_displays_the_error() {
         let mut app = app_in_a_text_search("zzqx");
         answer_with(&mut app, "zzqx", &[("ses_000001", 0)], false);
@@ -7025,6 +7194,7 @@ mod tests {
             .as_mut()
             .unwrap()
             .pretend_requested(needle);
+        let _ = app.picker_needle();
         app
     }
 
