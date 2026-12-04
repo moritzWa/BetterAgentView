@@ -1,0 +1,10 @@
+{
+  "base": {
+    "binary": "/home/cua/bin-app-arcro-base/agentview",
+    "sha256": "9f9eab36924e5253e54a6f59af81584be07d2f68f3aeaabe691cfc719003f84d"
+  },
+  "candidate": {
+    "binary": "/home/cua/bin-app-arcro-candidate/agentview",
+    "sha256": "f70f504d5106c1002e142a96bec82419e7f32fa2fb19065564a0c0a58b5a899c"
+  }
+}

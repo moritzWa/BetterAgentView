@@ -1,0 +1,13 @@
+{
+  "status": "running",
+  "shell": "sh_24234adc1001OH8lNY5tNbk3K3",
+  "baseline": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+  "candidate": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+  "scope": "corrected matched SHORT8 only; identical source-static-reviewed pure observer; no production variant/SQL/full matrix",
+  "actual_bytes_static_clear": "UI owner independently verified dddbb156dfd2e6fa6f8854c7d1905bb187b46db520af9c532dbe96fcf0a5ce97, recursive page helper mutation removed; no acceptance implied",
+  "helper": "arcpure_app_helpers.rs",
+  "green_receipt": "app-arc-candidate-green-receipt.json",
+  "normal_failure_recovery": "closed PTY detected before latency claims; normal shutdown/dump attempted when possible; stderr/perf/dumps preserved",
+  "old_failures_preserved": true,
+  "updated_at": "2026-12-04T17:58:41.634Z"
+}

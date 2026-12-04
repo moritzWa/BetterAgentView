@@ -1,0 +1,495 @@
+{
+  "runs": [
+    {
+      "label": "app-arcro-held-base-lead",
+      "identity": {
+        "mode": "held",
+        "arm": "base",
+        "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+        "binary": "/home/cua/bin-app-arcro-base/agentview",
+        "sha256": "9f9eab36924e5253e54a6f59af81584be07d2f68f3aeaabe691cfc719003f84d"
+      },
+      "failure": "TimeoutError('bounded actualAPP state expectation')",
+      "checks": [],
+      "keys": [
+        {
+          "t_ms": 1796406605602.4673,
+          "state": "lead",
+          "kind": "paste",
+          "mode": "fresh-APP-loading",
+          "query": "lead",
+          "echo_ms": null,
+          "first_label_ms": null,
+          "first_history_top_ms": null,
+          "first_meaningful_ms": null,
+          "generation_current_worker_ms": null,
+          "complete_ms": null,
+          "inventory_eof_ms": null,
+          "coalesced_or_no_meaningful": true
+        }
+      ],
+      "provider_coverage": {
+        "claude": false,
+        "codex": false,
+        "opencode": false
+      },
+      "boundaries": [],
+      "browse_dispatch": [],
+      "busy_all": [],
+      "UI_ge16": [],
+      "UI_acceptance_max_ms": null,
+      "UI_ge16_nonexport": [],
+      "held_FAST_proof": null,
+      "final_target_exact_action_pass": false,
+      "final_target_action": null,
+      "stale_Enter_refused": false,
+      "EOF_after_fresh_done": false,
+      "global_work_while_held": [],
+      "false_complete_global_held": [],
+      "authority_pin": null,
+      "authority_drift": [],
+      "geometry": {
+        "23": 2
+      },
+      "false_empty": [],
+      "sampled_RSS_max_kB": null,
+      "measurement_sampled_RSS_max_kB": null,
+      "unknown_choices_frames": [],
+      "unknown_labels_frames": [],
+      "cpu_min_positive_ms": null,
+      "lost": null,
+      "dump_summary": null,
+      "export_count": 0
+    },
+    {
+      "label": "app-arcro-held-base-archiv_lic",
+      "identity": {
+        "mode": "held",
+        "arm": "base",
+        "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+        "binary": "/home/cua/bin-app-arcro-base/agentview",
+        "sha256": "9f9eab36924e5253e54a6f59af81584be07d2f68f3aeaabe691cfc719003f84d"
+      },
+      "failure": "TimeoutError('bounded actualAPP state expectation')",
+      "checks": [],
+      "keys": [
+        {
+          "t_ms": 1796406623139.969,
+          "state": "archiv lic",
+          "kind": "paste",
+          "mode": "fresh-APP-loading",
+          "query": "archiv lic",
+          "echo_ms": null,
+          "first_label_ms": null,
+          "first_history_top_ms": null,
+          "first_meaningful_ms": null,
+          "generation_current_worker_ms": null,
+          "complete_ms": null,
+          "inventory_eof_ms": null,
+          "coalesced_or_no_meaningful": true
+        }
+      ],
+      "provider_coverage": {
+        "claude": false,
+        "codex": false,
+        "opencode": false
+      },
+      "boundaries": [],
+      "browse_dispatch": [],
+      "busy_all": [],
+      "UI_ge16": [],
+      "UI_acceptance_max_ms": null,
+      "UI_ge16_nonexport": [],
+      "held_FAST_proof": null,
+      "final_target_exact_action_pass": false,
+      "final_target_action": null,
+      "stale_Enter_refused": false,
+      "EOF_after_fresh_done": false,
+      "global_work_while_held": [],
+      "false_complete_global_held": [],
+      "authority_pin": null,
+      "authority_drift": [],
+      "geometry": {
+        "23": 2
+      },
+      "false_empty": [],
+      "sampled_RSS_max_kB": null,
+      "measurement_sampled_RSS_max_kB": null,
+      "unknown_choices_frames": [],
+      "unknown_labels_frames": [],
+      "cpu_min_positive_ms": null,
+      "lost": null,
+      "dump_summary": null,
+      "export_count": 0
+    },
+    {
+      "label": "app-arcro-held-candidate-lead",
+      "identity": {
+        "mode": "held",
+        "arm": "candidate",
+        "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+        "binary": "/home/cua/bin-app-arcro-candidate/agentview",
+        "sha256": "f70f504d5106c1002e142a96bec82419e7f32fa2fb19065564a0c0a58b5a899c"
+      },
+      "failure": "TimeoutError('bounded actualAPP state expectation')",
+      "checks": [],
+      "keys": [
+        {
+          "t_ms": 1796406640083.749,
+          "state": "lead",
+          "kind": "paste",
+          "mode": "fresh-APP-loading",
+          "query": "lead",
+          "echo_ms": null,
+          "first_label_ms": null,
+          "first_history_top_ms": null,
+          "first_meaningful_ms": null,
+          "generation_current_worker_ms": null,
+          "complete_ms": null,
+          "inventory_eof_ms": null,
+          "coalesced_or_no_meaningful": true
+        }
+      ],
+      "provider_coverage": {
+        "claude": false,
+        "codex": false,
+        "opencode": false
+      },
+      "boundaries": [],
+      "browse_dispatch": [],
+      "busy_all": [],
+      "UI_ge16": [],
+      "UI_acceptance_max_ms": null,
+      "UI_ge16_nonexport": [],
+      "held_FAST_proof": null,
+      "final_target_exact_action_pass": false,
+      "final_target_action": null,
+      "stale_Enter_refused": false,
+      "EOF_after_fresh_done": false,
+      "global_work_while_held": [],
+      "false_complete_global_held": [],
+      "authority_pin": null,
+      "authority_drift": [],
+      "geometry": {
+        "23": 2
+      },
+      "false_empty": [],
+      "sampled_RSS_max_kB": null,
+      "measurement_sampled_RSS_max_kB": null,
+      "unknown_choices_frames": [],
+      "unknown_labels_frames": [],
+      "cpu_min_positive_ms": null,
+      "lost": null,
+      "dump_summary": null,
+      "export_count": 0
+    },
+    {
+      "label": "app-arcro-held-candidate-archiv_lic",
+      "identity": {
+        "mode": "held",
+        "arm": "candidate",
+        "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+        "binary": "/home/cua/bin-app-arcro-candidate/agentview",
+        "sha256": "f70f504d5106c1002e142a96bec82419e7f32fa2fb19065564a0c0a58b5a899c"
+      },
+      "failure": "TimeoutError('bounded actualAPP state expectation')",
+      "checks": [],
+      "keys": [
+        {
+          "t_ms": 1796406657342.4124,
+          "state": "archiv lic",
+          "kind": "paste",
+          "mode": "fresh-APP-loading",
+          "query": "archiv lic",
+          "echo_ms": null,
+          "first_label_ms": null,
+          "first_history_top_ms": null,
+          "first_meaningful_ms": null,
+          "generation_current_worker_ms": null,
+          "complete_ms": null,
+          "inventory_eof_ms": null,
+          "coalesced_or_no_meaningful": true
+        }
+      ],
+      "provider_coverage": {
+        "claude": false,
+        "codex": false,
+        "opencode": false
+      },
+      "boundaries": [],
+      "browse_dispatch": [],
+      "busy_all": [],
+      "UI_ge16": [],
+      "UI_acceptance_max_ms": null,
+      "UI_ge16_nonexport": [],
+      "held_FAST_proof": null,
+      "final_target_exact_action_pass": false,
+      "final_target_action": null,
+      "stale_Enter_refused": false,
+      "EOF_after_fresh_done": false,
+      "global_work_while_held": [],
+      "false_complete_global_held": [],
+      "authority_pin": null,
+      "authority_drift": [],
+      "geometry": {
+        "23": 2
+      },
+      "false_empty": [],
+      "sampled_RSS_max_kB": null,
+      "measurement_sampled_RSS_max_kB": null,
+      "unknown_choices_frames": [],
+      "unknown_labels_frames": [],
+      "cpu_min_positive_ms": null,
+      "lost": null,
+      "dump_summary": null,
+      "export_count": 0
+    },
+    {
+      "label": "app-arcro-unheld-candidate-archiv_lic",
+      "identity": {
+        "mode": "unheld",
+        "arm": "candidate",
+        "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+        "binary": "/home/cua/bin-app-arcro-candidate/agentview",
+        "sha256": "f70f504d5106c1002e142a96bec82419e7f32fa2fb19065564a0c0a58b5a899c"
+      },
+      "failure": "TimeoutError('bounded actualAPP state expectation')",
+      "checks": [],
+      "keys": [
+        {
+          "t_ms": 1796406674461.5745,
+          "state": "archiv lic",
+          "kind": "paste",
+          "mode": "fresh-APP-loading",
+          "query": "archiv lic",
+          "echo_ms": null,
+          "first_label_ms": null,
+          "first_history_top_ms": null,
+          "first_meaningful_ms": null,
+          "generation_current_worker_ms": null,
+          "complete_ms": null,
+          "inventory_eof_ms": null,
+          "coalesced_or_no_meaningful": true
+        }
+      ],
+      "provider_coverage": {
+        "claude": false,
+        "codex": false,
+        "opencode": false
+      },
+      "boundaries": [],
+      "browse_dispatch": [],
+      "busy_all": [],
+      "UI_ge16": [],
+      "UI_acceptance_max_ms": null,
+      "UI_ge16_nonexport": [],
+      "held_FAST_proof": null,
+      "final_target_exact_action_pass": false,
+      "final_target_action": null,
+      "stale_Enter_refused": false,
+      "EOF_after_fresh_done": false,
+      "global_work_while_held": [],
+      "false_complete_global_held": [],
+      "authority_pin": null,
+      "authority_drift": [],
+      "geometry": {
+        "23": 2
+      },
+      "false_empty": [],
+      "sampled_RSS_max_kB": null,
+      "measurement_sampled_RSS_max_kB": null,
+      "unknown_choices_frames": [],
+      "unknown_labels_frames": [],
+      "cpu_min_positive_ms": null,
+      "lost": null,
+      "dump_summary": null,
+      "export_count": 0
+    },
+    {
+      "label": "app-arcro-unheld-candidate-lead",
+      "identity": {
+        "mode": "unheld",
+        "arm": "candidate",
+        "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+        "binary": "/home/cua/bin-app-arcro-candidate/agentview",
+        "sha256": "f70f504d5106c1002e142a96bec82419e7f32fa2fb19065564a0c0a58b5a899c"
+      },
+      "failure": "TimeoutError('bounded actualAPP state expectation')",
+      "checks": [],
+      "keys": [
+        {
+          "t_ms": 1796406689636.0898,
+          "state": "lead",
+          "kind": "paste",
+          "mode": "fresh-APP-loading",
+          "query": "lead",
+          "echo_ms": null,
+          "first_label_ms": null,
+          "first_history_top_ms": null,
+          "first_meaningful_ms": null,
+          "generation_current_worker_ms": null,
+          "complete_ms": null,
+          "inventory_eof_ms": null,
+          "coalesced_or_no_meaningful": true
+        }
+      ],
+      "provider_coverage": {
+        "claude": false,
+        "codex": false,
+        "opencode": false
+      },
+      "boundaries": [],
+      "browse_dispatch": [],
+      "busy_all": [],
+      "UI_ge16": [],
+      "UI_acceptance_max_ms": null,
+      "UI_ge16_nonexport": [],
+      "held_FAST_proof": null,
+      "final_target_exact_action_pass": false,
+      "final_target_action": null,
+      "stale_Enter_refused": false,
+      "EOF_after_fresh_done": false,
+      "global_work_while_held": [],
+      "false_complete_global_held": [],
+      "authority_pin": null,
+      "authority_drift": [],
+      "geometry": {
+        "23": 2
+      },
+      "false_empty": [],
+      "sampled_RSS_max_kB": null,
+      "measurement_sampled_RSS_max_kB": null,
+      "unknown_choices_frames": [],
+      "unknown_labels_frames": [],
+      "cpu_min_positive_ms": null,
+      "lost": null,
+      "dump_summary": null,
+      "export_count": 0
+    },
+    {
+      "label": "app-arcro-unheld-base-archiv_lic",
+      "identity": {
+        "mode": "unheld",
+        "arm": "base",
+        "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+        "binary": "/home/cua/bin-app-arcro-base/agentview",
+        "sha256": "9f9eab36924e5253e54a6f59af81584be07d2f68f3aeaabe691cfc719003f84d"
+      },
+      "failure": "TimeoutError('bounded actualAPP state expectation')",
+      "checks": [],
+      "keys": [
+        {
+          "t_ms": 1796406704825.7021,
+          "state": "archiv lic",
+          "kind": "paste",
+          "mode": "fresh-APP-loading",
+          "query": "archiv lic",
+          "echo_ms": null,
+          "first_label_ms": null,
+          "first_history_top_ms": null,
+          "first_meaningful_ms": null,
+          "generation_current_worker_ms": null,
+          "complete_ms": null,
+          "inventory_eof_ms": null,
+          "coalesced_or_no_meaningful": true
+        }
+      ],
+      "provider_coverage": {
+        "claude": false,
+        "codex": false,
+        "opencode": false
+      },
+      "boundaries": [],
+      "browse_dispatch": [],
+      "busy_all": [],
+      "UI_ge16": [],
+      "UI_acceptance_max_ms": null,
+      "UI_ge16_nonexport": [],
+      "held_FAST_proof": null,
+      "final_target_exact_action_pass": false,
+      "final_target_action": null,
+      "stale_Enter_refused": false,
+      "EOF_after_fresh_done": false,
+      "global_work_while_held": [],
+      "false_complete_global_held": [],
+      "authority_pin": null,
+      "authority_drift": [],
+      "geometry": {
+        "23": 2
+      },
+      "false_empty": [],
+      "sampled_RSS_max_kB": null,
+      "measurement_sampled_RSS_max_kB": null,
+      "unknown_choices_frames": [],
+      "unknown_labels_frames": [],
+      "cpu_min_positive_ms": null,
+      "lost": null,
+      "dump_summary": null,
+      "export_count": 0
+    },
+    {
+      "label": "app-arcro-unheld-base-lead",
+      "identity": {
+        "mode": "unheld",
+        "arm": "base",
+        "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+        "binary": "/home/cua/bin-app-arcro-base/agentview",
+        "sha256": "9f9eab36924e5253e54a6f59af81584be07d2f68f3aeaabe691cfc719003f84d"
+      },
+      "failure": "TimeoutError('bounded actualAPP state expectation')",
+      "checks": [],
+      "keys": [
+        {
+          "t_ms": 1796406720196.0195,
+          "state": "lead",
+          "kind": "paste",
+          "mode": "fresh-APP-loading",
+          "query": "lead",
+          "echo_ms": null,
+          "first_label_ms": null,
+          "first_history_top_ms": null,
+          "first_meaningful_ms": null,
+          "generation_current_worker_ms": null,
+          "complete_ms": null,
+          "inventory_eof_ms": null,
+          "coalesced_or_no_meaningful": true
+        }
+      ],
+      "provider_coverage": {
+        "claude": false,
+        "codex": false,
+        "opencode": false
+      },
+      "boundaries": [],
+      "browse_dispatch": [],
+      "busy_all": [],
+      "UI_ge16": [],
+      "UI_acceptance_max_ms": null,
+      "UI_ge16_nonexport": [],
+      "held_FAST_proof": null,
+      "final_target_exact_action_pass": false,
+      "final_target_action": null,
+      "stale_Enter_refused": false,
+      "EOF_after_fresh_done": false,
+      "global_work_while_held": [],
+      "false_complete_global_held": [],
+      "authority_pin": null,
+      "authority_drift": [],
+      "geometry": {
+        "23": 2
+      },
+      "false_empty": [],
+      "sampled_RSS_max_kB": null,
+      "measurement_sampled_RSS_max_kB": null,
+      "unknown_choices_frames": [],
+      "unknown_labels_frames": [],
+      "cpu_min_positive_ms": null,
+      "lost": null,
+      "dump_summary": null,
+      "export_count": 0
+    }
+  ],
+  "parity": {},
+  "case_count": 8,
+  "all_expected_exports": false
+}

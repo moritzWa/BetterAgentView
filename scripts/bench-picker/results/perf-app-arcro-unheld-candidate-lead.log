@@ -1,0 +1,49 @@
+1796406689524 - opencode-db path took=0.3ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796406689527 - discover-source source=session-migrate imports took=0.0ms
+1796406689528 - span partial-callback took=0.1ms
+1796406689528 - discover-source source=Terminal (agentview-owned) took=0.1ms
+1796406689528 - discover-source source=SSH hosts took=0.0ms
+1796406689528 - span partial-callback took=0.1ms
+1796406689529 - span partial-callback took=0.3ms
+1796406689530 - span opencode-shells-lookup took=1.5ms
+1796406689530 main startup snapshot sessions=0 complete=false since_start=6.9ms
+1796406689531 main startup snapshot sessions=0 complete=false since_start=7.4ms
+1796406689531 main startup snapshot sessions=0 complete=false since_start=7.5ms
+1796406689531 main picker-choices "": 0 of 0 rows in 709ns
+1796406689537 main picker-choices "": 0 of 0 rows in 542ns
+1796406689539 main startup first-draw since_start=16.0ms
+1796406689539 main bridge-dashboard-generated captured_at=1796406689539 session_count=0
+1796406689540 main bridge-dashboard-publish captured_at=1796406689539 session_count=0 result=ok
+1796406689563 - span opencode-holder-probe took=33.3ms
+1796406689563 - span opencode-live-server-pid took=0.1ms
+1796406689564 - opencode-db path took=0.1ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796406689570 - opencode-db direct took=6.2ms bytes=0
+1796406689570 - span opencode-history-incremental took=6.2ms
+1796406689576 main picker-inventory-seed rows=2467 took=7.253µs
+1796406689577 - picker-inventory-list-start generation=1 indices=1 cached_indices=1
+1796406689577 picker-warm picker-search read ahead 0 MB in 383.415µs
+1796406689577 main picker-choices "": 2467 of 2467 rows in 375.496µs
+1796406689579 - picker-inventory-cached-ready generation=1 indices=1 cached_rows=6
+1796406689584 main picker-choices "": 2467 of 2467 rows in 24.175µs
+1796406689585 - picker-inventory-prepare rows=2473 took=5.522686ms base_labels=5.49301ms merge_and_labels=29.676µs bulk_maps=4.835µs
+1796406689585 - picker-inventory-provisional generation=1 rows=6 took=8.380269ms
+1796406689585 - picker-inventory-fresh-start generation=1
+1796406689593 main picker-choices "": 2467 of 2467 rows in 25.675µs
+1796406689604 - opencode-db cli took=34.4ms reason=no such table: session
+1796406689612 - discover-source source=Codex (managed host) took=84.4ms
+1796406689613 - span partial-callback took=0.2ms
+1796406689622 - span opencode-history-query took=58.9ms
+1796406689622 - discover-source source=OpenCode (host) took=94.3ms
+1796406689623 - span partial-callback took=0.1ms
+1796406689640 - discover-source source=Claude (host) took=111.9ms
+1796406689640 - enrich provider=Claude took=0.0ms
+1796406689640 - enrich provider=Codex took=0.5ms
+1796406689640 - enrich provider=OpenCode took=0.0ms
+1796406689640 - enrich provider=Terminal took=0.0ms
+1796406689640 - refresh discover=113.8ms enrich=0.7ms sessions=0
+1796406689708 - picker-inventory-late-catalog generation=1 ready=true before=None after=Some((0, 12850)) path=/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db
+1796406689712 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=126.388419ms
+1796406689729 - picker-inventory-cached-ready generation=1 indices=2 cached_rows=12856
+1796406689805 - picker-inventory-prepare rows=15315 took=74.870951ms base_labels=456.771µs merge_and_labels=74.41418ms bulk_maps=3.85386ms
+1796406689806 - picker-inventory-provisional generation=1 rows=12856 took=97.462649ms
+1796406689864 - picker-inventory-prepare rows=15315 took=27.803744ms base_labels=296.137µs merge_and_labels=27.507648ms bulk_maps=2.056576ms

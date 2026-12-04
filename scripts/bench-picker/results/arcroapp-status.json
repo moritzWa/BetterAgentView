@@ -1,9 +1,9 @@
 {
-  "status": "running",
+  "status": "done-invalid-observer-recursive-panic",
   "source_baseline": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
   "source_candidate": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
   "green_receipt": "app-arc-candidate-green-receipt.json",
-  "shell": "sh_2422b03de001jXCpR3sRED9GUQ",
+  "shell": null,
   "scope": "corrected matched SHORT8 only; new internal observers require matched builds; original cache-priming short8 retained diagnostic-only",
   "UI_owner_static_review": "cache-builder contamination removed; STATICCLEAR after epoch+sizes+work_only/Some-generation/nonempty-needle+validhay/guardedshape tightening",
   "observer_calls": "direct epoch-checked cache borrows only; no with_choice_order, with_label_haystacks, picker_needle, hidden_choices, label builder, hotJSON or primitiveI/O probes",
@@ -14,5 +14,15 @@
   "pre_APP_compile_failure_preserved": "compilefailed-app-arcro-build-base.log",
   "pre_APP_compile_failure": "E0425 guard closure used hay but bound underscore; corrected guard-only spelling on both own checkouts; zero APP launches from failed attempt",
   "static_guard_tightening": "epoch+sizes+work_only; Some-generation; hay epoch+length; nonempty current needle+validhay for complete; physical page bounds; explicit cache-known flags",
-  "UI_owner_static_clear": true
+  "UI_owner_static_clear": true,
+  "cases_scheduled": 8,
+  "APP_instrumentation_panics": 8,
+  "published_numeric_frames": 0,
+  "query_timing_valid": false,
+  "production_defect": false,
+  "reason": "observer hidden_rows_per_page recursively invoked picker_needle while holding immutable search borrow",
+  "report": "APP_ARCRO_OBSERVER_PANIC.md",
+  "processes_stopped": true,
+  "corrected_namespace": "app-arcpure",
+  "corrected_shell": "sh_24234adc1001OH8lNY5tNbk3K3"
 }

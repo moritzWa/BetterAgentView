@@ -1,0 +1,44 @@
+1796406674351 - opencode-db path took=0.2ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796406674357 main picker-choices "": 0 of 0 rows in 834ns
+1796406674357 - discover-source source=session-migrate imports took=0.0ms
+1796406674358 - span partial-callback took=0.2ms
+1796406674358 - discover-source source=Terminal (agentview-owned) took=0.1ms
+1796406674358 - span partial-callback took=0.1ms
+1796406674358 - discover-source source=SSH hosts took=0.0ms
+1796406674360 - span opencode-shells-lookup took=2.4ms
+1796406674360 - span partial-callback took=1.8ms
+1796406674367 main picker-choices "": 0 of 0 rows in 667ns
+1796406674370 main startup first-draw since_start=19.7ms
+1796406674374 main bridge-dashboard-generated captured_at=1796406674374 session_count=0
+1796406674377 main bridge-dashboard-publish captured_at=1796406674374 session_count=0 result=ok
+1796406674403 main picker-inventory-seed rows=2467 took=64.812µs
+1796406674403 - picker-inventory-list-start generation=1 indices=1 cached_indices=1
+1796406674403 main startup snapshot sessions=0 complete=false since_start=52.9ms
+1796406674404 main startup snapshot sessions=0 complete=false since_start=53.5ms
+1796406674404 picker-warm picker-search read ahead 0 MB in 694.009µs
+1796406674404 main startup snapshot sessions=0 complete=false since_start=53.7ms
+1796406674404 main picker-choices "": 2467 of 2467 rows in 57.56µs
+1796406674408 - span opencode-holder-probe took=50.4ms
+1796406674409 - span opencode-live-server-pid took=0.4ms
+1796406674409 - opencode-db path took=0.6ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796406674417 - opencode-db direct took=7.9ms bytes=0
+1796406674417 - span opencode-history-incremental took=8.0ms
+1796406674423 - picker-inventory-cached-ready generation=1 indices=1 cached_rows=6
+1796406674427 - picker-inventory-prepare rows=2473 took=3.794855ms base_labels=3.74559ms merge_and_labels=49.265µs bulk_maps=4.543µs
+1796406674427 - picker-inventory-provisional generation=1 rows=6 took=23.555713ms
+1796406674427 - picker-inventory-fresh-start generation=1
+1796406674434 - discover-source source=Codex (managed host) took=76.7ms
+1796406674434 - span partial-callback took=0.5ms
+1796406674442 - opencode-db cli took=25.3ms reason=no such table: session
+1796406674454 - discover-source source=Claude (host) took=97.0ms
+1796406674455 - span partial-callback took=0.7ms
+1796406674458 - span opencode-history-query took=49.9ms
+1796406674459 - discover-source source=OpenCode (host) took=101.4ms
+1796406674459 - enrich provider=Claude took=0.0ms
+1796406674459 - enrich provider=Codex took=0.5ms
+1796406674459 - enrich provider=OpenCode took=0.0ms
+1796406674459 - enrich provider=Terminal took=0.0ms
+1796406674459 - refresh discover=103.0ms enrich=0.6ms sessions=0
+1796406674480 picker-search picker-search primed in 76.445447ms
+1796406674528 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=101.425321ms
+1796406674617 - picker-inventory-prepare rows=15315 took=71.849037ms base_labels=292.759µs merge_and_labels=71.55632ms bulk_maps=3.33563ms

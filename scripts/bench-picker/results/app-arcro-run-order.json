@@ -1,0 +1,98 @@
+[
+  {
+    "label": "app-arcro-held-base-lead",
+    "identity": {
+      "mode": "held",
+      "arm": "base",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-arcro-base/agentview",
+      "sha256": "9f9eab36924e5253e54a6f59af81584be07d2f68f3aeaabe691cfc719003f84d"
+    },
+    "failure": "TimeoutError('bounded actualAPP state expectation')",
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcro-held-base-archiv_lic",
+    "identity": {
+      "mode": "held",
+      "arm": "base",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-arcro-base/agentview",
+      "sha256": "9f9eab36924e5253e54a6f59af81584be07d2f68f3aeaabe691cfc719003f84d"
+    },
+    "failure": "TimeoutError('bounded actualAPP state expectation')",
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcro-held-candidate-lead",
+    "identity": {
+      "mode": "held",
+      "arm": "candidate",
+      "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+      "binary": "/home/cua/bin-app-arcro-candidate/agentview",
+      "sha256": "f70f504d5106c1002e142a96bec82419e7f32fa2fb19065564a0c0a58b5a899c"
+    },
+    "failure": "TimeoutError('bounded actualAPP state expectation')",
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcro-held-candidate-archiv_lic",
+    "identity": {
+      "mode": "held",
+      "arm": "candidate",
+      "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+      "binary": "/home/cua/bin-app-arcro-candidate/agentview",
+      "sha256": "f70f504d5106c1002e142a96bec82419e7f32fa2fb19065564a0c0a58b5a899c"
+    },
+    "failure": "TimeoutError('bounded actualAPP state expectation')",
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcro-unheld-candidate-archiv_lic",
+    "identity": {
+      "mode": "unheld",
+      "arm": "candidate",
+      "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+      "binary": "/home/cua/bin-app-arcro-candidate/agentview",
+      "sha256": "f70f504d5106c1002e142a96bec82419e7f32fa2fb19065564a0c0a58b5a899c"
+    },
+    "failure": "TimeoutError('bounded actualAPP state expectation')",
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcro-unheld-candidate-lead",
+    "identity": {
+      "mode": "unheld",
+      "arm": "candidate",
+      "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+      "binary": "/home/cua/bin-app-arcro-candidate/agentview",
+      "sha256": "f70f504d5106c1002e142a96bec82419e7f32fa2fb19065564a0c0a58b5a899c"
+    },
+    "failure": "TimeoutError('bounded actualAPP state expectation')",
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcro-unheld-base-archiv_lic",
+    "identity": {
+      "mode": "unheld",
+      "arm": "base",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-arcro-base/agentview",
+      "sha256": "9f9eab36924e5253e54a6f59af81584be07d2f68f3aeaabe691cfc719003f84d"
+    },
+    "failure": "TimeoutError('bounded actualAPP state expectation')",
+    "checks_pass": true
+  },
+  {
+    "label": "app-arcro-unheld-base-lead",
+    "identity": {
+      "mode": "unheld",
+      "arm": "base",
+      "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+      "binary": "/home/cua/bin-app-arcro-base/agentview",
+      "sha256": "9f9eab36924e5253e54a6f59af81584be07d2f68f3aeaabe691cfc719003f84d"
+    },
+    "failure": "TimeoutError('bounded actualAPP state expectation')",
+    "checks_pass": true
+  }
+]

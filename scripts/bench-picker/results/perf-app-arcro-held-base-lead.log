@@ -1,0 +1,43 @@
+1796406605495 - opencode-db path took=0.2ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796406605499 - discover-source source=session-migrate imports took=0.0ms
+1796406605500 - span partial-callback took=0.1ms
+1796406605500 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796406605500 - discover-source source=SSH hosts took=0.0ms
+1796406605500 - span partial-callback took=0.2ms
+1796406605500 - span partial-callback took=0.1ms
+1796406605501 main startup first-draw since_start=7.6ms
+1796406605503 - span opencode-shells-lookup took=2.2ms
+1796406605504 main bridge-dashboard-generated captured_at=1796406605504 session_count=0
+1796406605505 main bridge-dashboard-publish captured_at=1796406605504 session_count=0 result=ok
+1796406605536 - span opencode-holder-probe took=33.7ms
+1796406605537 - span opencode-live-server-pid took=0.5ms
+1796406605537 - opencode-db path took=0.3ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796406605539 - opencode-db direct took=2.6ms bytes=0
+1796406605539 - span opencode-history-incremental took=2.6ms
+1796406605546 main picker-inventory-seed rows=2467 took=1.214013ms
+1796406605547 - bench-inventory-gate global entered
+1796406605547 main startup snapshot sessions=0 complete=false since_start=53.6ms
+1796406605547 main startup snapshot sessions=0 complete=false since_start=53.6ms
+1796406605547 main startup snapshot sessions=0 complete=false since_start=53.6ms
+1796406605547 main picker-choices "": 2467 of 2467 rows in 254.814µs
+1796406605552 main picker-choices "": 2467 of 2467 rows in 31.966µs
+1796406605572 - opencode-db cli took=32.3ms reason=no such table: session
+1796406605579 - discover-source source=Codex (managed host) took=79.1ms
+1796406605579 - span partial-callback took=0.0ms
+1796406605582 - discover-source source=Claude (host) took=82.2ms
+1796406605582 - span partial-callback took=0.0ms
+1796406605588 - span opencode-history-query took=51.7ms
+1796406605588 - discover-source source=OpenCode (host) took=88.3ms
+1796406605589 - enrich provider=Claude took=0.0ms
+1796406605589 - enrich provider=Codex took=0.3ms
+1796406605589 - enrich provider=OpenCode took=0.0ms
+1796406605589 - enrich provider=Terminal took=0.0ms
+1796406605589 - refresh discover=91.9ms enrich=0.5ms sessions=0
+1796406607253 dashboard-watchdog dashboard-stall phase=draw for=1700ms
+1796406607553 - bench-inventory-gate global released timeout=false took=2.005609586s
+1796406607553 - picker-inventory-list-start generation=1 indices=0 cached_indices=0
+1796406607556 - picker-inventory-cached-ready generation=1 indices=0 cached_rows=0
+1796406607559 - picker-inventory-late-catalog generation=1 ready=true before=None after=Some((0, 6)) path=/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db
+1796406607562 - picker-inventory-cached-ready generation=1 indices=1 cached_rows=6
+1796406607566 - picker-inventory-prepare rows=2473 took=1.024968ms base_labels=926.901µs merge_and_labels=98.067µs bulk_maps=17.046µs
+1796406607566 - picker-inventory-provisional generation=1 rows=6 took=4.481386ms
