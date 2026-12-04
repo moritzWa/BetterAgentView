@@ -1,4 +1,4 @@
-import pathlib
+import pathlib,subprocess
 D=pathlib.Path(__file__).parent;root=pathlib.Path('/Users/m/Code/agentview-app-uiops2');(root/'src/bench_uiops2.rs').write_text((D/'bench_uiops2.rs').read_text())
 p=root/'src/lib.rs';p.write_text(p.read_text()+'\npub mod bench_uiops2;\n');p=root/'src/main.rs';s=p.read_text();s=s.replace('fn main() -> Result<()> {','fn main() -> Result<()> {\n    let _diagnostic_dump=agentview::bench_uiops2::initialize();',1);p.write_text(s)
 p=root/'src/terminal.rs';s=p.read_text();s=s.replace('    pub fn set_phase(phase: Phase) {','    pub fn set_phase(phase: Phase) {\n        crate::bench_uiops2::boundary(phase as u8 == Phase::Wait as u8);',1)
@@ -10,6 +10,12 @@ s=s[:a]+'''            let _diag_frame=crate::bench_uiops2::Span::new("whole-fra
 # whole-frame includes settlement, title and native note, ends at production needs_draw close.
 s=s.replace('            app.settle_hidden_selection();','            let _diag_frame=crate::bench_uiops2::Span::new("whole-frame");\n            app.settle_hidden_selection();',1)
 s=s.replace('            let _diag_frame=crate::bench_uiops2::Span::new("whole-frame");\n            {let _draw','            {let _draw',1)
+# Restore the exact production watchdog before adding the sole busy boundary.
+original=subprocess.check_output(['git','show','190af1f20dd0326439e01b175e9dcec51e42ff3e:src/terminal.rs'],cwd=root,text=True)
+a=original.index('    pub fn set_phase(phase: Phase) {');b=original.index('    /// Watch the loop while the perf log is on.',a)
+part=original[a:b].replace('    pub fn set_phase(phase: Phase) {','    pub fn set_phase(phase: Phase) {\n        crate::bench_uiops2::boundary(phase as u8 == Phase::Wait as u8);')
+a=s.index('    // BENCH ONLY (branch bench/picker-latency-fix');b=s.index('    /// Watch the loop while the perf log is on.',a);s=s[:a]+part+s[b:]
+assert 'bench-busy'not in s
 p.write_text(s)
 p=root/'src/app.rs';s=p.read_text()
 for sig,name in [('pub fn open_restore_picker(&mut self, records: Vec<HiddenSessionRecord>) {','popup-open'),('pub(crate) fn picker_inventory_seed(&self) -> PickerInventorySeed {','inventory-seed-clone'),('pub fn poll_picker_search(&mut self) -> bool {','search-project')]:

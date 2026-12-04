@@ -1,0 +1,42 @@
+[
+  {
+    "label": "app-uiops2-unheld-archiv_lic-r0",
+    "failure": "TimeoutError('graceful dump exit deadline, no repeated launch')",
+    "input_ms": 1796403118183.6543,
+    "measurement_end_ms": 1796403120188.026,
+    "first_current_indexed_frame": null,
+    "first_complete_frame": null,
+    "maximum_busy_ms": null,
+    "minimum_positive_cpu_ms": null,
+    "boundary_records": 0,
+    "all_boundaries": [],
+    "all_envelopes": [],
+    "frame_states": [],
+    "dump": null,
+    "exit_time_dump_pass": null,
+    "geometry": [
+      23
+    ],
+    "false_empty": []
+  },
+  {
+    "label": "app-uiops2-unheld-archiv_lic-r1",
+    "failure": "TimeoutError('graceful dump exit deadline, no repeated launch')",
+    "input_ms": 1796403125570.3284,
+    "measurement_end_ms": 1796403127573.1433,
+    "first_current_indexed_frame": null,
+    "first_complete_frame": null,
+    "maximum_busy_ms": null,
+    "minimum_positive_cpu_ms": null,
+    "boundary_records": 0,
+    "all_boundaries": [],
+    "all_envelopes": [],
+    "frame_states": [],
+    "dump": null,
+    "exit_time_dump_pass": null,
+    "geometry": [
+      23
+    ],
+    "false_empty": []
+  }
+]

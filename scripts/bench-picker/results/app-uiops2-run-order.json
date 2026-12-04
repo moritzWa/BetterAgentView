@@ -1,0 +1,10 @@
+[
+  {
+    "label": "app-uiops2-unheld-archiv_lic-r0",
+    "failure": "TimeoutError('graceful dump exit deadline, no repeated launch')"
+  },
+  {
+    "label": "app-uiops2-unheld-archiv_lic-r1",
+    "failure": "TimeoutError('graceful dump exit deadline, no repeated launch')"
+  }
+]

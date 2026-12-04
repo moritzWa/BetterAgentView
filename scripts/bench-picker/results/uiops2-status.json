@@ -1,0 +1,15 @@
+{
+  "status": "failed-exit-capture",
+  "source": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+  "launches": 2,
+  "repeats": 0,
+  "builds": 1,
+  "wall_cpu_records_recovered": 0,
+  "reason": "two Escape keys clear query and close picker, but do not exit composer/dashboard; bounded kill lost in-memory-only buffer",
+  "processes_stopped": true,
+  "index_stats_unchanged": true,
+  "repair": "bounded separated Escape loop after measurement, alreadybuilt binary, new evidence labels",
+  "repair_run": false,
+  "extra_launch_authorization_required": true,
+  "shell": null
+}
