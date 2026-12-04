@@ -1,0 +1,10 @@
+{
+  "base": {
+    "binary": "/home/cua/bin-app-preview-base/agentview",
+    "sha256": "83c99e02a65346e960530ba18f9a3e0e40e4090929b8297061a7b38b0260562a"
+  },
+  "candidate": {
+    "binary": "/home/cua/bin-app-preview-candidate/agentview",
+    "sha256": "4d5913d3f439894791defdb540e8d49fd901bf1b9d9231bb829c1a494fe0d1a5"
+  }
+}

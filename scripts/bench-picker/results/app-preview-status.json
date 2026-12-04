@@ -1,11 +1,30 @@
 {
-  "status": "running",
-  "shell": "sh_24267f243001BPZ3l2H1Z13uIt",
+  "status": "done-short-acceptance-failed",
+  "shell": null,
   "space": "local:bench-picker2",
   "baseline": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
   "candidate": "9d6d43f312fc00506992f6ed21633c66195ec9a6",
   "green_receipt": "app-preview-green-receipt.json",
   "planned_cases": 8,
   "stage_hashes_verified": true,
-  "held_provider_gate": "candidate held archiv lic only; gate the Codex visitor after emitting verified preview"
+  "held_provider_gate": "candidate held archiv lic only; gate the Codex visitor after emitting verified preview",
+  "case_count": 8,
+  "normal_exits": 8,
+  "full_exports": 32,
+  "popup_observations": 609,
+  "causal_preview_pass": true,
+  "history_ms": [
+    80.7451171875,
+    26.082763671875
+  ],
+  "warm_final_p95_ms": [
+    187.40869140625,
+    146.315673828125
+  ],
+  "candidate_ui_max_ms": 33.608515,
+  "full_migration_matrix_run": false,
+  "processes_stopped": true,
+  "same_frozen_receipts": true,
+  "report": "APP_PROVIDER_PREVIEW.md",
+  "archive_sha256": "972fa5e78b17f59a52097999fbfb6dc47fffc547392f0abf8a9c1c770d11020f"
 }

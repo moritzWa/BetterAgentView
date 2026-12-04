@@ -1,0 +1,36 @@
+{
+  "causal": {
+    "exact_checkpoint": true,
+    "exact_fenced_enter": true,
+    "actual_preview_row": true,
+    "name_and_snippet_visible_on_pty": true,
+    "provider_and_inventory_still_held": true,
+    "monotonic_rendered_preview_state": true
+  },
+  "short": {
+    "held_preview": true,
+    "valid_runs": true,
+    "history": true,
+    "ui": false,
+    "warm_final": false,
+    "parity": true,
+    "eof_actions_geometry": true,
+    "pre_eof_pin_coverage": false,
+    "held_FAST": true,
+    "typing": true
+  },
+  "pass_": false,
+  "first_history_ms": [
+    26.082763671875,
+    null
+  ],
+  "warm_final_ms": [
+    117.99609375,
+    146.315673828125,
+    117.38818359375,
+    83.28857421875,
+    76.00146484375,
+    113.341552734375
+  ],
+  "max_ui_ms": 33.608515
+}
