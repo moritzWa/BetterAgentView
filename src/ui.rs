@@ -2676,24 +2676,25 @@ fn render_migration_target_picker(frame: &mut Frame<'_>, app: &App, area: Rect) 
 const HIDDEN_PICKER_MIN_NAME_WIDTH: usize = 8;
 
 fn render_hidden_picker(frame: &mut Frame<'_>, app: &App, area: Rect) {
-    let choices = app.hidden_choices();
     let popup_width = area.width.saturating_sub(4).min(120).max(30);
     let visible_rows = app.hidden_rows_per_page(hidden_picker_rows_for_height(area.height));
-    let start = if choices.is_empty() {
+    let total_choices = app.hidden_choice_count();
+    let start = if total_choices == 0 {
         0
     } else {
         (app.hidden_selection / visible_rows) * visible_rows
     };
+    // Only the rows on screen; the order itself is memoized in the app.
+    let choices = app.hidden_choices_window(start, visible_rows);
     // Inside the borders and padding, less the two-column indent.
     let snippet_width = popup_width.saturating_sub(6) as usize;
     let snippets = choices
         .iter()
-        .skip(start)
-        .take(visible_rows)
         .map(|record| app.hidden_snippet_for(&record.id, snippet_width))
         .collect::<Vec<_>>();
-    let result_lines = (snippets.len() + snippets.iter().flatten().count()).max(1);
-    let popup_height = (result_lines as u16 + 3)
+    // Fixed for the whole picker session: the box neither shrinks with the
+    // number of matches nor moves while the query is typed.
+    let popup_height = (hidden_picker_rows_for_height(area.height) as u16 + 3)
         .min(area.height.saturating_sub(2))
         .max(5);
     let popup = Rect::new(
@@ -2710,10 +2711,12 @@ fn render_hidden_picker(frame: &mut Frame<'_>, app: &App, area: Rect) {
     } else {
         filter_spans(app)
     })];
-    if choices.is_empty() {
+    if total_choices == 0 {
         lines.push(Line::from(Span::styled(
             if app.restorable_loading {
                 "  Loading saved sessions…"
+            } else if app.picker_search_pending() {
+                "  Searching…"
             } else {
                 "  No sessions match"
             },
@@ -2727,8 +2730,7 @@ fn render_hidden_picker(frame: &mut Frame<'_>, app: &App, area: Rect) {
         let rows = choices
             .iter()
             .enumerate()
-            .skip(start)
-            .take(visible_rows)
+            .map(|(offset, record)| (start + offset, record))
             .zip(snippets);
         for ((index, record), snippet) in rows {
             let selected = index == app.hidden_selection;
@@ -2798,7 +2800,7 @@ fn render_hidden_picker(frame: &mut Frame<'_>, app: &App, area: Rect) {
                 Block::default()
                     .title(format!(
                         " find session · {} of {}{} ",
-                        choices.len(),
+                        total_choices,
                         app.picker_candidate_count(),
                         if app.restorable_loading {
                             " · loading saved sessions…"
@@ -4909,6 +4911,46 @@ mod tests {
         assert_eq!(names.len(), 10, "{rendered}");
         for pair in names.windows(2) {
             assert_eq!(pair[1] - pair[0], 2, "name, text: {rendered}");
+        }
+    }
+
+    #[test]
+    fn picker_box_keeps_its_height_and_position_while_the_query_changes() {
+        let mut app = App::new(SessionSnapshot::default());
+        app.open_restore_picker(Vec::new());
+        let sessions = (0..14)
+            .map(|index| crate::control::RestorableSession {
+                id: format!("opencode:host:s{index}"),
+                provider_session_id: format!("s{index}"),
+                provider: Provider::OpenCode,
+                name: format!("Session {index:02}"),
+                cwd: "/work".into(),
+                updated_at_ms: 0,
+                transcript: format!("we talked about bored topic {index}"),
+            })
+            .collect();
+        app.add_restorable_sessions(sessions, &[]);
+        app.set_hidden_picker_rows(crate::app::hidden_picker_rows_for_height(50));
+        let mut boxes = Vec::new();
+        for typed in ["", "b", "bor", "bored", "bored t", "zzzz"] {
+            app.hidden_filter = typed.into();
+            let mut terminal = Terminal::new(TestBackend::new(120, 50)).unwrap();
+            terminal.draw(|frame| render(frame, &app)).unwrap();
+            let rendered = buffer_text(terminal.backend().buffer());
+            let lines = rendered.lines().collect::<Vec<_>>();
+            let top = lines
+                .iter()
+                .position(|line| line.contains("find session"))
+                .unwrap();
+            let bottom = lines
+                .iter()
+                .rposition(|line| line.trim_start().starts_with('└') || line.contains("└──"))
+                .unwrap();
+            boxes.push((typed, top, bottom));
+        }
+        let first = (boxes[0].1, boxes[0].2);
+        for (typed, top, bottom) in &boxes {
+            assert_eq!((*top, *bottom), first, "query {typed:?}: {boxes:?}");
         }
     }
 

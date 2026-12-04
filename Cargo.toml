@@ -36,6 +36,7 @@ clap = { version = "=4.5.4", features = ["derive", "env"] }
 crossterm = { version = "=0.27.0", features = ["bracketed-paste"] }
 getrandom = "=0.2.17"
 libc = "=0.2.189"
+memchr = "=2.8.3"
 ratatui = "=0.26.3"
 serde = { version = "=1.0.203", features = ["derive"] }
 serde_json = "=1.0.117"

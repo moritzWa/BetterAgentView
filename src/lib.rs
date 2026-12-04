@@ -27,6 +27,7 @@ pub mod order;
 pub mod paused;
 pub mod perf_log;
 pub mod pi_supervisor;
+pub mod picker_search;
 pub mod proc_info;
 pub mod process;
 pub mod queue;
