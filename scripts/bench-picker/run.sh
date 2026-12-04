@@ -21,7 +21,7 @@ cua sandbox exec "$NAME" -- 'cd ~ && tar xzf bench-picker.tgz 2>/dev/null; sh ~/
 if [ "$BUILD" = 1 ]; then
   tar --no-xattrs --exclude=./target --exclude=./target-msrv --exclude=./.git --exclude='*/node_modules' -czf "$TMP/agentview-src.tgz" -C "$REPO" . 2>/dev/null
   cua sandbox cp "$TMP/agentview-src.tgz" "$SPACE:/home/cua/agentview-src.tgz" >/dev/null
-  cua sandbox exec "$NAME" -- 'rm -rf ~/agentview && mkdir ~/agentview && cd ~/agentview && tar xzf ../agentview-src.tgz 2>/dev/null; true'
+  cua sandbox exec "$NAME" -- 'mkdir -p ~/agentview && cd ~/agentview && find . -mindepth 1 -maxdepth 1 ! -name target -exec rm -rf {} + ; tar xzf ../agentview-src.tgz 2>/dev/null; true'
   cua sandbox exec --timeout 0 "$NAME" -- 'cd ~/agentview && nice cargo build --release --bin agentview 2>&1 | tail -3'
 fi
 # Cold: drop the Linux page cache of the VM that hosts the Space containers, then run once.

@@ -3951,7 +3951,26 @@ mod watchdog {
         epoch().elapsed().as_millis() as u64
     }
 
+    // BENCH ONLY (never ship): every stretch of the dashboard loop that was not waiting
+    // for input and lasted 8 ms or more.
+    static BUSY_FROM_US: AtomicU64 = AtomicU64::new(0);
+
     pub fn set_phase(phase: Phase) {
+        let us = epoch().elapsed().as_micros() as u64 + 1;
+        let previous = PHASE.load(Ordering::Relaxed);
+        if phase as u8 == Phase::Wait as u8 {
+            let from = BUSY_FROM_US.swap(0, Ordering::Relaxed);
+            if from != 0 && us - from >= 8_000 && previous != Phase::Front as u8 {
+                crate::perf!(
+                    "bench-busy",
+                    "ms={:.1} last_phase={}",
+                    (us - from) as f64 / 1000.0,
+                    NAMES[previous as usize]
+                );
+            }
+        } else if previous == Phase::Wait as u8 {
+            BUSY_FROM_US.store(us, Ordering::Relaxed);
+        }
         PHASE.store(phase as u8, Ordering::Relaxed);
         TICK_MS.store(now_ms(), Ordering::Relaxed);
     }

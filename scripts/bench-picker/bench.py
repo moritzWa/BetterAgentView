@@ -18,7 +18,7 @@ Method
      is the time until the final target appears.
   Popup rows = height of the picker box (corner to corner) in the frame; constant is ideal.
 """
-import argparse, json, os, random, re, select, shutil, statistics, subprocess, sys, time
+import argparse, collections, glob, json, os, random, threading, re, select, shutil, statistics, subprocess, sys, time
 
 QUERIES = ["archivlicht", "archiv licht", "lead", "error", "the"]
 SESSION = "bench"
@@ -88,7 +88,16 @@ class Tmux:
         subprocess.run(["tmux", "kill-server"], stderr=subprocess.DEVNULL)
 
 
+HEIGHTS = collections.Counter()
+
+
 def popup(lines):
+    p = _popup(lines)
+    HEIGHTS[p[0] if p else 0] += 1
+    return p
+
+
+def _popup(lines):
     """(rows, text) of the picker box: from its top-left corner to its bottom-left corner, cut at
     the box's columns so the dashboard behind it cannot change the comparison. None if absent."""
     top = None
@@ -116,7 +125,9 @@ def popup(lines):
         return None
     # Rows are compared by their first 24 characters (whitespace collapsed): the age column ticks
     # over, which shifts padding and where a long name is cut, but never the start of the row.
-    body = [re.sub(r"\s+", " ", ln[j0 + 1:right]).strip()[:24] for ln in lines[i0:bottom + 1]]
+    # The selection marker is dropped: where the cursor sits depends on typing speed (the fix keeps the
+    # selected session across async updates), and that must not make equal result lists look different.
+    body = [re.sub(r"\s+", " ", ln[j0 + 1:right].replace("›", " ")).strip()[:24] for ln in lines[i0:bottom + 1]]
     return bottom - i0 + 1, "\n".join(body)
 
 
@@ -135,8 +146,11 @@ def settle(tmux, expect=None, quiet=0.5, limit=60.0, want_popup=True):
     (a search that blocks the UI leaves the old frame up, so unchanged alone is not settled)."""
     end = time.perf_counter() + limit
     last, since = None, time.perf_counter()
+    settle.echo_seen = None
     while time.perf_counter() < end:
         p = popup(tmux.screen())
+        if settle.echo_seen is None and shows(p, expect):
+            settle.echo_seen = time.perf_counter()
         if p != last:
             last, since = p, time.perf_counter()
         elif time.perf_counter() - since >= quiet and (p or not want_popup) and shows(p, expect):
@@ -171,13 +185,14 @@ def calibrate(tmux, queries, targets=None):
     rows = []
     for q in queries:
         for k, (kind, key, state) in enumerate(steps_for(q)):
+            t_wall = int(time.time() * 1000)
             t0 = time.perf_counter()
             tmux.send(key, literal=(kind == "type"))
             p = settle(tmux, expect=state)
             if first:
                 targets[(q, k)] = p
-            rows.append(dict(query=q, step=k, kind=kind, key=key, state=state, popup_rows=p[0],
-                             latency_ms=(settle.first_seen - t0) * 1000.0,
+            rows.append(dict(query=q, step=k, kind=kind, key=key, state=state, popup_rows=p[0], t_ms=t_wall,
+                             latency_ms=(settle.first_seen - t0) * 1000.0, echo_ms=(settle.echo_seen - t0) * 1000.0,
                              matches_first_pass=(first or p[1] == targets[(q, k)][1])))
     return targets, rows
 
@@ -186,7 +201,7 @@ def run_slow(tmux, queries, targets, rng, spacing=(0.060, 0.120)):
     rows = []
     for q in queries:
         steps = steps_for(q)
-        sent, pending = [], []
+        sent, sent_wall, pending = [], [], []
         t_next = time.perf_counter() + 0.4
         k = 0
         deadline = None
@@ -197,6 +212,7 @@ def run_slow(tmux, queries, targets, rng, spacing=(0.060, 0.120)):
                 t0 = time.perf_counter()
                 tmux.send(key, literal=(kind == "type"))
                 sent.append(t0)
+                sent_wall.append(int(time.time() * 1000))
                 pending.append(k)
                 k += 1
                 t_next = t0 + rng.uniform(*spacing)
@@ -211,14 +227,14 @@ def run_slow(tmux, queries, targets, rng, spacing=(0.060, 0.120)):
                     if hit is not None:
                         for j in [x for x in pending if x <= hit]:
                             rows.append(dict(query=q, step=j, kind=steps[j][0], key=steps[j][1], state=steps[j][2],
-                                             latency_ms=(t - sent[j]) * 1000.0, coalesced=(j != hit),
+                                             latency_ms=(t - sent[j]) * 1000.0, coalesced=(j != hit), t_ms=sent_wall[j],
                                              popup_rows=targets[(q, j)][0]))
                             pending.remove(j)
             if k == len(steps) and not pending:
                 break
             if deadline and time.perf_counter() > deadline:
                 for j in pending:
-                    rows.append(dict(query=q, step=j, kind=steps[j][0], key=steps[j][1], state=steps[j][2],
+                    rows.append(dict(query=q, step=j, kind=steps[j][0], key=steps[j][1], state=steps[j][2], t_ms=sent_wall[j],
                                      latency_ms=None, coalesced=False, popup_rows=targets[(q, j)][0]))
                 break
         settle(tmux, expect="")
@@ -275,24 +291,123 @@ def summarize(rows):
     return out
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--binary", default=os.path.expanduser("~/agentview/target/release/agentview"))
-    ap.add_argument("--label", default="run")
-    ap.add_argument("--repeats", type=int, default=3, help="slow-run repeats of the whole query list")
-    ap.add_argument("--cols", type=int, default=160)
-    ap.add_argument("--rows", type=int, default=50)
-    ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--queries", nargs="*", default=QUERIES)
-    ap.add_argument("--out", default=os.path.expanduser("~/bench/results"))
-    ap.add_argument("--no-calibration-reuse", action="store_true")
-    args = ap.parse_args()
+def dur_ms(text):
+    m = re.match(r"([0-9.]+)(ns|µs|us|ms|s)$", text)
+    if not m:
+        return None
+    return float(m.group(1)) * {"ns": 1e-6, "µs": 1e-3, "us": 1e-3, "ms": 1.0, "s": 1000.0}[m.group(2)]
 
+
+def perf_summary(path):
+    """What the perf log says: which index answered, search times, UI-thread busy stretches."""
+    lines = []
+    for p in (path + ".1", path):
+        if os.path.exists(p):
+            lines += open(p, errors="replace").read().splitlines()
+    out = dict(history_search_legacy=0, history_search_v2=0, first_answer_ms=[], answered_ms=[], choices_ms=[], busy_ms=[],
+               busy_phases=collections.Counter(), migrated=[], migration_failed=[], phases=[], primed=[], read_ahead=[],
+               draw=[], dashboard_stalls=[])
+    for line in lines:
+        parts = line.split(" ", 3)
+        if len(parts) < 3 or not parts[0].isdigit():
+            continue
+        ts, name, rest = int(parts[0]), parts[2], parts[3] if len(parts) > 3 else ""
+        if name == "history-search":
+            if "(legacy index)" in rest:
+                out["history_search_legacy"] += 1
+            elif "candidates" in rest:
+                out["history_search_v2"] += 1
+        elif name == "picker-search":
+            m = re.search(r"(first answer|answered) in (\S+):", rest)
+            if m:
+                out["first_answer_ms" if m.group(1) == "first answer" else "answered_ms"].append(dur_ms(m.group(2)))
+            elif rest.startswith("primed in"):
+                out["primed"].append(dict(t_ms=ts, took_ms=dur_ms(rest.split()[-1])))
+            elif rest.startswith("read ahead"):
+                out["read_ahead"].append(dict(t_ms=ts, text=rest))
+        elif name == "picker-choices":
+            m = re.search(r" in (\S+)$", rest)
+            if m:
+                out["choices_ms"].append(dur_ms(m.group(1)))
+        elif name == "picker-draw":
+            m = re.search(r"ms=([0-9.]+)", rest)
+            if m:
+                out["draw"].append(float(m.group(1)))
+        elif name == "bench-busy":
+            m = re.search(r"ms=([0-9.]+) last_phase=(\S+)", rest)
+            if m:
+                out["busy_ms"].append(float(m.group(1)))
+                out["busy_phases"][m.group(2)] += 1
+        elif name == "history-index":
+            if rest.startswith("migrated to v2"):
+                out["migrated"].append(dict(t_ms=ts, text=rest))
+            elif rest.startswith("migration failed") or rest.startswith("migration cancelled"):
+                out["migration_failed"].append(dict(t_ms=ts, text=rest))
+            elif rest.startswith("migration "):
+                out["phases"].append(dict(t_ms=ts, text=rest))
+        elif name in ("dashboard-stall", "dashboard-stall-end"):
+            out["dashboard_stalls"].append(dict(t_ms=ts, name=name, text=rest))
+    def st(v):
+        v = [x for x in v if x is not None]
+        return dict(n=len(v), p50=pct(v, 50), p95=pct(v, 95), max=max(v) if v else None)
+    for k in ("first_answer_ms", "answered_ms", "choices_ms", "busy_ms", "draw"):
+        out[k] = st(out[k])
+    out["busy_phases"] = dict(out["busy_phases"])
+    return out
+
+
+def app_pid():
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            try:
+                argv = open(f"/proc/{d}/cmdline", "rb").read().split(b"\0")
+            except OSError:
+                continue
+            if argv and argv[0].endswith(b"/agentview") and b"--opencode-bin" in argv:
+                return int(d)
+    return None
+
+
+class Sampler(threading.Thread):
+    """RSS, CPU and index-file sizes of the app every few seconds (migration mode)."""
+
+    def __init__(self, state, interval=3.0):
+        super().__init__(daemon=True)
+        self.state, self.interval, self.rows, self.stop = state, interval, [], False
+
+    def run(self):
+        while not self.stop:
+            row = dict(t_ms=int(time.time() * 1000))
+            pid = app_pid()
+            if pid:
+                try:
+                    status = open(f"/proc/{pid}/status").read()
+                    row["rss_kb"] = int(re.search(r"VmRSS:\s+(\d+)", status).group(1))
+                    row["hwm_kb"] = int(re.search(r"VmHWM:\s+(\d+)", status).group(1))
+                    stat = open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()
+                    row["cpu_ticks"] = int(stat[11]) + int(stat[12])
+                except (OSError, AttributeError):
+                    pass
+            files = {}
+            for p in glob.glob(os.path.join(self.state, "*history-search*")):
+                try:
+                    files[os.path.basename(p)] = os.stat(p).st_size
+                except OSError:
+                    pass
+            row["files"] = files
+            self.rows.append(row)
+            time.sleep(self.interval)
+
+
+def launch(args):
     home = os.path.expanduser("~")
     bench = os.path.join(home, "bench")
     perf = os.path.join(bench, f"perf-{args.label}.log")
+    for p in (perf, perf + ".1"):
+        if os.path.exists(p):
+            os.remove(p)
     open(perf, "w").close()
-    env = dict(AGENTVIEW_PERF_LOG=perf, AGENTVIEW_BENCH_NO_REFRESH="1", CODEX_HOME="/Users/m/.codex",
+    env = dict(AGENTVIEW_PERF_LOG=perf, AGENTVIEW_BENCH_NO_REFRESH="1", AGENTVIEW_BENCH_FORCE_OPENCODE_INDEX="1", CODEX_HOME="/Users/m/.codex",
                CLAUDE_CONFIG_DIR="/Users/m/.claude", PATH=f"{bench}/bin:" + os.environ["PATH"], HOME=home)
     flags = ["--opencode-bin", f"{bench}/bin/opencode", "--claude-bin", f"{bench}/bin/claude",
              "--codex-bin", f"{bench}/bin/codex", "--include-external", "--include-interactive",
@@ -302,67 +417,192 @@ def main():
         flags.append("--no-host-" + p)
     command = " ".join([args.binary] + flags)
     t_launch = time.perf_counter()
+    t_launch_wall = int(time.time() * 1000)
     tmux = Tmux(args.cols, args.rows, command, env)
-    result = dict(label=args.label, binary=args.binary, cols=args.cols, rows=args.rows, queries=args.queries)
+    return tmux, perf, t_launch, t_launch_wall
+
+
+def state_files(state):
+    return {os.path.basename(p): os.stat(p).st_size for p in sorted(glob.glob(os.path.join(state, "*history-search*")))}
+
+
+def tag_phase(rows, finished_ms):
+    for r in rows:
+        r["phase"] = "during-migration" if (finished_ms is None or r.get("t_ms", 0) < finished_ms) else "after-migration"
+
+
+def mode_migration(args, tmux, perf, result):
+    """Open the picker right after start while the app migrates old -> v2 in the background, and
+    (with --typing) keep typing the whole time. Ends when every legacy file has a v2 sibling."""
+    state = os.path.expanduser("~/.local/state/agentview")
+    result["state_before"] = state_files(state)
+    legacy = [n for n in result["state_before"] if re.match(r"(claude-|codex-)?history-search-[0-9a-f]{16}\.db$", n)]
+    result["legacy_files"] = legacy
+    sampler = Sampler(state)
+    sampler.start()
+    t_open = int(time.time() * 1000)
+    tmux.send("C-g")
+    wait_for(tmux, "find session", 30)
+    settle(tmux, expect="", quiet=0.5, limit=120)
+    result["picker_opened_ms_after_start"] = int(time.time() * 1000) - result["launch_wall_ms"]
+    deadline = time.perf_counter() + args.migration_limit_min * 60
+    rounds = []
+    def done():
+        s = perf_summary(perf)
+        return len(s["migrated"]) + len(s["migration_failed"]) >= len(legacy)
+    rng = random.Random(args.seed)
+    post = 0
+    while time.perf_counter() < deadline:
+        finished = done()
+        if args.typing:
+            targets, iso = calibrate(tmux, args.queries)
+            slow = []
+            for r in run_slow(tmux, args.queries, targets, rng):
+                slow.append(r)
+            rounds.append(dict(iso=iso, slow=slow, finished_at_round_start=finished))
+        else:
+            # idle: probe one typed query every 60 s, otherwise leave the app alone
+            time.sleep(60)
+            targets, iso = calibrate(tmux, args.queries[:1])
+            rounds.append(dict(iso=iso, slow=[], finished_at_round_start=finished))
+        if finished:
+            post += 1
+            if post >= args.post_rounds:
+                break
+    summary = perf_summary(perf)
+    finish_ms = max([m["t_ms"] for m in summary["migrated"]], default=None)
+    sampler.stop = True
+    result["rounds"] = rounds
+    result["migration_finished_ms"] = finish_ms
+    result["migration_wall_s"] = (finish_ms - result["launch_wall_ms"]) / 1000.0 if finish_ms else None
+    result["samples"] = sampler.rows
+    result["state_after"] = state_files(state)
+    for rd in rounds:
+        tag_phase(rd["iso"], finish_ms)
+        tag_phase(rd["slow"], finish_ms)
+    result["iso_all"] = [r for rd in rounds for r in rd["iso"]]
+    result["slow_all"] = [r for rd in rounds for r in rd["slow"]]
+    for key in ("iso_all", "slow_all"):
+        for phase in ("during-migration", "after-migration"):
+            sub = [r for r in result[key] if r["phase"] == phase]
+            if sub:
+                result[f"{key}:{phase}"] = summarize(sub)
+    result["final_screen"] = tmux.screen()
+
+
+def mode_firstkey(args, tmux, perf, result):
+    """One trial: open the picker args.open_delay s after the dashboard is up, then type the first
+    query one isolated key at a time and report each key (key 3 is the first real search)."""
+    time.sleep(args.open_delay)
+    tmux.send("C-g")
+    t_open = time.perf_counter()
+    wait_for(tmux, "find session", 30)
+    result["picker_open_ms"] = (time.perf_counter() - t_open) * 1000.0
+    settle(tmux, expect="", quiet=0.3, limit=120)
+    q = args.queries[0]
+    rows = []
+    for k, (kind, key, state) in enumerate(steps_for(q)[: args.first_keys]):
+        t_wall = int(time.time() * 1000)
+        t0 = time.perf_counter()
+        tmux.send(key, literal=(kind == "type"))
+        p = settle(tmux, expect=state, quiet=0.4, limit=120)
+        rows.append(dict(query=q, step=k, kind=kind, key=key, state=state, popup_rows=p[0], t_ms=t_wall,
+                         latency_ms=(settle.first_seen - t0) * 1000.0))
+    result["first_keys"] = rows
+    result["open_delay_s"] = args.open_delay
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--binary", default=os.path.expanduser("~/bin-fix/agentview"))
+    ap.add_argument("--label", default="run")
+    ap.add_argument("--mode", default="full", choices=["full", "migration", "firstkey"])
+    ap.add_argument("--repeats", type=int, default=3, help="slow-run repeats of the whole query list")
+    ap.add_argument("--cols", type=int, default=160)
+    ap.add_argument("--rows", type=int, default=50)
+    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--queries", nargs="*", default=QUERIES)
+    ap.add_argument("--out", default=os.path.expanduser("~/bench/results"))
+    ap.add_argument("--typing", action="store_true", help="migration mode: type continuously while it runs")
+    ap.add_argument("--migration-limit-min", type=float, default=60.0)
+    ap.add_argument("--post-rounds", type=int, default=1)
+    ap.add_argument("--open-delay", type=float, default=0.0)
+    ap.add_argument("--first-keys", type=int, default=6)
+    args = ap.parse_args()
+
+    tmux, perf, t_launch, t_launch_wall = launch(args)
+    result = dict(label=args.label, binary=args.binary, mode=args.mode, cols=args.cols, rows=args.rows,
+                  queries=args.queries, launch_wall_ms=t_launch_wall)
     try:
         wait_for(tmux, "describe a task", 120)
         result["startup_s"] = time.perf_counter() - t_launch
-        tmux.send("C-g")
-        first = time.perf_counter()
-        wait_for(tmux, "find session", 30)
-        result["picker_open_ms"] = (time.perf_counter() - first) * 1000.0
-        settle(tmux, expect="", quiet=1.0, limit=120)
-        shown = popup(tmux.screen())
-        result["picker_empty_popup_rows"] = shown[0] if shown else None
-        result["screen_after_open"] = tmux.screen()
-        # First text query on this process pays the cold-cache cost; report it separately.
-        t0 = time.perf_counter()
-        tmux.send(args.queries[0][0], literal=True)
-        settle(tmux, expect=args.queries[0][0], quiet=0.5, limit=120)
-        result["first_key_settle_ms"] = (settle.first_seen - t0) * 1000.0
-        tmux.send("BSpace")
-        settle(tmux, expect="")
-        targets, iso_first = calibrate(tmux, args.queries)
-        result["calibration_popups"] = {f"{q}|{k}": v[1] for (q, k), v in targets.items()}
-        isolated = []
-        for _ in range(args.repeats):
-            isolated += calibrate(tmux, args.queries, targets)[1]
-        result["isolated_first_pass"] = iso_first
-        result["isolated"] = isolated
-        result["isolated_summary"] = summarize(isolated)
-        result["isolated_first_summary"] = summarize(iso_first)
-        rng = random.Random(args.seed)
-        slow = []
-        for rep in range(args.repeats):
-            for r in run_slow(tmux, args.queries, targets, rng):
-                r["repeat"] = rep
-                slow.append(r)
-        result["slow"] = slow
-        result["slow_summary"] = summarize(slow)
-        burst = run_burst(tmux, args.queries, targets)
-        result["burst"] = burst
-        result["final_screen"] = tmux.screen()
+        result["state_files_at_start"] = state_files(os.path.expanduser("~/.local/state/agentview"))
+        if args.mode == "migration":
+            mode_migration(args, tmux, perf, result)
+        elif args.mode == "firstkey":
+            mode_firstkey(args, tmux, perf, result)
+        else:
+            mode_full(args, tmux, perf, result)
         tmux.send("Escape")
     finally:
         tmux.close()
-    # perf-log probe: agentview's own frame cost while the picker was open
-    draws = []
-    for line in open(perf, errors="replace"):
-        m = re.search(r"picker-draw filter=(.*) ms=([0-9.]+)", line)
-        if m:
-            draws.append(float(m.group(2)))
-    result["internal_picker_draw_ms"] = dict(n=len(draws), p50=pct(draws, 50), p95=pct(draws, 95), max=max(draws) if draws else None)
+    result["observed_popup_heights"] = dict(sorted(HEIGHTS.items()))
+    result["perf_summary"] = perf_summary(perf)
+    result["internal_picker_draw_ms"] = result["perf_summary"]["draw"]
     os.makedirs(args.out, exist_ok=True)
     path = os.path.join(args.out, f"{args.label}.json")
     with open(path, "w") as fh:
         json.dump(result, fh, indent=1)
     shutil.copy(perf, os.path.join(args.out, f"perf-{args.label}.log"))
-    s = result["slow_summary"]
-    print(json.dumps(dict(label=args.label, path=path, startup_s=round(result["startup_s"], 1),
-                          first_key_settle_ms=round(result["first_key_settle_ms"]),
-                          isolated_first=result["isolated_first_summary"]["all"], isolated=result["isolated_summary"]["all"],
-                          slow_all=s["all"], popup_rows=s["popup_rows"],
-                          timeouts=s["timeouts"], internal_draw=result["internal_picker_draw_ms"]), indent=1))
+    if os.path.exists(perf + ".1"):
+        shutil.copy(perf + ".1", os.path.join(args.out, f"perf-{args.label}.log.1"))
+    ps = result["perf_summary"]
+    brief = dict(label=args.label, mode=args.mode, path=path, observed_popup_heights=result["observed_popup_heights"],
+                 history_search_legacy=ps["history_search_legacy"], history_search_v2=ps["history_search_v2"],
+                 busy_ms=ps["busy_ms"], internal_draw=ps["draw"], migrated=len(ps["migrated"]))
+    if args.mode == "full":
+        brief.update(isolated=result["isolated_summary"]["all"], slow_all=result["slow_summary"]["all"],
+                     popup_rows=result["slow_summary"]["popup_rows"], first_key_settle_ms=round(result["first_key_settle_ms"]))
+    if args.mode == "migration":
+        brief.update(migration_wall_s=result["migration_wall_s"], rounds=len(result["rounds"]))
+    print(json.dumps(brief, indent=1))
+
+
+def mode_full(args, tmux, perf, result):
+    tmux.send("C-g")
+    first = time.perf_counter()
+    wait_for(tmux, "find session", 30)
+    result["picker_open_ms"] = (time.perf_counter() - first) * 1000.0
+    settle(tmux, expect="", quiet=1.0, limit=120)
+    shown = popup(tmux.screen())
+    result["picker_empty_popup_rows"] = shown[0] if shown else None
+    result["screen_after_open"] = tmux.screen()
+    t0 = time.perf_counter()
+    tmux.send(args.queries[0][0], literal=True)
+    settle(tmux, expect=args.queries[0][0], quiet=0.5, limit=120)
+    result["first_key_settle_ms"] = (settle.first_seen - t0) * 1000.0
+    tmux.send("BSpace")
+    settle(tmux, expect="")
+    targets, iso_first = calibrate(tmux, args.queries)
+    result["calibration_popups"] = {f"{q}|{k}": v[1] for (q, k), v in targets.items()}
+    isolated = []
+    for _ in range(args.repeats):
+        isolated += calibrate(tmux, args.queries, targets)[1]
+    result["isolated_first_pass"] = iso_first
+    result["isolated"] = isolated
+    result["isolated_summary"] = summarize(isolated)
+    result["isolated_first_summary"] = summarize(iso_first)
+    rng = random.Random(args.seed)
+    slow = []
+    for rep in range(args.repeats):
+        for r in run_slow(tmux, args.queries, targets, rng):
+            r["repeat"] = rep
+            slow.append(r)
+    result["slow"] = slow
+    result["slow_summary"] = summarize(slow)
+    burst = run_burst(tmux, args.queries, targets)
+    result["burst"] = burst
+    result["final_screen"] = tmux.screen()
 
 
 if __name__ == "__main__":
