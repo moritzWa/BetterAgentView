@@ -17,6 +17,110 @@ use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 /// 300 ms on common words and favors the shortest documents.)
 const SEARCH_CANDIDATES: i64 = 3000;
 
+/// Interactive activity shared by the search and migration threads. No provider
+/// database is involved. Migration never waits while holding a source read snapshot.
+#[derive(Default)]
+struct SearchActivity(
+    std::sync::Mutex<Option<Instant>>,
+    std::sync::atomic::AtomicUsize,
+);
+
+impl SearchActivity {
+    fn note(&self) {
+        *self.0.lock().unwrap_or_else(|error| error.into_inner()) = Some(Instant::now());
+    }
+
+    fn wait(&self, cancelled: &AtomicBool, quiet: Duration) -> bool {
+        loop {
+            if cancelled.load(Ordering::Relaxed) {
+                return false;
+            }
+            let delay = self
+                .0
+                .lock()
+                .unwrap_or_else(|error| error.into_inner())
+                .map(|last| quiet.saturating_sub(last.elapsed()))
+                .unwrap_or_default();
+            if delay.is_zero() && self.1.load(Ordering::SeqCst) == 0 {
+                return true;
+            }
+            std::thread::sleep(if delay.is_zero() {
+                Duration::from_millis(10)
+            } else {
+                delay.min(Duration::from_millis(10))
+            });
+        }
+    }
+}
+
+fn search_activity() -> &'static SearchActivity {
+    static ACTIVITY: std::sync::OnceLock<SearchActivity> = std::sync::OnceLock::new();
+    ACTIVITY.get_or_init(SearchActivity::default)
+}
+
+/// Reserve disk/CPU for searches until two seconds after the last key.
+pub fn note_interactive_search() {
+    search_activity().note();
+}
+
+/// Keep migration paused for the entire scan, even when cold I/O takes longer
+/// than the key-idle timeout. Dropping the guard starts the quiet interval.
+pub struct InteractiveSearchGuard;
+impl Drop for InteractiveSearchGuard {
+    fn drop(&mut self) {
+        search_activity().note();
+        search_activity().1.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+pub fn interactive_search_guard() -> InteractiveSearchGuard {
+    search_activity().1.fetch_add(1, Ordering::SeqCst);
+    InteractiveSearchGuard
+}
+
+fn migration_turn(cancelled: &AtomicBool) -> bool {
+    search_activity().wait(cancelled, Duration::from_secs(2))
+}
+
+/// Adapt document counts to keep migration work near a 25 ms slice. A single
+/// unusually large document or SQLite merge may exceed it; never promise a hard cap.
+// FTS5's structure record starts with a four-byte cookie followed by SQLite
+// varints for level count and total segment count. Stop incremental optimize
+// once one segment remains, independently of total_changes bookkeeping.
+fn migration_segment_count(db: &Connection) -> Result<u64> {
+    let block: Vec<u8> =
+        db.query_row("SELECT block FROM messages_fts_data WHERE id=10", [], |r| {
+            r.get(0)
+        })?;
+    let mut at = 4usize;
+    let mut varint = || -> Result<u64> {
+        let mut value = 0u64;
+        for n in 0..9 {
+            let byte = *block.get(at).context("invalid FTS5 structure record")?;
+            at += 1;
+            if n == 8 {
+                return Ok((value << 8) | u64::from(byte));
+            }
+            value = (value << 7) | u64::from(byte & 0x7f);
+            if byte & 0x80 == 0 {
+                return Ok(value);
+            }
+        }
+        unreachable!()
+    };
+    let _levels = varint()?;
+    varint()
+}
+
+fn migration_batch_size(current: i64, elapsed: Duration) -> i64 {
+    if elapsed > Duration::from_millis(40) {
+        (current / 2).max(1)
+    } else if elapsed < Duration::from_millis(10) {
+        (current * 2).min(256)
+    } else {
+        current
+    }
+}
+
 pub const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
 
 /// Bump when the indexed content changes, so unchanged sessions are reindexed.
@@ -728,6 +832,16 @@ impl Worker {
             for index in &indices {
                 announced.push(Some(index.fingerprint()));
                 let _ = sender.send(index.clone());
+            }
+            // First paint and startup searches get the disk before a legacy
+            // rebuild begins. Direct refresh callers/tests are not delayed.
+            if indices
+                .iter()
+                .any(|index| !index.path.exists() && index.legacy_file().is_some())
+                && stopped.recv_timeout(Duration::from_secs(60))
+                    != Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+            {
+                return;
             }
             loop {
                 if worker_cancelled.load(Ordering::Relaxed) {
@@ -1800,6 +1914,18 @@ impl HistoryIndex {
         tmp: &Path,
         cancelled: &Arc<AtomicBool>,
     ) -> Result<bool> {
+        lower_worker_priority();
+        #[cfg(target_os = "linux")]
+        unsafe {
+            libc::setpriority(
+                libc::PRIO_PROCESS,
+                libc::syscall(libc::SYS_gettid) as u32,
+                19,
+            );
+        }
+        if !migration_turn(cancelled) {
+            return Ok(false);
+        }
         let phase = |name: &str, since: Instant| {
             crate::perf!("history-index", "migration {name}: {:?}", since.elapsed());
         };
@@ -1815,7 +1941,9 @@ impl HistoryIndex {
             "PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA cache_size=-65536;",
         )?;
         let stop = cancelled.clone();
-        db.progress_handler(1000, Some(move || stop.load(Ordering::Relaxed)));
+        // Also yield inside SQLite VM work such as creating secondary indexes.
+        // The picker uses another connection to the old file.
+        db.progress_handler(1000, Some(move || !migration_turn(&stop)));
         db.execute_batch(TABLES)?;
         let uri = format!("file:{}?mode=ro", encode_uri_path(legacy));
         db.execute("ATTACH DATABASE ?1 AS old", [uri])?;
@@ -1826,10 +1954,31 @@ impl HistoryIndex {
         let step = Instant::now();
         // A cache from before message ids is rebuilt from scratch anyway.
         if columns.iter().any(|column| column == "message_id") {
+            let mut last: Option<i64> = None;
+            let mut batch = 64i64;
+            loop {
+                if !migration_turn(cancelled) {
+                    return Ok(false);
+                }
+                let started = Instant::now();
+                let changed = db.execute(
+                    "INSERT INTO main.documents(id,source,root,text,message_id,created_ms,role)
+                     SELECT id,source,root,text,message_id,created_ms,role FROM old.documents
+                     WHERE id>=COALESCE(?1,-9223372036854775808) AND (?1 IS NULL OR id!=?1) ORDER BY id LIMIT ?2",
+                    params![last, batch],
+                )?;
+                if changed == 0 {
+                    break;
+                }
+                last = db.query_row("SELECT max(id) FROM main.documents", [], |row| row.get(0))?;
+                batch = migration_batch_size(batch, started.elapsed());
+                std::thread::yield_now();
+            }
+            if !migration_turn(cancelled) {
+                return Ok(false);
+            }
             db.execute_batch(
-                "INSERT INTO main.documents(id,source,root,text,message_id,created_ms,role)
-                 SELECT id,source,root,text,message_id,created_ms,role FROM old.documents ORDER BY id;
-                 INSERT INTO main.sessions SELECT id,updated,root FROM old.sessions;
+                "INSERT INTO main.sessions SELECT id,updated,root FROM old.sessions;
                  INSERT OR REPLACE INTO main.meta SELECT key,value FROM old.meta;",
             )?;
             let catalog: bool = db.query_row(
@@ -1849,16 +1998,92 @@ impl HistoryIndex {
         }
         let step = Instant::now();
         db.execute_batch(FTS_TABLE)?;
-        db.execute_batch("INSERT INTO messages_fts(messages_fts) VALUES('rebuild');")?;
+        db.execute_batch(
+            "INSERT INTO messages_fts(messages_fts, rank) VALUES('usermerge', 8);
+            INSERT INTO messages_fts(messages_fts, rank) VALUES('automerge', 0);
+            INSERT INTO messages_fts(messages_fts, rank) VALUES('crisismerge', 1000000);",
+        )?;
+        // Avoid a monolithic rebuild: commit ordered id-range inserts, giving
+        // searches the disk between each slice. The unpublished .tmp remains
+        // disposable on cancellation/crash, as before.
+        let mut last: Option<i64> = None;
+        let mut batch = 32i64;
+        loop {
+            if !migration_turn(cancelled) {
+                return Ok(false);
+            }
+            let started = Instant::now();
+            let upper: Option<i64> = db.query_row(
+                "SELECT max(id) FROM (SELECT id FROM documents WHERE id>=COALESCE(?1,-9223372036854775808) AND (?1 IS NULL OR id!=?1) ORDER BY id LIMIT ?2)",
+                params![last, batch], |row| row.get(0),
+            )?;
+            let Some(upper) = upper else {
+                break;
+            };
+            db.execute(
+                "INSERT INTO messages_fts(rowid,text) SELECT id,text FROM documents
+                 WHERE id>=COALESCE(?1,-9223372036854775808) AND (?1 IS NULL OR id!=?1) AND id<=?2 ORDER BY id",
+                params![last, upper],
+            )?;
+            // Adapt document count to insertion cost, not to the separate
+            // merge/pause cost, which does not shrink with document count.
+            batch = migration_batch_size(batch, started.elapsed());
+            if !migration_turn(cancelled) {
+                return Ok(false);
+            }
+            db.execute(
+                "INSERT INTO messages_fts(messages_fts, rank) VALUES('merge', 64)",
+                [],
+            )?;
+            last = Some(upper);
+            std::thread::yield_now();
+        }
         phase("built the text index", step);
         if cancelled.load(Ordering::Relaxed) {
             return Ok(false);
         }
         let step = Instant::now();
-        db.execute_batch(INDEXES)?;
+        for sql in INDEXES.split(';').filter(|sql| !sql.trim().is_empty()) {
+            if !migration_turn(cancelled) {
+                return Ok(false);
+            }
+            db.execute_batch(sql)?;
+        }
         db.execute_batch(TRIGGERS)?;
-        db.execute_batch("INSERT INTO messages_fts(messages_fts) VALUES('optimize');")?;
-        phase("optimized", step);
+        // Merge in groups while building (not each tiny segment into the
+        // entire existing index). Only consolidate the remaining levels now.
+        db.execute(
+            "INSERT INTO messages_fts(messages_fts, rank) VALUES('usermerge', 2)",
+            [],
+        )?;
+        // A negative first step gathers remaining levels into one incremental
+        // optimize operation; subsequent positive steps resume it, not restart it.
+        if !migration_turn(cancelled) {
+            return Ok(false);
+        }
+        db.execute(
+            "INSERT INTO messages_fts(messages_fts, rank) VALUES('merge', -64)",
+            [],
+        )?;
+        // Incremental merge slices instead of one uninterruptible optimize.
+        while migration_segment_count(&db)? > 1 {
+            if !migration_turn(cancelled) {
+                return Ok(false);
+            }
+            let before: i64 = db.query_row("SELECT total_changes()", [], |r| r.get(0))?;
+            db.execute(
+                "INSERT INTO messages_fts(messages_fts, rank) VALUES('merge', 64)",
+                [],
+            )?;
+            let after: i64 = db.query_row("SELECT total_changes()", [], |r| r.get(0))?;
+            if after - before < 2 {
+                break;
+            }
+            std::thread::yield_now();
+        }
+        db.execute_batch("INSERT INTO messages_fts(messages_fts, rank) VALUES('automerge', 4); INSERT INTO messages_fts(messages_fts, rank) VALUES('crisismerge', 16);
+            INSERT INTO messages_fts(messages_fts, rank) VALUES('usermerge', 4);")?;
+        phase("merged", step);
         db.execute_batch("PRAGMA journal_mode=WAL;")?;
         drop(db);
         Ok(!cancelled.load(Ordering::Relaxed))
@@ -1889,7 +2114,7 @@ fn maintain_fts(db: &Connection, optimize: bool) {
         {
             return;
         }
-        if total_changes(db).is_ok_and(|after| after == before + 1) {
+        if total_changes(db).is_ok_and(|after| after - before < 2) {
             break;
         }
     }
@@ -3675,6 +3900,77 @@ pub(crate) mod tests {
         assert_eq!(index.fingerprint(), first);
         add_documents(&index, &[("ses_new", "something new", 9)]);
         assert_ne!(index.fingerprint(), first);
+    }
+
+    #[test]
+    fn migration_copy_seeks_to_each_batch_instead_of_rescanning_history() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(TABLES).unwrap();
+        let mut stmt = db
+            .prepare(
+                "EXPLAIN QUERY PLAN SELECT id FROM documents
+            WHERE id>=COALESCE(?1,-9223372036854775808) AND (?1 IS NULL OR id!=?1)
+            ORDER BY id LIMIT ?2",
+            )
+            .unwrap();
+        let plan: Vec<String> = stmt
+            .query_map(params![500i64, 64i64], |r| r.get(3))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert!(
+            plan.iter()
+                .any(|line| line.contains("SEARCH") && line.contains("INTEGER PRIMARY KEY")),
+            "{plan:?}"
+        );
+    }
+
+    #[test]
+    fn migration_yields_to_search_and_resumes_after_quiet() {
+        let gate = Arc::new(SearchActivity::default());
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let batches = Arc::new(std::sync::atomic::AtomicU64::new(0));
+        let (tx, rx) = std::sync::mpsc::channel();
+        let worker = {
+            let (gate, cancelled, batches) = (gate.clone(), cancelled.clone(), batches.clone());
+            std::thread::spawn(move || {
+                for _ in 0..100 {
+                    if !gate.wait(&cancelled, Duration::from_millis(100)) {
+                        break;
+                    }
+                    batches.fetch_add(1, Ordering::SeqCst);
+                    // A deliberately slow fake migration batch.
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                tx.send(()).unwrap();
+            })
+        };
+        while batches.load(Ordering::SeqCst) == 0 {
+            std::thread::yield_now();
+        }
+        gate.note();
+        let before = batches.load(Ordering::SeqCst);
+        let (_dir, index) = fixture();
+        refresh(&index);
+        let started = Instant::now();
+        assert!(!index.search("upload").unwrap().is_empty());
+        assert!(started.elapsed() < Duration::from_millis(100));
+        gate.note();
+        std::thread::sleep(Duration::from_millis(30));
+        assert!(
+            batches.load(Ordering::SeqCst) <= before + 1,
+            "migration paused"
+        );
+        std::thread::sleep(Duration::from_millis(130));
+        assert!(
+            batches.load(Ordering::SeqCst) > before + 1,
+            "migration resumed"
+        );
+        cancelled.store(true, Ordering::Relaxed);
+        rx.recv_timeout(Duration::from_secs(1)).unwrap();
+        worker.join().unwrap();
+        assert_eq!(migration_batch_size(64, Duration::from_millis(80)), 32);
+        assert_eq!(migration_batch_size(64, Duration::from_millis(5)), 128);
     }
 
     #[test]

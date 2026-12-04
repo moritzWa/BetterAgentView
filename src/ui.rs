@@ -2651,6 +2651,8 @@ fn render_hidden_picker(frame: &mut Frame<'_>, app: &App, area: Rect) {
         lines.push(Line::from(Span::styled(
             if app.restorable_loading {
                 "  Loading saved sessions…"
+            } else if app.picker_search_pending() {
+                "  Searching…"
             } else {
                 "  No sessions match"
             },

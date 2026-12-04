@@ -44,7 +44,7 @@ pub const HIDDEN_PICKER_PAGE_SIZE: usize = 10;
 
 /// A full-depth search answer that could reorder the visible rows is shown
 /// once the user has not typed or moved for this long.
-const REFINEMENT_IDLE: Duration = Duration::from_millis(150);
+const REFINEMENT_IDLE: Duration = Duration::from_millis(60);
 /// A result that shows its matching text takes a name line and a text line,
 /// so a name-only list shows twice as many rows to keep the popup the same height.
 const HIDDEN_PICKER_LINES_PER_TEXT_RESULT: usize = 2;
@@ -511,6 +511,8 @@ pub struct App {
     candidates_epoch: Cell<u64>,
     /// A full-depth search answer held back until it is safe to show.
     deferred_refinement: Option<crate::picker_search::Done>,
+    refinement_check: Option<((u64, u64, usize, usize), bool)>,
+    picker_answer_generation: Option<u64>,
     /// When the user last typed or moved in the picker.
     picker_last_input: Cell<Instant>,
     label_haystacks: RefCell<Option<(u64, Vec<String>)>>,
@@ -674,6 +676,8 @@ impl App {
             picker_epoch: Cell::new(0),
             candidates_epoch: Cell::new(0),
             deferred_refinement: None,
+            refinement_check: None,
+            picker_answer_generation: None,
             picker_last_input: Cell::new(Instant::now()),
             label_haystacks: RefCell::new(None),
             history_states: Vec::new(),
@@ -1304,6 +1308,9 @@ impl App {
     /// Close find-session. Ctrl+G uses this so a typed query does not take a
     /// second key; Escape clears the query first.
     pub fn close_hidden_picker(&mut self) -> AppAction {
+        if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+            search.cancel();
+        }
         self.overlay = if self.hidden_picker_from_composer {
             Overlay::Composer(ComposerMode::NewSession)
         } else {
@@ -3723,6 +3730,18 @@ impl App {
     }
 
     fn apply_picker_answer(&mut self, done: crate::picker_search::Done) {
+        if self
+            .picker_search
+            .borrow()
+            .as_ref()
+            .is_some_and(|search| !search.accepts(&done))
+        {
+            return;
+        }
+        // An incomplete empty cache is not evidence of no matches.
+        if !done.complete && done.matches.is_empty() {
+            return;
+        }
         crate::perf!(
             "picker-search",
             "{:?} {} in {:?}: {} sessions",
@@ -3740,6 +3759,10 @@ impl App {
         let selected = self
             .hidden_choice_at(self.hidden_selection)
             .map(|record| record.id.clone());
+        if self.notice.as_deref() == Some("Searching…") {
+            self.notice = None;
+        }
+        self.picker_answer_generation = Some(done.generation);
         *self.indexed_matches.borrow_mut() = Some((done.needle, done.matches));
         self.text_rank_cache.replace(None);
         self.touch_picker();
@@ -3760,7 +3783,7 @@ impl App {
             .picker_search
             .borrow()
             .as_ref()
-            .is_some_and(|search| search.requested() == Some(done.needle.as_str()));
+            .is_some_and(|search| search.accepts(done));
         if !wanted {
             self.deferred_refinement = None;
             return false;
@@ -3776,29 +3799,60 @@ impl App {
         true
     }
 
-    /// Whether the held answer would leave the rows on screen as they are.
-    fn refinement_keeps_visible_rows(&self) -> bool {
+    /// Compare the actual selected page and the page that would contain its
+    /// selected ID after refinement. Temporarily move (not clone) the proposed
+    /// answers into the ranking input. No previous-answer ranks may leak in.
+    fn refinement_keeps_visible_rows(&mut self) -> bool {
         let Some(done) = self.deferred_refinement.as_ref() else {
             return true;
         };
+        let key = (
+            done.generation,
+            self.picker_epoch.get(),
+            self.hidden_selection,
+            self.hidden_picker_rows,
+        );
+        if let Some((cached_key, result)) = self.refinement_check {
+            if cached_key == key {
+                return result;
+            }
+        }
+        let mut done = self.deferred_refinement.take().unwrap();
         let visible = self.hidden_rows_per_page(self.hidden_picker_rows).max(1);
+        let start = (self.hidden_selection / visible) * visible;
         let before: Vec<String> = self
-            .hidden_choices_window(0, visible)
+            .hidden_choices_window(start, visible)
             .iter()
             .map(|record| record.id.clone())
             .collect();
-        let needle = self.picker_needle();
+        let selected = self
+            .hidden_choice_at(self.hidden_selection)
+            .map(|r| r.id.clone());
+        let needle = done.needle.clone();
         let previous = self
             .indexed_matches
-            .replace(Some((done.needle.clone(), done.matches.clone())));
-        let after: Vec<String> = self
-            .compute_choice_order(&needle)
-            .into_iter()
+            .replace(Some((needle.clone(), std::mem::take(&mut done.matches))));
+        let ranks = self.text_rank_cache.replace(None);
+        let order = self.compute_choice_order(&needle);
+        let selected_position = selected.as_ref().and_then(|id| {
+            order
+                .iter()
+                .position(|&pos| &self.candidate_at(pos).id == id)
+        });
+        let new_start = selected_position.map_or(start, |position| (position / visible) * visible);
+        let after: Vec<String> = order
+            .iter()
+            .skip(new_start)
             .take(visible)
-            .map(|position| self.candidate_at(position).id.clone())
+            .map(|&position| self.candidate_at(position).id.clone())
             .collect();
-        *self.indexed_matches.borrow_mut() = previous;
-        before == after
+        let proposed = self.indexed_matches.replace(previous).unwrap();
+        done.matches = proposed.1;
+        self.text_rank_cache.replace(ranks);
+        let unchanged = after.starts_with(&before);
+        self.deferred_refinement = Some(done);
+        self.refinement_check = Some((key, unchanged));
+        unchanged
     }
 
     pub fn has_history_indices(&self) -> bool {
@@ -3826,6 +3880,7 @@ impl App {
     }
 
     fn note_picker_input(&self) {
+        crate::history_index::note_interactive_search();
         self.picker_last_input.set(Instant::now());
     }
 
@@ -3839,6 +3894,9 @@ impl App {
             return typed;
         };
         if self.history_indices.is_empty() || typed.trim().chars().count() < 3 {
+            if search.requested().is_some() {
+                search.cancel();
+            }
             return typed;
         }
         search.request(&typed, &self.history_indices);
@@ -4233,11 +4291,31 @@ impl App {
     }
 
     fn confirm_hidden_selection(&mut self) -> AppAction {
+        let typed = self.hidden_filter.to_ascii_lowercase();
+        let _ = self.picker_needle();
+        let awaiting_current = self.picker_search.borrow().as_ref().is_some_and(|search| {
+            !self.history_indices.is_empty()
+                && typed.trim().chars().count() >= 3
+                && (self.picker_answer_generation != Some(search.generation())
+                    || self
+                        .indexed_matches
+                        .borrow()
+                        .as_ref()
+                        .map(|(query, _)| query.as_str())
+                        != Some(typed.as_str()))
+        });
+        if awaiting_current {
+            self.set_notice("Searching…");
+            return AppAction::None;
+        }
         self.settle_hidden_selection();
         let Some(record) = self.hidden_choice_at(self.hidden_selection).cloned() else {
             return AppAction::None;
         };
         let session_id = record.id.clone();
+        if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+            search.cancel();
+        }
         if let Some(opens) = &mut self.search_opens {
             if let Err(error) = opens.record(&session_id, now_ms()) {
                 crate::perf_log::event("search_opens_save_failed", format_args!("{error:#}"));
@@ -6544,6 +6622,11 @@ mod tests {
             })
             .collect();
         let done = crate::picker_search::Done {
+            generation: app
+                .picker_search
+                .borrow()
+                .as_ref()
+                .map_or(0, |s| s.generation()),
             needle: needle.into(),
             matches,
             elapsed: Duration::ZERO,
@@ -6634,6 +6717,182 @@ mod tests {
             .hidden_choices()
             .iter()
             .any(|record| record.id.ends_with("ses_000020")));
+    }
+
+    #[test]
+    fn empty_partial_keeps_previous_rows_until_the_complete_answer() {
+        let mut app = app_in_a_text_search("zzqx");
+        answer_with(&mut app, "zzqx", &[("ses_000001", 0)], false);
+        let shown = top_ids(&app, 10);
+        answer_with(&mut app, "zzqxy", &[], false);
+        assert_eq!(top_ids(&app, 10), shown);
+        assert_eq!(app.indexed_matches.borrow().as_ref().unwrap().0, "zzqx");
+        let done = crate::picker_search::Done {
+            generation: app
+                .picker_search
+                .borrow()
+                .as_ref()
+                .map_or(0, |s| s.generation()),
+            needle: "zzqx".into(),
+            matches: Default::default(),
+            elapsed: Duration::ZERO,
+            complete: true,
+            refinement: false,
+        };
+        app.apply_picker_answer(done);
+        assert!(top_ids(&app, 10).is_empty());
+    }
+
+    #[test]
+    fn refinement_checks_the_selected_page_not_page_zero() {
+        let mut app = app_in_a_text_search("zzqx");
+        app.set_hidden_picker_rows(20);
+        let initial: Vec<(String, u32)> = (0..30).map(|n| (format!("ses_{n:06}"), 0)).collect();
+        let borrowed: Vec<(&str, u32)> = initial.iter().map(|(id, d)| (id.as_str(), *d)).collect();
+        answer_with(&mut app, "zzqx", &borrowed, false);
+        app.hidden_selection = 15;
+        let selected = app.hidden_choice_at(15).unwrap().id.clone();
+        let mut deeper = borrowed.clone();
+        deeper.push(("ses_000035", 400));
+        // Change an item only on page two, leaving page zero alone.
+        deeper
+            .iter_mut()
+            .find(|(id, _)| *id == "ses_000014")
+            .unwrap()
+            .1 = 400;
+        answer_with(&mut app, "zzqx", &deeper, true);
+        app.note_picker_input();
+        assert!(!app.refinement_keeps_visible_rows());
+        assert!(!app.apply_ready_refinement());
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            selected
+        );
+        app.picker_last_input
+            .set(Instant::now() - REFINEMENT_IDLE - Duration::from_millis(1));
+        assert!(app.apply_ready_refinement());
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            selected
+        );
+    }
+
+    #[test]
+    fn short_queries_and_closing_supersede_outstanding_answers() {
+        let mut app = app_in_a_text_search("archiv");
+        let old_generation = app.picker_search.borrow().as_ref().unwrap().generation();
+        app.hidden_filter = "a".into();
+        assert_eq!(app.picker_needle(), "a");
+        assert!(!app.picker_search_pending());
+        let done = crate::picker_search::Done {
+            generation: old_generation,
+            needle: "archiv".into(),
+            matches: Default::default(),
+            elapsed: Duration::ZERO,
+            complete: true,
+            refinement: false,
+        };
+        app.apply_picker_answer(done);
+        assert!(app.indexed_matches.borrow().is_none());
+        app.hidden_filter.clear();
+        app.picker_needle();
+        app.close_hidden_picker();
+        assert!(!app.picker_search_pending());
+        app.open_restore_picker(vec![hidden("x", "a name", Provider::Claude, 1)]);
+        assert_eq!(app.picker_needle(), "");
+        assert!(!app.picker_search_pending());
+    }
+
+    #[test]
+    fn enter_refuses_stale_rows_and_preserves_navigated_id_on_refinement() {
+        let mut app = app_in_a_text_search("zzqx");
+        answer_with(
+            &mut app,
+            "zzqx",
+            &[("ses_000001", 0), ("ses_000002", 0)],
+            false,
+        );
+        app.move_hidden_selection(1);
+        let selected = app
+            .hidden_choice_at(app.hidden_selection)
+            .unwrap()
+            .id
+            .clone();
+        answer_with(
+            &mut app,
+            "zzqx",
+            &[("ses_000001", 0), ("ses_000002", 0), ("ses_000009", 0)],
+            true,
+        );
+        app.picker_last_input
+            .set(Instant::now() - REFINEMENT_IDLE - Duration::from_millis(1));
+        assert!(app.apply_ready_refinement());
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            selected
+        );
+        app.hidden_filter.push('y');
+        assert_eq!(
+            app.confirm_hidden_selection(),
+            AppAction::None,
+            "old rows cannot be restored for a new needle"
+        );
+        assert!(app.notice.as_ref().is_some());
+        assert_eq!(app.overlay, Overlay::HiddenPicker);
+    }
+
+    #[test]
+    fn enter_after_current_answer_restores_the_explicitly_selected_id() {
+        let mut app = app_in_a_text_search("zzqx");
+        answer_with(
+            &mut app,
+            "zzqx",
+            &[("ses_000001", 0), ("ses_000002", 0)],
+            false,
+        );
+        app.move_hidden_selection(1);
+        let selected = app
+            .hidden_choice_at(app.hidden_selection)
+            .unwrap()
+            .id
+            .clone();
+        answer_with(
+            &mut app,
+            "zzqx",
+            &[("ses_000001", 0), ("ses_000002", 0), ("ses_000009", 400)],
+            true,
+        );
+        app.picker_last_input
+            .set(Instant::now() - REFINEMENT_IDLE - Duration::from_millis(1));
+        assert!(app.apply_ready_refinement());
+        match app.confirm_hidden_selection() {
+            AppAction::Restore { session, .. } => assert_eq!(session.id, selected),
+            other => panic!("expected selected restore, got {other:?}"),
+        }
+        assert!(!app.picker_search_pending());
+    }
+
+    #[test]
+    fn appending_to_a_sparse_visible_page_needs_no_idle_delay() {
+        let mut app = app_in_a_text_search("zzqx");
+        answer_with(
+            &mut app,
+            "zzqx",
+            &[("ses_000001", 0), ("ses_000002", 0)],
+            false,
+        );
+        let before = top_ids(&app, 10);
+        answer_with(
+            &mut app,
+            "zzqx",
+            &[("ses_000001", 0), ("ses_000002", 0), ("ses_000009", 400)],
+            true,
+        );
+        app.note_picker_input();
+        assert!(app.apply_ready_refinement());
+        let after = top_ids(&app, 10);
+        assert!(after.starts_with(&before));
+        assert_eq!(after.len(), before.len() + 1);
     }
 
     #[test]

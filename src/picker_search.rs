@@ -30,25 +30,22 @@ use crate::history_index::{narrowing, CachedRow, HistoryIndex, Narrowing, Search
 pub type Matches = BTreeMap<String, SearchHit>;
 
 /// The first SQL answer needs at least this many rows...
-const FAST_ROWS: usize = 200;
-/// ...and this many sessions, up to `FAST_MAX_ROWS`.
+const FAST_ROWS: usize = 75;
+/// A first page never waits to collect ten distinct sessions in common text.
+#[cfg(test)]
 const FAST_SESSIONS: usize = 10;
-const FAST_MAX_ROWS: i64 = 1500;
-/// A word whose newest rows sit in few sessions stops at this many rows once
-/// it has found a handful.
-const FAST_SPARSE_ROWS: usize = 600;
-const FAST_SPARSE_SESSIONS: usize = 4;
+const FAST_MAX_ROWS: i64 = 300;
 /// Rows of the full-depth answer.
 const DEEP_ROWS: i64 = 3000;
 /// The full depth starts when no key has come for this long.
-const DEEP_AFTER_IDLE: Duration = Duration::from_millis(100);
+const DEEP_AFTER_IDLE: Duration = Duration::from_millis(35);
 /// Earlier answers kept per index, to narrow from.
 const CACHE_ENTRIES: usize = 4;
 
 /// Words (and their prefixes) run once after the file is read, to pull the
 /// pages typing will touch into SQLite's cache.
-const PRIMING_WORDS: usize = 24;
-const PRIMING_ROWS: i64 = 150;
+const PRIMING_WORDS: usize = 200;
+const PRIMING_ROWS: i64 = 1;
 const PRIMING_TIME: Duration = Duration::from_secs(3);
 const PRIMING_COMMON: [&str; 6] = ["the", "ing", "ion", "ent", "error", "session"];
 /// Index files larger than this are not read ahead (the old, unrebuilt one).
@@ -77,6 +74,7 @@ enum Message {
 /// An answer to `needle`.
 #[derive(Debug)]
 pub struct Done {
+    pub generation: u64,
     pub needle: String,
     pub matches: Matches,
     pub elapsed: Duration,
@@ -144,6 +142,7 @@ impl PickerSearch {
         if self.requested.as_deref() == Some(needle) {
             return;
         }
+        crate::history_index::note_interactive_search();
         let generation = self.latest.fetch_add(1, Ordering::SeqCst) + 1;
         self.interrupt_running();
         self.requested = Some(needle.to_owned());
@@ -172,9 +171,25 @@ impl PickerSearch {
     /// Forget what was requested, so the same text can be searched again
     /// (after the index changed).
     pub fn forget(&mut self) {
+        self.cancel();
+        self.invalidate = true;
+    }
+
+    /// Supersede queued and running answers, including a same-text request.
+    pub fn cancel(&mut self) {
+        self.latest.fetch_add(1, Ordering::SeqCst);
+        self.interrupt_running();
         self.requested = None;
         self.finished = None;
-        self.invalidate = true;
+    }
+
+    pub fn accepts(&self, done: &Done) -> bool {
+        done.generation == self.latest.load(Ordering::SeqCst)
+            && self.requested.as_deref() == Some(done.needle.as_str())
+    }
+
+    pub fn generation(&self) -> u64 {
+        self.latest.load(Ordering::SeqCst)
     }
 
     pub fn requested(&self) -> Option<&str> {
@@ -196,7 +211,7 @@ impl PickerSearch {
     pub fn poll(&mut self) -> Vec<Done> {
         let mut answers = Vec::new();
         while let Ok(done) = self.results.try_recv() {
-            if self.requested.as_deref() != Some(done.needle.as_str()) {
+            if !self.accepts(&done) {
                 continue;
             }
             if done.complete {
@@ -422,18 +437,12 @@ fn fast_answer(
         }
     }
     let mut best = Matches::new();
-    let limit = if state.searcher.is_v2() {
-        FAST_MAX_ROWS
-    } else {
-        DEEP_ROWS
-    };
+    let limit = FAST_MAX_ROWS;
     let mut seen = 0usize;
     let fetched = index.fetch_rows(&state.searcher, needle, limit, stale, &mut |row| {
         seen += 1;
         index.rank_row(&mut best, row, &lowered);
-        state.searcher.is_v2()
-            && ((seen >= FAST_ROWS && best.len() >= FAST_SESSIONS)
-                || (seen >= FAST_SPARSE_ROWS && best.len() >= FAST_SPARSE_SESSIONS))
+        seen >= FAST_ROWS && !best.is_empty()
     })?;
     let Some(fetched) = fetched else {
         return Ok(None);
@@ -448,8 +457,8 @@ fn fast_answer(
             },
         );
     }
-    // The old index is answered in full at once.
-    let exact = fetched.complete || !state.searcher.is_v2();
+    // Both schemas get an early answer; final coverage always uses DEEP_ROWS.
+    let exact = fetched.complete;
     Ok(Some(IndexAnswer {
         matches: best,
         exact,
@@ -522,6 +531,28 @@ fn run(
                     &interrupted,
                     &interrupts,
                 );
+                // Pull rolling trigram pages of the last typed text into the
+                // same worker connection. Never delay a new key for priming.
+                for index in &request.indices {
+                    if request.generation != latest.load(Ordering::SeqCst) {
+                        break;
+                    }
+                    if let Some(state) = states.get(&index.path().to_path_buf()) {
+                        if !state.searcher.is_v2() {
+                            continue;
+                        }
+                        for trigram in rolling_trigrams(&request.needle) {
+                            let stale = || request.generation != latest.load(Ordering::SeqCst);
+                            if stale() {
+                                break;
+                            }
+                            let _ =
+                                index.fetch_rows(&state.searcher, &trigram, 1, &stale, &mut |_| {
+                                    false
+                                });
+                        }
+                    }
+                }
             }
             continue;
         };
@@ -567,6 +598,18 @@ fn run(
     }
 }
 
+fn rolling_trigrams(text: &str) -> Vec<String> {
+    text.split_whitespace()
+        .flat_map(|word| {
+            let chars: Vec<char> = word.chars().collect();
+            chars
+                .windows(3)
+                .map(|part| part.iter().collect())
+                .collect::<Vec<String>>()
+        })
+        .collect()
+}
+
 fn prime(
     states: &mut States,
     indices: &[HistoryIndex],
@@ -586,6 +629,9 @@ fn prime(
             continue;
         };
         let mut needles: Vec<String> = PRIMING_COMMON.iter().map(|word| word.to_string()).collect();
+        for entry in &state.caches {
+            needles.extend(rolling_trigrams(&entry.needle));
+        }
         for word in index.priming_words(&state.searcher, PRIMING_WORDS) {
             // The prefixes a typist passes through, three characters on.
             let longest = word.chars().count().min(8);
@@ -593,6 +639,13 @@ fn prime(
                 needles.push(word.chars().take(length).collect());
             }
         }
+        needles.sort_by(|left, right| {
+            left.chars()
+                .count()
+                .cmp(&right.chars().count())
+                .then_with(|| left.cmp(right))
+        });
+        needles.dedup();
         for needle in needles {
             if stale() {
                 return;
@@ -618,6 +671,7 @@ fn fast(
     if request.generation != latest.load(Ordering::SeqCst) {
         return None;
     }
+    let _interactive = crate::history_index::interactive_search_guard();
     interrupted.store(false, Ordering::SeqCst);
     // A newer key may have set the interrupt just before it was cleared.
     if request.generation != latest.load(Ordering::SeqCst) {
@@ -667,6 +721,7 @@ fn fast(
         if exact { "" } else { ", deeper to follow" }
     );
     let _ = done.send(Done {
+        generation: request.generation,
         needle: request.needle.clone(),
         matches: merged,
         elapsed: started.elapsed(),
@@ -688,6 +743,7 @@ fn deep(
     if request.generation != latest.load(Ordering::SeqCst) {
         return;
     }
+    let _interactive = crate::history_index::interactive_search_guard();
     interrupted.store(false, Ordering::SeqCst);
     if request.generation != latest.load(Ordering::SeqCst) {
         return;
@@ -719,6 +775,7 @@ fn deep(
         merged.len()
     );
     let _ = done.send(Done {
+        generation: request.generation,
         needle: request.needle.clone(),
         matches: merged,
         elapsed: started.elapsed(),
@@ -1088,6 +1145,66 @@ mod tests {
             );
             report("typing every 80 ms: key to first answer", &mut first_slow);
         }
+    }
+
+    #[test]
+    fn poll_discards_a_queued_same_text_answer_from_an_old_generation() {
+        let mut search = PickerSearch::start();
+        let (tx, rx) = channel();
+        search.results = rx;
+        search.request("archiv", &[]);
+        let old = search.generation();
+        search.cancel();
+        search.request("archiv", &[]);
+        let current = search.generation();
+        for generation in [old, current] {
+            tx.send(Done {
+                generation,
+                needle: "archiv".into(),
+                matches: Matches::new(),
+                elapsed: Duration::ZERO,
+                complete: true,
+                refinement: false,
+            })
+            .unwrap();
+        }
+        let answers = search.poll();
+        assert_eq!(answers.len(), 1);
+        assert_eq!(answers[0].generation, current);
+    }
+
+    #[test]
+    fn same_text_in_a_new_generation_rejects_queued_old_answers() {
+        let mut search = PickerSearch::start();
+        search.request("archive", &[]);
+        let old = Done {
+            generation: search.generation(),
+            needle: "archive".into(),
+            matches: Matches::new(),
+            elapsed: Duration::ZERO,
+            complete: true,
+            refinement: false,
+        };
+        assert!(search.accepts(&old));
+        search.request("kepler", &[]);
+        search.request("archive", &[]);
+        assert!(
+            !search.accepts(&old),
+            "A -> B -> A is not the original request"
+        );
+        let current = Done {
+            generation: search.generation(),
+            ..old
+        };
+        assert!(search.accepts(&current));
+        search.forget();
+        search.request("archive", &[]);
+        assert!(
+            !search.accepts(&current),
+            "index refresh invalidates same-text answers"
+        );
+        search.cancel();
+        assert!(!search.awaiting_final());
     }
 
     #[test]
