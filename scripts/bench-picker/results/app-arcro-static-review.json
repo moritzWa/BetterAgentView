@@ -1,0 +1,11 @@
+{
+  "UI_owner_review": "STATICCLEAR after named guard-only tightening",
+  "helpers_sha256": "79e6f41ea40d6744630b2325739d01f84719e6a1fcf097f6bdb2d5ad57c9be91",
+  "forbidden_call_assertion_pass": true,
+  "identical_terminal_observer_both_arms": true,
+  "identical_boundary_module_both_arms": true,
+  "source_candidate": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+  "green_receipt": "app-arc-candidate-green-receipt.json",
+  "production_changed": false,
+  "old_contaminated_data_preserved": true
+}

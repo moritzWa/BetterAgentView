@@ -12,7 +12,7 @@ index d2d1a83..2231a29 100644
          }
          let mut command =
 diff --git a/src/app.rs b/src/app.rs
-index d983bfe..64d0415 100644
+index d983bfe..85763ed 100644
 --- a/src/app.rs
 +++ b/src/app.rs
 @@ -792,6 +792,7 @@ pub struct App {
@@ -118,7 +118,7 @@ index d983bfe..64d0415 100644
 +            // Wait here without scanning; the single request is executed once after drain.
 +            if self.priority_metadata.as_ref().map_or(false,|p|!p.rows.is_empty()){return}
 +            let cache=self.choices_cache.borrow();if !cache.as_ref().map_or(false,|c|self.bench_arc_cache_valid(c)&&c.key.needle==self.hidden_filter){return}
-+            let labels=self.label_haystacks.borrow();if !labels.as_ref().map_or(false,|(epoch,_)|*epoch==self.candidates_epoch.get()&&hay.len()==self.open_candidates.len()+self.hidden_candidates.len()){return}
++            let labels=self.label_haystacks.borrow();if !labels.as_ref().map_or(false,|(epoch,hay)|*epoch==self.candidates_epoch.get()&&hay.len()==self.open_candidates.len()+self.hidden_candidates.len()){return}
 +        }
 +        let position=match kind {1=>self.bench_first_current_history_position(),2=>{crate::bench_arc::proof(self.bench_arc_proof("checkpoint"));Some(self.hidden_selection)},3=>{let m=self.indexed_matches.borrow();let cache=self.choices_cache.borrow();if let(Some((q,m)),Some(c))=(m.as_ref(),cache.as_ref().filter(|c|self.bench_arc_cache_valid(c)&&c.key.needle==self.hidden_filter)){let hits=m.iter().map(|(id,h)|(id.clone(),h.distance,h.partial,h.created_ms,h.snippet.clone())).collect();let ids=c.order.iter().map(|&p|self.candidate_at(p).id.clone()).collect();crate::bench_arc::export(crate::bench_arc::Export{query:q.clone(),hits,ids});}Some(self.hidden_selection)},4=>crate::bench_arc::with_late(|id|{let id=id?;let cache=self.choices_cache.borrow();let c=cache.as_ref().filter(|c|self.bench_arc_cache_valid(c))?;c.order.iter().position(|&p|p<self.open_candidates.len()+self.hidden_candidates.len()&&self.candidate_at(p).id==id)}),_=>None};
 +        let cache=self.choices_cache.borrow();let id=position.and_then(|n|cache.as_ref().filter(|c|self.bench_arc_cache_valid(c)).and_then(|c|c.order.get(n))).filter(|&&p|p<self.open_candidates.len()+self.hidden_candidates.len()).map(|&p|self.candidate_at(p).id.as_str());crate::bench_arc::respond(req,position,id);
