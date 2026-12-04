@@ -4448,17 +4448,68 @@ impl App {
             .as_mut()
             .map(|search| search.poll())
             .unwrap_or_default();
+        self.apply_picker_poll(answers)
+    }
+
+    fn apply_picker_poll(&mut self, answers: Vec<crate::picker_search::Done>) -> bool {
         let mut changed = false;
-        for done in answers {
+        let mut batch: Option<crate::picker_search::Done> = None;
+        for mut done in answers {
+            if !self.picker_answer_is_current(&done) {
+                continue;
+            }
+            if let Some(mut earlier) = batch.take() {
+                // A cumulative map cannot lose a hit that made the earlier
+                // answer projectable. For replacing maps, keep the existing
+                // visible fallback when the newer answer is unprojectable.
+                if !done.refinement
+                    && done.error.is_none()
+                    && earlier.generation == done.generation
+                    && earlier.needle == done.needle
+                    && !earlier.complete
+                    && earlier.matches.len() <= done.matches.len()
+                    && earlier
+                        .matches
+                        .keys()
+                        .all(|id| done.matches.contains_key(id))
+                {
+                    earlier.metadata.append(&mut done.metadata);
+                    done.metadata = earlier.metadata;
+                } else {
+                    changed |= self.apply_picker_batch(earlier, false);
+                }
+            }
             if done.refinement {
                 self.deferred_refinement = Some(done);
-            } else {
+            } else if done.error.is_some() {
                 changed |= self.apply_picker_answer(done);
+            } else {
+                // Filter against the originating envelope, not a later union.
+                done.metadata
+                    .retain(|row| done.matches.contains_key(&row.id));
+                batch = Some(done);
             }
         }
+        let projected_last = batch.is_some_and(|done| self.apply_picker_batch(done, true));
+        changed |= projected_last;
         changed |= self.poll_priority_metadata();
         changed |= self.project_pending_picker_answer();
+        if projected_last {
+            self.settle_hidden_selection();
+        }
         changed | self.apply_ready_refinement()
+    }
+
+    fn apply_picker_batch(
+        &mut self,
+        mut done: crate::picker_search::Done,
+        defer_order: bool,
+    ) -> bool {
+        // Initial hydration has always been first-wins; a newer rank/snippet
+        // map is not newer metadata authority. Fresh Catalog/Final still win.
+        let mut seen = HashSet::with_capacity(done.metadata.len());
+        done.metadata.retain(|row| seen.insert(row.id.clone()));
+        self.apply_picker_answer_with_selection(done, defer_order)
     }
 
     /// Reproject only after the inventory or its EOF state changed. A rejected
@@ -4489,7 +4540,15 @@ impl App {
             .map_or(true, |search| search.accepts(done))
     }
 
-    fn apply_picker_answer(&mut self, mut done: crate::picker_search::Done) -> bool {
+    fn apply_picker_answer(&mut self, done: crate::picker_search::Done) -> bool {
+        self.apply_picker_answer_with_selection(done, false)
+    }
+
+    fn apply_picker_answer_with_selection(
+        &mut self,
+        mut done: crate::picker_search::Done,
+        defer_order: bool,
+    ) -> bool {
         if !done.metadata.is_empty() {
             let _ = self.picker_needle();
         }
@@ -4582,6 +4641,12 @@ impl App {
         *self.indexed_matches.borrow_mut() = Some((done.needle, done.matches));
         self.text_rank_cache.replace(None);
         self.touch_picker();
+        if defer_order {
+            // Rank the latest answer and this tick's hydrated rows together.
+            self.catalog_selected_id = selected;
+            self.hidden_selection_dirty = true;
+            return true;
+        }
         self.reconcile_hidden_selection();
         if let Some(id) = selected {
             if let Some(position) = self.hidden_choice_position(&id) {
@@ -8543,7 +8608,12 @@ mod tests {
         assert_eq!(app.hidden_choices_window(0, 5).len(), 5);
     }
 
-    fn answer_with(app: &mut App, needle: &str, sessions: &[(&str, u32)], refinement: bool) {
+    fn picker_done(
+        app: &App,
+        needle: &str,
+        sessions: &[(&str, u32)],
+        refinement: bool,
+    ) -> crate::picker_search::Done {
         let matches = sessions
             .iter()
             .map(|(id, distance)| {
@@ -8558,7 +8628,7 @@ mod tests {
                 )
             })
             .collect();
-        let done = crate::picker_search::Done {
+        crate::picker_search::Done {
             metadata: Vec::new(),
             generation: app
                 .picker_search
@@ -8571,7 +8641,11 @@ mod tests {
             complete: refinement,
             refinement,
             error: None,
-        };
+        }
+    }
+
+    fn answer_with(app: &mut App, needle: &str, sessions: &[(&str, u32)], refinement: bool) {
+        let done = picker_done(app, needle, sessions, refinement);
         if refinement {
             app.deferred_refinement = Some(done);
         } else {
@@ -8598,6 +8672,135 @@ mod tests {
             .iter()
             .map(|record| record.id.trim_start_matches("opencode:host:").to_owned())
             .collect()
+    }
+
+    #[test]
+    fn picker_poll_batches_cumulative_packets_and_hydration_into_one_order() {
+        let mut app = app_in_a_text_search("zzqx");
+        app.restorable_loading = true;
+        answer_with(
+            &mut app,
+            "zzqx",
+            &[("ses_000001", 0), ("ses_000002", 10)],
+            false,
+        );
+        app.move_hidden_selection(1);
+        let selected = app
+            .hidden_choice_at(app.hidden_selection)
+            .unwrap()
+            .id
+            .clone();
+
+        let mut first = picker_done(
+            &app,
+            "zzqx",
+            &[("ses_000001", 0), ("ses_000002", 10), ("new", 20)],
+            false,
+        );
+        first.metadata = vec![
+            restorable("new", "First title", "/first", 200),
+            restorable("other", "Not in this packet", "/invalid", 300),
+        ];
+        let mut latest = picker_done(
+            &app,
+            "zzqx",
+            &[
+                ("ses_000001", 60),
+                ("ses_000002", 90),
+                ("new", 30),
+                ("other", 0),
+            ],
+            false,
+        );
+        latest.metadata = vec![
+            restorable("new", "Duplicate title", "/duplicate", 201),
+            restorable("other", "Valid later title", "/valid", 301),
+        ];
+        latest.matches.get_mut("opencode:host:new").unwrap().snippet = "latest zzqx snippet".into();
+        let mut stale = picker_done(&app, "zzqx", &[], false);
+        stale.generation = stale.generation.wrapping_sub(1);
+        stale.error = Some("stale error".into());
+        let before = app.picker_choices_computed();
+        assert!(app.apply_picker_poll(vec![first, stale, latest]));
+        assert_eq!(
+            top_ids(&app, 4),
+            ["other", "new", "ses_000001", "ses_000002"]
+        );
+        assert_eq!(app.picker_choices_computed() - before, 1);
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            selected
+        );
+        assert_eq!(
+            app.indexed_snippet("opencode:host:new", "zzqx").as_deref(),
+            Some("latest zzqx snippet")
+        );
+        assert_eq!(
+            app.restorable["opencode:host:new"].cwd,
+            PathBuf::from("/first")
+        );
+        assert_eq!(
+            app.restorable["opencode:host:other"].name,
+            "Valid later title"
+        );
+        assert!(app.notice.is_none());
+        assert!(app.restorable_loading && app.picker_search_pending());
+    }
+
+    #[test]
+    fn picker_poll_keeps_early_rows_when_a_replacement_cannot_project() {
+        let mut app = app_in_a_text_search("zzqx");
+        app.restorable_loading = true;
+        let first = picker_done(&app, "zzqx", &[("ses_000001", 0)], false);
+        let later = picker_done(&app, "zzqx", &[("not_yet_available", 0)], false);
+        assert!(app.apply_picker_poll(vec![first, later]));
+        assert_eq!(top_ids(&app, 1), ["ses_000001"]);
+        assert!(app.unprojected_answer.is_some());
+        assert!(app.picker_search_pending());
+    }
+
+    #[test]
+    fn picker_poll_projects_a_lone_metadata_preview_without_waiting_for_more_packets() {
+        let mut app = app_in_a_text_search("zzqx");
+        app.restorable_loading = true;
+        let mut preview = picker_done(&app, "zzqx", &[("early", 0)], false);
+        preview
+            .metadata
+            .push(restorable("early", "Early history title", "/early", 100));
+        assert!(app.apply_picker_poll(vec![preview]));
+        assert_eq!(top_ids(&app, 1), ["early"]);
+        assert!(app.restorable_loading && app.picker_search_pending());
+        match app.confirm_hidden_selection() {
+            AppAction::Restore { session, .. } => assert_eq!(session.id, "opencode:host:early"),
+            action => panic!("expected the current preview ID, got {action:?}"),
+        }
+    }
+
+    #[test]
+    fn picker_poll_preserves_error_and_refinement_boundaries() {
+        let mut app = app_in_a_text_search("zzqx");
+        let first = picker_done(&app, "zzqx", &[("ses_000001", 0)], false);
+        let latest = picker_done(&app, "zzqx", &[("ses_000001", 0), ("ses_000002", 1)], false);
+        let deep = picker_done(&app, "zzqx", &[("ses_000003", 0)], true);
+        app.picker_last_input
+            .set(Instant::now() + Duration::from_secs(60));
+        assert!(app.apply_picker_poll(vec![first, latest, deep]));
+        assert_eq!(top_ids(&app, 2), ["ses_000001", "ses_000002"]);
+        assert!(app.deferred_refinement.is_some());
+        app.picker_last_input.set(Instant::now() - REFINEMENT_IDLE);
+        assert!(app.apply_picker_poll(Vec::new()));
+        assert_eq!(top_ids(&app, 1), ["ses_000003"]);
+
+        let first = picker_done(&app, "zzqx", &[("ses_000003", 0)], false);
+        let mut error = picker_done(&app, "zzqx", &[], false);
+        error.error = Some("History search failed: fixture".into());
+        assert!(app.apply_picker_poll(vec![first, error]));
+        assert_eq!(top_ids(&app, 1), ["ses_000003"]);
+        assert_eq!(
+            app.notice.as_deref(),
+            Some("History search failed: fixture")
+        );
+        assert!(app.unprojected_answer.is_none());
     }
 
     #[test]
