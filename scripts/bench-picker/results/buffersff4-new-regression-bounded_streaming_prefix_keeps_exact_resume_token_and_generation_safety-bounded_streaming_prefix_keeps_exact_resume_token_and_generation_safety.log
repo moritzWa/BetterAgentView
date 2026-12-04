@@ -1,0 +1,7 @@
+
+running 1 test
+test history_index::tests::bounded_streaming_prefix_keeps_exact_resume_token_and_generation_safety ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1252 filtered out; finished in 0.05s
+
+

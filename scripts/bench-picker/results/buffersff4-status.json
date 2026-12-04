@@ -1,0 +1,19 @@
+{
+  "status": "done",
+  "phase": "focusedbuffers/correctnessreportcomplete; freshcompletiongatefails",
+  "baseline": "6ff54a7e14534e10472e6e9978827b7a828c50f7",
+  "candidate": "ff4d9082365476dcf3f1ed3d0f8983ecc15afee5",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/BUFFERSFF4.md",
+  "updated_at": "2026-12-04T12:00:06.992079+00:00",
+  "live_shell": null,
+  "report_pending": false,
+  "tables": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/BUFFERSFF4_TABLES.md",
+  "all_correctness_pass": true,
+  "full_matrix_plausibility_pass": false,
+  "full_matrix_run": false,
+  "fresh_lead_complete_ms": [
+    237.908081,
+    634.061973
+  ],
+  "remaining_measured_tail": "SQLite-stepwall notcopy/lower; causalCPUvswaitattributionnotyetmeasured"
+}

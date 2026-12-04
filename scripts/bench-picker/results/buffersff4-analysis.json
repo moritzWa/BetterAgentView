@@ -1,0 +1,7214 @@
+{
+ "old": {
+  "groups": {
+   "fresh:lead": {
+    "first": {
+     "n": 2,
+     "p50": 3.5305785,
+     "p95": 4.517951849999999,
+     "max": 4.62766
+    },
+    "complete": {
+     "n": 2,
+     "p50": 282.8181965,
+     "p95": 369.33280834999994,
+     "max": 378.945543
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 221.3984375,
+     "p95": 238.347265625,
+     "max": 240.23046875
+    },
+    "samples": [
+     {
+      "complete_ms": 378.945543,
+      "error": null,
+      "first_eligible_ms": 4.62766,
+      "matches_original79": true,
+      "phase": "fresh_worker_new_whole_query",
+      "phases": [],
+      "query": "lead",
+      "rss_kb": 207428,
+      "signature": "73e690fe2fd69638d668927c40d959abe2f0f4da59b3a17602d74f51e64eeea2",
+      "trace": false,
+      "trial": 0
+     },
+     {
+      "complete_ms": 186.69084999999998,
+      "error": null,
+      "first_eligible_ms": 2.433497,
+      "matches_original79": true,
+      "phase": "fresh_worker_new_whole_query",
+      "phases": [
+       {
+        "ascii_lower_ms": 0.06983299999999999,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.001124,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.146291,
+        "query": "lead",
+        "rank_ms": 0.020916999999999998,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.000334,
+        "snapshot_token_ms": 0.04,
+        "sqlite_step_ms": 0.633331,
+        "text_copy_ms": 0.010750000000000001,
+        "total_ms": 0.9404980000000001,
+        "visited_rows": 9
+       },
+       {
+        "ascii_lower_ms": 0.044464,
+        "cache_hits": 1867,
+        "cache_misses": 328,
+        "limit": 300,
+        "meta_ms": 0.028456,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.32512399999999997,
+        "query": "lead",
+        "rank_ms": 0.263421,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.0024590000000000002,
+        "snapshot_token_ms": 0.071584,
+        "sqlite_step_ms": 2.804257,
+        "text_copy_ms": 0.051537,
+        "total_ms": 3.641287,
+        "visited_rows": 300
+       },
+       {
+        "ascii_lower_ms": 0.091458,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.021417,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.199333,
+        "query": "lead",
+        "rank_ms": 0.368708,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.000958,
+        "snapshot_token_ms": 0.07975,
+        "sqlite_step_ms": 7.3858250000000005,
+        "text_copy_ms": 0.240502,
+        "total_ms": 8.455531,
+        "visited_rows": 75
+       },
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "lead",
+        "rank_ms": 0.019251,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.000917,
+        "snapshot_token_ms": 0.10241600000000001,
+        "sqlite_step_ms": 0.0,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.183833,
+        "visited_rows": 9
+       },
+       {
+        "ascii_lower_ms": 0.298402,
+        "cache_hits": 18870,
+        "cache_misses": 3525,
+        "limit": 3000,
+        "meta_ms": 0.282457,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.028708,
+        "query": "lead",
+        "rank_ms": 2.278706,
+        "retained_rows": 3000,
+        "snapshot_begin_ms": 0.0007080000000000001,
+        "snapshot_token_ms": 0.053916,
+        "sqlite_step_ms": 30.844748000000003,
+        "text_copy_ms": 0.5991730000000001,
+        "total_ms": 34.700123,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 14.517353,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.71054,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.143042,
+        "query": "lead",
+        "rank_ms": 12.654971,
+        "retained_rows": 3000,
+        "snapshot_begin_ms": 0.0077919999999999994,
+        "snapshot_token_ms": 0.048083,
+        "sqlite_step_ms": 104.70409699999999,
+        "text_copy_ms": 16.174421000000002,
+        "total_ms": 149.57252200000002,
+        "visited_rows": 3000
+       }
+      ],
+      "query": "lead",
+      "rss_kb": 245996,
+      "signature": "73e690fe2fd69638d668927c40d959abe2f0f4da59b3a17602d74f51e64eeea2",
+      "trace": true,
+      "trial": 1
+     }
+    ]
+   },
+   "fresh:archiv lic": {
+    "first": {
+     "n": 2,
+     "p50": 7.4618234999999995,
+     "p95": 7.690348349999999,
+     "max": 7.715739999999999
+    },
+    "complete": {
+     "n": 2,
+     "p50": 149.8929165,
+     "p95": 169.67637315000002,
+     "max": 171.874535
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 259.078125,
+     "p95": 270.35625,
+     "max": 271.609375
+    },
+    "samples": [
+     {
+      "complete_ms": 171.874535,
+      "error": null,
+      "first_eligible_ms": 7.2079070000000005,
+      "matches_original79": true,
+      "phase": "fresh_worker_new_whole_query",
+      "phases": [],
+      "query": "archiv lic",
+      "rss_kb": 252464,
+      "signature": "a5c2987480794a3fef0730f2f16b0737793d27acf94553c992d9dd71971bfafa",
+      "trace": false,
+      "trial": 0
+     },
+     {
+      "complete_ms": 127.911298,
+      "error": null,
+      "first_eligible_ms": 7.715739999999999,
+      "matches_original79": true,
+      "phase": "fresh_worker_new_whole_query",
+      "phases": [
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.079542,
+        "query": "archiv lic",
+        "rank_ms": 0.0,
+        "retained_rows": 0,
+        "snapshot_begin_ms": 0.000541,
+        "snapshot_token_ms": 0.0775,
+        "sqlite_step_ms": 0.292541,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.464,
+        "visited_rows": 0
+       },
+       {
+        "ascii_lower_ms": 0.052623,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.009542,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.202541,
+        "query": "archiv lic",
+        "rank_ms": 1.4476580000000001,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.000375,
+        "snapshot_token_ms": 0.056125,
+        "sqlite_step_ms": 4.169582,
+        "text_copy_ms": 0.170629,
+        "total_ms": 6.148784,
+        "visited_rows": 75
+       },
+       {
+        "ascii_lower_ms": 1.334463,
+        "cache_hits": 1536,
+        "cache_misses": 352,
+        "limit": 300,
+        "meta_ms": 0.036115999999999995,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.29737399999999997,
+        "query": "archiv lic",
+        "rank_ms": 1.057718,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.00033299999999999996,
+        "snapshot_token_ms": 0.050209,
+        "sqlite_step_ms": 8.389145000000001,
+        "text_copy_ms": 1.149532,
+        "total_ms": 12.483859,
+        "visited_rows": 300
+       },
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "archiv lic",
+        "rank_ms": 0.0,
+        "retained_rows": 0,
+        "snapshot_begin_ms": 0.008708,
+        "snapshot_token_ms": 0.06245800000000001,
+        "sqlite_step_ms": 0.0,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.1115,
+        "visited_rows": 0
+       },
+       {
+        "ascii_lower_ms": 0.391207,
+        "cache_hits": 13895,
+        "cache_misses": 2907,
+        "limit": 3000,
+        "meta_ms": 0.298651,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.031333,
+        "query": "archiv lic",
+        "rank_ms": 10.13373,
+        "retained_rows": 3000,
+        "snapshot_begin_ms": 0.002,
+        "snapshot_token_ms": 0.035916,
+        "sqlite_step_ms": 31.24844,
+        "text_copy_ms": 0.86108,
+        "total_ms": 43.611779000000006,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 0.961711,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.31720400000000004,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.07437500000000001,
+        "query": "archiv lic",
+        "rank_ms": 26.675687,
+        "retained_rows": 3000,
+        "snapshot_begin_ms": 0.000875,
+        "snapshot_token_ms": 0.044375,
+        "sqlite_step_ms": 59.903355,
+        "text_copy_ms": 1.955811,
+        "total_ms": 90.321762,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 0.00045900000000000004,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.027,
+        "query": "arc",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.003,
+        "snapshot_token_ms": 0.050166,
+        "sqlite_step_ms": 0.0285,
+        "text_copy_ms": 0.000166,
+        "total_ms": 0.134,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000167,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000125,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.00020800000000000001,
+        "query": "rch",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00033299999999999996,
+        "snapshot_token_ms": 0.007042,
+        "sqlite_step_ms": 0.015000000000000001,
+        "text_copy_ms": 0.000167,
+        "total_ms": 0.0275,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000292,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 8.4e-05,
+        "query": "chi",
+        "rank_ms": 4.1e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000209,
+        "snapshot_token_ms": 0.005875,
+        "sqlite_step_ms": 0.012709,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.022833,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 8.4e-05,
+        "query": "hiv",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.005625000000000001,
+        "sqlite_step_ms": 0.011042,
+        "text_copy_ms": 0.000167,
+        "total_ms": 0.020707999999999997,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000125,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 8.3e-05,
+        "query": "lic",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000166,
+        "snapshot_token_ms": 0.005417,
+        "sqlite_step_ms": 0.018167,
+        "text_copy_ms": 0.000292,
+        "total_ms": 0.030000000000000002,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 4.2e-05,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.006958,
+        "query": "arc",
+        "rank_ms": 4.1e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000292,
+        "snapshot_token_ms": 0.007666000000000001,
+        "sqlite_step_ms": 0.034416999999999996,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.064292,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 4.1e-05,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.3e-05,
+        "query": "rch",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00020800000000000001,
+        "snapshot_token_ms": 0.005875,
+        "sqlite_step_ms": 0.028125,
+        "text_copy_ms": 8.3e-05,
+        "total_ms": 0.048917,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000124,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.3e-05,
+        "query": "chi",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000209,
+        "snapshot_token_ms": 0.005458,
+        "sqlite_step_ms": 0.016708999999999998,
+        "text_copy_ms": 0.000167,
+        "total_ms": 0.026208000000000002,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000375,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.3e-05,
+        "query": "hiv",
+        "rank_ms": 4.1e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000166,
+        "snapshot_token_ms": 0.0053750000000000004,
+        "sqlite_step_ms": 0.021540999999999998,
+        "text_copy_ms": 0.00020800000000000001,
+        "total_ms": 0.042166999999999996,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 4.1e-05,
+        "query": "lic",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.005458,
+        "sqlite_step_ms": 0.026417000000000003,
+        "text_copy_ms": 0.00020800000000000001,
+        "total_ms": 0.046542,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 4.1e-05,
+        "cache_hits": 18,
+        "cache_misses": 1,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.006875,
+        "query": "arc",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00029099999999999997,
+        "snapshot_token_ms": 0.008333,
+        "sqlite_step_ms": 0.043875000000000004,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.06370799999999999,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 18,
+        "cache_misses": 1,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 8.3e-05,
+        "query": "rch",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000166,
+        "snapshot_token_ms": 0.0055,
+        "sqlite_step_ms": 0.020999999999999998,
+        "text_copy_ms": 0.000167,
+        "total_ms": 0.030333,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 18,
+        "cache_misses": 1,
+        "limit": 1,
+        "meta_ms": 0.000125,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 4.2e-05,
+        "query": "chi",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.005208,
+        "sqlite_step_ms": 0.058459,
+        "text_copy_ms": 0.00025,
+        "total_ms": 0.06833299999999999,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 17,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 4.2e-05,
+        "query": "hiv",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.005791,
+        "sqlite_step_ms": 0.021292,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.041541,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 18,
+        "cache_misses": 1,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 4.1e-05,
+        "query": "lic",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.005292000000000001,
+        "sqlite_step_ms": 0.040208,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.049249999999999995,
+        "visited_rows": 1
+       }
+      ],
+      "query": "archiv lic",
+      "rss_kb": 278128,
+      "signature": "a5c2987480794a3fef0730f2f16b0737793d27acf94553c992d9dd71971bfafa",
+      "trace": true,
+      "trial": 1
+     }
+    ]
+   },
+   "warm_newneedle:lead": {
+    "first": {
+     "n": 2,
+     "p50": 1.9176435,
+     "p95": 2.6937985499999995,
+     "max": 2.780038
+    },
+    "complete": {
+     "n": 2,
+     "p50": 201.6321935,
+     "p95": 242.55349295,
+     "max": 247.100304
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 433.115234375,
+     "p95": 495.4947265625,
+     "max": 502.42578125
+    },
+    "samples": [
+     {
+      "complete_ms": 156.164083,
+      "first_eligible_ms": 1.055249,
+      "matches_original79": true,
+      "phase": "newneedle_seeded_worker_retainedreaders",
+      "phases": [],
+      "query": "lead",
+      "rss_kb": 372536,
+      "trace": false,
+      "trial": 0
+     },
+     {
+      "complete_ms": 247.100304,
+      "first_eligible_ms": 2.780038,
+      "matches_original79": true,
+      "phase": "newneedle_seeded_worker_retainedreaders",
+      "phases": [
+       {
+        "ascii_lower_ms": 0.004874,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.0015,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.001667,
+        "query": "lead",
+        "rank_ms": 0.023208,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.012707999999999999,
+        "snapshot_token_ms": 0.18925,
+        "sqlite_step_ms": 1.204666,
+        "text_copy_ms": 0.009209,
+        "total_ms": 1.4877060000000002,
+        "visited_rows": 9
+       },
+       {
+        "ascii_lower_ms": 0.064494,
+        "cache_hits": 1993,
+        "cache_misses": 194,
+        "limit": 300,
+        "meta_ms": 0.045518,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.001167,
+        "query": "lead",
+        "rank_ms": 0.298834,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.0014169999999999999,
+        "snapshot_token_ms": 0.043125,
+        "sqlite_step_ms": 5.789079,
+        "text_copy_ms": 0.06291000000000001,
+        "total_ms": 6.424158,
+        "visited_rows": 300
+       },
+       {
+        "ascii_lower_ms": 1.596706,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.014253,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.0014169999999999999,
+        "query": "lead",
+        "rank_ms": 0.45741,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.0024159999999999997,
+        "snapshot_token_ms": 0.050374999999999996,
+        "sqlite_step_ms": 7.636156,
+        "text_copy_ms": 2.126667,
+        "total_ms": 12.208108000000001,
+        "visited_rows": 75
+       },
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "lead",
+        "rank_ms": 0.023207,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.0024159999999999997,
+        "snapshot_token_ms": 0.040833,
+        "sqlite_step_ms": 0.0,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.091374,
+        "visited_rows": 9
+       },
+       {
+        "ascii_lower_ms": 0.860495,
+        "cache_hits": 19914,
+        "cache_misses": 2481,
+        "limit": 3000,
+        "meta_ms": 0.389026,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.001333,
+        "query": "lead",
+        "rank_ms": 2.705209,
+        "retained_rows": 3000,
+        "snapshot_begin_ms": 0.001042,
+        "snapshot_token_ms": 0.011541000000000001,
+        "sqlite_step_ms": 51.520758,
+        "text_copy_ms": 1.226101,
+        "total_ms": 57.181175,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 38.160360999999995,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 1.0896549999999998,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.000791,
+        "query": "lead",
+        "rank_ms": 13.786237999999999,
+        "retained_rows": 3000,
+        "snapshot_begin_ms": 0.0085,
+        "snapshot_token_ms": 0.046667,
+        "sqlite_step_ms": 113.798276,
+        "text_copy_ms": 42.414541,
+        "total_ms": 210.68751899999998,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0013340000000000001,
+        "query": "lea",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.003208,
+        "snapshot_token_ms": 0.044333,
+        "sqlite_step_ms": 0.049875,
+        "text_copy_ms": 0.00025,
+        "total_ms": 0.120375,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.3e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.000166,
+        "query": "ead",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000292,
+        "snapshot_token_ms": 0.007375,
+        "sqlite_step_ms": 0.017917000000000002,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.038125,
+        "visited_rows": 1
+       }
+      ],
+      "query": "lead",
+      "rss_kb": 514484,
+      "trace": true,
+      "trial": 1
+     }
+    ]
+   },
+   "warm_newneedle:archiv lic": {
+    "first": {
+     "n": 2,
+     "p50": 8.2438635,
+     "p95": 9.37876215,
+     "max": 9.504862
+    },
+    "complete": {
+     "n": 2,
+     "p50": 200.71952349999998,
+     "p95": 209.82031135,
+     "max": 210.83151
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 421.853515625,
+     "p95": 427.0337890625,
+     "max": 427.609375
+    },
+    "samples": [
+     {
+      "complete_ms": 210.83151,
+      "first_eligible_ms": 9.504862,
+      "matches_original79": true,
+      "phase": "newneedle_seeded_worker_retainedreaders",
+      "phases": [],
+      "query": "archiv lic",
+      "rss_kb": 426084,
+      "trace": false,
+      "trial": 0
+     },
+     {
+      "complete_ms": 190.60753699999998,
+      "first_eligible_ms": 6.982865,
+      "matches_original79": true,
+      "phase": "newneedle_seeded_worker_retainedreaders",
+      "phases": [
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.175958,
+        "query": "archiv lic",
+        "rank_ms": 0.0,
+        "retained_rows": 0,
+        "snapshot_begin_ms": 0.0022919999999999998,
+        "snapshot_token_ms": 0.018042000000000002,
+        "sqlite_step_ms": 0.28612499999999996,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.498416,
+        "visited_rows": 0
+       },
+       {
+        "ascii_lower_ms": 0.070661,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.007165,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.21762499999999999,
+        "query": "archiv lic",
+        "rank_ms": 1.5305449999999998,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.003708,
+        "snapshot_token_ms": 0.037750000000000006,
+        "sqlite_step_ms": 3.143952,
+        "text_copy_ms": 0.168959,
+        "total_ms": 5.298951,
+        "visited_rows": 75
+       },
+       {
+        "ascii_lower_ms": 1.008374,
+        "cache_hits": 1667,
+        "cache_misses": 213,
+        "limit": 300,
+        "meta_ms": 0.049131,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.214042,
+        "query": "archiv lic",
+        "rank_ms": 1.088159,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.000583,
+        "snapshot_token_ms": 0.011333,
+        "sqlite_step_ms": 6.813322,
+        "text_copy_ms": 1.048498,
+        "total_ms": 10.368528,
+        "visited_rows": 300
+       },
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "archiv lic",
+        "rank_ms": 0.0,
+        "retained_rows": 0,
+        "snapshot_begin_ms": 0.000958,
+        "snapshot_token_ms": 0.027667,
+        "sqlite_step_ms": 0.0,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.075875,
+        "visited_rows": 0
+       },
+       {
+        "ascii_lower_ms": 0.519426,
+        "cache_hits": 13908,
+        "cache_misses": 2894,
+        "limit": 3000,
+        "meta_ms": 0.326819,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.047124,
+        "query": "archiv lic",
+        "rank_ms": 11.276214999999999,
+        "retained_rows": 3000,
+        "snapshot_begin_ms": 0.000542,
+        "snapshot_token_ms": 0.055958,
+        "sqlite_step_ms": 58.593579,
+        "text_copy_ms": 1.063299,
+        "total_ms": 72.69711199999999,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 25.542163,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.915545,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.815624,
+        "query": "archiv lic",
+        "rank_ms": 31.938587999999996,
+        "retained_rows": 3000,
+        "snapshot_begin_ms": 0.009583,
+        "snapshot_token_ms": 0.048958,
+        "sqlite_step_ms": 72.899284,
+        "text_copy_ms": 21.117179999999998,
+        "total_ms": 153.871128,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000124,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.000875,
+        "query": "arc",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.002208,
+        "snapshot_token_ms": 0.045917,
+        "sqlite_step_ms": 0.042874999999999996,
+        "text_copy_ms": 0.00029099999999999997,
+        "total_ms": 0.11591699999999999,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.4e-05,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.000125,
+        "query": "rch",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000292,
+        "snapshot_token_ms": 0.007333999999999999,
+        "sqlite_step_ms": 0.015791,
+        "text_copy_ms": 0.000167,
+        "total_ms": 0.028084,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.000125,
+        "query": "chi",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00025,
+        "snapshot_token_ms": 0.007500000000000001,
+        "sqlite_step_ms": 0.012624,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.024583,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 8.3e-05,
+        "query": "hiv",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000209,
+        "snapshot_token_ms": 0.005292000000000001,
+        "sqlite_step_ms": 0.011417,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.020792,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.00020800000000000001,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.1e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 4.2e-05,
+        "query": "lic",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000166,
+        "snapshot_token_ms": 0.0052499999999999995,
+        "sqlite_step_ms": 0.012583,
+        "text_copy_ms": 0.000292,
+        "total_ms": 0.022083,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 4.2e-05,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.3e-05,
+        "query": "arc",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00033299999999999996,
+        "snapshot_token_ms": 0.007167,
+        "sqlite_step_ms": 0.107625,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.133083,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 4.2e-05,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.3e-05,
+        "query": "rch",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000166,
+        "snapshot_token_ms": 0.005875,
+        "sqlite_step_ms": 0.026667,
+        "text_copy_ms": 4.1e-05,
+        "total_ms": 0.049625,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.3e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.3e-05,
+        "query": "chi",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00020800000000000001,
+        "snapshot_token_ms": 0.00725,
+        "sqlite_step_ms": 0.016708,
+        "text_copy_ms": 0.000167,
+        "total_ms": 0.028209,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.00020800000000000001,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000126,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.3e-05,
+        "query": "hiv",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00020800000000000001,
+        "snapshot_token_ms": 0.006125,
+        "sqlite_step_ms": 0.021916,
+        "text_copy_ms": 0.000166,
+        "total_ms": 0.043833,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.3e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.3e-05,
+        "query": "lic",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.0055,
+        "sqlite_step_ms": 0.025332999999999998,
+        "text_copy_ms": 0.000167,
+        "total_ms": 0.054,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 19,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000126,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.000458,
+        "query": "arc",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.0005,
+        "snapshot_token_ms": 0.00825,
+        "sqlite_step_ms": 0.032291,
+        "text_copy_ms": 8.4e-05,
+        "total_ms": 0.063333,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.4e-05,
+        "cache_hits": 19,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.3e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 8.3e-05,
+        "query": "rch",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.005709,
+        "sqlite_step_ms": 0.022959,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.044125000000000004,
+        "visited_rows": 1
+       }
+      ],
+      "query": "archiv lic",
+      "rss_kb": 437872,
+      "trace": true,
+      "trial": 1
+     }
+    ]
+   }
+  },
+  "typed": {
+   "0": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 135.0,
+     "p95": 139.5,
+     "max": 140.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 40.0,
+     "p95": 49.0,
+     "max": 50.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 136.6615585,
+     "p95": 136.73377495,
+     "max": 136.741799
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 1002.615234375,
+     "p95": 1019.0490234375,
+     "max": 1020.875
+    },
+    "accepted_complete": 2,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   },
+   "1": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 195.0,
+     "p95": 208.5,
+     "max": 210.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 40.0,
+     "p95": 49.0,
+     "max": 50.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 166.52016650000002,
+     "p95": 169.66838765,
+     "max": 170.01819
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 996.046875,
+     "p95": 1006.569140625,
+     "max": 1007.73828125
+    },
+    "accepted_complete": 2,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   },
+   "60": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 1705.0,
+     "p95": 1709.5,
+     "max": 1710.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 150.0,
+     "p95": 159.0,
+     "max": 160.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 1731.143424,
+     "p95": 1735.5405324000003,
+     "max": 1736.0291000000002
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 1330.259765625,
+     "p95": 1332.9580078125,
+     "max": 1333.2578125
+    },
+    "accepted_complete": 29,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   },
+   "90": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 2520.0,
+     "p95": 2628.0,
+     "max": 2640.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 245.0,
+     "p95": 276.5,
+     "max": 280.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 2563.329194,
+     "p95": 2575.2583709,
+     "max": 2576.583835
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 1357.46484375,
+     "p95": 1358.227734375,
+     "max": 1358.3125
+    },
+    "accepted_complete": 39,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   },
+   "120": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 3340.0,
+     "p95": 3376.0,
+     "max": 3380.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 260.0,
+     "p95": 269.0,
+     "max": 270.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 3365.1865345,
+     "p95": 3366.2873627500003,
+     "max": 3366.409677
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 1388.30859375,
+     "p95": 1408.632421875,
+     "max": 1410.890625
+    },
+    "accepted_complete": 49,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   }
+  },
+  "worker_all_pass": true,
+  "root_interrupt_all_pass": true,
+  "root_interrupt_cases": 15,
+  "stream_recall_all_pass": true,
+  "projected_all_pass": true,
+  "projected_first": {
+   "n": 80,
+   "p50": 3.4420390000000003,
+   "p95": 8.332968600000001,
+   "max": 8.775325
+  },
+  "projected_complete": {
+   "n": 80,
+   "p50": 56.619705499999995,
+   "p95": 118.53088519999994,
+   "max": 220.703182
+  },
+  "projected_nonempty_ineligible": 0
+ },
+ "new": {
+  "groups": {
+   "fresh:lead": {
+    "first": {
+     "n": 2,
+     "p50": 13.887860000000002,
+     "p95": 23.2638251,
+     "max": 24.305599
+    },
+    "complete": {
+     "n": 2,
+     "p50": 435.98502699999995,
+     "p95": 614.2542784,
+     "max": 634.061973
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 149.513671875,
+     "p95": 157.9072265625,
+     "max": 158.83984375
+    },
+    "samples": [
+     {
+      "complete_ms": 237.90808099999998,
+      "error": null,
+      "first_eligible_ms": 3.4701210000000002,
+      "matches_original79": true,
+      "phase": "fresh_worker_new_whole_query",
+      "phases": [],
+      "query": "lead",
+      "rss_kb": 143552,
+      "signature": "73e690fe2fd69638d668927c40d959abe2f0f4da59b3a17602d74f51e64eeea2",
+      "trace": false,
+      "trial": 0
+     },
+     {
+      "complete_ms": 634.061973,
+      "error": null,
+      "first_eligible_ms": 24.305599,
+      "matches_original79": true,
+      "phase": "fresh_worker_new_whole_query",
+      "phases": [
+       {
+        "ascii_lower_ms": 0.006293,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.0027089999999999996,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.258083,
+        "query": "lead",
+        "rank_ms": 0.024874,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.011292,
+        "snapshot_token_ms": 0.635874,
+        "sqlite_step_ms": 0.24079,
+        "text_copy_ms": 0.009082,
+        "total_ms": 2.225664,
+        "visited_rows": 9
+       },
+       {
+        "ascii_lower_ms": 0.059584,
+        "cache_hits": 1867,
+        "cache_misses": 328,
+        "limit": 300,
+        "meta_ms": 0.045134,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.522333,
+        "query": "lead",
+        "rank_ms": 0.36069900000000005,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.008583,
+        "snapshot_token_ms": 2.348664,
+        "sqlite_step_ms": 18.877648999999998,
+        "text_copy_ms": 0.08587399999999999,
+        "total_ms": 22.773393,
+        "visited_rows": 300
+       },
+       {
+        "ascii_lower_ms": 0.121875,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.043625000000000004,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.560333,
+        "query": "lead",
+        "rank_ms": 0.693375,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.004417,
+        "snapshot_token_ms": 2.841039,
+        "sqlite_step_ms": 50.864367,
+        "text_copy_ms": 0.333203,
+        "total_ms": 56.187149999999995,
+        "visited_rows": 75
+       },
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "lead",
+        "rank_ms": 0.038584,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.002208,
+        "snapshot_token_ms": 0.0285,
+        "sqlite_step_ms": 0.0,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.13349999999999998,
+        "visited_rows": 9
+       },
+       {
+        "ascii_lower_ms": 0.663882,
+        "cache_hits": 18870,
+        "cache_misses": 3525,
+        "limit": 3000,
+        "meta_ms": 1.487039,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.057292,
+        "query": "lead",
+        "rank_ms": 7.208603,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.009000000000000001,
+        "snapshot_token_ms": 0.11283299999999999,
+        "sqlite_step_ms": 473.58098,
+        "text_copy_ms": 0.204983,
+        "total_ms": 490.44692000000003,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 2.1342879999999997,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 1.144182,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.17633300000000002,
+        "query": "lead",
+        "rank_ms": 17.068027999999998,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.005791999999999999,
+        "snapshot_token_ms": 0.22916599999999998,
+        "sqlite_step_ms": 527.765536,
+        "text_copy_ms": 0.8054950000000001,
+        "total_ms": 554.519182,
+        "visited_rows": 3000
+       }
+      ],
+      "query": "lead",
+      "rss_kb": 162652,
+      "signature": "73e690fe2fd69638d668927c40d959abe2f0f4da59b3a17602d74f51e64eeea2",
+      "trace": true,
+      "trial": 1
+     }
+    ]
+   },
+   "fresh:archiv lic": {
+    "first": {
+     "n": 2,
+     "p50": 10.2685305,
+     "p95": 12.54624015,
+     "max": 12.799319
+    },
+    "complete": {
+     "n": 2,
+     "p50": 364.48138199999994,
+     "p95": 501.65056559999994,
+     "max": 516.891586
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 183.912109375,
+     "p95": 191.0189453125,
+     "max": 191.80859375
+    },
+    "samples": [
+     {
+      "complete_ms": 516.891586,
+      "error": null,
+      "first_eligible_ms": 7.737742,
+      "matches_original79": true,
+      "phase": "fresh_worker_new_whole_query",
+      "phases": [],
+      "query": "archiv lic",
+      "rss_kb": 180240,
+      "signature": "a5c2987480794a3fef0730f2f16b0737793d27acf94553c992d9dd71971bfafa",
+      "trace": false,
+      "trial": 0
+     },
+     {
+      "complete_ms": 212.071178,
+      "error": null,
+      "first_eligible_ms": 12.799319,
+      "matches_original79": true,
+      "phase": "fresh_worker_new_whole_query",
+      "phases": [
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.332833,
+        "query": "archiv lic",
+        "rank_ms": 0.0,
+        "retained_rows": 0,
+        "snapshot_begin_ms": 0.004542,
+        "snapshot_token_ms": 0.073042,
+        "sqlite_step_ms": 0.226042,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.665833,
+        "visited_rows": 0
+       },
+       {
+        "ascii_lower_ms": 0.067457,
+        "cache_hits": 1536,
+        "cache_misses": 352,
+        "limit": 300,
+        "meta_ms": 0.046967,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.280625,
+        "query": "archiv lic",
+        "rank_ms": 1.310083,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.0053750000000000004,
+        "snapshot_token_ms": 0.100792,
+        "sqlite_step_ms": 7.5027,
+        "text_copy_ms": 0.128656,
+        "total_ms": 9.598989000000001,
+        "visited_rows": 300
+       },
+       {
+        "ascii_lower_ms": 0.08687,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.029575999999999998,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.27675,
+        "query": "archiv lic",
+        "rank_ms": 1.8078750000000001,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.002375,
+        "snapshot_token_ms": 0.215083,
+        "sqlite_step_ms": 7.744281000000001,
+        "text_copy_ms": 0.19154,
+        "total_ms": 10.493363,
+        "visited_rows": 75
+       },
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "archiv lic",
+        "rank_ms": 0.0,
+        "retained_rows": 0,
+        "snapshot_begin_ms": 0.0011250000000000001,
+        "snapshot_token_ms": 0.015084,
+        "sqlite_step_ms": 0.0,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.038208,
+        "visited_rows": 0
+       },
+       {
+        "ascii_lower_ms": 0.587507,
+        "cache_hits": 13895,
+        "cache_misses": 2907,
+        "limit": 3000,
+        "meta_ms": 0.5351349999999999,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.0515,
+        "query": "archiv lic",
+        "rank_ms": 13.033365,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.005791,
+        "snapshot_token_ms": 0.046542,
+        "sqlite_step_ms": 91.1913,
+        "text_copy_ms": 0.175974,
+        "total_ms": 107.10763,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 1.081032,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.666593,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.121084,
+        "query": "archiv lic",
+        "rank_ms": 33.074851,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.011791,
+        "snapshot_token_ms": 0.084583,
+        "sqlite_step_ms": 134.992704,
+        "text_copy_ms": 0.347325,
+        "total_ms": 173.979054,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 0.000792,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.00029099999999999997,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.034415999999999995,
+        "query": "arc",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.007833,
+        "snapshot_token_ms": 0.073499,
+        "sqlite_step_ms": 0.045417,
+        "text_copy_ms": 0.00033299999999999996,
+        "total_ms": 0.263333,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000417,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000126,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.001084,
+        "query": "rch",
+        "rank_ms": 4.1e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00125,
+        "snapshot_token_ms": 0.058249999999999996,
+        "sqlite_step_ms": 0.053793,
+        "text_copy_ms": 0.0006670000000000001,
+        "total_ms": 0.154458,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000417,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000167,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.000375,
+        "query": "chi",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.0005,
+        "snapshot_token_ms": 0.010375,
+        "sqlite_step_ms": 0.020667,
+        "text_copy_ms": 0.00025,
+        "total_ms": 0.047709,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000166,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.3e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 8.3e-05,
+        "query": "hiv",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000334,
+        "snapshot_token_ms": 0.029417,
+        "sqlite_step_ms": 0.015583,
+        "text_copy_ms": 0.00020800000000000001,
+        "total_ms": 0.050708,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.00020800000000000001,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 8.4e-05,
+        "query": "lic",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000292,
+        "snapshot_token_ms": 0.024292,
+        "sqlite_step_ms": 0.015458,
+        "text_copy_ms": 0.000709,
+        "total_ms": 0.056708,
+        "visited_rows": 1
+       }
+      ],
+      "query": "archiv lic",
+      "rss_kb": 196412,
+      "signature": "a5c2987480794a3fef0730f2f16b0737793d27acf94553c992d9dd71971bfafa",
+      "trace": true,
+      "trial": 1
+     }
+    ]
+   },
+   "warm_newneedle:lead": {
+    "first": {
+     "n": 2,
+     "p50": 1.426915,
+     "p95": 1.5474771999999999,
+     "max": 1.560873
+    },
+    "complete": {
+     "n": 2,
+     "p50": 111.8715875,
+     "p95": 112.86671975,
+     "max": 112.97729
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 276.2421875,
+     "p95": 289.457421875,
+     "max": 290.92578125
+    },
+    "samples": [
+     {
+      "complete_ms": 112.97729,
+      "first_eligible_ms": 1.292957,
+      "matches_original79": true,
+      "phase": "newneedle_seeded_worker_retainedreaders",
+      "phases": [],
+      "query": "lead",
+      "rss_kb": 267836,
+      "trace": false,
+      "trial": 0
+     },
+     {
+      "complete_ms": 110.765885,
+      "first_eligible_ms": 1.560873,
+      "matches_original79": true,
+      "phase": "newneedle_seeded_worker_retainedreaders",
+      "phases": [
+       {
+        "ascii_lower_ms": 0.00379,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.001084,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.000625,
+        "query": "lead",
+        "rank_ms": 0.018333,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.000833,
+        "snapshot_token_ms": 0.010665999999999998,
+        "sqlite_step_ms": 0.388793,
+        "text_copy_ms": 0.005542,
+        "total_ms": 0.44991600000000004,
+        "visited_rows": 9
+       },
+       {
+        "ascii_lower_ms": 0.112505,
+        "cache_hits": 1993,
+        "cache_misses": 194,
+        "limit": 300,
+        "meta_ms": 0.030834999999999998,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.000625,
+        "query": "lead",
+        "rank_ms": 0.27983199999999997,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.0015409999999999998,
+        "snapshot_token_ms": 0.02425,
+        "sqlite_step_ms": 2.886575,
+        "text_copy_ms": 0.103459,
+        "total_ms": 3.550872,
+        "visited_rows": 300
+       },
+       {
+        "ascii_lower_ms": 0.090044,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.012126999999999999,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.001459,
+        "query": "lead",
+        "rank_ms": 0.46308299999999997,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.006208,
+        "snapshot_token_ms": 0.081375,
+        "sqlite_step_ms": 3.283833,
+        "text_copy_ms": 0.214791,
+        "total_ms": 4.227413,
+        "visited_rows": 75
+       },
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "lead",
+        "rank_ms": 0.019333,
+        "retained_rows": 9,
+        "snapshot_begin_ms": 0.0007080000000000001,
+        "snapshot_token_ms": 0.086542,
+        "sqlite_step_ms": 0.0,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.126292,
+        "visited_rows": 9
+       },
+       {
+        "ascii_lower_ms": 0.350721,
+        "cache_hits": 19914,
+        "cache_misses": 2481,
+        "limit": 3000,
+        "meta_ms": 0.365396,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.000833,
+        "query": "lead",
+        "rank_ms": 3.702901,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.000875,
+        "snapshot_token_ms": 0.022291000000000002,
+        "sqlite_step_ms": 51.857875,
+        "text_copy_ms": 0.073517,
+        "total_ms": 57.091399,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 1.476904,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.37539300000000003,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.0005,
+        "query": "lead",
+        "rank_ms": 11.777804,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.009625,
+        "snapshot_token_ms": 0.053583,
+        "sqlite_step_ms": 56.140538,
+        "text_copy_ms": 0.49715000000000004,
+        "total_ms": 73.24725699999999,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 0.000375,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000125,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.001291,
+        "query": "lea",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00675,
+        "snapshot_token_ms": 0.055083,
+        "sqlite_step_ms": 0.071165,
+        "text_copy_ms": 0.0005,
+        "total_ms": 0.174708,
+        "visited_rows": 1
+       }
+      ],
+      "query": "lead",
+      "rss_kb": 297908,
+      "trace": true,
+      "trial": 1
+     }
+    ]
+   },
+   "warm_newneedle:archiv lic": {
+    "first": {
+     "n": 2,
+     "p50": 4.976431999999999,
+     "p95": 5.791175,
+     "max": 5.881702
+    },
+    "complete": {
+     "n": 2,
+     "p50": 129.206677,
+     "p95": 158.8079641,
+     "max": 162.096996
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 282.830078125,
+     "p95": 286.9802734375,
+     "max": 287.44140625
+    },
+    "samples": [
+     {
+      "complete_ms": 162.096996,
+      "first_eligible_ms": 5.881702,
+      "matches_original79": true,
+      "phase": "newneedle_seeded_worker_retainedreaders",
+      "phases": [],
+      "query": "archiv lic",
+      "rss_kb": 294340,
+      "trace": false,
+      "trial": 0
+     },
+     {
+      "complete_ms": 96.31635800000001,
+      "first_eligible_ms": 4.071161999999999,
+      "matches_original79": true,
+      "phase": "newneedle_seeded_worker_retainedreaders",
+      "phases": [
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.179333,
+        "query": "archiv lic",
+        "rank_ms": 0.0,
+        "retained_rows": 0,
+        "snapshot_begin_ms": 0.00033299999999999996,
+        "snapshot_token_ms": 0.008457999999999999,
+        "sqlite_step_ms": 0.192208,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.393874,
+        "visited_rows": 0
+       },
+       {
+        "ascii_lower_ms": 0.057254,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 300,
+        "meta_ms": 0.008833,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.021459,
+        "query": "archiv lic",
+        "rank_ms": 1.401836,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.0037500000000000003,
+        "snapshot_token_ms": 0.05425,
+        "sqlite_step_ms": 1.8681240000000001,
+        "text_copy_ms": 0.154253,
+        "total_ms": 3.645663,
+        "visited_rows": 75
+       },
+       {
+        "ascii_lower_ms": 0.036674,
+        "cache_hits": 1667,
+        "cache_misses": 213,
+        "limit": 300,
+        "meta_ms": 0.031454,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.09875,
+        "query": "archiv lic",
+        "rank_ms": 1.066139,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.000542,
+        "snapshot_token_ms": 0.033083,
+        "sqlite_step_ms": 3.1393720000000003,
+        "text_copy_ms": 0.062036,
+        "total_ms": 4.510662,
+        "visited_rows": 300
+       },
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.0,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0,
+        "query": "archiv lic",
+        "rank_ms": 0.0,
+        "retained_rows": 0,
+        "snapshot_begin_ms": 0.002792,
+        "snapshot_token_ms": 0.021041999999999998,
+        "sqlite_step_ms": 0.0,
+        "text_copy_ms": 0.0,
+        "total_ms": 0.041749999999999995,
+        "visited_rows": 0
+       },
+       {
+        "ascii_lower_ms": 0.37986,
+        "cache_hits": 13908,
+        "cache_misses": 2894,
+        "limit": 3000,
+        "meta_ms": 0.30100299999999997,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 0.032833,
+        "query": "archiv lic",
+        "rank_ms": 10.189589,
+        "retained_rows": 300,
+        "snapshot_begin_ms": 0.0020829999999999998,
+        "snapshot_token_ms": 0.049458,
+        "sqlite_step_ms": 26.979276,
+        "text_copy_ms": 0.082112,
+        "total_ms": 38.772833999999996,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 0.7366980000000001,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 3000,
+        "meta_ms": 0.298917,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.037833,
+        "query": "archiv lic",
+        "rank_ms": 26.219455,
+        "retained_rows": 75,
+        "snapshot_begin_ms": 0.009041,
+        "snapshot_token_ms": 0.062333,
+        "sqlite_step_ms": 30.147519000000003,
+        "text_copy_ms": 0.22572099999999998,
+        "total_ms": 59.341563,
+        "visited_rows": 3000
+       },
+       {
+        "ascii_lower_ms": 0.00041600000000000003,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.001375,
+        "query": "arc",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.002833,
+        "snapshot_token_ms": 0.050374999999999996,
+        "sqlite_step_ms": 0.0625,
+        "text_copy_ms": 0.000542,
+        "total_ms": 0.143792,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.00025,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.0005,
+        "query": "rch",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00025,
+        "snapshot_token_ms": 0.009959,
+        "sqlite_step_ms": 0.023708,
+        "text_copy_ms": 0.000292,
+        "total_ms": 0.053833,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.00025,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 0.000167,
+        "query": "chi",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00029099999999999997,
+        "snapshot_token_ms": 0.008584,
+        "sqlite_step_ms": 0.016166,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.037917000000000006,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.3e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 8.3e-05,
+        "query": "hiv",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000209,
+        "snapshot_token_ms": 0.005791999999999999,
+        "sqlite_step_ms": 0.012084,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.026583,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.0006670000000000001,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.3e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+        "prepare_ms": 8.3e-05,
+        "query": "lic",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.005542,
+        "sqlite_step_ms": 0.014165,
+        "text_copy_ms": 0.000375,
+        "total_ms": 0.024624999999999998,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 4.2e-05,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000166,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.4e-05,
+        "query": "arc",
+        "rank_ms": 8.4e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000458,
+        "snapshot_token_ms": 0.009875,
+        "sqlite_step_ms": 0.031708999999999994,
+        "text_copy_ms": 8.4e-05,
+        "total_ms": 0.058458,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.0,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 0.00025,
+        "query": "rch",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.006417,
+        "sqlite_step_ms": 0.02675,
+        "text_copy_ms": 8.4e-05,
+        "total_ms": 0.051292000000000004,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000334,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 4.1e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.3e-05,
+        "query": "chi",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.00575,
+        "sqlite_step_ms": 0.018792,
+        "text_copy_ms": 0.000292,
+        "total_ms": 0.037917000000000006,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.00024900000000000004,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 4.2e-05,
+        "query": "hiv",
+        "rank_ms": 4.2e-05,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.00020800000000000001,
+        "snapshot_token_ms": 0.005584,
+        "sqlite_step_ms": 0.023833999999999998,
+        "text_copy_ms": 0.000167,
+        "total_ms": 0.045250000000000005,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 0.000125,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+        "prepare_ms": 8.4e-05,
+        "query": "lic",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000125,
+        "snapshot_token_ms": 0.005582999999999999,
+        "sqlite_step_ms": 0.025667,
+        "text_copy_ms": 0.00033299999999999996,
+        "total_ms": 0.047083,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 19,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000125,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 8.4e-05,
+        "query": "arc",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000625,
+        "snapshot_token_ms": 0.010834,
+        "sqlite_step_ms": 0.034541,
+        "text_copy_ms": 0.000167,
+        "total_ms": 0.066541,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.4e-05,
+        "cache_hits": 19,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.2e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 4.2e-05,
+        "query": "rch",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000166,
+        "snapshot_token_ms": 0.005584,
+        "sqlite_step_ms": 0.020084,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.037916,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 19,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 0.000126,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 8.3e-05,
+        "query": "chi",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000166,
+        "snapshot_token_ms": 0.005667,
+        "sqlite_step_ms": 0.029708000000000002,
+        "text_copy_ms": 0.00020800000000000001,
+        "total_ms": 0.050917000000000004,
+        "visited_rows": 1
+       },
+       {
+        "ascii_lower_ms": 8.3e-05,
+        "cache_hits": 17,
+        "cache_misses": 0,
+        "limit": 1,
+        "meta_ms": 8.4e-05,
+        "mmap_actual": 268435456,
+        "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+        "prepare_ms": 8.3e-05,
+        "query": "hiv",
+        "rank_ms": 0.0,
+        "retained_rows": 1,
+        "snapshot_begin_ms": 0.000167,
+        "snapshot_token_ms": 0.005625000000000001,
+        "sqlite_step_ms": 0.022708,
+        "text_copy_ms": 0.000125,
+        "total_ms": 0.044833000000000005,
+        "visited_rows": 1
+       }
+      ],
+      "query": "archiv lic",
+      "rss_kb": 284896,
+      "trace": true,
+      "trial": 1
+     }
+    ]
+   }
+  },
+  "typed": {
+   "0": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 125.0,
+     "p95": 156.5,
+     "max": 160.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 45.0,
+     "p95": 58.5,
+     "max": 60.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 134.43750599999998,
+     "p95": 135.6270666,
+     "max": 135.75924
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 828.091796875,
+     "p95": 860.2966796875,
+     "max": 863.875
+    },
+    "accepted_complete": 2,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   },
+   "1": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 200.0,
+     "p95": 245.0,
+     "max": 250.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 45.0,
+     "p95": 49.5,
+     "max": 50.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 164.85586949999998,
+     "p95": 172.69286745,
+     "max": 173.56364499999998
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 828.7109375,
+     "p95": 853.28515625,
+     "max": 856.015625
+    },
+    "accepted_complete": 2,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   },
+   "60": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 1715.0,
+     "p95": 1728.5,
+     "max": 1730.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 140.0,
+     "p95": 158.0,
+     "max": 160.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 1737.8085030000002,
+     "p95": 1744.6741755,
+     "max": 1745.437028
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 1124.7421875,
+     "p95": 1175.240625,
+     "max": 1180.8515625
+    },
+    "accepted_complete": 29,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   },
+   "90": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 2410.0,
+     "p95": 2410.0,
+     "max": 2410.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 170.0,
+     "p95": 206.0,
+     "max": 210.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 2534.9341885,
+     "p95": 2536.12399705,
+     "max": 2536.256198
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 1190.79296875,
+     "p95": 1195.61640625,
+     "max": 1196.15234375
+    },
+    "accepted_complete": 45,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   },
+   "120": {
+    "sequences": 2,
+    "keys": 56,
+    "cpu_user_ms": {
+     "n": 2,
+     "p50": 2990.0,
+     "p95": 2999.0,
+     "max": 3000.0
+    },
+    "cpu_system_ms": {
+     "n": 2,
+     "p50": 240.0,
+     "p95": 249.0,
+     "max": 250.0
+    },
+    "wall_ms": {
+     "n": 2,
+     "p50": 3342.7139909999996,
+     "p95": 3343.0049124,
+     "max": 3343.037237
+    },
+    "rss_mb": {
+     "n": 2,
+     "p50": 1202.009765625,
+     "p95": 1203.9416015625,
+     "max": 1204.15625
+    },
+    "accepted_complete": 54,
+    "wrong_complete": 0,
+    "unexpected_errors": [],
+    "invalid_sequences": 0
+   }
+  },
+  "worker_all_pass": true,
+  "root_interrupt_all_pass": true,
+  "root_interrupt_cases": 15,
+  "stream_recall_all_pass": true,
+  "projected_all_pass": true,
+  "projected_first": {
+   "n": 80,
+   "p50": 1.4937075,
+   "p95": 5.9085262499999995,
+   "max": 6.283745000000001
+  },
+  "projected_complete": {
+   "n": 80,
+   "p50": 53.165057,
+   "p95": 117.47513019999998,
+   "max": 157.820403
+  },
+  "projected_nonempty_ineligible": 0
+ },
+ "cross_head": [
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "aNd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "alle vier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "alr_ady",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "americ",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "america new",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "and",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "arc%ves",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "archiv lic",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "archiv licht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "archivlicht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "branchesare",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "button find",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "cLaImS",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "cTrL",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "cWd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "cap%ity",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "cla%ims",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "con%ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "contextcwd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "contro ller",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "cur_ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "current date",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "cwdshell",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "datecurrent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "dec%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "dis%nct",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "doc_ted",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "eNvIrOnMeNt",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "embe dded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "env",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "err",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "error",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "fictionalbased",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "fil%tem",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "finishedthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "fol_ers",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "folders tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "geles",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "hadsix",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "hea_sha",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "iden tifier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "kepler",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "klb_rnx",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "lan_ded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "lead",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "migra tions",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "next",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "not%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "nothi",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "notific ation",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "oct%pus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "ope_ode",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "open code",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "opencode agentview",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "opencode tmp",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "over loaded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "pRoGrAm",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "perf",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "phase overallstatu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "previewgreen",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "printin",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "produ ction",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "qUoTe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "rEtUrN",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "report workflow",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "rese arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "reservedprivacy",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "ret%ned",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "retentionthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "scriptstype",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "sep_ate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "sepa rate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "sou_rce",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "sql",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "sta_tus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "tHe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "tHeRe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "tKg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "tMpAu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "that the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "theexact",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "time zone",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "tmp phnr",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "too first",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "tou%hed",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "var",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "wai_ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "with arca",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "wor%ree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "work",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "work tree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "yourpasskey",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "legacy",
+   "query": "zxqxich",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "aNd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "alle vier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "alr_ady",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "americ",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "america new",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "and",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "arc%ves",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "archiv lic",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "archiv licht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "archivlicht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "branchesare",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "button find",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "cLaImS",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "cTrL",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "cWd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "cap%ity",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "cla%ims",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "con%ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "contextcwd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "contro ller",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "cur_ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "current date",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "cwdshell",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "datecurrent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "dec%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "dis%nct",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "doc_ted",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "eNvIrOnMeNt",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "embe dded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "env",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "err",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "error",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "fictionalbased",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "fil%tem",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "finishedthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "fol_ers",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "folders tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "geles",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "hadsix",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "hea_sha",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "iden tifier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "kepler",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "klb_rnx",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "lan_ded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "lead",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "migra tions",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "next",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "not%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "nothi",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "notific ation",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "oct%pus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "ope_ode",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "open code",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "opencode agentview",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "opencode tmp",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "over loaded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "pRoGrAm",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "perf",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "phase overallstatu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "previewgreen",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "printin",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "produ ction",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "qUoTe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "rEtUrN",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "report workflow",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "rese arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "reservedprivacy",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "ret%ned",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "retentionthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "scriptstype",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "sep_ate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "sepa rate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "sou_rce",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "sql",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "sta_tus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "tHe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "tHeRe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "tKg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "tMpAu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "that the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "theexact",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "time zone",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "tmp phnr",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "too first",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "tou%hed",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "var",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "wai_ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "with arca",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "wor%ree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "work",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "work tree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "yourpasskey",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "claude",
+   "schema": "v2",
+   "query": "zxqxich",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "aNd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "alle vier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "alr_ady",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "americ",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "america new",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "and",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "arc%ves",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "archiv lic",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "archiv licht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "archivlicht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "branchesare",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "button find",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "cLaImS",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "cTrL",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "cWd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "cap%ity",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "cla%ims",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "con%ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "contextcwd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "contro ller",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "cur_ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "current date",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "cwdshell",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "datecurrent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "dec%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "dis%nct",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "doc_ted",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "eNvIrOnMeNt",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "embe dded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "env",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "err",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "error",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "fictionalbased",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "fil%tem",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "finishedthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "fol_ers",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "folders tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "geles",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "hadsix",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "hea_sha",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "iden tifier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "kepler",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "klb_rnx",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "lan_ded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "lead",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "migra tions",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "next",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "not%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "nothi",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "notific ation",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "oct%pus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "ope_ode",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "open code",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "opencode agentview",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "opencode tmp",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "over loaded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "pRoGrAm",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "perf",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "phase overallstatu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "previewgreen",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "printin",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "produ ction",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "qUoTe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "rEtUrN",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "report workflow",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "rese arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "reservedprivacy",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "ret%ned",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "retentionthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "scriptstype",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "sep_ate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "sepa rate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "sou_rce",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "sql",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "sta_tus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "tHe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "tHeRe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "tKg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "tMpAu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "that the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "theexact",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "time zone",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "tmp phnr",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "too first",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "tou%hed",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "var",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "wai_ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "with arca",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "wor%ree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "work",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "work tree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "yourpasskey",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "legacy",
+   "query": "zxqxich",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "aNd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "alle vier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "alr_ady",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "americ",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "america new",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "and",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "arc%ves",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "archiv lic",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "archiv licht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "archivlicht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "branchesare",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "button find",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "cLaImS",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "cTrL",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "cWd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "cap%ity",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "cla%ims",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "con%ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "contextcwd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "contro ller",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "cur_ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "current date",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "cwdshell",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "datecurrent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "dec%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "dis%nct",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "doc_ted",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "eNvIrOnMeNt",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "embe dded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "env",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "err",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "error",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "fictionalbased",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "fil%tem",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "finishedthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "fol_ers",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "folders tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "geles",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "hadsix",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "hea_sha",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "iden tifier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "kepler",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "klb_rnx",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "lan_ded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "lead",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "migra tions",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "next",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "not%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "nothi",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "notific ation",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "oct%pus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "ope_ode",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "open code",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "opencode agentview",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "opencode tmp",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "over loaded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "pRoGrAm",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "perf",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "phase overallstatu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "previewgreen",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "printin",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "produ ction",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "qUoTe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "rEtUrN",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "report workflow",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "rese arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "reservedprivacy",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "ret%ned",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "retentionthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "scriptstype",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "sep_ate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "sepa rate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "sou_rce",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "sql",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "sta_tus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "tHe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "tHeRe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "tKg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "tMpAu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "that the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "theexact",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "time zone",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "tmp phnr",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "too first",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "tou%hed",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "var",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "wai_ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "with arca",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "wor%ree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "work",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "work tree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "yourpasskey",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "codex",
+   "schema": "v2",
+   "query": "zxqxich",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "aNd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "alle vier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "alr_ady",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "americ",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "america new",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "and",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "arc%ves",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "archiv lic",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "archiv licht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "archivlicht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "branchesare",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "button find",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "cLaImS",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "cTrL",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "cWd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "cap%ity",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "cla%ims",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "con%ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "contextcwd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "contro ller",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "cur_ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "current date",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "cwdshell",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "datecurrent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "dec%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "dis%nct",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "doc_ted",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "eNvIrOnMeNt",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "embe dded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "env",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "err",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "error",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "fictionalbased",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "fil%tem",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "finishedthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "fol_ers",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "folders tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "geles",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "hadsix",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "hea_sha",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "iden tifier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "kepler",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "klb_rnx",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "lan_ded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "lead",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "migra tions",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "next",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "not%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "nothi",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "notific ation",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "oct%pus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "ope_ode",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "open code",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "opencode agentview",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "opencode tmp",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "over loaded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "pRoGrAm",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "perf",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "phase overallstatu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "previewgreen",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "printin",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "produ ction",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "qUoTe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "rEtUrN",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "report workflow",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "rese arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "reservedprivacy",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "ret%ned",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "retentionthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "scriptstype",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "sep_ate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "sepa rate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "sou_rce",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "sql",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "sta_tus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "tHe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "tHeRe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "tKg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "tMpAu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "that the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "theexact",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "time zone",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "tmp phnr",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "too first",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "tou%hed",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "var",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "wai_ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "with arca",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "wor%ree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "work",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "work tree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "yourpasskey",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "legacy",
+   "query": "zxqxich",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "aNd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "alle vier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "alr_ady",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "americ",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "america new",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "and",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "arc%ves",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "archiv lic",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "archiv licht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "archivlicht",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "branchesare",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "button find",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "cLaImS",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "cTrL",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "cWd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "cap%ity",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "cla%ims",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "con%ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "contextcwd",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "contro ller",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "cur_ent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "current date",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "cwdshell",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "datecurrent",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "dec%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "dis%nct",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "doc_ted",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "eNvIrOnMeNt",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "embe dded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "env",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "err",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "error",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "fictionalbased",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "fil%tem",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "finishedthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "fol_ers",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "folders tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "geles",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "hadsix",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "hea_sha",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "iden tifier",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "kepler",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "klb_rnx",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "lan_ded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "lead",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "migra tions",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "next",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "not%ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "nothi",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "notific ation",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "oct%pus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "ope_ode",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "open code",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "opencode agentview",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "opencode tmp",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "over loaded",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "pRoGrAm",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "perf",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "phase overallstatu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "previewgreen",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "printin",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "produ ction",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "qUoTe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "rEtUrN",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "report workflow",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "rese arch",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "reservedprivacy",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "ret%ned",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "retentionthe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "scriptstype",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "sep_ate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "sepa rate",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "sou_rce",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "sql",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "sta_tus",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "tHe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "tHeRe",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "tKg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "tMpAu",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "that the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "the",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "theexact",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "time zone",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "tkg",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "tmp phnr",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "too first",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "tou%hed",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "var",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "wai_ing",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "with arca",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "wor%ree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "work",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "work tree",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "yourpasskey",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  },
+  {
+   "provider": "opencode",
+   "schema": "v2",
+   "query": "zxqxich",
+   "different_fields": [],
+   "old_status": "done",
+   "new_status": "done"
+  }
+ ],
+ "cross_head_all_pass": true,
+ "preexisting_schema_differences": [
+  {
+   "provider": "codex",
+   "query": "eNvIrOnMeNt",
+   "different_fields": [
+    "count",
+    "full_metadata_snippet_signature",
+    "id_set_signature",
+    "full_order_signature",
+    "top10"
+   ]
+  }
+ ],
+ "projected_cross_all_pass": true
+}

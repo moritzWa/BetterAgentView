@@ -1,0 +1,116 @@
+diff --git a/src/history_index.rs b/src/history_index.rs
+index 1cd457c..067f1df 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -1360,15 +1360,18 @@ impl HistoryIndex {
+         visit: &mut dyn FnMut(&CachedRow) -> bool,
+         prefix: Option<(Vec<CachedRow>, Continuation)>,
+     ) -> Result<Option<Fetched>> {
++        #[cfg(test)] let bf_on=tests::bf_enabled();#[cfg(test)] let bf_start=Instant::now();#[cfg(test)] let bf_before=if bf_on{Some(tests::bf_cache(searcher))}else{None};#[cfg(test)] let mut bf=tests::BfPhase::default();#[cfg(test)] let mut bf_visited=0;
++        macro_rules! bft {($phase:ident,$e:expr)=>{{#[cfg(test)]let t=if bf_on{Some(Instant::now())}else{None};let out=$e;#[cfg(test)]if let Some(t)=t{bf.$phase+=t.elapsed();}out}};}
++
+         let lowered = needle.trim().to_ascii_lowercase();
+         let queries = candidate_queries(searcher.v2, needle, &lowered, limit);
+         // Establish a coherent read snapshot before checking its token. The
+         // transaction ends here, never across typing-idle or another request.
+         let snapshot = ReadSnapshot {
+-            transaction: Some(searcher.db.unchecked_transaction()?),
++            transaction: Some(bft!(snapshot,searcher.db.unchecked_transaction())?),
+             searcher,
+         };
+-        let generation: Option<i64> = if searcher.v2 {
++        let generation: Option<i64> = bft!(token,if searcher.v2 {
+             snapshot
+                 .query_row(
+                     "SELECT value FROM meta WHERE key='content_generation'",
+@@ -1378,7 +1381,7 @@ impl HistoryIndex {
+                 .optional()?
+         } else {
+             None
+-        };
++        });
+         let (mut rows, mut progress) = match prefix {
+             Some((rows, continuation))
+                 if generation == Some(continuation.generation)
+@@ -1395,7 +1398,8 @@ impl HistoryIndex {
+             if cancelled() {
+                 return Ok(None);
+             }
+-            if visit(row) {
++            #[cfg(test)]{bf_visited+=1;}
++            if bft!(rank,visit(row)) {
+                 return Ok(Some(Fetched {
+                     rows,
+                     complete: false,
+@@ -1420,14 +1424,14 @@ impl HistoryIndex {
+                 sql.insert_str(order, &format!("AND {column} < ?{} ", values.len() + 1));
+                 values.push(rusqlite::types::Value::Integer(last_id));
+             }
+-            let mut statement = snapshot.prepare_cached(&sql)?;
++            let mut statement = bft!(prepare,snapshot.prepare_cached(&sql))?;
+             let mut found = statement.query(rusqlite::params_from_iter(values))?;
+             let mut count = 0i64;
+             loop {
+                 if cancelled() {
+                     return Ok(None);
+                 }
+-                let row = match found.next() {
++                let row = match bft!(step,found.next()) {
+                     Err(rusqlite::Error::SqliteFailure(error, _))
+                         if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                     {
+@@ -1441,20 +1445,21 @@ impl HistoryIndex {
+                 };
+                 count += 1;
+                 cursor.count += 1;
+-                let id: i64 = row.get(0)?;
++                let id: i64 = bft!(meta,row.get(0))?;
+                 cursor.last_id = Some(id);
+                 if !seen.insert(id) {
+                     continue;
+                 }
+-                let text: String = row.get(2)?;
++                #[cfg(test)]{bf_visited+=1;}
++                let text: String = bft!(copy,row.get(2))?;
+                 let cached = CachedRow {
+                     id,
+-                    root: row.get(1)?,
+-                    lower: text.to_ascii_lowercase(),
++                    root: bft!(meta,row.get(1))?,
++                    lower: bft!(lower,text.to_ascii_lowercase()),
+                     text,
+-                    created_ms: row.get(3)?,
++                    created_ms: bft!(meta,row.get(3))?,
+                 };
+-                let stop = visit(&cached);
++                let stop = bft!(rank,visit(&cached));
+                 rows.push(cached);
+                 if stop {
+                     break 'queries;
+@@ -1473,6 +1478,7 @@ impl HistoryIndex {
+                 needle: lowered,
+                 queries: progress,
+             });
++        #[cfg(test)] if bf_on{tests::bf_finish(searcher,self.path(),needle,limit,rows.len(),bf_visited,bf_start.elapsed().as_secs_f64()*1000.0,bf_before.unwrap(),&bf);}
+         Ok(Some(Fetched {
+             rows,
+             complete,
+@@ -5369,4 +5375,7 @@ pub(crate) mod tests {
+         assert!(!refresh(&index));
+         println!("unchanged refresh: {:?}", start.elapsed());
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_support.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_recall.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_interrupt.rs"));
+ }
+diff --git a/src/picker_search.rs b/src/picker_search.rs
+index a87c75d..f0575a8 100644
+--- a/src/picker_search.rs
++++ b/src/picker_search.rs
+@@ -1731,4 +1731,6 @@ mod tests {
+             0
+         );
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_worker.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_projected.rs"));
+ }
