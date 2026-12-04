@@ -1,12 +1,12 @@
 {
-  "status": "running",
-  "phase": "both exact APP builds passed; eight counterbalanced actualAPP cases active",
+  "status": "done",
+  "phase": "published6004cdc; integrated UI/EOF improves, firsthistory and prime-blocked full-answer bars fail",
   "baseline": "c1d5f9468d46d999d0dc043174921953a8c921b1",
   "worker_only_not_tested": "f903e8b4dfc1b97434f97490639713923d20c01a",
   "candidate": "ab08c27b9ee21506a5e1b834172c77483fad880f",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_INTEGRATED.md",
-  "live_shell": "sh_2413b8fbf001n004HWViAWaX5w",
-  "updated_at": "2026-12-04T13:26:07.085Z",
+  "live_shell": null,
+  "updated_at": "2026-12-04T13:34:52.130Z",
   "APP_cases_planned": 8,
   "typing_keys_per_arm": 84,
   "typing_keys_total": 168,
@@ -14,5 +14,35 @@
   "binaries": {
     "baseline": "909c56e56666e3fb00ff2fc6045fab443c5861171f4a4f46890cacd5c566d788",
     "integrated": "2462f94a38b697f693534f7bd45a8101892d43629976ce3279de03934bd387c9"
-  }
+  },
+  "published_commit": "6004cdc",
+  "report_pending": false,
+  "APP_cases": 8,
+  "APP_crashes": 0,
+  "all_expected_map_exports": 32,
+  "all_map_and_choice_order_parity_pass": true,
+  "coalesced_keys": 0,
+  "candidate_first_history_ms": [
+    214.308837890625,
+    195.84326171875
+  ],
+  "candidate_complete_ms": [
+    217.534912109375,
+    1714.308837890625,
+    1710.84326171875,
+    1701.9599609375
+  ],
+  "candidate_EOF_ms": [
+    117.534912109375,
+    217.308837890625,
+    197.84326171875,
+    211.9599609375
+  ],
+  "candidate_max_UI_busy_ms": 10.6,
+  "candidate_UI_intervals_ge16": 0,
+  "candidate_typed_final_p95_ms": 84.11669921875,
+  "candidate_sampled_max_RSS_MiB": 675.890625,
+  "full_matrix_run": false,
+  "latency_acceptance_pass": false,
+  "observed_prime_blocks_deep_ms": 1548.8974
 }
