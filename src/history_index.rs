@@ -2317,10 +2317,18 @@ impl HistoryIndex {
                         crate::perf!("history-index", "migration cancelled: {error:#}");
                         return Ok(false);
                     }
-                    Err(error) => crate::perf!(
+                    Err(error) if legacy_is_corrupt(legacy, &error) => crate::perf!(
                         "history-index",
-                        "migration failed, indexing from scratch: {error:#}"
+                        "legacy index is corrupt, indexing from scratch: {error:#}"
                     ),
+                    Err(error) => {
+                        // A failed destination build is not evidence that the
+                        // old index is unusable. Creating the final path here
+                        // would hide the legacy index even if refresh failed.
+                        return Err(error.context(
+                            "history index migration failed; keeping the legacy index for retry",
+                        ));
+                    }
                 }
             }
         }
@@ -2970,6 +2978,33 @@ fn remove_database(path: &Path) {
     for suffix in ["", "-wal", "-shm", "-journal"] {
         let _ = std::fs::remove_file(sidecar(path, suffix));
     }
+}
+
+/// Preserve the existing rebuild fallback only when read-only access confirms
+/// that the corruption error came from the legacy file, not the destination.
+fn legacy_is_corrupt(path: &Path, migration_error: &anyhow::Error) -> bool {
+    let is_corruption = |error: &rusqlite::Error| {
+        matches!(
+            error.sqlite_error_code(),
+            Some(rusqlite::ErrorCode::DatabaseCorrupt | rusqlite::ErrorCode::NotADatabase)
+        )
+    };
+    if !migration_error
+        .downcast_ref::<rusqlite::Error>()
+        .is_some_and(is_corruption)
+    {
+        return false;
+    }
+    let probe = read_only(path).and_then(|db| {
+        db.query_row("SELECT count(*) FROM sqlite_master", [], |row| {
+            row.get::<_, i64>(0)
+        })
+        .map_err(Into::into)
+    });
+    probe
+        .err()
+        .and_then(|error| error.downcast::<rusqlite::Error>().ok())
+        .is_some_and(|error| is_corruption(&error))
 }
 
 /// A file path for a `file:` URI.
@@ -6465,6 +6500,47 @@ pub(crate) mod tests {
         assert!(refresh(&index));
         assert!(!sidecar(&index.path, ".tmp").exists());
         assert_eq!(index.search("flaky Upload").unwrap().len(), 1);
+    }
+
+    #[test]
+    fn failed_migration_keeps_searchable_legacy_until_a_retry_publishes_v2() {
+        let (dir, mut index) = fixture();
+        let legacy = dir.path().join("old.db");
+        legacy_file(&legacy, MIGRATION_DOCS);
+        index.legacy = Some(legacy.clone());
+        index.path = dir.path().join("v2.db");
+        let tmp = sidecar(&index.path, ".tmp");
+        let answer = || format!("{:?}", index.search("archivlicht").unwrap());
+        let expected = answer();
+        assert_eq!(index.search("archivlicht").unwrap().len(), 4);
+
+        // Fault the disposable legacy fixture's metadata copy after its
+        // documents have been copied into .tmp. History remains searchable.
+        let legacy_writer = Connection::open(&legacy).unwrap();
+        legacy_writer
+            .execute_batch("ALTER TABLE sessions RENAME TO held_sessions")
+            .unwrap();
+        let legacy_bytes = std::fs::read(&legacy).unwrap();
+        let err = index.refresh(Arc::new(AtomicBool::new(false))).unwrap_err();
+        assert!(format!("{err:#}").contains("old.sessions"), "{err:#}");
+        for suffix in ["", "-wal", "-shm", "-journal"] {
+            assert!(!sidecar(&index.path, suffix).exists());
+            assert!(!sidecar(&tmp, suffix).exists());
+        }
+        assert_eq!(std::fs::read(&legacy).unwrap(), legacy_bytes);
+        assert!(!index.uses_v2());
+        assert_eq!(index.path(), legacy);
+        assert_eq!(answer(), expected);
+
+        legacy_writer
+            .execute_batch("ALTER TABLE held_sessions RENAME TO sessions")
+            .unwrap();
+        drop(legacy_writer);
+        assert!(refresh(&index));
+        assert!(index.uses_v2());
+        assert_eq!(index.path(), index.path.as_path());
+        assert!(!tmp.exists());
+        assert_eq!(answer(), expected);
     }
 
     #[test]
