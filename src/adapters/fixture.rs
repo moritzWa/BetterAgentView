@@ -20,6 +20,10 @@ pub struct FixtureDemo {
     pub launch: Vec<FixtureLaunch>,
     #[serde(default)]
     pub usage: Vec<FixtureUsage>,
+    /// Explicit observations for isolated quota-chart QA. Never opens the
+    /// real history store or starts a provider poller in fixture mode.
+    #[serde(default)]
+    pub usage_history: std::collections::BTreeMap<String, crate::usage_history::History>,
     /// Past sessions the restore picker (Ctrl+G) can search and bring back.
     #[serde(default)]
     pub restorable: Vec<FixtureRestorable>,

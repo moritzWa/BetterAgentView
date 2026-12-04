@@ -1887,7 +1887,10 @@ fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> 
 }
 
 fn render_usage_popup(frame: &mut Frame<'_>, app: &App, area: Rect) {
-    let now = crate::usage::now();
+    render_usage_popup_at(frame, app, area, crate::usage::now());
+}
+
+fn render_usage_popup_at(frame: &mut Frame<'_>, app: &App, area: Rect, now: u64) {
     let label_style = Style::default()
         .fg(palette().fg)
         .add_modifier(Modifier::BOLD);
@@ -1941,10 +1944,7 @@ fn render_usage_popup(frame: &mut Frame<'_>, app: &App, area: Rect) {
     ];
     let mut paces = paces.into_iter();
     let mut resets = resets.into_iter();
-    for (position, usage) in app.usage.iter().enumerate() {
-        if position > 0 {
-            lines.push(Line::default());
-        }
+    for usage in &app.usage {
         if let Some(warning) = usage.login_warning() {
             lines.push(Line::styled(
                 warning,
@@ -1981,12 +1981,72 @@ fn render_usage_popup(frame: &mut Frame<'_>, app: &App, area: Rect) {
         }
     }
     lines.push(Line::default());
-    lines.push(
-        Line::from("pace carries the average so far to the reset · any key closes").style(dim),
-    );
+    // Two compact tracks per account keep four subscriptions readable even
+    // in a 24-row terminal. Each track has the same seven-day horizontal axis.
+    let chart_width = (area.width.saturating_sub(56) as usize / 2).clamp(8, 22);
+    lines.push(Line::styled(
+        "recorded quota · last 7d · 0–100% · │ reset/drop · blanks unknown",
+        dim,
+    ));
+    for usage in &app.usage {
+        let history = app.usage_history.get(usage.provider);
+        let mut spans = vec![Span::styled(format!("{:<8}", usage.provider), label_style)];
+        for window in ["5h", "week"] {
+            let supported = usage.windows.iter().any(|known| known.label == window);
+            let track = if history.is_some_and(|history| history.count(window) >= 2) {
+                history.unwrap().sparkline(window, now, chart_width)
+            } else if supported {
+                format!("{:<chart_width$}", "collecting")
+            } else {
+                format!("{:<chart_width$}", "unavailable")
+            };
+            spans.push(Span::styled(format!("{window:>4} "), dim));
+            spans.push(Span::styled(track, Style::default().fg(palette().accent)));
+            spans.push(Span::raw("  "));
+        }
+        if let Some(history) = history {
+            if let Some(at) = [history.latest("5h"), history.latest("week")]
+                .into_iter()
+                .flatten()
+                .max()
+            {
+                spans.push(Span::styled(
+                    format!("{}m ago", now.saturating_sub(at) / 60),
+                    dim,
+                ));
+            }
+            if !history.persisted {
+                spans.push(Span::styled(
+                    " · not saved",
+                    Style::default().fg(palette().attention),
+                ));
+            }
+        }
+        lines.push(Line::from(spans));
+    }
+    let first = app
+        .usage_history
+        .values()
+        .flat_map(|history| &history.samples)
+        .map(|sample| sample.at)
+        .min();
+    if let Some(first) = first {
+        lines.push(Line::styled(
+            format!(
+                "first sample {} · recorded while open · any key closes",
+                crate::usage::Window::when(first, now)
+            ),
+            dim,
+        ));
+    } else {
+        lines.push(Line::styled(
+            "collecting while open · pace is a forecast · any key closes",
+            dim,
+        ));
+    }
     let padding = Padding::new(3, 3, 1, 1);
     let content_width = lines.iter().map(Line::width).max().unwrap_or(0) as u16 + 2 + 6;
-    let popup_width = content_width.min(area.width.saturating_sub(2)).max(28);
+    let popup_width = content_width.min(area.width.saturating_sub(2));
     let popup_height = (lines.len() as u16 + 2 + 2).min(area.height.saturating_sub(2));
     let popup = Rect::new(
         area.x + area.width.saturating_sub(popup_width) / 2,
@@ -5500,6 +5560,65 @@ mod tests {
                 text.iter().any(|line| line.contains(provider)),
                 "{provider}: {text:?}"
             );
+        }
+    }
+
+    #[test]
+    fn quota_history_popup_keeps_four_accounts_and_collecting_state_at_80_columns() {
+        let mut app = App::new(SessionSnapshot::default());
+        let now = 2_000_000;
+        app.usage = ["claude", "claude2", "claude3", "codex"]
+            .into_iter()
+            .map(|provider| crate::usage::Usage {
+                provider,
+                login_command: None,
+                windows: ["5h", "week"]
+                    .into_iter()
+                    .map(|label| crate::usage::Window {
+                        label,
+                        percent: 100.0,
+                        resets_at: Some(now + 86_400),
+                    })
+                    .collect(),
+            })
+            .collect();
+        app.overlay = Overlay::Usage;
+        for width in [80, 100, 120] {
+            let mut terminal = Terminal::new(TestBackend::new(width, 24)).unwrap();
+            terminal
+                .draw(|frame| render_usage_popup_at(frame, &app, frame.size(), now))
+                .unwrap();
+            let text = buffer_text(terminal.backend().buffer());
+            for provider in ["claude", "claude2", "claude3", "codex"] {
+                assert!(text.matches(provider).count() >= 2, "{provider}: {text}");
+            }
+            assert!(text.contains("last 7d"), "{text}");
+            assert!(text.contains("collecting"), "{text}");
+            assert!(text.contains("any key closes"), "{text}");
+            assert!(!text.contains('█'), "no invented history: {text}");
+        }
+        // One real observation is still collecting, not a flat weekly line.
+        let mut history = crate::usage_history::History::default();
+        history.observe(&app.usage[0], now);
+        app.usage_history.insert("claude".into(), history);
+        let mut terminal = Terminal::new(TestBackend::new(100, 24)).unwrap();
+        terminal
+            .draw(|frame| render_usage_popup_at(frame, &app, frame.size(), now))
+            .unwrap();
+        let text = buffer_text(terminal.backend().buffer());
+        assert!(text.contains("first sample"), "{text}");
+        assert!(text.contains("0m ago"), "{text}");
+        assert!(text.contains("not saved"), "{text}");
+        assert!(!text.contains('█'), "{text}");
+    }
+
+    #[test]
+    fn quota_history_popup_does_not_panic_in_small_terminals() {
+        let mut app = App::new(SessionSnapshot::default());
+        app.overlay = Overlay::Usage;
+        for (width, height) in [(20, 8), (40, 16), (1, 1)] {
+            let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
+            terminal.draw(|frame| render(frame, &app)).unwrap();
         }
     }
 
