@@ -1059,6 +1059,12 @@ pub struct MessageMatch {
     pub after: Vec<MessageExcerpt>,
 }
 
+// CROSS JOIN fixes the outer side at the document INTEGER PRIMARY KEY;
+// catalog.source is its primary key even on legacy file indices.
+const FILE_HIT_METADATA_SQL: &str = "SELECT c.name,c.cwd,c.updated_ms
+    FROM documents d CROSS JOIN file_catalog c ON c.source=d.source
+    WHERE d.id=?1 AND d.root=?2 AND c.id=?3";
+
 const TABLES: &str = "
     CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, updated TEXT NOT NULL, root TEXT NOT NULL);
@@ -1405,6 +1411,72 @@ impl HistoryIndex {
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Hydrate only matched file roots, using document and catalog primary-key
+    /// probes on the retained read-only connection. A document is a locator,
+    /// not authority: both its current root and the catalog ID must still match.
+    /// In particular, never scan the unindexed file_catalog.id column.
+    pub fn file_hit_sessions_on(
+        &self,
+        searcher: &Searcher,
+        hits: &[(&str, i64)],
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Option<Vec<crate::control::RestorableSession>>> {
+        if cancelled() {
+            return Ok(None);
+        }
+        let Some(provider) = self.provider else {
+            return Ok(Some(Vec::new()));
+        };
+        if hits.is_empty() {
+            return Ok(Some(Vec::new()));
+        }
+        let snapshot = ReadSnapshot {
+            transaction: Some(searcher.db.unchecked_transaction()?),
+            searcher,
+        };
+        let ready: bool = snapshot.query_row(
+            "SELECT EXISTS(SELECT 1 FROM meta WHERE key='refreshed') AND EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_catalog')",
+            [],
+            |r| r.get(0),
+        )?;
+        if !ready {
+            return Ok(Some(Vec::new()));
+        }
+        let prefix = format!("{}:host:", provider.key());
+        let mut query = snapshot.prepare_cached(FILE_HIT_METADATA_SQL)?;
+        let mut sessions = Vec::with_capacity(hits.len());
+        let mut seen = std::collections::HashSet::with_capacity(hits.len());
+        for &(root, document) in hits {
+            if cancelled() {
+                return Ok(None);
+            }
+            let Some(id) = root.strip_prefix(&prefix) else {
+                continue;
+            };
+            if !seen.insert(root) {
+                continue;
+            }
+            let session = query
+                .query_row(params![document, root, id], |r| {
+                    Ok(crate::control::RestorableSession {
+                        id: root.to_owned(),
+                        provider_session_id: id.to_owned(),
+                        provider: provider.provider(),
+                        name: r.get(0)?,
+                        cwd: PathBuf::from(r.get::<_, String>(1)?),
+                        updated_at_ms: r.get(2)?,
+                        transcript: String::new(),
+                    })
+                })
+                .optional()?;
+            sessions.extend(session);
+        }
+        if cancelled() {
+            return Ok(None);
+        }
+        Ok(Some(sessions))
     }
 
     /// Case-insensitive text match. One word is a substring, so "lead" still
@@ -3642,6 +3714,199 @@ pub(crate) mod tests {
             .search("late streamed paragraph")
             .unwrap()
             .contains_key("opencode:host:ses_v2"));
+    }
+
+    pub(crate) fn file_hit_fixture() -> (tempfile::TempDir, HistoryIndex) {
+        let (dir, mut index) = fixture();
+        refresh(&index);
+        index.provider = Some(crate::file_history::FileProvider::Codex);
+        let db = Connection::open(index.path()).unwrap();
+        db.execute_batch(FILE_CATALOG).unwrap();
+        for (document, source, id, name) in [
+            (9101, "/aliases/one ' ü.jsonl", "ü:one", "First ü title"),
+            (9102, "/aliases/two.jsonl", "two", "Second title"),
+            (9103, "/aliases/other.jsonl", "ü:one", "Another alias"),
+        ] {
+            db.execute(
+                "INSERT INTO file_catalog VALUES(?1,?2,?3,?4,?5)",
+                params![source, id, name, "/work/空 白", document],
+            )
+            .unwrap();
+            db.execute(
+                "INSERT INTO documents(id,source,root,text) VALUES(?1,?2,?3,'hydration beacon')",
+                params![document, source, format!("codex:host:{id}")],
+            )
+            .unwrap();
+        }
+        (dir, index)
+    }
+
+    #[test]
+    fn file_hit_metadata_uses_only_primary_key_probes_and_validates_alias_roots() {
+        let (_dir, index) = file_hit_fixture();
+        let reader = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let rows = index
+            .file_hit_sessions_on(
+                &reader,
+                &[
+                    ("codex:host:ü:one", 9101),
+                    ("codex:host:ü:one", 9103),
+                    ("codex:host:two", 9102),
+                    ("codex:host:wrong", 9102),
+                    ("claude:host:two", 9102),
+                    ("codex:host:missing", 99999),
+                ],
+                &|| false,
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].name, "First ü title");
+        assert_eq!(rows[0].id, "codex:host:ü:one");
+        assert_eq!(rows[0].provider_session_id, "ü:one");
+        assert_eq!(rows[0].cwd, PathBuf::from("/work/空 白"));
+        let mut plan = reader
+            .db
+            .prepare(&format!("EXPLAIN QUERY PLAN {FILE_HIT_METADATA_SQL}"))
+            .unwrap();
+        let details: Vec<String> = plan
+            .query_map(params![9101, "codex:host:ü:one", "ü:one"], |r| r.get(3))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert!(
+            details
+                .iter()
+                .any(|s| s.contains("SEARCH d USING INTEGER PRIMARY KEY")),
+            "{details:?}"
+        );
+        assert!(
+            details
+                .iter()
+                .any(|s| s.contains("SEARCH c USING INDEX sqlite_autoindex_file_catalog")),
+            "{details:?}"
+        );
+        assert!(!details.iter().any(|s| s.contains("SCAN")), "{details:?}");
+        assert!(reader.is_usable());
+        assert!(
+            reader.db.execute("DELETE FROM file_catalog", []).is_err(),
+            "lookup reader must remain read-only"
+        );
+        Connection::open(index.path())
+            .unwrap()
+            .execute(
+                "UPDATE file_catalog SET id='different-root' WHERE source=?1",
+                ["/aliases/one ' ü.jsonl"],
+            )
+            .unwrap();
+        assert!(
+            index
+                .file_hit_sessions_on(&reader, &[("codex:host:ü:one", 9101)], &|| false)
+                .unwrap()
+                .unwrap()
+                .is_empty(),
+            "document locator must not authorize a catalog row whose root changed"
+        );
+    }
+
+    #[test]
+    fn file_hit_metadata_snapshot_cancellation_and_unready_fallback_preserve_reader() {
+        use std::sync::atomic::AtomicUsize;
+        let (_dir, index) = file_hit_fixture();
+        let reader = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let hits = [("codex:host:ü:one", 9101), ("codex:host:two", 9102)];
+        let calls = AtomicUsize::new(0);
+        let rows = index
+            .file_hit_sessions_on(&reader, &hits, &|| {
+                if calls.fetch_add(1, Ordering::SeqCst) == 2 {
+                    Connection::open(index.path())
+                        .unwrap()
+                        .execute(
+                            "UPDATE file_catalog SET name='New title' WHERE id='two'",
+                            [],
+                        )
+                        .unwrap();
+                }
+                false
+            })
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            rows[1].name, "Second title",
+            "one coherent metadata snapshot"
+        );
+        assert_eq!(
+            index
+                .file_hit_sessions_on(&reader, &hits, &|| false)
+                .unwrap()
+                .unwrap()[1]
+                .name,
+            "New title"
+        );
+        let calls = AtomicUsize::new(0);
+        assert!(index
+            .file_hit_sessions_on(&reader, &hits, &|| calls.fetch_add(1, Ordering::SeqCst)
+                >= 2)
+            .unwrap()
+            .is_none());
+        assert!(reader.is_usable());
+        assert_eq!(
+            index
+                .file_hit_sessions_on(&reader, &hits, &|| false)
+                .unwrap()
+                .unwrap()
+                .len(),
+            2
+        );
+        let calls = AtomicUsize::new(0);
+        assert!(index
+            .file_hit_sessions_on(&reader, &hits, &|| {
+                if calls.fetch_add(1, Ordering::SeqCst) == 1 {
+                    reader.test_interrupt_every_operation();
+                }
+                false
+            })
+            .is_err());
+        assert!(
+            reader.is_usable(),
+            "interrupted metadata snapshot must roll back"
+        );
+        assert_eq!(
+            index
+                .file_hit_sessions_on(&reader, &hits, &|| false)
+                .unwrap()
+                .unwrap()
+                .len(),
+            2
+        );
+        let db = Connection::open(index.path()).unwrap();
+        db.execute("DELETE FROM meta WHERE key='refreshed'", [])
+            .unwrap();
+        assert!(index
+            .file_hit_sessions_on(&reader, &hits, &|| false)
+            .unwrap()
+            .unwrap()
+            .is_empty());
+        db.execute("INSERT INTO meta VALUES('refreshed',1)", [])
+            .unwrap();
+        db.execute_batch("DROP TABLE file_catalog").unwrap();
+        assert!(index
+            .file_hit_sessions_on(&reader, &hits, &|| false)
+            .unwrap()
+            .unwrap()
+            .is_empty());
+        assert!(reader.is_usable());
+        let mut native = index.clone();
+        native.provider = None;
+        assert!(native
+            .file_hit_sessions_on(&reader, &hits, &|| false)
+            .unwrap()
+            .unwrap()
+            .is_empty());
     }
 
     #[test]

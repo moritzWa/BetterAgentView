@@ -83,6 +83,9 @@ pub struct Done {
     pub generation: u64,
     pub needle: String,
     pub matches: Matches,
+    /// Current-query file metadata for actual FAST roots only. Provisional:
+    /// neither these rows nor an empty payload close inventory authority.
+    pub metadata: Vec<crate::control::RestorableSession>,
     pub elapsed: Duration,
     /// Nothing more will follow for this needle.
     pub complete: bool,
@@ -416,6 +419,7 @@ type States = HashMap<PathBuf, IndexState>;
 struct IndexAnswer {
     matches: Matches,
     exact: bool,
+    metadata: Vec<crate::control::RestorableSession>,
 }
 
 /// Registry ownership follows live states, never historical connections. Only
@@ -478,15 +482,32 @@ fn rank_rows(
     rows: &[CachedRow],
     lowered: &str,
     stale: &dyn Fn() -> bool,
-) -> Option<Matches> {
+) -> Option<(Matches, BTreeMap<String, i64>)> {
     let mut best = Matches::new();
+    let mut locators = BTreeMap::new();
     for (position, row) in rows.iter().enumerate() {
         if position % 256 == 255 && stale() {
             return None;
         }
-        index.rank_row(&mut best, row, lowered);
+        rank_fast_row(index, &mut best, &mut locators, row, lowered);
     }
-    Some(best)
+    Some((best, locators))
+}
+
+fn rank_fast_row(
+    index: &HistoryIndex,
+    best: &mut Matches,
+    locators: &mut BTreeMap<String, i64>,
+    row: &CachedRow,
+    lowered: &str,
+) {
+    let previous = best.len();
+    index.rank_row(best, row, lowered);
+    if index.is_file_index() && best.len() > previous {
+        // Capture the primary-key locator during the existing rank pass.
+        // No second candidate/corpus walk to hydrate this query's hit roots.
+        locators.insert(row.root.clone(), row.id);
+    }
 }
 
 fn remember(state: &mut IndexState, entry: CacheEntry) {
@@ -495,6 +516,48 @@ fn remember(state: &mut IndexState, entry: CacheEntry) {
     if state.caches.len() > CACHE_ENTRIES {
         state.caches.remove(0);
     }
+}
+
+fn fast_metadata(
+    index: &HistoryIndex,
+    searcher: &Searcher,
+    matches: &Matches,
+    locators: &BTreeMap<String, i64>,
+    stale: &(dyn Fn() -> bool + Sync),
+) -> Option<Vec<crate::control::RestorableSession>> {
+    if stale() {
+        return None;
+    }
+    if !index.is_file_index() || matches.is_empty() {
+        return Some(Vec::new());
+    }
+    let started = Instant::now();
+    let hits: Vec<_> = locators
+        .iter()
+        .map(|(root, document)| (root.as_str(), *document))
+        .collect();
+    let metadata = match index.file_hit_sessions_on(searcher, &hits, stale) {
+        Ok(Some(metadata)) => metadata,
+        Ok(None) => return None,
+        Err(error) => {
+            if stale() {
+                return None;
+            }
+            // Search recall/completion is independent of optional catalog
+            // readiness. Existing hidden/fresh inventory remains the fallback.
+            crate::perf!("picker-hit-metadata", "unavailable: {error:#}");
+            Vec::new()
+        }
+    };
+    crate::perf!(
+        "picker-hit-metadata",
+        "hits={} probes={} hydrated={} took={:?}",
+        matches.len(),
+        hits.len(),
+        metadata.len(),
+        started.elapsed()
+    );
+    Some(metadata)
 }
 
 /// The first answer for one index: from rows already read when they can
@@ -535,11 +598,16 @@ fn fast_eligible_answer(
             .min_by_key(|(class, entry)| (std::cmp::Reverse(*class), entry.rows.len()));
         if let Some((class, entry)) = best {
             let (rows, complete) = (entry.rows.clone(), entry.complete);
-            let Some(matches) = rank_rows(index, &rows, &lowered, stale) else {
+            let Some((matches, locators)) = rank_rows(index, &rows, &lowered, stale) else {
                 return Ok(None);
             };
             let exact = class == Narrowing::Exact && complete;
             if exact || has_eligible(&matches, eligible) {
+                let Some(metadata) =
+                    fast_metadata(index, &state.searcher, &matches, &locators, stale)
+                else {
+                    return Ok(None);
+                };
                 remember(
                     state,
                     CacheEntry {
@@ -549,19 +617,27 @@ fn fast_eligible_answer(
                         continuation: None,
                     },
                 );
-                return Ok(Some(IndexAnswer { matches, exact }));
+                return Ok(Some(IndexAnswer {
+                    matches,
+                    exact,
+                    metadata,
+                }));
             }
         }
     }
     let mut best = Matches::new();
+    let mut locators = BTreeMap::new();
     let limit = FAST_MAX_ROWS;
     let mut seen = 0usize;
     let fetched = index.fetch_rows(&state.searcher, needle, limit, stale, &mut |row| {
         seen += 1;
-        index.rank_row(&mut best, row, &lowered);
+        rank_fast_row(index, &mut best, &mut locators, row, &lowered);
         seen >= FAST_ROWS && has_eligible(&best, eligible)
     })?;
     let Some(fetched) = fetched else {
+        return Ok(None);
+    };
+    let Some(metadata) = fast_metadata(index, &state.searcher, &best, &locators, stale) else {
         return Ok(None);
     };
     if state.searcher.is_v2() {
@@ -580,6 +656,7 @@ fn fast_eligible_answer(
     Ok(Some(IndexAnswer {
         matches: best,
         exact,
+        metadata,
     }))
 }
 
@@ -629,6 +706,7 @@ fn deep_answer(
     Ok(Some(IndexAnswer {
         matches: best,
         exact: true,
+        metadata: Vec::new(),
     }))
 }
 
@@ -888,7 +966,7 @@ fn index_answers(
     interrupted: &Arc<AtomicBool>,
     interrupts: &Interrupts,
     deep: bool,
-    mut arrived: impl FnMut(&IndexAnswer),
+    mut arrived: impl FnMut(usize, &IndexAnswer),
 ) -> anyhow::Result<Option<Vec<IndexAnswer>>> {
     for index in &request.indices {
         state_for(states, index, interrupted, interrupts)?;
@@ -942,7 +1020,7 @@ fn index_answers(
         for (position, result) in rx {
             match result {
                 Ok(Some(answer)) => {
-                    arrived(&answer);
+                    arrived(position, &answer);
                     answers.push((position, answer));
                 }
                 Ok(None) => cancelled = true,
@@ -997,6 +1075,7 @@ fn retry_or_fail(
         generation: request.generation,
         needle: request.needle,
         matches: Matches::new(),
+        metadata: Vec::new(),
         elapsed: request.requested_at.elapsed(),
         complete: false,
         refinement: false,
@@ -1042,6 +1121,7 @@ fn fast(
         *applied_epoch = request.cache_epoch;
     }
     let mut partial = Matches::new();
+    let mut partial_metadata = BTreeMap::new();
     let answers = match index_answers(
         states,
         &request,
@@ -1049,13 +1129,18 @@ fn fast(
         interrupted,
         interrupts,
         false,
-        |answer| {
+        |position, answer| {
             merge(&mut partial, answer.matches.clone());
-            if has_eligible(&partial, request.eligible.as_deref()) && !stale() {
+            partial_metadata.insert(position, answer.metadata.clone());
+            if (has_eligible(&partial, request.eligible.as_deref())
+                || partial_metadata.values().any(|rows| !rows.is_empty()))
+                && !stale()
+            {
                 let _ = done.send(Done {
                     generation: request.generation,
                     needle: request.needle.clone(),
                     matches: partial.clone(),
+                    metadata: merge_metadata(partial_metadata.values().flatten().cloned()),
                     elapsed: started.elapsed(),
                     complete: false,
                     refinement: false,
@@ -1074,10 +1159,15 @@ fn fast(
         }
     };
     let mut merged = Matches::new();
+    let mut metadata = Vec::new();
     let mut exact = true;
     for answer in answers {
         exact &= answer.exact;
         merge(&mut merged, answer.matches);
+        metadata.extend(answer.metadata);
+    }
+    if stale() {
+        return None;
     }
     crate::perf!(
         "picker-search",
@@ -1091,6 +1181,7 @@ fn fast(
         generation: request.generation,
         needle: request.needle.clone(),
         matches: merged,
+        metadata: merge_metadata(metadata),
         elapsed: started.elapsed(),
         complete: exact,
         refinement: false,
@@ -1125,7 +1216,7 @@ fn deep(
         interrupted,
         interrupts,
         true,
-        |_| {},
+        |_, _| {},
     )?
     else {
         anyhow::ensure!(
@@ -1152,12 +1243,22 @@ fn deep(
         generation: request.generation,
         needle: request.needle.clone(),
         matches: merged,
+        metadata: Vec::new(),
         elapsed: started.elapsed(),
         complete: true,
         refinement: true,
         error: None,
     });
     Ok(())
+}
+
+fn merge_metadata(
+    rows: impl IntoIterator<Item = crate::control::RestorableSession>,
+) -> Vec<crate::control::RestorableSession> {
+    let mut seen = HashSet::new();
+    rows.into_iter()
+        .filter(|row| seen.insert(row.id.clone()))
+        .collect()
 }
 
 /// Keep the best hit per session across indices.
@@ -1182,6 +1283,99 @@ mod tests {
         pub(crate) fn pretend_requested(&mut self, needle: &str) {
             self.requested = Some(needle.to_owned());
         }
+    }
+
+    #[test]
+    fn fast_hit_metadata_streams_without_global_inventory_and_preserves_full_matches() {
+        let (_dir, index) = crate::history_index::tests::file_hit_fixture();
+        let mut states = States::new();
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let latest = AtomicU64::new(7);
+        let request = Request {
+            generation: 7,
+            retries: 0,
+            requested_at: Instant::now(),
+            needle: "hydration".into(),
+            indices: vec![index.clone()],
+            cache_epoch: 0,
+            eligible: Some(Arc::new(HashSet::new())),
+        };
+        let (tx, rx) = channel();
+        let mut epoch = 0;
+        let _ = fast(
+            &mut states,
+            request,
+            &mut epoch,
+            &tx,
+            &latest,
+            &interrupted,
+            &interrupts,
+        );
+        let answers: Vec<_> = rx.try_iter().collect();
+        assert!(
+            answers.len() >= 2,
+            "hydrated provider must stream even when the global inventory is empty"
+        );
+        for answer in &answers {
+            assert_eq!(answer.generation, 7);
+            assert_eq!(answer.needle, "hydration");
+            assert_eq!(answer.metadata.len(), 2);
+            assert!(answer
+                .metadata
+                .iter()
+                .all(|row| answer.matches.contains_key(&row.id)));
+        }
+        let last = answers.last().unwrap();
+        assert_eq!(ids(&last.matches), ids(&index.search("hydration").unwrap()));
+        assert!(last.complete);
+        // A cached narrowing uses the same retained reader and still hydrates
+        // only current roots, rather than depending on the global catalog.
+        let state = states.get_mut(index.path()).unwrap();
+        let narrowed = fast_eligible_answer(&index, state, "hydration beacon", &|| false, None)
+            .unwrap()
+            .unwrap();
+        assert_eq!(narrowed.metadata.len(), 2);
+        assert_eq!(
+            ids(&narrowed.matches),
+            ids(&index.search("hydration beacon").unwrap())
+        );
+        assert!(state.searcher.is_usable());
+    }
+
+    #[test]
+    fn fast_hit_metadata_missing_catalog_does_not_change_search_completion_or_recall() {
+        let (_dir, index) = crate::history_index::tests::file_hit_fixture();
+        rusqlite::Connection::open(index.path())
+            .unwrap()
+            .execute_batch("DROP TABLE file_catalog")
+            .unwrap();
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let mut state = IndexState {
+            searcher: index.open_searcher(interrupted).unwrap(),
+            caches: Vec::new(),
+            before_answer: None,
+        };
+        let answer = fast_answer(&index, &mut state, "hydration", &|| false)
+            .unwrap()
+            .unwrap();
+        assert!(answer.metadata.is_empty());
+        assert!(answer.exact);
+        assert_eq!(answer.matches.len(), 2);
+        assert!(state.searcher.is_usable());
+        rusqlite::Connection::open(index.path()).unwrap().execute_batch(
+            "CREATE TABLE file_catalog(source TEXT PRIMARY KEY,id TEXT,name TEXT,unavailable_cwd TEXT,updated_ms INTEGER)"
+        ).unwrap();
+        let answer = fast_answer(&index, &mut state, "hydration beacon", &|| false)
+            .unwrap()
+            .unwrap();
+        assert!(
+            answer.metadata.is_empty(),
+            "optional metadata schema failure must retain existing inventory fallback"
+        );
+        assert!(answer.exact);
+        assert_eq!(answer.matches.len(), 2);
+        assert!(state.searcher.is_usable());
     }
 
     fn index_with_documents(count: usize) -> (tempfile::TempDir, HistoryIndex) {
@@ -1309,7 +1503,7 @@ mod tests {
             &interrupted,
             &interrupts,
             false,
-            |_| panic!("failed provider cannot answer"),
+            |_, _| panic!("failed provider cannot answer"),
         );
         assert!(result.is_err(),"an interrupted start/prepare is a provider error, not an empty successful provider set");
     }
@@ -1668,7 +1862,7 @@ mod tests {
                 &interrupted,
                 &interrupts,
                 false,
-                |answer| {
+                |_, answer| {
                     arrived_tx.send(answer.matches.len()).unwrap();
                 },
             )
@@ -2123,6 +2317,8 @@ mod tests {
 
     #[test]
     fn poll_discards_a_queued_same_text_answer_from_an_old_generation() {
+        let (_dir, index) = crate::history_index::tests::file_hit_fixture();
+        let metadata = index.file_sessions().unwrap();
         let mut search = PickerSearch::start();
         let (tx, rx) = channel();
         search.results = rx;
@@ -2136,6 +2332,7 @@ mod tests {
                 generation,
                 needle: "archiv".into(),
                 matches: Matches::new(),
+                metadata: metadata.clone(),
                 elapsed: Duration::ZERO,
                 complete: true,
                 refinement: false,
@@ -2146,6 +2343,7 @@ mod tests {
         let answers = search.poll();
         assert_eq!(answers.len(), 1);
         assert_eq!(answers[0].generation, current);
+        assert_eq!(answers[0].metadata, metadata);
     }
 
     #[test]
@@ -2156,6 +2354,7 @@ mod tests {
             generation: search.generation(),
             needle: "archive".into(),
             matches: Matches::new(),
+            metadata: Vec::new(),
             elapsed: Duration::ZERO,
             complete: true,
             refinement: false,
