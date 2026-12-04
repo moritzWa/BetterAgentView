@@ -1,14 +1,14 @@
 {
   "status": "running",
-  "phase": "queued serial matched release builds; automatic shell completion will resume short APP gate",
+  "phase": "both release builds passed and full source/harness hashes verified; eight matched actual APP cases running",
   "baseline": "ab08c27b9ee21506a5e1b834172c77483fad880f",
   "candidate": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f",
   "do_not_stage_local_only": "42166e67c3650368c8e7a7a3f078ecc36afd1fbe",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_PRIORITY.md",
-  "live_shell": "sh_2414bcf04001rOgrkgRC1j0y7B",
+  "live_shell": "sh_2414d444c001M0apj86T053hR2",
   "APP_cases_planned": 8,
   "typing_keys_per_arm": 84,
-  "updated_at": "2026-12-04T13:43:26.892Z",
+  "updated_at": "2026-12-04T13:45:21.428Z",
   "source_validation": {
     "status": "done",
     "stage": "merged-priority-prepared-full-suite",
@@ -29,5 +29,9 @@
     },
     "exit_code": 0,
     "finished": 1796391739.4106822
+  },
+  "binaries": {
+    "baseline": "2462f94a38b697f693534f7bd45a8101892d43629976ce3279de03934bd387c9",
+    "integrated": "d7cb16d5f9b16668c1b6ed2b7f23e3d18b0d36194919142a5b489fd5d89d6b94"
   }
 }
