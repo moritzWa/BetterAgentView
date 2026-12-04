@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "boundary CPU instrumentation staged; one finite queued build+twoAPP job",
+  "status": "done",
+  "phase": "publishedd5e00d9; observedprepareCPUdominant, 10msquantization/nativeoptimizedrelease confirmed",
   "candidate": "3390175fa947f30ec7e936fa922e48e462970f0c",
   "launches_planned": 2,
   "queries": [
@@ -31,6 +31,34 @@
       "cargo": "/usr/local/bin/cargo"
     }
   },
-  "updated_at": "2026-12-04T16:08:56.232Z",
-  "live_shell": "sh_241d0daeb001GoUqrPiA83cOuL"
+  "updated_at": "2026-12-04T16:13:21.551Z",
+  "live_shell": null,
+  "published_commit": "d5e00d9",
+  "launches_completed": 2,
+  "full_provisional_prepare_wall_ms": [
+    73.829992,
+    76.597355
+  ],
+  "full_provisional_prepare_thread_cpu_ms": [
+    80,
+    70
+  ],
+  "rowmerge_wall_ms": [
+    70.687093,
+    73.572213
+  ],
+  "rowmerge_thread_cpu_ms": [
+    60,
+    70
+  ],
+  "thread_cpu_quantization_observed_ms": 10,
+  "metadata_worker_nice": 0,
+  "metadata_worker_policy": 0,
+  "label_bytes": 4791861,
+  "optimized_native_aarch64": true,
+  "instruction_stack_profile_available": false,
+  "UI_intervals_ge16": 0,
+  "prior_373ms_outlier_reproduced": false,
+  "unrelated_usage_peer_overlap_window": "awaiting parent relayed timestamps; no usage-history-check/cargo/rustc in diagnostic250ms snapshots",
+  "processes_stopped": true
 }

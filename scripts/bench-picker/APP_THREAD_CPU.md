@@ -90,3 +90,9 @@ BothAPPfailure=null, alltargetrender/Enter+staleEnterrefusalchecksPASS;leadearly
 ## Conclusion and freeze
 
 ObservedprepareworkusesroughlyitswalltimeinthreadCPU. Actualhotphaseisrowmerge/labelconstruction, withsubstantialcatalogread/decodeCPUtoo; metadataworkernotnice-demoted. Earlier200–373ms/UI37outliersunreproduced, hostdeschedulingcauseUNKNOWN. Realhotsamplestackunavailableintwolaunchscope, blockerexplicit. Nativeoptimizedrelease/debugarchitecturemistakeruledoutbyactualprofile/ELF/runtimeprobes/hash. No implementationvariants, SQLqueries, matrix, install, merge, data cleanup or extraAPP launches. Fulloriginalindices/currentbinaries/Spacepreserved. Runtime/UIremainfrozenpendingparentdecision.
+
+## Shared-Space usage-history load advisory
+
+After the diagnostic completed, parent relayed a concrete notice that another session used the SAMEbench-picker2 under /home/cua/usage-history-check for queued Rust builds/tests+PTY. Their work is reportedfinished/no corpusmutation; exactoverlap/cleanupwindow is not yetrelayed. Old failedpairs remainretained, and thisnotice is NOTyetclaimedastheircause.
+
+This diagnostic's observedprocesswindows are2026-12-04T16:09:49.814625–16:09:51.620598Z (lead) and16:09:52.138771–16:09:56.027338Z (archivlic). Every250mssnapshot includesallguestprocesscommands/stat; ZEROcapturedcommandscontainusage-history-check,cargoorrustc. That doesnotruleoutsub250msoverlaporworkoutsideobservedwindows. Build-stageoverlapisnotruledout,butbuildtimingsarenotusedasAPPphaseCPUevidence. No furtherbuild/tests/APPs startedbecauseoftheadvisory. Parentreservedrigagainstfutureunrelatedwork. ActualphaseCPUmeasurementsstandwiththesecoveragelimits; exactoverlapawaitsauthoritativepeerwindow.
