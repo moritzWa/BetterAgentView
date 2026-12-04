@@ -1,0 +1,840 @@
+{
+ "seed": 790633,
+ "patterns": [
+  {
+   "query": "archiv lic",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "archivlicht",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "archiv licht",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "lead",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "error",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "the",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "kepler",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "opencode agentview",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "err",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "arch",
+   "family": "required",
+   "source": null
+  },
+  {
+   "query": "var",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 242
+   }
+  },
+  {
+   "query": "fictionalbased",
+   "family": "compound_join",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 144
+   }
+  },
+  {
+   "query": "sepa rate",
+   "family": "compound_split",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55354
+   }
+  },
+  {
+   "query": "that the",
+   "family": "multiword",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 169
+   }
+  },
+  {
+   "query": "fil%tem",
+   "family": "literal_percent",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 98
+   }
+  },
+  {
+   "query": "sep_ate",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 167
+   }
+  },
+  {
+   "query": "rEtUrN",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080904
+   }
+  },
+  {
+   "query": "and",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55671
+   }
+  },
+  {
+   "query": "hadsix",
+   "family": "compound_join",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 149
+   }
+  },
+  {
+   "query": "notific ation",
+   "family": "compound_split",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 242
+   }
+  },
+  {
+   "query": "america new",
+   "family": "multiword",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 118
+   }
+  },
+  {
+   "query": "wor%ree",
+   "family": "literal_percent",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080901
+   }
+  },
+  {
+   "query": "ope_ode",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 169
+   }
+  },
+  {
+   "query": "aNd",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55580
+   }
+  },
+  {
+   "query": "perf",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55609
+   }
+  },
+  {
+   "query": "previewgreen",
+   "family": "compound_join",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 148
+   }
+  },
+  {
+   "query": "time zone",
+   "family": "compound_split",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 224
+   }
+  },
+  {
+   "query": "opencode tmp",
+   "family": "multiword",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 16
+   }
+  },
+  {
+   "query": "cap%ity",
+   "family": "literal_percent",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55919
+   }
+  },
+  {
+   "query": "doc_ted",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55606
+   }
+  },
+  {
+   "query": "tHeRe",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 45
+   }
+  },
+  {
+   "query": "zxqxich",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 182
+   }
+  },
+  {
+   "query": "scriptstype",
+   "family": "compound_join",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080870
+   }
+  },
+  {
+   "query": "produ ction",
+   "family": "compound_split",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080939
+   }
+  },
+  {
+   "query": "with arca",
+   "family": "multiword",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19081033
+   }
+  },
+  {
+   "query": "tou%hed",
+   "family": "literal_percent",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19081004
+   }
+  },
+  {
+   "query": "fol_ers",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 204
+   }
+  },
+  {
+   "query": "cLaImS",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080824
+   }
+  },
+  {
+   "query": "sql",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080986
+   }
+  },
+  {
+   "query": "retentionthe",
+   "family": "compound_join",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55704
+   }
+  },
+  {
+   "query": "work tree",
+   "family": "compound_split",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 73
+   }
+  },
+  {
+   "query": "tmp phnr",
+   "family": "multiword",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 137
+   }
+  },
+  {
+   "query": "dec%ing",
+   "family": "literal_percent",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 256
+   }
+  },
+  {
+   "query": "alr_ady",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 220
+   }
+  },
+  {
+   "query": "tKg",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55699
+   }
+  },
+  {
+   "query": "americ",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 63
+   }
+  },
+  {
+   "query": "theexact",
+   "family": "compound_join",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 233
+   }
+  },
+  {
+   "query": "over loaded",
+   "family": "compound_split",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 191
+   }
+  },
+  {
+   "query": "alle vier",
+   "family": "multiword",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080840
+   }
+  },
+  {
+   "query": "ret%ned",
+   "family": "literal_percent",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55590
+   }
+  },
+  {
+   "query": "klb_rnx",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 101
+   }
+  },
+  {
+   "query": "qUoTe",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55919
+   }
+  },
+  {
+   "query": "geles",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080829
+   }
+  },
+  {
+   "query": "yourpasskey",
+   "family": "compound_join",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19081021
+   }
+  },
+  {
+   "query": "migra tions",
+   "family": "compound_split",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080884
+   }
+  },
+  {
+   "query": "phase overallstatu",
+   "family": "multiword",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080994
+   }
+  },
+  {
+   "query": "cla%ims",
+   "family": "literal_percent",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080952
+   }
+  },
+  {
+   "query": "sou_rce",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080936
+   }
+  },
+  {
+   "query": "cTrL",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19081014
+   }
+  },
+  {
+   "query": "next",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55702
+   }
+  },
+  {
+   "query": "branchesare",
+   "family": "compound_join",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 197
+   }
+  },
+  {
+   "query": "open code",
+   "family": "compound_split",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55808
+   }
+  },
+  {
+   "query": "too first",
+   "family": "multiword",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080922
+   }
+  },
+  {
+   "query": "not%ing",
+   "family": "literal_percent",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 64
+   }
+  },
+  {
+   "query": "wai_ing",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 35
+   }
+  },
+  {
+   "query": "pRoGrAm",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080880
+   }
+  },
+  {
+   "query": "printin",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080871
+   }
+  },
+  {
+   "query": "contextcwd",
+   "family": "compound_join",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 83
+   }
+  },
+  {
+   "query": "embe dded",
+   "family": "compound_split",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55844
+   }
+  },
+  {
+   "query": "report workflow",
+   "family": "multiword",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080919
+   }
+  },
+  {
+   "query": "arc%ves",
+   "family": "literal_percent",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55854
+   }
+  },
+  {
+   "query": "lan_ded",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 34
+   }
+  },
+  {
+   "query": "eNvIrOnMeNt",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 142
+   }
+  },
+  {
+   "query": "env",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 21
+   }
+  },
+  {
+   "query": "cwdshell",
+   "family": "compound_join",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 89
+   }
+  },
+  {
+   "query": "iden tifier",
+   "family": "compound_split",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19081016
+   }
+  },
+  {
+   "query": "folders tkg",
+   "family": "multiword",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 134
+   }
+  },
+  {
+   "query": "oct%pus",
+   "family": "literal_percent",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55812
+   }
+  },
+  {
+   "query": "sta_tus",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55443
+   }
+  },
+  {
+   "query": "tMpAu",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 195
+   }
+  },
+  {
+   "query": "tkg",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55435
+   }
+  },
+  {
+   "query": "reservedprivacy",
+   "family": "compound_join",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19081046
+   }
+  },
+  {
+   "query": "rese arch",
+   "family": "compound_split",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55593
+   }
+  },
+  {
+   "query": "button find",
+   "family": "multiword",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19081019
+   }
+  },
+  {
+   "query": "dis%nct",
+   "family": "literal_percent",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55354
+   }
+  },
+  {
+   "query": "cur_ent",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 39
+   }
+  },
+  {
+   "query": "tHe",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 229
+   }
+  },
+  {
+   "query": "work",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 116
+   }
+  },
+  {
+   "query": "finishedthe",
+   "family": "compound_join",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080979
+   }
+  },
+  {
+   "query": "contro ller",
+   "family": "compound_split",
+   "source": {
+    "provider": "codex",
+    "origin": "document",
+    "id": 55438
+   }
+  },
+  {
+   "query": "current date",
+   "family": "multiword",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 171
+   }
+  },
+  {
+   "query": "con%ent",
+   "family": "literal_percent",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080898
+   }
+  },
+  {
+   "query": "hea_sha",
+   "family": "literal_underscore",
+   "source": {
+    "provider": "opencode",
+    "origin": "document",
+    "id": 19080963
+   }
+  },
+  {
+   "query": "cWd",
+   "family": "mixed_ascii_case",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 245
+   }
+  },
+  {
+   "query": "nothi",
+   "family": "prefix3plus",
+   "source": {
+    "provider": "claude",
+    "origin": "document",
+    "id": 64
+   }
+  },
+  {
+   "query": "datecurrent",
+   "family": "compound_join",
+   "source": {
+    "provider": "codex",
+    "origin": "catalog",
+    "id": 54
+   }
+  }
+ ],
+ "provider_validation_order": [
+  "claude",
+  "codex",
+  "opencode"
+ ],
+ "required_exact_cases": 30,
+ "read_only_sampling": true,
+ "max_patterns": 128,
+ "sample_per_table_limit": 256,
+ "note": "Prepared next-candidate recall manifest. Validate legacy and v2 original/candidate full sets, rank/recency, order and top10. Preserve per-query depth3000. Wildcard chars are literal query content, not interpolated SQL. Never trade recall for timings; fail/record timeouts rather than dropping them.",
+ "queries_sha256": "0ea658d562e7b478fdc6d47edaefe35121a250041a975b6f97e72acff2da710c"
+}

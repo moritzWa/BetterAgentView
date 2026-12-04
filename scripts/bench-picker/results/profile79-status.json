@@ -1,0 +1,30 @@
+{
+  "status": "done",
+  "phase": "stage split and persistent-reader mmap measurements completed; findings delivered; 256 MiB selected in candidate 041df39",
+  "baseline": "a2519de",
+  "candidate": "79b170c",
+  "catalog_ui_not_measured": "f633a70",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/PROFILE79.md",
+  "stage_raw": [
+    "profile79-old.json",
+    "profile79-new.json"
+  ],
+  "mmap_raw": [
+    "mmap79-old.json",
+    "mmap79-new.json"
+  ],
+  "sqlite_counters": "actual db_status CACHE_HIT/MISS; no VFS/syscall attribution",
+  "updated_at": "2026-12-04T10:44:36.399Z",
+  "raw_evidence": [
+    "profile79-old.json",
+    "profile79-new.json",
+    "mmap79-old.json",
+    "mmap79-new.json",
+    "mmap79-persistent-new.json"
+  ],
+  "report_pending": false,
+  "superseded_by": "focus041-status.json",
+  "report_tables": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/PROFILE79_TABLES.md",
+  "recommendation": "measure bounded v2-only256MiB mmap in next candidate; no full app acceptance claimed",
+  "live_shell": null
+}

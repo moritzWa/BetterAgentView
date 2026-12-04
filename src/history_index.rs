@@ -4775,4 +4775,6 @@ pub(crate) mod tests {
         assert!(!refresh(&index));
         println!("unchanged refresh: {:?}", start.elapsed());
     }
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/profile79_probe.rs"));
+
 }
