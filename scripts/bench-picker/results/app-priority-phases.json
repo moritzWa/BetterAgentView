@@ -1,0 +1,2734 @@
+[
+  {
+    "label": "app-priority-baseline-r0-lead",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-priority-baseline/agentview",
+      "sha256": "2462f94a38b697f693534f7bd45a8101892d43629976ce3279de03934bd387c9",
+      "commit": "ab08c27b9ee21506a5e1b834172c77483fad880f"
+    },
+    "events": [
+      {
+        "at_ms": 1796391914306,
+        "relative_input_ms": 504.658447265625,
+        "cost_ms": null,
+        "raw": "1796391914306 picker-warm picker-search read ahead 1646 MB in 553.420316ms"
+      },
+      {
+        "at_ms": 1796391914351,
+        "relative_input_ms": 549.658447265625,
+        "cost_ms": null,
+        "raw": "1796391914351 picker-search picker-search \"lead\" fast answer in 45.04817ms: 260 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391914351,
+        "relative_input_ms": 549.658447265625,
+        "cost_ms": null,
+        "raw": "1796391914351 main picker-search \"lead\" first answer in 45.059629ms: 260 sessions"
+      },
+      {
+        "at_ms": 1796391915957,
+        "relative_input_ms": 2155.658447265625,
+        "cost_ms": null,
+        "raw": "1796391915957 picker-search picker-search primed in 1.605770286s"
+      },
+      {
+        "at_ms": 1796391916086,
+        "relative_input_ms": 2284.658447265625,
+        "cost_ms": null,
+        "raw": "1796391916086 picker-search picker-search \"lead\" full answer in 128.848397ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391916087,
+        "relative_input_ms": 2285.658447265625,
+        "cost_ms": null,
+        "raw": "1796391916087 main picker-search \"lead\" full answer in 128.871772ms: 2510 sessions"
+      }
+    ],
+    "scope": "Includes seed/open before input. Worker prepare is not UI cost. Adopt and seed are UI costs. All events retained, no inference from provider sums."
+  },
+  {
+    "label": "app-priority-baseline-r0-archiv_lic",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-priority-baseline/agentview",
+      "sha256": "2462f94a38b697f693534f7bd45a8101892d43629976ce3279de03934bd387c9",
+      "commit": "ab08c27b9ee21506a5e1b834172c77483fad880f"
+    },
+    "events": [
+      {
+        "at_ms": 1796391917654,
+        "relative_input_ms": -55.248046875,
+        "cost_ms": null,
+        "raw": "1796391917654 picker-warm picker-search read ahead 0 MB in 419.002\u00b5s"
+      },
+      {
+        "at_ms": 1796391917771,
+        "relative_input_ms": 61.751953125,
+        "cost_ms": null,
+        "raw": "1796391917771 picker-search picker-search \"archiv lic\" fast answer in 56.320229ms: 99 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391917835,
+        "relative_input_ms": 125.751953125,
+        "cost_ms": null,
+        "raw": "1796391917835 main picker-search \"archiv lic\" first answer in 56.340771ms: 99 sessions"
+      },
+      {
+        "at_ms": 1796391917928,
+        "relative_input_ms": 218.751953125,
+        "cost_ms": null,
+        "raw": "1796391917928 picker-search picker-search \"archiv lic\" full answer in 156.937624ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391917929,
+        "relative_input_ms": 219.751953125,
+        "cost_ms": null,
+        "raw": "1796391917929 main picker-search \"archiv lic\" full answer in 156.963915ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391918636,
+        "relative_input_ms": 926.751953125,
+        "cost_ms": null,
+        "raw": "1796391918636 main picker-search \"arc\" first answer in 4.378191ms: 3 sessions"
+      },
+      {
+        "at_ms": 1796391918637,
+        "relative_input_ms": 927.751953125,
+        "cost_ms": null,
+        "raw": "1796391918637 main picker-search \"arc\" first answer in 8.58834ms: 31 sessions"
+      },
+      {
+        "at_ms": 1796391918642,
+        "relative_input_ms": 932.751953125,
+        "cost_ms": null,
+        "raw": "1796391918642 picker-search picker-search \"arc\" fast answer in 16.326716ms: 33 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391918643,
+        "relative_input_ms": 933.751953125,
+        "cost_ms": null,
+        "raw": "1796391918643 main picker-search \"arc\" first answer in 16.319841ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391918644,
+        "relative_input_ms": 934.751953125,
+        "cost_ms": null,
+        "raw": "1796391918644 main picker-search \"arc\" first answer in 16.33605ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391918691,
+        "relative_input_ms": 981.751953125,
+        "cost_ms": null,
+        "raw": "1796391918691 picker-search picker-search \"arch\" fast answer in 3.909481ms: 35 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391918691,
+        "relative_input_ms": 981.751953125,
+        "cost_ms": null,
+        "raw": "1796391918691 main picker-search \"arch\" first answer in 1.430008ms: 3 sessions"
+      },
+      {
+        "at_ms": 1796391918692,
+        "relative_input_ms": 982.751953125,
+        "cost_ms": null,
+        "raw": "1796391918692 main picker-search \"arch\" first answer in 3.421686ms: 7 sessions"
+      },
+      {
+        "at_ms": 1796391918693,
+        "relative_input_ms": 983.751953125,
+        "cost_ms": null,
+        "raw": "1796391918693 main picker-search \"arch\" first answer in 3.905397ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391918693,
+        "relative_input_ms": 983.751953125,
+        "cost_ms": null,
+        "raw": "1796391918693 main picker-search \"arch\" first answer in 3.923731ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391918719,
+        "relative_input_ms": 1009.751953125,
+        "cost_ms": null,
+        "raw": "1796391918719 picker-search picker-search \"arch\" full answer in 28.39741ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391918749,
+        "relative_input_ms": 1039.751953125,
+        "cost_ms": null,
+        "raw": "1796391918749 main picker-search \"arch\" full answer in 28.421368ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391918756,
+        "relative_input_ms": 1046.751953125,
+        "cost_ms": null,
+        "raw": "1796391918756 main picker-search \"archi\" first answer in 631.545\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391918758,
+        "relative_input_ms": 1048.751953125,
+        "cost_ms": null,
+        "raw": "1796391918758 main picker-search \"archi\" first answer in 796.796\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391918761,
+        "relative_input_ms": 1051.751953125,
+        "cost_ms": null,
+        "raw": "1796391918761 picker-search picker-search \"archi\" fast answer in 10.076765ms: 34 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391918764,
+        "relative_input_ms": 1054.751953125,
+        "cost_ms": null,
+        "raw": "1796391918764 main picker-search \"archi\" first answer in 10.069473ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391918765,
+        "relative_input_ms": 1055.751953125,
+        "cost_ms": null,
+        "raw": "1796391918765 main picker-search \"archi\" first answer in 10.103223ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391918814,
+        "relative_input_ms": 1104.751953125,
+        "cost_ms": null,
+        "raw": "1796391918814 picker-search picker-search \"archiv\" fast answer in 2.49293ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391918816,
+        "relative_input_ms": 1106.751953125,
+        "cost_ms": null,
+        "raw": "1796391918816 main picker-search \"archiv\" first answer in 254.834\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391918817,
+        "relative_input_ms": 1107.751953125,
+        "cost_ms": null,
+        "raw": "1796391918817 main picker-search \"archiv\" first answer in 457.294\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391918819,
+        "relative_input_ms": 1109.751953125,
+        "cost_ms": null,
+        "raw": "1796391918819 main picker-search \"archiv\" first answer in 2.479472ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391918819,
+        "relative_input_ms": 1109.751953125,
+        "cost_ms": null,
+        "raw": "1796391918819 main picker-search \"archiv\" first answer in 2.505639ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391918861,
+        "relative_input_ms": 1151.751953125,
+        "cost_ms": null,
+        "raw": "1796391918861 picker-search picker-search \"archiv\" full answer in 46.501595ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391918878,
+        "relative_input_ms": 1168.751953125,
+        "cost_ms": null,
+        "raw": "1796391918878 main picker-search \"archiv \" first answer in 842.504\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391918879,
+        "relative_input_ms": 1169.751953125,
+        "cost_ms": null,
+        "raw": "1796391918879 main picker-search \"archiv \" first answer in 849.879\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391918883,
+        "relative_input_ms": 1173.751953125,
+        "cost_ms": null,
+        "raw": "1796391918883 picker-search picker-search \"archiv \" fast answer in 9.835722ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391918885,
+        "relative_input_ms": 1175.751953125,
+        "cost_ms": null,
+        "raw": "1796391918885 main picker-search \"archiv \" first answer in 9.828638ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391918885,
+        "relative_input_ms": 1175.751953125,
+        "cost_ms": null,
+        "raw": "1796391918885 main picker-search \"archiv \" first answer in 9.862763ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391918907,
+        "relative_input_ms": 1197.751953125,
+        "cost_ms": null,
+        "raw": "1796391918907 picker-search picker-search \"archiv \" full answer in 24.011969ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391918941,
+        "relative_input_ms": 1231.751953125,
+        "cost_ms": null,
+        "raw": "1796391918941 picker-search picker-search \"archiv l\" fast answer in 6.567745ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391918944,
+        "relative_input_ms": 1234.751953125,
+        "cost_ms": null,
+        "raw": "1796391918944 main picker-search \"archiv l\" first answer in 6.56562ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391918944,
+        "relative_input_ms": 1234.751953125,
+        "cost_ms": null,
+        "raw": "1796391918944 main picker-search \"archiv l\" answered in 6.574912ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391918996,
+        "relative_input_ms": 1286.751953125,
+        "cost_ms": null,
+        "raw": "1796391918996 picker-search picker-search \"archiv li\" fast answer in 523.17\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391919001,
+        "relative_input_ms": 1291.751953125,
+        "cost_ms": null,
+        "raw": "1796391919001 main picker-search \"archiv li\" first answer in 521.586\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391919001,
+        "relative_input_ms": 1291.751953125,
+        "cost_ms": null,
+        "raw": "1796391919001 main picker-search \"archiv li\" answered in 527.336\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391919063,
+        "relative_input_ms": 1353.751953125,
+        "cost_ms": null,
+        "raw": "1796391919063 picker-search picker-search \"archiv lic\" fast answer in 3.942314ms: 24 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391919065,
+        "relative_input_ms": 1355.751953125,
+        "cost_ms": null,
+        "raw": "1796391919065 main picker-search \"archiv lic\" first answer in 1.214673ms: 14 sessions"
+      },
+      {
+        "at_ms": 1796391919066,
+        "relative_input_ms": 1356.751953125,
+        "cost_ms": null,
+        "raw": "1796391919066 main picker-search \"archiv lic\" first answer in 3.938314ms: 24 sessions"
+      },
+      {
+        "at_ms": 1796391919067,
+        "relative_input_ms": 1357.751953125,
+        "cost_ms": null,
+        "raw": "1796391919067 main picker-search \"archiv lic\" first answer in 3.952439ms: 24 sessions"
+      },
+      {
+        "at_ms": 1796391919112,
+        "relative_input_ms": 1402.751953125,
+        "cost_ms": null,
+        "raw": "1796391919112 picker-search picker-search \"archiv lic\" full answer in 48.267896ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391919122,
+        "relative_input_ms": 1412.751953125,
+        "cost_ms": null,
+        "raw": "1796391919122 main picker-search \"archiv lic\" full answer in 48.312896ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391919367,
+        "relative_input_ms": 1657.751953125,
+        "cost_ms": null,
+        "raw": "1796391919367 picker-search picker-search \"arc\" fast answer in 3.033183ms: 33 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391919372,
+        "relative_input_ms": 1662.751953125,
+        "cost_ms": null,
+        "raw": "1796391919372 main picker-search \"arc\" first answer in 1.689301ms: 28 sessions"
+      },
+      {
+        "at_ms": 1796391919373,
+        "relative_input_ms": 1663.751953125,
+        "cost_ms": null,
+        "raw": "1796391919373 main picker-search \"arc\" first answer in 1.740551ms: 31 sessions"
+      },
+      {
+        "at_ms": 1796391919374,
+        "relative_input_ms": 1664.751953125,
+        "cost_ms": null,
+        "raw": "1796391919374 main picker-search \"arc\" first answer in 3.026058ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391919375,
+        "relative_input_ms": 1665.751953125,
+        "cost_ms": null,
+        "raw": "1796391919375 main picker-search \"arc\" first answer in 3.042808ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391919389,
+        "relative_input_ms": 1679.751953125,
+        "cost_ms": null,
+        "raw": "1796391919389 picker-search picker-search \"arc\" full answer in 22.021333ms: 1609 sessions"
+      },
+      {
+        "at_ms": 1796391919426,
+        "relative_input_ms": 1716.751953125,
+        "cost_ms": null,
+        "raw": "1796391919426 main picker-search \"arc\" full answer in 22.061083ms: 1609 sessions"
+      },
+      {
+        "at_ms": 1796391919461,
+        "relative_input_ms": 1751.751953125,
+        "cost_ms": null,
+        "raw": "1796391919461 main picker-search \"arch\" first answer in 679.795\u00b5s: 3 sessions"
+      },
+      {
+        "at_ms": 1796391919462,
+        "relative_input_ms": 1752.751953125,
+        "cost_ms": null,
+        "raw": "1796391919462 picker-search picker-search \"arch\" fast answer in 5.357571ms: 35 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391919463,
+        "relative_input_ms": 1753.751953125,
+        "cost_ms": null,
+        "raw": "1796391919463 main picker-search \"arch\" first answer in 904.13\u00b5s: 31 sessions"
+      },
+      {
+        "at_ms": 1796391919468,
+        "relative_input_ms": 1758.751953125,
+        "cost_ms": null,
+        "raw": "1796391919468 main picker-search \"arch\" first answer in 5.347863ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391919469,
+        "relative_input_ms": 1759.751953125,
+        "cost_ms": null,
+        "raw": "1796391919469 main picker-search \"arch\" first answer in 5.36328ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391919486,
+        "relative_input_ms": 1776.751953125,
+        "cost_ms": null,
+        "raw": "1796391919486 picker-search picker-search \"arch\" full answer in 23.804217ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391919516,
+        "relative_input_ms": 1806.751953125,
+        "cost_ms": null,
+        "raw": "1796391919516 main picker-search \"arch\" full answer in 23.827759ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391919552,
+        "relative_input_ms": 1842.751953125,
+        "cost_ms": null,
+        "raw": "1796391919552 main picker-search \"archi\" first answer in 760.838\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391919554,
+        "relative_input_ms": 1844.751953125,
+        "cost_ms": null,
+        "raw": "1796391919554 main picker-search \"archi\" first answer in 935.381\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391919556,
+        "relative_input_ms": 1846.751953125,
+        "cost_ms": null,
+        "raw": "1796391919556 picker-search picker-search \"archi\" fast answer in 8.861592ms: 34 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391919560,
+        "relative_input_ms": 1850.751953125,
+        "cost_ms": null,
+        "raw": "1796391919560 main picker-search \"archi\" first answer in 8.854842ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391919560,
+        "relative_input_ms": 1850.751953125,
+        "cost_ms": null,
+        "raw": "1796391919560 main picker-search \"archi\" first answer in 8.871134ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391919640,
+        "relative_input_ms": 1930.751953125,
+        "cost_ms": null,
+        "raw": "1796391919640 picker-search picker-search \"archiv\" fast answer in 2.493973ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391919643,
+        "relative_input_ms": 1933.751953125,
+        "cost_ms": null,
+        "raw": "1796391919643 main picker-search \"archiv\" first answer in 667.712\u00b5s: 28 sessions"
+      },
+      {
+        "at_ms": 1796391919643,
+        "relative_input_ms": 1933.751953125,
+        "cost_ms": null,
+        "raw": "1796391919643 main picker-search \"archiv\" first answer in 670.879\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391919644,
+        "relative_input_ms": 1934.751953125,
+        "cost_ms": null,
+        "raw": "1796391919644 main picker-search \"archiv\" first answer in 2.489848ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391919644,
+        "relative_input_ms": 1934.751953125,
+        "cost_ms": null,
+        "raw": "1796391919644 main picker-search \"archiv\" first answer in 2.515931ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391919667,
+        "relative_input_ms": 1957.751953125,
+        "cost_ms": null,
+        "raw": "1796391919667 picker-search picker-search \"archiv\" full answer in 26.089814ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391919699,
+        "relative_input_ms": 1989.751953125,
+        "cost_ms": null,
+        "raw": "1796391919699 main picker-search \"archiv\" full answer in 26.127647ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391919730,
+        "relative_input_ms": 2020.751953125,
+        "cost_ms": null,
+        "raw": "1796391919730 picker-search picker-search \"archiv \" fast answer in 2.418806ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391919733,
+        "relative_input_ms": 2023.751953125,
+        "cost_ms": null,
+        "raw": "1796391919733 main picker-search \"archiv \" first answer in 705.671\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391919734,
+        "relative_input_ms": 2024.751953125,
+        "cost_ms": null,
+        "raw": "1796391919734 main picker-search \"archiv \" first answer in 903.255\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391919735,
+        "relative_input_ms": 2025.751953125,
+        "cost_ms": null,
+        "raw": "1796391919735 main picker-search \"archiv \" first answer in 2.413222ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391919735,
+        "relative_input_ms": 2025.751953125,
+        "cost_ms": null,
+        "raw": "1796391919735 main picker-search \"archiv \" first answer in 2.423889ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391919762,
+        "relative_input_ms": 2052.751953125,
+        "cost_ms": null,
+        "raw": "1796391919762 picker-search picker-search \"archiv \" full answer in 31.773595ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391919792,
+        "relative_input_ms": 2082.751953125,
+        "cost_ms": null,
+        "raw": "1796391919792 main picker-search \"archiv \" full answer in 31.794887ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391919824,
+        "relative_input_ms": 2114.751953125,
+        "cost_ms": null,
+        "raw": "1796391919824 picker-search picker-search \"archiv l\" fast answer in 5.043361ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391919824,
+        "relative_input_ms": 2114.751953125,
+        "cost_ms": null,
+        "raw": "1796391919824 main picker-search \"archiv l\" first answer in 5.04132ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391919825,
+        "relative_input_ms": 2115.751953125,
+        "cost_ms": null,
+        "raw": "1796391919825 main picker-search \"archiv l\" answered in 5.047361ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391919913,
+        "relative_input_ms": 2203.751953125,
+        "cost_ms": null,
+        "raw": "1796391919913 picker-search picker-search \"archiv li\" fast answer in 928.714\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391919917,
+        "relative_input_ms": 2207.751953125,
+        "cost_ms": null,
+        "raw": "1796391919917 main picker-search \"archiv li\" first answer in 926.547\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391919918,
+        "relative_input_ms": 2208.751953125,
+        "cost_ms": null,
+        "raw": "1796391919918 main picker-search \"archiv li\" answered in 951.797\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391920008,
+        "relative_input_ms": 2298.751953125,
+        "cost_ms": null,
+        "raw": "1796391920008 picker-search picker-search \"archiv lic\" fast answer in 4.567734ms: 24 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391920010,
+        "relative_input_ms": 2300.751953125,
+        "cost_ms": null,
+        "raw": "1796391920010 main picker-search \"archiv lic\" first answer in 1.627217ms: 14 sessions"
+      },
+      {
+        "at_ms": 1796391920011,
+        "relative_input_ms": 2301.751953125,
+        "cost_ms": null,
+        "raw": "1796391920011 main picker-search \"archiv lic\" first answer in 4.563025ms: 24 sessions"
+      },
+      {
+        "at_ms": 1796391920012,
+        "relative_input_ms": 2302.751953125,
+        "cost_ms": null,
+        "raw": "1796391920012 main picker-search \"archiv lic\" first answer in 4.582067ms: 24 sessions"
+      },
+      {
+        "at_ms": 1796391920058,
+        "relative_input_ms": 2348.751953125,
+        "cost_ms": null,
+        "raw": "1796391920058 picker-search picker-search \"archiv lic\" full answer in 50.366904ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391920067,
+        "relative_input_ms": 2357.751953125,
+        "cost_ms": null,
+        "raw": "1796391920067 main picker-search \"archiv lic\" full answer in 50.400446ms: 2204 sessions"
+      }
+    ],
+    "scope": "Includes seed/open before input. Worker prepare is not UI cost. Adopt and seed are UI costs. All events retained, no inference from provider sums."
+  },
+  {
+    "label": "app-priority-integrated-r0-lead",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-priority-integrated/agentview",
+      "sha256": "d7cb16d5f9b16668c1b6ed2b7f23e3d18b0d36194919142a5b489fd5d89d6b94",
+      "commit": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f"
+    },
+    "events": [
+      {
+        "at_ms": 1796391921659,
+        "relative_input_ms": -56.387451171875,
+        "cost_ms": null,
+        "raw": "1796391921659 picker-warm picker-search read ahead 0 MB in 374.794\u00b5s"
+      },
+      {
+        "at_ms": 1796391921659,
+        "relative_input_ms": -56.387451171875,
+        "cost_ms": 0.63042,
+        "raw": "1796391921659 main picker-inventory-seed rows=2467 took=630.42\u00b5s"
+      },
+      {
+        "at_ms": 1796391921751,
+        "relative_input_ms": 35.612548828125,
+        "cost_ms": null,
+        "raw": "1796391921751 picker-search picker-search \"lead\" fast answer in 33.809607ms: 260 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391921757,
+        "relative_input_ms": 41.612548828125,
+        "cost_ms": null,
+        "raw": "1796391921757 main picker-search \"lead\" first answer in 34.908697ms: 260 sessions"
+      },
+      {
+        "at_ms": 1796391921798,
+        "relative_input_ms": 82.612548828125,
+        "cost_ms": 96.118749,
+        "raw": "1796391921798 - picker-inventory-prepare rows=15315 took=96.118749ms"
+      },
+      {
+        "at_ms": 1796391921799,
+        "relative_input_ms": 83.612548828125,
+        "cost_ms": null,
+        "raw": "1796391921799 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "at_ms": 1796391921956,
+        "relative_input_ms": 240.612548828125,
+        "cost_ms": null,
+        "raw": "1796391921956 picker-search picker-search \"lead\" full answer in 204.063692ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391921960,
+        "relative_input_ms": 244.612548828125,
+        "cost_ms": null,
+        "raw": "1796391921960 main picker-search \"lead\" full answer in 204.09215ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391922174,
+        "relative_input_ms": 458.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922174 main picker-search \"lea\" first answer in 2.855432ms: 2 sessions"
+      },
+      {
+        "at_ms": 1796391922180,
+        "relative_input_ms": 464.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922180 main picker-search \"lea\" first answer in 8.145504ms: 60 sessions"
+      },
+      {
+        "at_ms": 1796391922181,
+        "relative_input_ms": 465.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922181 picker-search picker-search \"lea\" fast answer in 14.8175ms: 64 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391922185,
+        "relative_input_ms": 469.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922185 main picker-search \"lea\" first answer in 14.80325ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391922186,
+        "relative_input_ms": 470.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922186 main picker-search \"lea\" first answer in 14.900626ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391922232,
+        "relative_input_ms": 516.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922232 main picker-search \"lead\" first answer in 250.835\u00b5s: 1 sessions"
+      },
+      {
+        "at_ms": 1796391922233,
+        "relative_input_ms": 517.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922233 main picker-search \"lead\" first answer in 2.075595ms: 256 sessions"
+      },
+      {
+        "at_ms": 1796391922233,
+        "relative_input_ms": 517.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922233 picker-search picker-search \"lead\" fast answer in 5.94595ms: 260 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391922239,
+        "relative_input_ms": 523.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922239 main picker-search \"lead\" first answer in 5.911617ms: 260 sessions"
+      },
+      {
+        "at_ms": 1796391922240,
+        "relative_input_ms": 524.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922240 main picker-search \"lead\" first answer in 6.452495ms: 260 sessions"
+      },
+      {
+        "at_ms": 1796391922279,
+        "relative_input_ms": 563.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922279 picker-search picker-search \"lead\" full answer in 45.111297ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391922288,
+        "relative_input_ms": 572.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922288 main picker-search \"lead\" full answer in 45.143214ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391922526,
+        "relative_input_ms": 810.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922526 main picker-search \"lea\" first answer in 793.671\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391922527,
+        "relative_input_ms": 811.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922527 picker-search picker-search \"lea\" fast answer in 8.709091ms: 64 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391922527,
+        "relative_input_ms": 811.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922527 main picker-search \"lea\" first answer in 3.905106ms: 60 sessions"
+      },
+      {
+        "at_ms": 1796391922532,
+        "relative_input_ms": 816.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922532 main picker-search \"lea\" first answer in 8.696133ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391922534,
+        "relative_input_ms": 818.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922534 main picker-search \"lea\" first answer in 8.820425ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391922563,
+        "relative_input_ms": 847.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922563 picker-search picker-search \"lea\" full answer in 36.615332ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391922579,
+        "relative_input_ms": 863.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922579 main picker-search \"lea\" full answer in 36.638166ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391922613,
+        "relative_input_ms": 897.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922613 picker-search picker-search \"lead\" fast answer in 2.136679ms: 39 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391922616,
+        "relative_input_ms": 900.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922616 main picker-search \"lead\" first answer in 314.794\u00b5s: 1 sessions"
+      },
+      {
+        "at_ms": 1796391922617,
+        "relative_input_ms": 901.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922617 main picker-search \"lead\" first answer in 1.322174ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391922617,
+        "relative_input_ms": 901.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922617 main picker-search \"lead\" first answer in 2.131346ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391922618,
+        "relative_input_ms": 902.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922618 main picker-search \"lead\" first answer in 2.144804ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391922655,
+        "relative_input_ms": 939.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922655 picker-search picker-search \"lead\" full answer in 41.679987ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391922673,
+        "relative_input_ms": 957.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922673 main picker-search \"lead\" full answer in 41.703653ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391922999,
+        "relative_input_ms": 1283.612548828125,
+        "cost_ms": null,
+        "raw": "1796391922999 picker-search picker-search \"lea\" fast answer in 3.545978ms: 64 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391923003,
+        "relative_input_ms": 1287.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923003 main picker-search \"lea\" first answer in 967.172\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391923003,
+        "relative_input_ms": 1287.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923003 main picker-search \"lea\" first answer in 1.75751ms: 60 sessions"
+      },
+      {
+        "at_ms": 1796391923004,
+        "relative_input_ms": 1288.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923004 main picker-search \"lea\" first answer in 3.53377ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391923005,
+        "relative_input_ms": 1289.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923005 main picker-search \"lea\" first answer in 3.569853ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391923034,
+        "relative_input_ms": 1318.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923034 picker-search picker-search \"lea\" full answer in 35.775116ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391923055,
+        "relative_input_ms": 1339.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923055 main picker-search \"lea\" full answer in 35.803075ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391923120,
+        "relative_input_ms": 1404.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923120 picker-search picker-search \"lead\" fast answer in 2.524806ms: 39 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391923122,
+        "relative_input_ms": 1406.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923122 main picker-search \"lead\" first answer in 544.462\u00b5s: 1 sessions"
+      },
+      {
+        "at_ms": 1796391923122,
+        "relative_input_ms": 1406.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923122 main picker-search \"lead\" first answer in 909.672\u00b5s: 35 sessions"
+      },
+      {
+        "at_ms": 1796391923123,
+        "relative_input_ms": 1407.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923123 main picker-search \"lead\" first answer in 2.518514ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391923123,
+        "relative_input_ms": 1407.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923123 main picker-search \"lead\" first answer in 2.541931ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391923162,
+        "relative_input_ms": 1446.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923162 picker-search picker-search \"lead\" full answer in 42.736905ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391923181,
+        "relative_input_ms": 1465.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923181 main picker-search \"lead\" full answer in 42.763572ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391923278,
+        "relative_input_ms": 1562.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923278 picker-search picker-search \"leazzq\" fast answer in 2.312304ms: 0 sessions"
+      },
+      {
+        "at_ms": 1796391923283,
+        "relative_input_ms": 1567.612548828125,
+        "cost_ms": null,
+        "raw": "1796391923283 main picker-search \"leazzq\" answered in 2.316971ms: 0 sessions"
+      }
+    ],
+    "scope": "Includes seed/open before input. Worker prepare is not UI cost. Adopt and seed are UI costs. All events retained, no inference from provider sums."
+  },
+  {
+    "label": "app-priority-integrated-r0-archiv_lic",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-priority-integrated/agentview",
+      "sha256": "d7cb16d5f9b16668c1b6ed2b7f23e3d18b0d36194919142a5b489fd5d89d6b94",
+      "commit": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f"
+    },
+    "events": [
+      {
+        "at_ms": 1796391923529,
+        "relative_input_ms": -56.573486328125,
+        "cost_ms": 0.61342,
+        "raw": "1796391923529 main picker-inventory-seed rows=2467 took=613.42\u00b5s"
+      },
+      {
+        "at_ms": 1796391923529,
+        "relative_input_ms": -56.573486328125,
+        "cost_ms": null,
+        "raw": "1796391923529 picker-warm picker-search read ahead 0 MB in 382.252\u00b5s"
+      },
+      {
+        "at_ms": 1796391923618,
+        "relative_input_ms": 32.426513671875,
+        "cost_ms": null,
+        "raw": "1796391923618 picker-search picker-search \"archiv lic\" fast answer in 30.869672ms: 99 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391923668,
+        "relative_input_ms": 82.426513671875,
+        "cost_ms": 95.171532,
+        "raw": "1796391923668 - picker-inventory-prepare rows=15315 took=95.171532ms"
+      },
+      {
+        "at_ms": 1796391923670,
+        "relative_input_ms": 84.426513671875,
+        "cost_ms": null,
+        "raw": "1796391923670 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "at_ms": 1796391923792,
+        "relative_input_ms": 206.426513671875,
+        "cost_ms": null,
+        "raw": "1796391923792 picker-search picker-search \"archiv lic\" full answer in 173.899179ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391923794,
+        "relative_input_ms": 208.426513671875,
+        "cost_ms": null,
+        "raw": "1796391923794 main picker-search \"archiv lic\" full answer in 173.927221ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391924836,
+        "relative_input_ms": 1250.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924836 main picker-search \"arc\" first answer in 2.690224ms: 3 sessions"
+      },
+      {
+        "at_ms": 1796391924838,
+        "relative_input_ms": 1252.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924838 main picker-search \"arc\" first answer in 7.111207ms: 31 sessions"
+      },
+      {
+        "at_ms": 1796391924839,
+        "relative_input_ms": 1253.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924839 picker-search picker-search \"arc\" fast answer in 13.512409ms: 33 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391924846,
+        "relative_input_ms": 1260.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924846 main picker-search \"arc\" first answer in 13.506242ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391924846,
+        "relative_input_ms": 1260.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924846 main picker-search \"arc\" first answer in 13.527492ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391924888,
+        "relative_input_ms": 1302.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924888 picker-search picker-search \"arch\" fast answer in 1.460342ms: 35 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391924891,
+        "relative_input_ms": 1305.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924891 main picker-search \"arch\" first answer in 649.629\u00b5s: 3 sessions"
+      },
+      {
+        "at_ms": 1796391924892,
+        "relative_input_ms": 1306.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924892 main picker-search \"arch\" first answer in 1.41305ms: 31 sessions"
+      },
+      {
+        "at_ms": 1796391924892,
+        "relative_input_ms": 1306.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924892 main picker-search \"arch\" first answer in 1.456133ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391924893,
+        "relative_input_ms": 1307.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924893 main picker-search \"arch\" first answer in 1.470383ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391924925,
+        "relative_input_ms": 1339.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924925 picker-search picker-search \"arch\" full answer in 36.928124ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391924953,
+        "relative_input_ms": 1367.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924953 main picker-search \"archi\" first answer in 539.253\u00b5s: 28 sessions"
+      },
+      {
+        "at_ms": 1796391924956,
+        "relative_input_ms": 1370.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924956 main picker-search \"archi\" first answer in 556.628\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391924958,
+        "relative_input_ms": 1372.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924958 picker-search picker-search \"archi\" fast answer in 9.920598ms: 34 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391924961,
+        "relative_input_ms": 1375.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924961 main picker-search \"archi\" first answer in 9.913806ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391924961,
+        "relative_input_ms": 1375.426513671875,
+        "cost_ms": null,
+        "raw": "1796391924961 main picker-search \"archi\" first answer in 9.943139ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391925014,
+        "relative_input_ms": 1428.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925014 picker-search picker-search \"archiv\" fast answer in 2.002928ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391925018,
+        "relative_input_ms": 1432.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925018 main picker-search \"archiv\" first answer in 341.71\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391925018,
+        "relative_input_ms": 1432.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925018 main picker-search \"archiv\" first answer in 621.212\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391925019,
+        "relative_input_ms": 1433.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925019 main picker-search \"archiv\" first answer in 1.998136ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391925019,
+        "relative_input_ms": 1433.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925019 main picker-search \"archiv\" first answer in 2.007095ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391925074,
+        "relative_input_ms": 1488.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925074 picker-search picker-search \"archiv \" fast answer in 1.929344ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391925078,
+        "relative_input_ms": 1492.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925078 main picker-search \"archiv \" first answer in 349.502\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391925078,
+        "relative_input_ms": 1492.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925078 main picker-search \"archiv \" first answer in 450.794\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391925079,
+        "relative_input_ms": 1493.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925079 main picker-search \"archiv \" first answer in 1.924511ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391925079,
+        "relative_input_ms": 1493.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925079 main picker-search \"archiv \" first answer in 1.940302ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391925102,
+        "relative_input_ms": 1516.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925102 picker-search picker-search \"archiv \" full answer in 28.377535ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391925138,
+        "relative_input_ms": 1552.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925138 picker-search picker-search \"archiv l\" fast answer in 5.702823ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391925143,
+        "relative_input_ms": 1557.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925143 main picker-search \"archiv l\" first answer in 5.700865ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391925144,
+        "relative_input_ms": 1558.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925144 main picker-search \"archiv l\" answered in 5.710198ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391925195,
+        "relative_input_ms": 1609.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925195 picker-search picker-search \"archiv li\" fast answer in 913.755\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391925199,
+        "relative_input_ms": 1613.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925199 main picker-search \"archiv li\" first answer in 889.296\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391925199,
+        "relative_input_ms": 1613.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925199 main picker-search \"archiv li\" first answer in 912.63\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391925199,
+        "relative_input_ms": 1613.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925199 main picker-search \"archiv li\" answered in 922.505\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391925263,
+        "relative_input_ms": 1677.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925263 picker-search picker-search \"archiv lic\" fast answer in 4.549901ms: 24 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391925264,
+        "relative_input_ms": 1678.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925264 main picker-search \"archiv lic\" first answer in 1.972636ms: 14 sessions"
+      },
+      {
+        "at_ms": 1796391925264,
+        "relative_input_ms": 1678.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925264 main picker-search \"archiv lic\" first answer in 4.525401ms: 24 sessions"
+      },
+      {
+        "at_ms": 1796391925265,
+        "relative_input_ms": 1679.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925265 main picker-search \"archiv lic\" first answer in 4.559067ms: 24 sessions"
+      },
+      {
+        "at_ms": 1796391925312,
+        "relative_input_ms": 1726.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925312 picker-search picker-search \"archiv lic\" full answer in 48.88715ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391925321,
+        "relative_input_ms": 1735.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925321 main picker-search \"archiv lic\" full answer in 48.914734ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391925565,
+        "relative_input_ms": 1979.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925565 picker-search picker-search \"arc\" fast answer in 3.543937ms: 33 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391925569,
+        "relative_input_ms": 1983.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925569 main picker-search \"arc\" first answer in 1.364841ms: 3 sessions"
+      },
+      {
+        "at_ms": 1796391925570,
+        "relative_input_ms": 1984.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925570 main picker-search \"arc\" first answer in 2.321222ms: 31 sessions"
+      },
+      {
+        "at_ms": 1796391925571,
+        "relative_input_ms": 1985.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925571 main picker-search \"arc\" first answer in 3.539478ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391925572,
+        "relative_input_ms": 1986.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925572 main picker-search \"arc\" first answer in 3.555937ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391925591,
+        "relative_input_ms": 2005.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925591 picker-search picker-search \"arc\" full answer in 25.920896ms: 1609 sessions"
+      },
+      {
+        "at_ms": 1796391925624,
+        "relative_input_ms": 2038.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925624 main picker-search \"arc\" full answer in 25.948521ms: 1609 sessions"
+      },
+      {
+        "at_ms": 1796391925659,
+        "relative_input_ms": 2073.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925659 main picker-search \"arch\" first answer in 1.119923ms: 28 sessions"
+      },
+      {
+        "at_ms": 1796391925660,
+        "relative_input_ms": 2074.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925660 picker-search picker-search \"arch\" fast answer in 6.152243ms: 35 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391925660,
+        "relative_input_ms": 2074.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925660 main picker-search \"arch\" first answer in 1.257007ms: 31 sessions"
+      },
+      {
+        "at_ms": 1796391925666,
+        "relative_input_ms": 2080.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925666 main picker-search \"arch\" first answer in 6.14641ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391925667,
+        "relative_input_ms": 2081.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925667 main picker-search \"arch\" first answer in 6.190243ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391925678,
+        "relative_input_ms": 2092.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925678 picker-search picker-search \"arch\" full answer in 18.490854ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391925716,
+        "relative_input_ms": 2130.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925716 main picker-search \"arch\" full answer in 18.516062ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391925751,
+        "relative_input_ms": 2165.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925751 main picker-search \"archi\" first answer in 690.421\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391925751,
+        "relative_input_ms": 2165.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925751 picker-search picker-search \"archi\" fast answer in 5.580448ms: 34 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391925752,
+        "relative_input_ms": 2166.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925752 main picker-search \"archi\" first answer in 977.839\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391925758,
+        "relative_input_ms": 2172.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925758 main picker-search \"archi\" first answer in 5.573907ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391925759,
+        "relative_input_ms": 2173.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925759 main picker-search \"archi\" first answer in 5.593907ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391925840,
+        "relative_input_ms": 2254.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925840 picker-search picker-search \"archiv\" fast answer in 2.121595ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391925843,
+        "relative_input_ms": 2257.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925843 main picker-search \"archiv\" first answer in 739.462\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391925844,
+        "relative_input_ms": 2258.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925844 main picker-search \"archiv\" first answer in 803.087\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391925844,
+        "relative_input_ms": 2258.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925844 main picker-search \"archiv\" first answer in 2.116928ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391925845,
+        "relative_input_ms": 2259.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925845 main picker-search \"archiv\" first answer in 2.126595ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391925871,
+        "relative_input_ms": 2285.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925871 picker-search picker-search \"archiv\" full answer in 31.079341ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391925902,
+        "relative_input_ms": 2316.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925902 main picker-search \"archiv\" full answer in 31.103424ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391925933,
+        "relative_input_ms": 2347.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925933 main picker-search \"archiv \" first answer in 827.838\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391925934,
+        "relative_input_ms": 2348.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925934 picker-search picker-search \"archiv \" fast answer in 6.699704ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391925935,
+        "relative_input_ms": 2349.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925935 main picker-search \"archiv \" first answer in 913.881\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391925942,
+        "relative_input_ms": 2356.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925942 main picker-search \"archiv \" first answer in 6.692621ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391925944,
+        "relative_input_ms": 2358.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925944 main picker-search \"archiv \" first answer in 6.758205ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391925960,
+        "relative_input_ms": 2374.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925960 picker-search picker-search \"archiv \" full answer in 25.37439ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391925991,
+        "relative_input_ms": 2405.426513671875,
+        "cost_ms": null,
+        "raw": "1796391925991 main picker-search \"archiv \" full answer in 25.394307ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391926024,
+        "relative_input_ms": 2438.426513671875,
+        "cost_ms": null,
+        "raw": "1796391926024 picker-search picker-search \"archiv l\" fast answer in 5.232737ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391926024,
+        "relative_input_ms": 2438.426513671875,
+        "cost_ms": null,
+        "raw": "1796391926024 main picker-search \"archiv l\" first answer in 5.230404ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391926025,
+        "relative_input_ms": 2439.426513671875,
+        "cost_ms": null,
+        "raw": "1796391926025 main picker-search \"archiv l\" answered in 5.237404ms: 8 sessions"
+      }
+    ],
+    "scope": "Includes seed/open before input. Worker prepare is not UI cost. Adopt and seed are UI costs. All events retained, no inference from provider sums."
+  },
+  {
+    "label": "app-priority-integrated-r1-archiv_lic",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-priority-integrated/agentview",
+      "sha256": "d7cb16d5f9b16668c1b6ed2b7f23e3d18b0d36194919142a5b489fd5d89d6b94",
+      "commit": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f"
+    },
+    "events": [
+      {
+        "at_ms": 1796391927849,
+        "relative_input_ms": -56.527099609375,
+        "cost_ms": 0.458127,
+        "raw": "1796391927849 main picker-inventory-seed rows=2467 took=458.127\u00b5s"
+      },
+      {
+        "at_ms": 1796391927906,
+        "relative_input_ms": 0.472900390625,
+        "cost_ms": null,
+        "raw": "1796391927906 picker-warm picker-search read ahead 1438 MB in 50.272991ms"
+      },
+      {
+        "at_ms": 1796391927953,
+        "relative_input_ms": 47.472900390625,
+        "cost_ms": null,
+        "raw": "1796391927953 picker-search picker-search \"archiv lic\" fast answer in 42.118029ms: 99 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391928078,
+        "relative_input_ms": 172.472900390625,
+        "cost_ms": 108.030108,
+        "raw": "1796391928078 - picker-inventory-prepare rows=15315 took=108.030108ms"
+      },
+      {
+        "at_ms": 1796391928081,
+        "relative_input_ms": 175.472900390625,
+        "cost_ms": null,
+        "raw": "1796391928081 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "at_ms": 1796391928120,
+        "relative_input_ms": 214.472900390625,
+        "cost_ms": null,
+        "raw": "1796391928120 picker-search picker-search \"archiv lic\" full answer in 167.19944ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391928121,
+        "relative_input_ms": 215.472900390625,
+        "cost_ms": null,
+        "raw": "1796391928121 main picker-search \"archiv lic\" full answer in 167.224149ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391929219,
+        "relative_input_ms": 1313.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929219 picker-search picker-search \"arc\" fast answer in 2.926224ms: 33 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391929224,
+        "relative_input_ms": 1318.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929224 main picker-search \"arc\" first answer in 1.088339ms: 3 sessions"
+      },
+      {
+        "at_ms": 1796391929224,
+        "relative_input_ms": 1318.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929224 main picker-search \"arc\" first answer in 2.606389ms: 31 sessions"
+      },
+      {
+        "at_ms": 1796391929226,
+        "relative_input_ms": 1320.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929226 main picker-search \"arc\" first answer in 2.921349ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391929227,
+        "relative_input_ms": 1321.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929227 main picker-search \"arc\" first answer in 2.931516ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391929266,
+        "relative_input_ms": 1360.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929266 picker-search picker-search \"arc\" full answer in 47.415388ms: 1609 sessions"
+      },
+      {
+        "at_ms": 1796391929276,
+        "relative_input_ms": 1370.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929276 main picker-search \"arc\" full answer in 47.439097ms: 1609 sessions"
+      },
+      {
+        "at_ms": 1796391929279,
+        "relative_input_ms": 1373.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929279 picker-search picker-search \"arch\" fast answer in 1.774843ms: 35 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391929283,
+        "relative_input_ms": 1377.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929283 main picker-search \"arch\" first answer in 438.419\u00b5s: 28 sessions"
+      },
+      {
+        "at_ms": 1796391929284,
+        "relative_input_ms": 1378.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929284 main picker-search \"arch\" first answer in 497.836\u00b5s: 31 sessions"
+      },
+      {
+        "at_ms": 1796391929285,
+        "relative_input_ms": 1379.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929285 main picker-search \"arch\" first answer in 1.766634ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391929286,
+        "relative_input_ms": 1380.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929286 main picker-search \"arch\" first answer in 1.811843ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391929303,
+        "relative_input_ms": 1397.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929303 picker-search picker-search \"arch\" full answer in 23.727006ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391929341,
+        "relative_input_ms": 1435.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929341 main picker-search \"arch\" full answer in 23.746673ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391929345,
+        "relative_input_ms": 1439.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929345 picker-search picker-search \"archi\" fast answer in 2.634265ms: 34 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391929347,
+        "relative_input_ms": 1441.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929347 main picker-search \"archi\" first answer in 783.63\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391929348,
+        "relative_input_ms": 1442.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929348 main picker-search \"archi\" first answer in 790.421\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391929348,
+        "relative_input_ms": 1442.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929348 main picker-search \"archi\" first answer in 2.629098ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391929349,
+        "relative_input_ms": 1443.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929349 main picker-search \"archi\" first answer in 2.638598ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391929406,
+        "relative_input_ms": 1500.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929406 picker-search picker-search \"archiv\" fast answer in 2.632473ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391929409,
+        "relative_input_ms": 1503.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929409 main picker-search \"archiv\" first answer in 382.252\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391929411,
+        "relative_input_ms": 1505.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929411 main picker-search \"archiv\" first answer in 908.963\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391929411,
+        "relative_input_ms": 1505.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929411 main picker-search \"archiv\" first answer in 2.627681ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391929412,
+        "relative_input_ms": 1506.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929412 main picker-search \"archiv\" first answer in 2.636723ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391929441,
+        "relative_input_ms": 1535.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929441 picker-search picker-search \"archiv\" full answer in 34.92961ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391929468,
+        "relative_input_ms": 1562.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929468 main picker-search \"archiv \" first answer in 530.336\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391929469,
+        "relative_input_ms": 1563.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929469 main picker-search \"archiv \" first answer in 549.961\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391929471,
+        "relative_input_ms": 1565.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929471 picker-search picker-search \"archiv \" fast answer in 7.679251ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391929474,
+        "relative_input_ms": 1568.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929474 main picker-search \"archiv \" first answer in 7.671876ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391929475,
+        "relative_input_ms": 1569.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929475 main picker-search \"archiv \" first answer in 7.702001ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391929506,
+        "relative_input_ms": 1600.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929506 picker-search picker-search \"archiv \" full answer in 35.576614ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391929525,
+        "relative_input_ms": 1619.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929525 main picker-search \"archiv \" full answer in 35.601572ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391929533,
+        "relative_input_ms": 1627.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929533 picker-search picker-search \"archiv l\" fast answer in 5.965283ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391929536,
+        "relative_input_ms": 1630.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929536 main picker-search \"archiv l\" first answer in 5.963241ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391929536,
+        "relative_input_ms": 1630.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929536 main picker-search \"archiv l\" answered in 5.969408ms: 8 sessions"
+      },
+      {
+        "at_ms": 1796391929591,
+        "relative_input_ms": 1685.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929591 picker-search picker-search \"archiv li\" fast answer in 522.711\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391929596,
+        "relative_input_ms": 1690.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929596 main picker-search \"archiv li\" first answer in 521.127\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391929597,
+        "relative_input_ms": 1691.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929597 main picker-search \"archiv li\" answered in 528.252\u00b5s: 6 sessions"
+      },
+      {
+        "at_ms": 1796391929656,
+        "relative_input_ms": 1750.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929656 picker-search picker-search \"archiv lic\" fast answer in 4.385899ms: 24 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391929658,
+        "relative_input_ms": 1752.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929658 main picker-search \"archiv lic\" first answer in 1.621842ms: 14 sessions"
+      },
+      {
+        "at_ms": 1796391929659,
+        "relative_input_ms": 1753.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929659 main picker-search \"archiv lic\" first answer in 4.381482ms: 24 sessions"
+      },
+      {
+        "at_ms": 1796391929660,
+        "relative_input_ms": 1754.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929660 main picker-search \"archiv lic\" first answer in 4.410607ms: 24 sessions"
+      },
+      {
+        "at_ms": 1796391929704,
+        "relative_input_ms": 1798.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929704 picker-search picker-search \"archiv lic\" full answer in 47.922974ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391929713,
+        "relative_input_ms": 1807.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929713 main picker-search \"archiv lic\" full answer in 47.945349ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391929957,
+        "relative_input_ms": 2051.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929957 picker-search picker-search \"arc\" fast answer in 2.612599ms: 33 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391929963,
+        "relative_input_ms": 2057.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929963 main picker-search \"arc\" first answer in 1.229341ms: 3 sessions"
+      },
+      {
+        "at_ms": 1796391929964,
+        "relative_input_ms": 2058.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929964 main picker-search \"arc\" first answer in 2.209055ms: 31 sessions"
+      },
+      {
+        "at_ms": 1796391929965,
+        "relative_input_ms": 2059.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929965 main picker-search \"arc\" first answer in 2.607974ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391929966,
+        "relative_input_ms": 2060.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929966 main picker-search \"arc\" first answer in 2.621932ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391929978,
+        "relative_input_ms": 2072.472900390625,
+        "cost_ms": null,
+        "raw": "1796391929978 picker-search picker-search \"arc\" full answer in 20.644993ms: 1609 sessions"
+      },
+      {
+        "at_ms": 1796391930017,
+        "relative_input_ms": 2111.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930017 main picker-search \"arc\" full answer in 20.684952ms: 1609 sessions"
+      },
+      {
+        "at_ms": 1796391930050,
+        "relative_input_ms": 2144.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930050 picker-search picker-search \"arch\" fast answer in 2.164137ms: 35 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391930055,
+        "relative_input_ms": 2149.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930055 main picker-search \"arch\" first answer in 573.503\u00b5s: 3 sessions"
+      },
+      {
+        "at_ms": 1796391930055,
+        "relative_input_ms": 2149.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930055 main picker-search \"arch\" first answer in 674.629\u00b5s: 31 sessions"
+      },
+      {
+        "at_ms": 1796391930056,
+        "relative_input_ms": 2150.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930056 main picker-search \"arch\" first answer in 2.158095ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391930057,
+        "relative_input_ms": 2151.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930057 main picker-search \"arch\" first answer in 2.171345ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391930071,
+        "relative_input_ms": 2165.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930071 picker-search picker-search \"arch\" full answer in 20.316533ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391930111,
+        "relative_input_ms": 2205.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930111 main picker-search \"arch\" full answer in 20.346825ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391930141,
+        "relative_input_ms": 2235.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930141 picker-search picker-search \"archi\" fast answer in 3.041559ms: 34 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391930144,
+        "relative_input_ms": 2238.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930144 main picker-search \"archi\" first answer in 775.004\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391930145,
+        "relative_input_ms": 2239.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930145 main picker-search \"archi\" first answer in 967.213\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391930145,
+        "relative_input_ms": 2239.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930145 main picker-search \"archi\" first answer in 3.034142ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391930146,
+        "relative_input_ms": 2240.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930146 main picker-search \"archi\" first answer in 3.0526ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391930234,
+        "relative_input_ms": 2328.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930234 picker-search picker-search \"archiv\" fast answer in 2.199929ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391930236,
+        "relative_input_ms": 2330.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930236 main picker-search \"archiv\" first answer in 394.377\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391930237,
+        "relative_input_ms": 2331.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930237 main picker-search \"archiv\" first answer in 728.087\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391930237,
+        "relative_input_ms": 2331.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930237 main picker-search \"archiv\" first answer in 2.194304ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391930238,
+        "relative_input_ms": 2332.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930238 main picker-search \"archiv\" first answer in 2.208512ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391930262,
+        "relative_input_ms": 2356.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930262 picker-search picker-search \"archiv\" full answer in 27.881326ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391930294,
+        "relative_input_ms": 2388.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930294 main picker-search \"archiv\" full answer in 27.904951ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391930328,
+        "relative_input_ms": 2422.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930328 picker-search picker-search \"archiv \" fast answer in 2.476514ms: 38 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391930331,
+        "relative_input_ms": 2425.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930331 main picker-search \"archiv \" first answer in 735.129\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391930332,
+        "relative_input_ms": 2426.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930332 main picker-search \"archiv \" first answer in 807.712\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391930332,
+        "relative_input_ms": 2426.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930332 main picker-search \"archiv \" first answer in 2.471472ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391930333,
+        "relative_input_ms": 2427.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930333 main picker-search \"archiv \" first answer in 2.485389ms: 38 sessions"
+      },
+      {
+        "at_ms": 1796391930361,
+        "relative_input_ms": 2455.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930361 picker-search picker-search \"archiv \" full answer in 33.600609ms: 2481 sessions"
+      },
+      {
+        "at_ms": 1796391930385,
+        "relative_input_ms": 2479.472900390625,
+        "cost_ms": null,
+        "raw": "1796391930385 main picker-search \"archiv \" full answer in 33.62265ms: 2481 sessions"
+      }
+    ],
+    "scope": "Includes seed/open before input. Worker prepare is not UI cost. Adopt and seed are UI costs. All events retained, no inference from provider sums."
+  },
+  {
+    "label": "app-priority-integrated-r1-lead",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-priority-integrated/agentview",
+      "sha256": "d7cb16d5f9b16668c1b6ed2b7f23e3d18b0d36194919142a5b489fd5d89d6b94",
+      "commit": "1e6d57306c86f2690e3e1e7df736d85ceb10cf4f"
+    },
+    "events": [
+      {
+        "at_ms": 1796391932258,
+        "relative_input_ms": -56.184814453125,
+        "cost_ms": 0.607045,
+        "raw": "1796391932258 main picker-inventory-seed rows=2467 took=607.045\u00b5s"
+      },
+      {
+        "at_ms": 1796391932258,
+        "relative_input_ms": -56.184814453125,
+        "cost_ms": null,
+        "raw": "1796391932258 picker-warm picker-search read ahead 0 MB in 350.544\u00b5s"
+      },
+      {
+        "at_ms": 1796391932352,
+        "relative_input_ms": 37.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932352 picker-search picker-search \"lead\" fast answer in 35.87491ms: 260 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391932353,
+        "relative_input_ms": 38.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932353 main picker-search \"lead\" first answer in 35.887619ms: 260 sessions"
+      },
+      {
+        "at_ms": 1796391932395,
+        "relative_input_ms": 80.815185546875,
+        "cost_ms": 91.8181,
+        "raw": "1796391932395 - picker-inventory-prepare rows=15315 took=91.8181ms"
+      },
+      {
+        "at_ms": 1796391932396,
+        "relative_input_ms": 81.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932396 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "at_ms": 1796391932545,
+        "relative_input_ms": 230.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932545 picker-search picker-search \"lead\" full answer in 193.27567ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391932549,
+        "relative_input_ms": 234.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932549 main picker-search \"lead\" full answer in 193.311254ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391932764,
+        "relative_input_ms": 449.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932764 main picker-search \"lea\" first answer in 2.698724ms: 2 sessions"
+      },
+      {
+        "at_ms": 1796391932765,
+        "relative_input_ms": 450.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932765 main picker-search \"lea\" first answer in 5.419947ms: 60 sessions"
+      },
+      {
+        "at_ms": 1796391932769,
+        "relative_input_ms": 454.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932769 picker-search picker-search \"lea\" fast answer in 14.742666ms: 64 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391932771,
+        "relative_input_ms": 456.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932771 main picker-search \"lea\" first answer in 14.728166ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391932772,
+        "relative_input_ms": 457.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932772 main picker-search \"lea\" first answer in 14.763041ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391932821,
+        "relative_input_ms": 506.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932821 main picker-search \"lead\" first answer in 281.001\u00b5s: 1 sessions"
+      },
+      {
+        "at_ms": 1796391932821,
+        "relative_input_ms": 506.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932821 main picker-search \"lead\" first answer in 2.026469ms: 256 sessions"
+      },
+      {
+        "at_ms": 1796391932823,
+        "relative_input_ms": 508.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932823 picker-search picker-search \"lead\" fast answer in 6.768038ms: 260 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391932827,
+        "relative_input_ms": 512.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932827 main picker-search \"lead\" first answer in 6.703621ms: 260 sessions"
+      },
+      {
+        "at_ms": 1796391932827,
+        "relative_input_ms": 512.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932827 main picker-search \"lead\" first answer in 6.794704ms: 260 sessions"
+      },
+      {
+        "at_ms": 1796391932867,
+        "relative_input_ms": 552.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932867 picker-search picker-search \"lead\" full answer in 44.216665ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391932881,
+        "relative_input_ms": 566.815185546875,
+        "cost_ms": null,
+        "raw": "1796391932881 main picker-search \"lead\" full answer in 44.247248ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391933120,
+        "relative_input_ms": 805.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933120 main picker-search \"lea\" first answer in 1.317382ms: 2 sessions"
+      },
+      {
+        "at_ms": 1796391933122,
+        "relative_input_ms": 807.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933122 picker-search picker-search \"lea\" fast answer in 8.593506ms: 64 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391933122,
+        "relative_input_ms": 807.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933122 main picker-search \"lea\" first answer in 3.350644ms: 60 sessions"
+      },
+      {
+        "at_ms": 1796391933129,
+        "relative_input_ms": 814.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933129 main picker-search \"lea\" first answer in 8.582298ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391933131,
+        "relative_input_ms": 816.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933131 main picker-search \"lea\" first answer in 8.60384ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391933159,
+        "relative_input_ms": 844.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933159 picker-search picker-search \"lea\" full answer in 37.130082ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391933178,
+        "relative_input_ms": 863.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933178 main picker-search \"lea\" full answer in 37.157082ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391933207,
+        "relative_input_ms": 892.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933207 picker-search picker-search \"lead\" fast answer in 3.0511ms: 39 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391933209,
+        "relative_input_ms": 894.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933209 main picker-search \"lead\" first answer in 860.546\u00b5s: 1 sessions"
+      },
+      {
+        "at_ms": 1796391933210,
+        "relative_input_ms": 895.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933210 main picker-search \"lead\" first answer in 1.240923ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391933211,
+        "relative_input_ms": 896.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933211 main picker-search \"lead\" first answer in 3.045517ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391933211,
+        "relative_input_ms": 896.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933211 main picker-search \"lead\" first answer in 3.061142ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391933249,
+        "relative_input_ms": 934.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933249 picker-search picker-search \"lead\" full answer in 42.262236ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391933267,
+        "relative_input_ms": 952.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933267 main picker-search \"lead\" full answer in 42.28432ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391933582,
+        "relative_input_ms": 1267.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933582 picker-search picker-search \"lea\" fast answer in 2.700973ms: 64 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391933587,
+        "relative_input_ms": 1272.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933587 main picker-search \"lea\" first answer in 931.38\u00b5s: 2 sessions"
+      },
+      {
+        "at_ms": 1796391933588,
+        "relative_input_ms": 1273.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933588 main picker-search \"lea\" first answer in 1.485466ms: 60 sessions"
+      },
+      {
+        "at_ms": 1796391933589,
+        "relative_input_ms": 1274.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933589 main picker-search \"lea\" first answer in 2.692348ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391933589,
+        "relative_input_ms": 1274.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933589 main picker-search \"lea\" first answer in 2.713015ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391933619,
+        "relative_input_ms": 1304.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933619 picker-search picker-search \"lea\" full answer in 37.492418ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391933640,
+        "relative_input_ms": 1325.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933640 main picker-search \"lea\" full answer in 37.530376ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391933706,
+        "relative_input_ms": 1391.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933706 picker-search picker-search \"lead\" fast answer in 2.305805ms: 39 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391933708,
+        "relative_input_ms": 1393.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933708 main picker-search \"lead\" first answer in 772.505\u00b5s: 1 sessions"
+      },
+      {
+        "at_ms": 1796391933709,
+        "relative_input_ms": 1394.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933709 main picker-search \"lead\" first answer in 1.097256ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391933710,
+        "relative_input_ms": 1395.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933710 main picker-search \"lead\" first answer in 2.300596ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391933710,
+        "relative_input_ms": 1395.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933710 main picker-search \"lead\" first answer in 2.313846ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391933750,
+        "relative_input_ms": 1435.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933750 picker-search picker-search \"lead\" full answer in 44.383998ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391933765,
+        "relative_input_ms": 1450.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933765 main picker-search \"lead\" full answer in 44.42479ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391933868,
+        "relative_input_ms": 1553.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933868 picker-search picker-search \"leazzq\" fast answer in 2.446514ms: 0 sessions"
+      },
+      {
+        "at_ms": 1796391933874,
+        "relative_input_ms": 1559.815185546875,
+        "cost_ms": null,
+        "raw": "1796391933874 main picker-search \"leazzq\" answered in 2.454056ms: 0 sessions"
+      }
+    ],
+    "scope": "Includes seed/open before input. Worker prepare is not UI cost. Adopt and seed are UI costs. All events retained, no inference from provider sums."
+  },
+  {
+    "label": "app-priority-baseline-r1-archiv_lic",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-priority-baseline/agentview",
+      "sha256": "2462f94a38b697f693534f7bd45a8101892d43629976ce3279de03934bd387c9",
+      "commit": "ab08c27b9ee21506a5e1b834172c77483fad880f"
+    },
+    "events": [
+      {
+        "at_ms": 1796391934169,
+        "relative_input_ms": 10.66357421875,
+        "cost_ms": null,
+        "raw": "1796391934169 picker-warm picker-search read ahead 1646 MB in 60.317548ms"
+      },
+      {
+        "at_ms": 1796391934217,
+        "relative_input_ms": 58.66357421875,
+        "cost_ms": null,
+        "raw": "1796391934217 picker-search picker-search \"archiv lic\" fast answer in 39.715349ms: 99 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391934359,
+        "relative_input_ms": 200.66357421875,
+        "cost_ms": null,
+        "raw": "1796391934359 main picker-search \"archiv lic\" first answer in 39.733182ms: 99 sessions"
+      },
+      {
+        "at_ms": 1796391935712,
+        "relative_input_ms": 1553.66357421875,
+        "cost_ms": null,
+        "raw": "1796391935712 picker-search picker-search primed in 1.49466767s"
+      },
+      {
+        "at_ms": 1796391935820,
+        "relative_input_ms": 1661.66357421875,
+        "cost_ms": null,
+        "raw": "1796391935820 picker-search picker-search \"archiv lic\" full answer in 108.265225ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391935823,
+        "relative_input_ms": 1664.66357421875,
+        "cost_ms": null,
+        "raw": "1796391935823 main picker-search \"archiv lic\" full answer in 108.302225ms: 2204 sessions"
+      },
+      {
+        "at_ms": 1796391936520,
+        "relative_input_ms": 2361.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936520 main picker-search \"arc\" first answer in 3.562728ms: 28 sessions"
+      },
+      {
+        "at_ms": 1796391936521,
+        "relative_input_ms": 2362.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936521 picker-search picker-search \"arc\" fast answer in 10.20189ms: 33 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391936522,
+        "relative_input_ms": 2363.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936522 main picker-search \"arc\" first answer in 5.185695ms: 31 sessions"
+      },
+      {
+        "at_ms": 1796391936528,
+        "relative_input_ms": 2369.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936528 main picker-search \"arc\" first answer in 10.19614ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391936529,
+        "relative_input_ms": 2370.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936529 main picker-search \"arc\" first answer in 10.221515ms: 33 sessions"
+      },
+      {
+        "at_ms": 1796391936576,
+        "relative_input_ms": 2417.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936576 picker-search picker-search \"arch\" fast answer in 3.114267ms: 35 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391936578,
+        "relative_input_ms": 2419.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936578 main picker-search \"arch\" first answer in 462.544\u00b5s: 3 sessions"
+      },
+      {
+        "at_ms": 1796391936579,
+        "relative_input_ms": 2420.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936579 main picker-search \"arch\" first answer in 2.195637ms: 7 sessions"
+      },
+      {
+        "at_ms": 1796391936580,
+        "relative_input_ms": 2421.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936580 main picker-search \"arch\" first answer in 3.109475ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391936580,
+        "relative_input_ms": 2421.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936580 main picker-search \"arch\" first answer in 3.125226ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391936607,
+        "relative_input_ms": 2448.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936607 picker-search picker-search \"arch\" full answer in 30.975883ms: 1618 sessions"
+      },
+      {
+        "at_ms": 1796391936637,
+        "relative_input_ms": 2478.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936637 picker-search picker-search \"archi\" fast answer in 2.797683ms: 34 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391936640,
+        "relative_input_ms": 2481.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936640 main picker-search \"archi\" first answer in 588.212\u00b5s: 28 sessions"
+      },
+      {
+        "at_ms": 1796391936641,
+        "relative_input_ms": 2482.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936641 main picker-search \"archi\" first answer in 663.712\u00b5s: 30 sessions"
+      },
+      {
+        "at_ms": 1796391936641,
+        "relative_input_ms": 2482.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936641 main picker-search \"archi\" first answer in 2.791141ms: 34 sessions"
+      },
+      {
+        "at_ms": 1796391936642,
+        "relative_input_ms": 2483.66357421875,
+        "cost_ms": null,
+        "raw": "1796391936642 main picker-search \"archi\" first answer in 2.816349ms: 34 sessions"
+      }
+    ],
+    "scope": "Includes seed/open before input. Worker prepare is not UI cost. Adopt and seed are UI costs. All events retained, no inference from provider sums."
+  },
+  {
+    "label": "app-priority-baseline-r1-lead",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-priority-baseline/agentview",
+      "sha256": "2462f94a38b697f693534f7bd45a8101892d43629976ce3279de03934bd387c9",
+      "commit": "ab08c27b9ee21506a5e1b834172c77483fad880f"
+    },
+    "events": [
+      {
+        "at_ms": 1796391939525,
+        "relative_input_ms": -56.78173828125,
+        "cost_ms": null,
+        "raw": "1796391939525 picker-warm picker-search read ahead 0 MB in 305.46\u00b5s"
+      },
+      {
+        "at_ms": 1796391939589,
+        "relative_input_ms": 7.21826171875,
+        "cost_ms": null,
+        "raw": "1796391939589 main picker-search \"lead\" first answer in 3.971731ms: 1 sessions"
+      },
+      {
+        "at_ms": 1796391939607,
+        "relative_input_ms": 25.21826171875,
+        "cost_ms": null,
+        "raw": "1796391939607 main picker-search \"lead\" first answer in 20.980284ms: 5 sessions"
+      },
+      {
+        "at_ms": 1796391939643,
+        "relative_input_ms": 61.21826171875,
+        "cost_ms": null,
+        "raw": "1796391939643 picker-search picker-search \"lead\" fast answer in 58.027616ms: 260 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391939643,
+        "relative_input_ms": 61.21826171875,
+        "cost_ms": null,
+        "raw": "1796391939643 main picker-search \"lead\" first answer in 57.414862ms: 260 sessions"
+      },
+      {
+        "at_ms": 1796391939647,
+        "relative_input_ms": 65.21826171875,
+        "cost_ms": null,
+        "raw": "1796391939647 main picker-search \"lead\" first answer in 58.035116ms: 260 sessions"
+      },
+      {
+        "at_ms": 1796391939804,
+        "relative_input_ms": 222.21826171875,
+        "cost_ms": null,
+        "raw": "1796391939804 picker-search picker-search \"lead\" full answer in 160.999857ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391939804,
+        "relative_input_ms": 222.21826171875,
+        "cost_ms": null,
+        "raw": "1796391939804 main picker-search \"lead\" full answer in 161.024274ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391940016,
+        "relative_input_ms": 434.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940016 main picker-search \"lea\" first answer in 2.654723ms: 2 sessions"
+      },
+      {
+        "at_ms": 1796391940018,
+        "relative_input_ms": 436.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940018 picker-search picker-search \"lea\" fast answer in 8.965092ms: 64 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391940023,
+        "relative_input_ms": 441.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940023 main picker-search \"lea\" first answer in 8.950217ms: 60 sessions"
+      },
+      {
+        "at_ms": 1796391940025,
+        "relative_input_ms": 443.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940025 main picker-search \"lea\" first answer in 8.95555ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391940026,
+        "relative_input_ms": 444.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940026 main picker-search \"lea\" first answer in 9.038759ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391940060,
+        "relative_input_ms": 478.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940060 picker-search picker-search \"lea\" full answer in 42.327198ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391940064,
+        "relative_input_ms": 482.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940064 main picker-search \"lea\" full answer in 42.350615ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391940073,
+        "relative_input_ms": 491.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940073 picker-search picker-search \"lead\" fast answer in 2.280054ms: 39 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391940076,
+        "relative_input_ms": 494.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940076 main picker-search \"lead\" first answer in 708.587\u00b5s: 1 sessions"
+      },
+      {
+        "at_ms": 1796391940076,
+        "relative_input_ms": 494.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940076 main picker-search \"lead\" first answer in 1.047464ms: 35 sessions"
+      },
+      {
+        "at_ms": 1796391940077,
+        "relative_input_ms": 495.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940077 main picker-search \"lead\" first answer in 2.275179ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391940077,
+        "relative_input_ms": 495.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940077 main picker-search \"lead\" first answer in 2.284846ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391940117,
+        "relative_input_ms": 535.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940117 picker-search picker-search \"lead\" full answer in 44.308667ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391940131,
+        "relative_input_ms": 549.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940131 main picker-search \"lead\" full answer in 44.329709ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391940375,
+        "relative_input_ms": 793.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940375 picker-search picker-search \"lea\" fast answer in 6.194202ms: 64 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391940375,
+        "relative_input_ms": 793.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940375 main picker-search \"lea\" first answer in 1.145382ms: 2 sessions"
+      },
+      {
+        "at_ms": 1796391940375,
+        "relative_input_ms": 793.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940375 main picker-search \"lea\" first answer in 1.372591ms: 60 sessions"
+      },
+      {
+        "at_ms": 1796391940376,
+        "relative_input_ms": 794.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940376 main picker-search \"lea\" first answer in 6.18341ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391940376,
+        "relative_input_ms": 794.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940376 main picker-search \"lea\" first answer in 6.205619ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391940408,
+        "relative_input_ms": 826.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940408 picker-search picker-search \"lea\" full answer in 33.162063ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391940432,
+        "relative_input_ms": 850.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940432 main picker-search \"lea\" full answer in 33.206814ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391940462,
+        "relative_input_ms": 880.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940462 picker-search picker-search \"lead\" fast answer in 2.032595ms: 39 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391940465,
+        "relative_input_ms": 883.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940465 main picker-search \"lead\" first answer in 775.213\u00b5s: 34 sessions"
+      },
+      {
+        "at_ms": 1796391940466,
+        "relative_input_ms": 884.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940466 main picker-search \"lead\" first answer in 777.754\u00b5s: 35 sessions"
+      },
+      {
+        "at_ms": 1796391940467,
+        "relative_input_ms": 885.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940467 main picker-search \"lead\" first answer in 2.027928ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391940467,
+        "relative_input_ms": 885.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940467 main picker-search \"lead\" first answer in 2.044137ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391940516,
+        "relative_input_ms": 934.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940516 picker-search picker-search \"lead\" full answer in 53.472803ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391940525,
+        "relative_input_ms": 943.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940525 main picker-search \"lead\" full answer in 53.494845ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391940856,
+        "relative_input_ms": 1274.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940856 main picker-search \"lea\" first answer in 2.58239ms: 58 sessions"
+      },
+      {
+        "at_ms": 1796391940856,
+        "relative_input_ms": 1274.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940856 picker-search picker-search \"lea\" fast answer in 7.804211ms: 64 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391940857,
+        "relative_input_ms": 1275.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940857 main picker-search \"lea\" first answer in 2.644723ms: 60 sessions"
+      },
+      {
+        "at_ms": 1796391940863,
+        "relative_input_ms": 1281.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940863 main picker-search \"lea\" first answer in 7.796002ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391940864,
+        "relative_input_ms": 1282.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940864 main picker-search \"lea\" first answer in 7.811669ms: 64 sessions"
+      },
+      {
+        "at_ms": 1796391940888,
+        "relative_input_ms": 1306.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940888 picker-search picker-search \"lea\" full answer in 31.527178ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391940910,
+        "relative_input_ms": 1328.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940910 main picker-search \"lea\" full answer in 31.570928ms: 2183 sessions"
+      },
+      {
+        "at_ms": 1796391940973,
+        "relative_input_ms": 1391.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940973 picker-search picker-search \"lead\" fast answer in 2.211721ms: 39 sessions, deeper to follow"
+      },
+      {
+        "at_ms": 1796391940976,
+        "relative_input_ms": 1394.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940976 main picker-search \"lead\" first answer in 721.713\u00b5s: 1 sessions"
+      },
+      {
+        "at_ms": 1796391940977,
+        "relative_input_ms": 1395.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940977 main picker-search \"lead\" first answer in 867.214\u00b5s: 35 sessions"
+      },
+      {
+        "at_ms": 1796391940978,
+        "relative_input_ms": 1396.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940978 main picker-search \"lead\" first answer in 2.205179ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391940978,
+        "relative_input_ms": 1396.21826171875,
+        "cost_ms": null,
+        "raw": "1796391940978 main picker-search \"lead\" first answer in 2.23993ms: 39 sessions"
+      },
+      {
+        "at_ms": 1796391941024,
+        "relative_input_ms": 1442.21826171875,
+        "cost_ms": null,
+        "raw": "1796391941024 picker-search picker-search \"lead\" full answer in 51.150118ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391941034,
+        "relative_input_ms": 1452.21826171875,
+        "cost_ms": null,
+        "raw": "1796391941034 main picker-search \"lead\" full answer in 51.174744ms: 2510 sessions"
+      },
+      {
+        "at_ms": 1796391941137,
+        "relative_input_ms": 1555.21826171875,
+        "cost_ms": null,
+        "raw": "1796391941137 picker-search picker-search \"leazzq\" fast answer in 2.435514ms: 0 sessions"
+      },
+      {
+        "at_ms": 1796391941140,
+        "relative_input_ms": 1558.21826171875,
+        "cost_ms": null,
+        "raw": "1796391941140 main picker-search \"leazzq\" answered in 2.440389ms: 0 sessions"
+      }
+    ],
+    "scope": "Includes seed/open before input. Worker prepare is not UI cost. Adopt and seed are UI costs. All events retained, no inference from provider sums."
+  }
+]
