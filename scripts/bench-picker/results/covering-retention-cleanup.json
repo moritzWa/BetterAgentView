@@ -1,0 +1,24 @@
+{
+  "published_proof": [
+    "1ace13b",
+    "5c39786"
+  ],
+  "user_explicit_retention_decision": true,
+  "removed": [
+    {
+      "path": "/home/cua/covering-payload/claude-history-search-v2-88ccc742ba945d29.db.lz4.db",
+      "removed_logical_bytes": 180224
+    },
+    {
+      "path": "/home/cua/covering-payload/codex-history-search-v2-e40aabef3a78e99e.db.lz4.db",
+      "removed_logical_bytes": 111796224
+    },
+    {
+      "path": "/home/cua/covering-payload/history-search-v2-49ae3dbe0efe6393.db.lz4.db",
+      "removed_logical_bytes": 577101824
+    }
+  ],
+  "total_removed_logical_bytes": 689078272,
+  "other_cleanup": false,
+  "time": 1796388977.780357
+}

@@ -78,3 +78,7 @@ No install/merge/restart/production dependency or schema change. A promoted desi
 ## Artifacts
 
 Binary SHA256 32522a629e29b441b0dec607e7909bdb8ea206cb2eec6421909d49bc9ef50d9a. Source hashes matched after transfer. COVERING_FF4.md, isolated dependency/source patch, covering_support.rs/covering_worker.rs, phase support, aggregate/disk-guard/build/runner scripts, resolved covering-Cargo.lock, raw build/worker/phase JSON/logs and memory/disk CSVs preserve the evidence. covering-analysis.json separates aggregate admission, full corpus proof and actual request measurements. All own test/watchdog jobs ended. Final matrix remains deferred, including pre-EOF selected-ID stability and actual history-only late-hit visibility.
+
+## Retention decision after publication
+
+The user then explicitly approved removing only the rejected three scratch payload files. Removed exactly /home/cua/covering-payload/claude-history-search-v2-88ccc742ba945d29.db.lz4.db (180,224 bytes), codex-history-search-v2-e40aabef3a78e99e.db.lz4.db (111,796,224), and history-search-v2-49ae3dbe0efe6393.db.lz4.db (577,101,824). Total logical file bytes freed: 689,078,272. Each exact path/size was checked before unlinking and absence verified after. No other cleanup. Original full indices, binaries, scripts, raw evidence and the running Space remain intact. The exact receipt is results/covering-retention-cleanup.json.
