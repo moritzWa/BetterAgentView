@@ -1,0 +1,10 @@
+{
+  "baseline": {
+    "binary": "/home/cua/bin-app-bulk-baseline/agentview",
+    "sha256": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a"
+  },
+  "integrated": {
+    "binary": "/home/cua/bin-app-bulk-integrated/agentview",
+    "sha256": "bde6478956397500aa678557e32414cac89fa246aee53e8777c9d9dde610e87d"
+  }
+}
