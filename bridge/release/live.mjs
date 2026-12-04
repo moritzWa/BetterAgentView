@@ -14,7 +14,9 @@ import {digest} from '../sync/projection.mjs';
 import {nativeConnection,verifyTransitions} from './gate.mjs';
 
 const json=async path=>JSON.parse(await readFile(path,'utf8'));
-const exec=(bin,args)=>execFileSync(bin,args,{encoding:'utf8',timeout:30_000,stdio:['ignore','pipe','pipe']}).trim();
+// lsof lives in /usr/sbin, which agent shells often lack; without it spawn fails with EACCES.
+const env={...process.env,PATH:[process.env.PATH,'/usr/sbin','/sbin','/usr/bin','/bin'].filter(Boolean).join(':')};
+const exec=(bin,args)=>execFileSync(bin,args,{encoding:'utf8',timeout:30_000,stdio:['ignore','pipe','pipe'],env}).trim();
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const home=homedir();
 export const stateDir=()=>join(process.env.XDG_STATE_HOME??join(home,'.local/state'),'agentview/bridge');
