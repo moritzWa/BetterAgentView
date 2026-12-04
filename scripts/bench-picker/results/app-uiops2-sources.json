@@ -1,0 +1,19 @@
+{
+  "source/src/app.rs": "635c1635081d865f2f916f06dcf12fd718e96e4280e21c2bb337eaeb7e92f0fc",
+  "source/src/terminal.rs": "4a402fa7f7ca11297325e88c2d8fd37aa562668a038f3a25b1342720ff5e29e8",
+  "source/src/history_index.rs": "9038a39d658613b5c86b4d06909e1ad972fa68d44a981383fbd39677bb4d729a",
+  "source/src/adapters/opencode.rs": "96094104398164cffc59b21a2a950560d8fd54570b3ee9c8ffab51bb244ca9fe",
+  "source/src/lib.rs": "9b750758d6fcc9b000104336fe50255296b4de8d107a9edae7dfe30315948f50",
+  "source/src/main.rs": "3b70f205b706ac42679a0f8a3d7eefb3666aca351a96cd001771ef736e00ef6e",
+  "source/src/bench_uiops2.rs": "a27ff27c215014e453379ad58e86d18ab70bf2886162293907c4d9c6b084f177",
+  "harness/build_app_uiops2.py": "25805c2719ca64672c8c323269f10518e00dbb85a9a0e3d22c3a54e326885f16",
+  "harness/job_app_uiops2.py": "2cfa4c382c4a629303f35c8cb08e67af1423139d461cc6cdc8ded7523e4ac3e2",
+  "harness/app_uiops2.py": "3b8455fbd1f68df28c3f043041da36dedb71c11edc845ae81956594bd46a7f4f",
+  "harness/app_native.py": "b9b685e93e44246dc33515284d6769219f135d6875269678bba42206509a6f10",
+  "harness/metadata_observers.py": "1fc4d3b81b472ad18dbf2596bfe7f8d3a392b7ec9236a0846f0c3124d72d431e",
+  "harness/bench.py": "7c0750cfbbbd1acd48e82fbcc3739312ecb7207db773fe3a323a2de6a34710c3",
+  "harness/fix4.py": "2b09837312ea92cc96dbaa84420c3e04a0d29ad5f573749c2f19cc14e7a5da93",
+  "harness/measure_next.py": "7eec7db187ef54a6ebd855af7705096248b02f7e07f467b49b06f4621f5e5bd1",
+  "harness/measure6ff.py": "56db6ef8d84666f9fe1405258ca419485d1ebcb61c53bbaeaac517a8374ead91",
+  "harness/navigation_next.py": "321b60f2aa0878e71014ef22199ddc94f6e1a83f6e28f6cbe2d84134a8a03121"
+}
