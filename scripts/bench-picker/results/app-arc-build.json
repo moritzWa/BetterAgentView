@@ -1,0 +1,10 @@
+{
+  "base": {
+    "binary": "/home/cua/bin-app-arc-base/agentview",
+    "sha256": "4231c3ee7fb87a6ad4e1d4604ec89c01f88ca57c907e4bba189971e56f111276"
+  },
+  "candidate": {
+    "binary": "/home/cua/bin-app-arc-candidate/agentview",
+    "sha256": "0edc247beb48117d8570736c95fbfb30d5015f8e72bb76bf78db009317df9e3e"
+  }
+}

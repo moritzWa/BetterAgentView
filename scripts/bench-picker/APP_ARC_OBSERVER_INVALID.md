@@ -1,0 +1,15 @@
+#190/ef6 original short8: observer cache preparation invalidates production bars
+
+All8 tracked APP cases completed normally in the single original job. All32 final map/order signatures matched; final exactID actions/staleEnterrefusals and EOF/pin evidence retained. Full frozen index/registry receipt unchanged. No extra watcher or favorable-only repeat.
+
+The original top10 flag observer called with_label_haystacks even for an empty query. The production empty-query order deliberately does not build that cache. The observer could therefore create2467 label strings in the first popup and prime later query work. Identical observers in both arms do NOT make these production opening/query bars valid. All first/final/UI numbers below are DIAGNOSTIC ONLY, not acceptance or regression claims.
+
+Candidate unheld archivlic history72.047ms, lead labels meaningful, UImax10.748/17.538ms; warmfinalp95322.714ms. Baseline unheld archivlic history113.286ms, UImax144.823/44.449ms and warmfinalp952346.072ms. These failures and all slow runs remain preserved, not replaced by favorable numbers or used to advance a full matrix.
+
+Held coverage also failed4/4 because the controller required a newly rendered frame with priority_drained=true. The last priority batch can consume remaining rows with changed=0, producing no new draw; stored frame flag stayedfalse even after actual drain. Deep-complete arrived later, then global2s deadline released. This is a harness readiness bug, not evidence that the actual metadata failed to hydrate. No held proof is claimed. Old top10-label coverage failure remains unchanged too.
+
+Measured BrowseHidden boundaries remain raw diagnostics. Candidate seed captures.026–.097ms and base.522–4.542ms under this observer. Base unheld archivlic BrowseHidden80.460ms includes popup62.283ms/40msCPU, list.633ms, seed4.542ms and12.860ms gaps. These do not retroactively explain the old97.9ms residual and are not a valid production benchmark.
+
+Correction authorized: matched SHORT8 same190/ef6 with direct epoch-checked cache BORROWS ONLY, no builder/hidden_choice/picker_needle calls in any observer. Unknown/stale caches get explicit known=false flags, never synthetic empty/success. A single canonical scan request is submitted after complete currentFAST; the handler waits actual priority drain without scanning, then reads existing canonical order/labels once. All maps are cloned after query end; typed stashes serialize once after normal exit. Both corrected internal observers require matched release builds and UI-owner static review first. No production variant, SQL or full matrix.
+
+Original build hashes:1904231c3ee7fb87a6ad4e1d4604ec89c01f88ca57c907e4bba189971e56f111276;ef60edc247beb48117d8570736c95fbfb30d5015f8e72bb76bf78db009317df9e3e. Original source/harness provenance at a4924cf, app-arc-*-hooks.patch, results/app-arc-sources.json. Raw results/app-arc*,perf-app-arc* and app-arc-analysis.json preserved in this evidence branch. Old binaries/source/checkouts remain untouched. Own processes ended; pre-existing codexstub3295 untouched.

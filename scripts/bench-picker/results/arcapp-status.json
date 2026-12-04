@@ -1,10 +1,21 @@
 {
-  "status": "running",
+  "status": "done-invalid-observer-cache-priming",
   "source_baseline": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
   "source_candidate": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
   "green_receipt": "app-arc-candidate-green-receipt.json",
-  "shell": "sh_24220be44001p6E036ttIohgV0",
+  "shell": null,
   "scope": "two matched release builds then exactly4held+4unheld SHORT APP cases, identical compact observer/full frozen indices; no full matrix",
   "observer": "fixed preallocated boundary Vec and append-only numeric frames in POSIX shared memory; no perframe JSON or write/flush syscall, no primitive probes; typed proof stashes only requested diagnostic checkpoints; one postmeasurement normal-exit BufWriter dump",
-  "updated_at": "2026-12-04T17:37:46.684Z"
+  "updated_at": "2026-12-04T17:37:46.684Z",
+  "production_bars_valid": false,
+  "cases_completed": 8,
+  "APP_exceptions": 0,
+  "full_parity_exports": 32,
+  "full_metadata_snippet_order_parity": true,
+  "held_FAST_coverage_pass": 0,
+  "held_FAST_coverage_reason": "harness waited for newly rendered drained=true frame; final zero-change drain has no draw",
+  "processes_stopped": true,
+  "report": "APP_ARC_OBSERVER_INVALID.md",
+  "corrected_scope": "same190/ef6 corrected matched SHORT8 after UI-owner static review; separate source/binaries/raw",
+  "corrected_shell": "sh_24229f96b001tthjmSHVe1KunN"
 }
