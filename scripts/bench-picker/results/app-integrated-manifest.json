@@ -1,0 +1,15 @@
+{
+  "arms": {
+    "baseline": {
+      "binary": "/home/cua/bin-app-integrated-baseline/agentview",
+      "sha256": "909c56e56666e3fb00ff2fc6045fab443c5861171f4a4f46890cacd5c566d788",
+      "commit": "c1d5f9468d46d999d0dc043174921953a8c921b1"
+    },
+    "integrated": {
+      "binary": "/home/cua/bin-app-integrated-integrated/agentview",
+      "sha256": "2462f94a38b697f693534f7bd45a8101892d43629976ce3279de03934bd387c9",
+      "commit": "ab08c27b9ee21506a5e1b834172c77483fad880f"
+    }
+  },
+  "targets": "/home/cua/bench/results/app-native-targets.json"
+}
