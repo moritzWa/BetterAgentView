@@ -473,6 +473,8 @@ impl PickerInventorySeed {
             }
             self.restorable.insert(session.id.clone(), session.clone());
         }
+        let merged = started.elapsed();
+        let labels_started = Instant::now();
         let labels = self
             .open
             .iter()
@@ -493,9 +495,11 @@ impl PickerInventorySeed {
             .collect();
         crate::perf!(
             "picker-inventory-prepare",
-            "rows={} took={:?}",
+            "rows={} took={:?} merge={:?} labels={:?}",
             self.open.len() + self.hidden.len(),
-            started.elapsed()
+            started.elapsed(),
+            merged,
+            labels_started.elapsed()
         );
         PreparedPickerInventory {
             seed: self,
@@ -646,6 +650,7 @@ pub struct App {
     catalog_selected_id: Option<String>,
     picker_load_generation: u64,
     picker_snapshot_epoch: u64,
+    picker_snapshot_cwds: HashMap<String, PathBuf>,
     /// Typing leaves the clamp of the selection to the next draw or action,
     /// so a burst of keys does not order thousands of rows per key.
     hidden_selection_dirty: bool,
@@ -812,6 +817,7 @@ impl App {
             catalog_selected_id: None,
             picker_load_generation: 0,
             picker_snapshot_epoch: 0,
+            picker_snapshot_cwds: HashMap::new(),
             hidden_selection_dirty: false,
             choices_cache: RefCell::new(None),
             choices_computed: Cell::new(0),
@@ -887,7 +893,6 @@ impl App {
     }
 
     fn snapshot_changed(&mut self, previous_keys: &[SelectionKey]) {
-        self.picker_snapshot_epoch += 1;
         self.rebuild_snapshot_cache();
         let previous_selection = self.selection.clone();
         self.reconcile_selection_near(previous_keys);
@@ -3504,13 +3509,19 @@ impl App {
             provider_labels.insert(session.provider.label().to_owned());
         }
         self.provider_labels = provider_labels.into_iter().collect();
-        self.session_indices = self
-            .snapshot
-            .sessions
-            .iter()
-            .enumerate()
-            .map(|(index, session)| (session.id.clone(), index))
-            .collect();
+        let mut snapshot_cwds = HashMap::with_capacity(self.snapshot.sessions.len());
+        self.session_indices.clear();
+        for (index, session) in self.snapshot.sessions.iter().enumerate() {
+            self.session_indices.insert(session.id.clone(), index);
+            snapshot_cwds.insert(session.id.clone(), session.cwd.clone());
+        }
+        // Picker preparation depends on membership and cwd, not busy status,
+        // activity timestamps or discovery order. Exact maps avoid hash-based
+        // compatibility guesses and let equivalent startup refreshes adopt.
+        if snapshot_cwds != self.picker_snapshot_cwds {
+            self.picker_snapshot_epoch += 1;
+            self.picker_snapshot_cwds = snapshot_cwds;
+        }
         self.rebuild_group_cache();
     }
 
@@ -3673,12 +3684,7 @@ impl App {
             open: self.open_candidates.clone(),
             hidden: self.hidden_candidates.clone(),
             hidden_ids: self.hidden_ids.clone(),
-            snapshot_cwds: self
-                .snapshot
-                .sessions
-                .iter()
-                .map(|s| (s.id.clone(), s.cwd.clone()))
-                .collect(),
+            snapshot_cwds: self.picker_snapshot_cwds.clone(),
             restorable: self.restorable.clone(),
             transcripts: self.transcripts_lower.clone(),
             positions: self.catalog_positions.clone(),
@@ -3705,6 +3711,18 @@ impl App {
             || seed.candidates_epoch != self.candidates_epoch.get()
             || seed.snapshot_epoch != self.picker_snapshot_epoch
         {
+            crate::perf!(
+                "picker-inventory-reject",
+                "overlay={:?} loading={} generation={}/{} candidates={}/{} snapshot={}/{}",
+                self.overlay,
+                self.restorable_loading,
+                seed.generation,
+                self.picker_load_generation,
+                seed.candidates_epoch,
+                self.candidates_epoch.get(),
+                seed.snapshot_epoch,
+                self.picker_snapshot_epoch
+            );
             return false;
         }
         let started = Instant::now();
@@ -7080,6 +7098,69 @@ mod tests {
     }
 
     #[test]
+    fn prepared_initial_accepts_equivalent_empty_and_status_only_refreshes() {
+        let mut empty = app_with(Vec::new());
+        empty.open_restore_picker(Vec::new());
+        let mut prepared = empty
+            .picker_inventory_seed()
+            .prepare(vec![restorable("saved", "Saved", "/work", 1)]);
+        for _ in 0..6 {
+            empty.replace_snapshot(SessionSnapshot::default());
+        }
+        assert!(empty.adopt_picker_inventory(&mut prepared));
+
+        let first = session("opencode:host:one", SessionState::Working);
+        let second = session("opencode:host:two", SessionState::Working);
+        let mut app = app_with(vec![first, second]);
+        app.open_restore_picker(Vec::new());
+        let mut prepared = app
+            .picker_inventory_seed()
+            .prepare(vec![restorable("saved", "Saved", "/work", 1)]);
+        let epoch = app.picker_snapshot_epoch;
+        let mut refresh = app.snapshot.clone();
+        refresh.sessions.reverse();
+        for row in &mut refresh.sessions {
+            row.state = SessionState::Completed;
+            row.name = "New live name, not a picker registry rename".into();
+            row.updated_at = Some(SystemTime::now());
+        }
+        app.replace_snapshot(refresh);
+        app.update_snapshot(|snapshot| {
+            snapshot.sessions[0].state = SessionState::Working;
+            true
+        });
+        assert_eq!(app.picker_snapshot_epoch, epoch);
+        assert!(app.adopt_picker_inventory(&mut prepared));
+        assert_eq!(
+            app.open_candidates[0].name.as_deref(),
+            Some("opencode:host:one")
+        );
+    }
+
+    #[test]
+    fn prepared_initial_rejects_changed_cwd_and_membership_but_not_state() {
+        for change_cwd in [false, true] {
+            let mut app = app_with(vec![session("opencode:host:listed", SessionState::Working)]);
+            app.open_restore_picker(Vec::new());
+            let mut prepared = app
+                .picker_inventory_seed()
+                .prepare(vec![restorable("saved", "Saved", "/work", 1)]);
+            let epoch = app.picker_snapshot_epoch;
+            app.update_snapshot(|snapshot| {
+                if change_cwd {
+                    snapshot.sessions[0].cwd = "/changed".into();
+                } else {
+                    snapshot.sessions.clear();
+                }
+                true
+            });
+            assert_ne!(app.picker_snapshot_epoch, epoch);
+            assert!(!app.adopt_picker_inventory(&mut prepared));
+            assert!(app.restorable.is_empty());
+        }
+    }
+
+    #[test]
     fn prepared_initial_rejects_reopen_catalog_change_snapshot_change_and_closed_picker() {
         for change in 0..4 {
             let mut app = app_with(Vec::new());
@@ -7093,7 +7174,10 @@ mod tests {
                     app.merge_catalog_batch(vec![restorable("new", "New", "/new", 2)].into_iter());
                 }
                 2 => {
-                    app.replace_snapshot(SessionSnapshot::default());
+                    app.replace_snapshot(SessionSnapshot {
+                        sessions: vec![session("new-snapshot-member", SessionState::Working)],
+                        warnings: Vec::new(),
+                    });
                 }
                 _ => {
                     app.overlay = Overlay::None;
