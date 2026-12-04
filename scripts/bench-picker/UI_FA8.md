@@ -17,3 +17,5 @@ One run on exact fa8d3ae1834d530f566d274ad064da246a98acac plus the saved diagnos
 The bounded Initial implementation eliminates >=16 ms observed UI stretches in this one APP-only run. It does not establish the full latency/migration acceptance matrix. ff4 fresh SQL completion still fails the existing <=100 ms plausibility gate, so that matrix remains unrun. No production change or installation occurred.
 
 Raw: results/ui-fa8.json, results/perf-ui-fa8.log, results/fa8-label-provenance.json, build/source manifests and memory watchdog CSVs. Early labels are proven from saved metadata and exact application code, not relabeled stale worker matches. One run only; no latency percentiles inferred.
+
+Late-ID scope correction: the selected catalog target contains lead in its name/cwd. Its 447 ms availability is a late LABEL match, not a history-only hit. A history-only late-ID visibility time is unmeasured in this run. Deferred requirements are recorded in FINAL_MATRIX_TODO.md without changing acceptance bars.
