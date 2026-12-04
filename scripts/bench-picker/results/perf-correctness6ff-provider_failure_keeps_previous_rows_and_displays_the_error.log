@@ -1,0 +1,7 @@
+1796383751823 app::tests::provider_failure_keeps_previous_rows_and_displays_the_error picker-choices "": 40 of 40 rows in 417ns
+1796383751824 app::tests::provider_failure_keeps_previous_rows_and_displays_the_error picker-search "zzqx" first answer in 0ns: 1 sessions
+1796383751824 app::tests::provider_failure_keeps_previous_rows_and_displays_the_error picker-choices "zzqx": 0 of 40 rows in 1.458µs
+1796383751825 app::tests::provider_failure_keeps_previous_rows_and_displays_the_error picker-choices "zzqx": 1 of 40 rows in 792ns
+1796383751825 app::tests::provider_failure_keeps_previous_rows_and_displays_the_error bench-search-error {"complete":false,"error":"History search failed: interrupted provider","generation":2,"needle":"zzqx","old_state":"{\"answered\":null,\"complete\":false,\"current\":false,\"current_generation\":2,\"filter\":\"zzqx\",\"generation\":0,\"notice\":null,\"page\":[\"opencode:host:ses_000001\"],\"page_start\":0,\"pending\":true,\"selected\":\"opencode:host:ses_000001\",\"stored_answered\":\"zzqx\",\"top\":[\"opencode:host:ses_000001\"]}"}
+1796383751825 picker-search history-search open failed: unable to open database file: /tmp/.tmpdohgXt/index.db: Error code 14: Unable to open the database file
+1796383751825 picker-search history-search provider failed for "zzqx": unable to open database file: /tmp/.tmpdohgXt/index.db: Error code 14: Unable to open the database file

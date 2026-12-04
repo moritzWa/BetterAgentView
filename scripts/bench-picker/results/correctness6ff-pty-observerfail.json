@@ -1,0 +1,594 @@
+{
+ "label": "correctness6ff-pty",
+ "launch_wall_ms": 1796383784665,
+ "keys": [
+  {
+   "t_ms": 1796383784803.8699,
+   "state": "lead",
+   "kind": "paste",
+   "mode": "first-new-app",
+   "query": "lead",
+   "end_ms": 1796383799911.1108
+  }
+ ],
+ "truth": {},
+ "screens": [
+  {
+   "t_ms": 1796383784801.3088,
+   "rows": 23,
+   "text": "find session \u00b7 2467 of 2\ntype a name, folder, ID,\nUntitled session unknown\nimage deletion diff Open\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796383784828.599,
+   "rows": 23,
+   "text": "find session \u00b7 12 of 246\nlead\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\nlead water test kit requ\neu-biotech-data-leads Op\nlead opt ind meaning Ope\nsmartlead attio sync Ope\nsmartlead-attio-ledger O\nsmartlead attio sync Ope\nclay lead search OpenCod\ndigitalization interview\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796383785203.0876,
+   "rows": 23,
+   "text": "find session \u00b7 269 of 15\nlead\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\nlead water test kit requ\neu-biotech-data-leads Op\nlead opt ind meaning Ope\nsmartlead attio sync Ope\nsmartlead-attio-ledger O\nsmartlead attio sync Ope\nclay lead search OpenCod\ndigitalization interview\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796383785511.1228,
+   "rows": 23,
+   "text": "find session \u00b7 2506 of 1\nlead\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\nlead water test kit requ\neu-biotech-data-leads Op\nlead opt ind meaning Ope\nsmartlead attio sync Ope\nsmartlead-attio-ledger O\nsmartlead attio sync Ope\nclay lead search OpenCod\ndigitalization interview\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  }
+ ],
+ "samples": [
+  {
+   "t_ms": 1796383784688,
+   "mem_used_mb": 604,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 30296,
+   "db_fds": [],
+   "rss_kb": 14976,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383785695,
+   "mem_used_mb": 744,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297940,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383786700,
+   "mem_used_mb": 744,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297940,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383787706,
+   "mem_used_mb": 744,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297940,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383788718,
+   "mem_used_mb": 744,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297940,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383789730,
+   "mem_used_mb": 744,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297948,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383790743,
+   "mem_used_mb": 745,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297948,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383791751,
+   "mem_used_mb": 745,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297948,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383792769,
+   "mem_used_mb": 745,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297948,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383793785,
+   "mem_used_mb": 745,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297948,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383794801,
+   "mem_used_mb": 745,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297952,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383795811,
+   "mem_used_mb": 745,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297952,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383796821,
+   "mem_used_mb": 745,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297952,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383797826,
+   "mem_used_mb": 745,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297952,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383798834,
+   "mem_used_mb": 745,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 297952,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796383799844,
+   "mem_used_mb": 750,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31560,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 298036,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  }
+ ],
+ "perf": {
+  "history_search_legacy": 0,
+  "history_search_v2": 0,
+  "first_answer_ms": {
+   "n": 5,
+   "p50": 14.272876,
+   "p95": 41.4209786,
+   "max": 48.194577
+  },
+  "answered_ms": {
+   "n": 0,
+   "p50": null,
+   "p95": null,
+   "max": null
+  },
+  "choices_ms": {
+   "n": 12,
+   "p50": 0.36881450000000005,
+   "p95": 5.426236099999997,
+   "max": 8.065839
+  },
+  "busy_ms": {
+   "n": 4,
+   "p50": 14.75,
+   "p95": 34.21000000000001,
+   "max": 36.7
+  },
+  "busy_phases": {
+   "draw": 3,
+   "preview": 1
+  },
+  "migrated": [],
+  "migration_failed": [],
+  "phases": [],
+  "primed": [],
+  "read_ahead": [
+   {
+    "t_ms": 1796383785085,
+    "text": "read ahead 1646 MB in 331.22739ms"
+   }
+  ],
+  "draw": {
+   "n": 0,
+   "p50": null,
+   "p95": null,
+   "max": null
+  },
+  "dashboard_stalls": []
+ },
+ "mode": "targeted-correctness-steady-v2",
+ "binary": "/home/cua/bin-correctness6ff/agentview",
+ "failure": "TimeoutError(\"No completed current-query frame {'t_ms': 1796383784803.8699, 'state': 'lead', 'kind': 'paste', 'mode': 'first-new-app', 'query': 'lead'}\")",
+ "checks": []
+}

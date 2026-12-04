@@ -1,0 +1,18 @@
+{
+  "status": "done",
+  "phase": "exact6ff correctness+shortPTY/pages proof complete; latency gatesstillfail",
+  "candidate": "6ff54a7e14534e10472e6e9978827b7a828c50f7",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/CORRECTNESS6FF.md",
+  "updated_at": "2026-12-04T11:37:17.336660+00:00",
+  "live_shell": null,
+  "native_correctness_pass": true,
+  "cross_head_recall_pass": true,
+  "pty_observer_failure": "wrongdrawsite had no structured frames; actualrender+workerfullanswer observed; noapphangclaimed",
+  "report_pending": false,
+  "tables": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/CORRECTNESS6FF_TABLES.md",
+  "pty_correctness_pass": true,
+  "page_navigation_cases_passed": 9,
+  "unexpected_app_error_notices": 0,
+  "latency_fixed": false,
+  "full_migration_matrix_run": false
+}

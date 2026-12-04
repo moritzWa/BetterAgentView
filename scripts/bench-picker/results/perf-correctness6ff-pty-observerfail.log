@@ -1,0 +1,104 @@
+1796383784695 - opencode-db path took=0.1ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796383784696 - discover-source source=session-migrate imports took=0.0ms
+1796383784697 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796383784697 - span partial-callback took=0.0ms
+1796383784698 - span partial-callback took=0.1ms
+1796383784698 - discover-source source=SSH hosts took=0.0ms
+1796383784698 main startup first-draw since_start=3.8ms
+1796383784698 - span opencode-shells-lookup took=0.1ms
+1796383784698 - span partial-callback took=0.0ms
+1796383784701 main bridge-dashboard-generated captured_at=1796383784701 session_count=0
+1796383784701 main bridge-dashboard-publish captured_at=1796383784701 session_count=0 result=ok
+1796383784717 - span opencode-holder-probe took=19.1ms
+1796383784717 - span opencode-live-server-pid took=0.0ms
+1796383784717 - opencode-db path took=0.1ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796383784718 - opencode-db direct took=0.6ms bytes=0
+1796383784718 - span opencode-history-incremental took=0.6ms
+1796383784735 - opencode-db cli took=16.8ms reason=no such table: session
+1796383784744 - discover-source source=Claude (host) took=47.4ms
+1796383784744 - span partial-callback took=0.1ms
+1796383784745 main startup snapshot sessions=0 complete=false since_start=50.8ms
+1796383784745 main startup snapshot sessions=0 complete=false since_start=50.8ms
+1796383784745 main startup snapshot sessions=0 complete=false since_start=50.8ms
+1796383784745 main startup snapshot sessions=0 complete=false since_start=50.8ms
+1796383784745 main picker-choices "": 2467 of 2467 rows in 10.917µs
+1796383784747 main picker-choices "": 2467 of 2467 rows in 12.334µs
+1796383784748 main picker-choices "": 2467 of 2467 rows in 9.917µs
+1796383784750 - discover-source source=Codex (managed host) took=52.7ms
+1796383784750 - span partial-callback took=0.0ms
+1796383784751 - span opencode-history-query took=33.4ms
+1796383784751 - discover-source source=OpenCode (host) took=53.1ms
+1796383784751 - enrich provider=Claude took=0.0ms
+1796383784751 - enrich provider=Codex took=0.3ms
+1796383784751 - enrich provider=OpenCode took=0.0ms
+1796383784751 - enrich provider=Terminal took=0.0ms
+1796383784751 - refresh discover=54.7ms enrich=0.4ms sessions=0
+1796383784753 main picker-choices "": 2467 of 2467 rows in 13.375µs
+1796383784753 main bench-busy ms=9.4 last_phase=draw
+1796383784806 main startup snapshot sessions=0 complete=false since_start=111.7ms
+1796383784811 main startup snapshot sessions=0 complete=true since_start=117.0ms
+1796383784818 main picker-choices "lead": 12 of 2467 rows in 3.266561ms
+1796383784825 main bench-busy ms=20.1 last_phase=draw
+1796383784859 main bench-busy ms=8.4 last_phase=preview
+1796383784999 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lea" fast in 24.356062ms
+1796383785010 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lea" fast in 41.69079ms
+1796383785016 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lea" fast in 60.767362ms
+1796383785085 picker-warm picker-search read ahead 1646 MB in 331.22739ms
+1796383785089 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 1.260341ms
+1796383785097 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 9.7321ms
+1796383785132 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 44.679306ms
+1796383785133 picker-search picker-search "lead" fast answer in 48.170077ms: 260 sessions, deeper to follow
+1796383785134 main picker-search "lead" first answer in 48.194577ms: 260 sessions
+1796383785134 main picker-choices "lead": 12 of 2467 rows in 125.584µs
+1796383785191 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 43.333µs
+1796383785192 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 1.409675ms
+1796383785198 main picker-choices "lead": 269 of 15315 rows in 8.065839ms
+1796383785198 main picker-search "lead" first answer in 631.629µs: 1 sessions
+1796383785199 main picker-choices "lead": 14 of 15315 rows in 270.293µs
+1796383785199 main picker-search "lead" first answer in 1.999512ms: 256 sessions
+1796383785199 main picker-choices "lead": 269 of 15315 rows in 475.669µs
+1796383785200 main bench-busy ms=36.7 last_phase=draw
+1796383785204 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 13.575247ms
+1796383785204 picker-search picker-search "lead" fast answer in 14.318377ms: 260 sessions, deeper to follow
+1796383785208 main picker-search "lead" first answer in 14.272876ms: 260 sessions
+1796383785209 main picker-choices "lead": 269 of 15315 rows in 602.046µs
+1796383785209 main picker-search "lead" first answer in 14.326585ms: 260 sessions
+1796383785209 main picker-choices "lead": 269 of 15315 rows in 467.336µs
+1796383785230 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" deep in 2.747516ms
+1796383785448 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" deep in 221.502102ms
+1796383785502 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" deep in 275.042711ms
+1796383785503 picker-search picker-search "lead" full answer in 275.999008ms: 2510 sessions
+1796383785506 main picker-search "lead" full answer in 276.023925ms: 2510 sessions
+1796383785507 main picker-choices "lead": 2506 of 15315 rows in 1.078673ms
+1796383786726 main bridge-dashboard-generated captured_at=1796383786726 session_count=0
+1796383786727 main bridge-dashboard-publish captured_at=1796383786726 session_count=0 result=ok
+1796383788766 main bridge-dashboard-generated captured_at=1796383788766 session_count=0
+1796383788767 main bridge-dashboard-publish captured_at=1796383788766 session_count=0 result=ok
+1796383790805 main bridge-dashboard-generated captured_at=1796383790805 session_count=0
+1796383790806 main bridge-dashboard-publish captured_at=1796383790805 session_count=0 result=ok
+1796383792849 main bridge-dashboard-generated captured_at=1796383792849 session_count=0
+1796383792850 main bridge-dashboard-publish captured_at=1796383792849 session_count=0 result=ok
+1796383794889 main bridge-dashboard-generated captured_at=1796383794889 session_count=0
+1796383794890 main bridge-dashboard-publish captured_at=1796383794889 session_count=0 result=ok
+1796383796922 main bridge-dashboard-generated captured_at=1796383796922 session_count=0
+1796383796922 main bridge-dashboard-publish captured_at=1796383796922 session_count=0 result=ok
+1796383798959 main bridge-dashboard-generated captured_at=1796383798959 session_count=0
+1796383798960 main bridge-dashboard-publish captured_at=1796383798959 session_count=0 result=ok
+1796383799815 - discover-source source=session-migrate imports took=0.1ms
+1796383799817 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796383799817 - discover-source source=SSH hosts took=0.0ms
+1796383799817 - span opencode-shells-lookup took=0.1ms
+1796383799821 - discover-source source=Codex (managed host) took=4.9ms
+1796383799835 - span opencode-holder-probe took=17.8ms
+1796383799835 - span opencode-live-server-pid took=0.0ms
+1796383799835 - opencode-db direct took=0.3ms bytes=0
+1796383799835 - span opencode-history-incremental took=0.3ms
+1796383799852 - opencode-db cli took=16.4ms reason=no such table: session
+1796383799865 - discover-source source=Claude (host) took=48.4ms
+1796383799868 - span opencode-history-query took=32.9ms
+1796383799868 - discover-source source=OpenCode (host) took=51.3ms
+1796383799868 - enrich provider=Claude took=0.0ms
+1796383799869 - enrich provider=Codex took=1.1ms
+1796383799869 - enrich provider=OpenCode took=0.0ms
+1796383799869 - enrich provider=Terminal took=0.0ms
+1796383799869 - refresh discover=53.0ms enrich=1.3ms sessions=0

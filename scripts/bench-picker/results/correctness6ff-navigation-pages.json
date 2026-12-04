@@ -1,0 +1,1984 @@
+{
+ "label": "correctness6ff-navigation-pages",
+ "launch_wall_ms": 1796384096730,
+ "keys": [
+  {
+   "t_ms": 1796384096872.892,
+   "state": "arch",
+   "kind": "paste",
+   "mode": "navigate",
+   "query": "arch",
+   "end_ms": 1796384097496.062
+  },
+  {
+   "t_ms": 1796384097496.062,
+   "state": "archivlicht",
+   "kind": "paste",
+   "mode": "navigate",
+   "query": "archivlicht",
+   "end_ms": 1796384097781.1458
+  },
+  {
+   "t_ms": 1796384097781.1458,
+   "state": "archiv licht",
+   "kind": "paste",
+   "mode": "navigate",
+   "query": "archiv licht",
+   "end_ms": 1796384098089.7773
+  },
+  {
+   "t_ms": 1796384098089.7773,
+   "state": "lead",
+   "kind": "paste",
+   "mode": "navigate",
+   "query": "lead",
+   "end_ms": 1796384098650.3232
+  },
+  {
+   "t_ms": 1796384098650.3232,
+   "state": "error",
+   "kind": "paste",
+   "mode": "navigate",
+   "query": "error",
+   "end_ms": 1796384098945.1602
+  },
+  {
+   "t_ms": 1796384098945.1602,
+   "state": "the",
+   "kind": "paste",
+   "mode": "navigate",
+   "query": "the",
+   "end_ms": 1796384099281.9941
+  },
+  {
+   "t_ms": 1796384099281.9941,
+   "state": "kepler",
+   "kind": "paste",
+   "mode": "navigate",
+   "query": "kepler",
+   "end_ms": 1796384099597.2183
+  },
+  {
+   "t_ms": 1796384099597.2183,
+   "state": "opencode agentview",
+   "kind": "paste",
+   "mode": "navigate",
+   "query": "opencode agentview",
+   "end_ms": 1796384099918.482
+  },
+  {
+   "t_ms": 1796384099918.482,
+   "state": "err",
+   "kind": "paste",
+   "mode": "navigate",
+   "query": "err",
+   "end_ms": 1796384100461.5764
+  }
+ ],
+ "truth": {
+  "arch": [
+   "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+   "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+   "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+   "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+   "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+   "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+   "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+   "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+   "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+   "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+  ],
+  "archivlicht": [
+   "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+   "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+   "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+   "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+   "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+   "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+   "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+   "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+   "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+   "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+  ],
+  "archiv licht": [
+   "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+   "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+   "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+   "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+   "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+   "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+   "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+   "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+   "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+   "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+  ],
+  "lead": [
+   "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+   "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+   "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+   "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+   "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+   "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+   "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+   "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+   "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+   "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+  ],
+  "error": [
+   "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+   "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+   "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+   "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+   "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+   "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+   "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+   "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt",
+   "opencode:host:ses_e256c2af5ffevRQMiRJsZlMMCr",
+   "opencode:host:ses_e2a0f8e22ffetzXTi05KlDfvvs"
+  ],
+  "the": [
+   "opencode:host:ses_dcd1d3342ffemZtHev2eGy8kiL",
+   "opencode:host:ses_dcb596f81ffe0m8hTbZd4zOuQ5",
+   "opencode:host:ses_dd234e2dfffeupN1sCyp6ylboW",
+   "opencode:host:ses_ddf5463e5ffeCc8Nwm8iQPzFt9",
+   "opencode:host:ses_e0dbd943fffeBfi8Ae8VoD8HGN",
+   "opencode:host:ses_e0e7541e9ffeBb0Og0teffK8V8",
+   "opencode:host:ses_e0f01f8e1ffet0MEK1i5aCku31",
+   "opencode:host:ses_e31d296baffeqnr62bL36irJVw",
+   "opencode:host:ses_e21dfc098ffeKYTJuixyRdtAqW",
+   "opencode:host:ses_e34b2745affe49n8JRdqh8wRVq"
+  ],
+  "kepler": [
+   "opencode:host:ses_dd31b1146ffebvI731l5h9VF4E",
+   "opencode:host:ses_de4ce1d7effeK1XZjwP0I4M1lj",
+   "opencode:host:ses_de1505673ffepMf3imqeZP8Hs2",
+   "opencode:host:ses_de0a3e006ffeGVShEFt5XOBeQG",
+   "opencode:host:ses_de4ce2029ffez6sQlN8qkSdG2m",
+   "opencode:host:ses_dcdf29cf0ffeKOW1KotDIeVwwP",
+   "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+   "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+   "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+   "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG"
+  ],
+  "opencode agentview": [
+   "opencode:host:ses_e7aafa2bbffeHMVCZfPLeUgi8i",
+   "opencode:host:ses_dcdf29cf0ffeKOW1KotDIeVwwP",
+   "opencode:host:ses_dc0e9b8a7ffeRo3NQnPDBsvkP7",
+   "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+   "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+   "opencode:host:ses_dc26514b8ffeY0vM8iWkCPhhNW",
+   "opencode:host:ses_dd02870beffeIrwRJoVohnxaD8",
+   "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+   "opencode:host:ses_ddcab8f05ffefVkMUTD2nM9fJg",
+   "opencode:host:ses_dcdb15ed7ffeNDomamdO0tIVMS"
+  ],
+  "err": [
+   "opencode:host:ses_ddb05803affeupadjt6laarbAr",
+   "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+   "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+   "opencode:host:ses_e29286bb0ffes3v4lVcKp65Fta",
+   "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+   "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+   "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+   "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+   "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+   "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt"
+  ]
+ },
+ "screens": [
+  {
+   "t_ms": 1796384096872.821,
+   "rows": 23,
+   "text": "find session \u00b7 2467 of 2\ntype a name, folder, ID,\nUntitled session unknown\nimage deletion diff Open\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384096887.252,
+   "rows": 23,
+   "text": "find session \u00b7 99 of 246\narch\narchie vm bugs OpenCode \nbio-frontier-model-resea\narchie bug fix OpenCode \ncommercial research foll\narchie memory review Ope\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\ngit twig adoption resear\nclaude sabotage research\nsearch title bug OpenCod\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097017.2915,
+   "rows": 23,
+   "text": "find session \u00b7 99 of 246\narch\nsales tool title search \nbrowser-artifact-privacy\nsearch results spacing O\nagent view output search\npalantir-part1-research \ndashboard demo video sea\narchie feature flags Ope\nseo-opportunity-research\nagentview mcp search Ope\narchie skill debug OpenC\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097091.8528,
+   "rows": 23,
+   "text": "find session \u00b7 1779 of 1\narch\nsales tool title search \nbrowser-artifact-privacy\nsearch results spacing O\nagent view output search\npalantir-part1-research \ndashboard demo video sea\narchie feature flags Ope\nseo-opportunity-research\nagentview mcp search Ope\narchie skill debug OpenC\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097284.0137,
+   "rows": 23,
+   "text": "find session \u00b7 3271 of 1\narch\nsales tool title search \nbrowser-artifact-privacy\nsearch results spacing O\nagent view output search\npalantir-part1-research \ndashboard demo video sea\narchie feature flags Ope\nseo-opportunity-research\nagentview mcp search Ope\narchie skill debug OpenC\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097400.2722,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\n<environment_context> <c\n<environment_context> <c\nagent view truncation Op\ncmd d issue OpenCode 7d\nUntitled session unknown\n<environment_context> <c\n<environment_context> <c\npalantir-part1-research \npalantir-interview-outre\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097502.229,
+   "rows": 23,
+   "text": "find session \u00b7 3271 of 1\narchivlicht\nsales tool title search \nbrowser-artifact-privacy\nsearch results spacing O\nagent view output search\npalantir-part1-research \ndashboard demo video sea\narchie feature flags Ope\nseo-opportunity-research\nagentview mcp search Ope\narchie skill debug OpenC\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097518.0115,
+   "rows": 23,
+   "text": "find session \u00b7 5 of 1531\narchivlicht\nmac swap critical OpenCo\n\u2026ode/side-projects: ai-i\nopencode unresponsivenes\n\u2026ssions that mention Kep\nopencode session cancell\n\u2026cope. Personal side pro\ngetmatter onboarding ana\n\u2026pace. 132:- **Google Ad\nraycast clipboard enhanc\n\u2026e arca-screens arca-wor\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097569.8542,
+   "rows": 23,
+   "text": "find session \u00b7 130 of 15\narchivlicht\nmac swap critical OpenCo\n\u2026ode/side-projects: ai-i\nopencode unresponsivenes\n\u2026ssions that mention Kep\nopencode session cancell\n\u2026cope. Personal side pro\ngetmatter onboarding ana\n\u2026pace. 132:- **Google Ad\nraycast clipboard enhanc\n\u2026e arca-screens arca-wor\ngranola call review Open\n\u2026; return s.output; ai-i\nimpressum removal OpenCo\n\u2026 redeployed. - **UG sen\nscheduled check triggers\n\u2026745og6y7uc2qeydj2ksa Go\nbio-frontier-model-resea\n\u20268.73\" user-data-dir=/ho\nmicrosoft google signin \n\u2026.png\\ncap_nav.py\\nchrom\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097685.6829,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\n<environment_context> <c\n<environment_context> <c\nagent view truncation Op\ncmd d issue OpenCode 7d\nUntitled session unknown\n<environment_context> <c\n<environment_context> <c\npalantir-part1-research \npalantir-interview-outre\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097787.4683,
+   "rows": 23,
+   "text": "find session \u00b7 130 of 15\narchiv licht\nlife side diamond cleanu\n\u2026e arca-screens arca-wor\nmeeting reschedule draft\n\u2026rd-story-ooxml arca-wor\nUntitled session unknown\n\u2026t/ /Users/m/Code/arca/ \nsign in arca gap OpenCod\n\u2026s/m/Code/arca (empty = \npartiful invite review O\n\u2026rep -c \"[C]hrome\"' time\nchancen tax submission O\n\u2026h-2025-US-Federal-Tax-R\narchie workflow setup Op\n\u2026=ses_e68462d97ffe3t2VR6\nccpa compliance redesign\n\u2026t-regbench\\narca-worktr\nUntitled session unknown\n\u2026anthropic\\narca-seo\\nar\nagent naming brainstorm \n\u2026nRegistrations\\\\nDomain\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097797.371,
+   "rows": 23,
+   "text": "find session \u00b7 5 of 1531\narchiv licht\nmac swap critical OpenCo\n\u2026ode/side-projects: ai-i\nopencode unresponsivenes\n\u2026ssions that mention Kep\nopencode session cancell\n\u2026cope. Personal side pro\ngetmatter onboarding ana\n\u2026pace. 132:- **Google Ad\nraycast clipboard enhanc\n\u2026e arca-screens arca-wor\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097819.7505,
+   "rows": 23,
+   "text": "find session \u00b7 15 of 153\narchiv licht\nmac swap critical OpenCo\n\u2026ode/side-projects: ai-i\nopencode unresponsivenes\n\u2026ssions that mention Kep\nopencode session cancell\n\u2026cope. Personal side pro\ngetmatter onboarding ana\n\u2026pace. 132:- **Google Ad\nraycast clipboard enhanc\n\u2026e arca-screens arca-wor\n<environment_context> <c\n\u2026financed by private inv\n<environment_context> <c\n\u2026 \u00fcber die Exposition ge\n<environment_context> <c\n\u2026financed by private inv\n<environment_context> <c\n\u2026OF entwickelt innovativ\n<environment_context> <c\n\u2026 Medizintechnik, Indust\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097880.0002,
+   "rows": 23,
+   "text": "find session \u00b7 143 of 15\narchiv licht\nmac swap critical OpenCo\n\u2026ode/side-projects: ai-i\nopencode unresponsivenes\n\u2026ssions that mention Kep\nopencode session cancell\n\u2026cope. Personal side pro\ngetmatter onboarding ana\n\u2026pace. 132:- **Google Ad\nraycast clipboard enhanc\n\u2026e arca-screens arca-wor\ngranola call review Open\n\u2026; return s.output; ai-i\nimpressum removal OpenCo\n\u2026 redeployed. - **UG sen\nscheduled check triggers\n\u2026745og6y7uc2qeydj2ksa Go\nbio-frontier-model-resea\n\u20268.73\" user-data-dir=/ho\nmicrosoft google signin \n\u2026.png\\ncap_nav.py\\nchrom\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384097995.4038,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\nsecurity advisory board \nposthog recent error log\nagentview start error Op\nwasher fix ticket OpenCo\nsettings-modal-and-back-\nnotch-distraction-milest\ncronus-ai-branding OpenC\nelectron notification ha\ntts plugin start latency\nagent naming brainstorm \nagentview sync debug Ope\nedisonscientific teardow\nslide 7 redo OpenCode 13\nsidebar state persistenc\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nvoice agent silent midth\ngpt 6 astra benchmark er\nbrightness fine grained \n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098096.631,
+   "rows": 23,
+   "text": "find session \u00b7 143 of 15\nlead\nlife side diamond cleanu\n\u2026e arca-screens arca-wor\nmeeting reschedule draft\n\u2026rd-story-ooxml arca-wor\nUntitled session unknown\n\u2026t/ /Users/m/Code/arca/ \nsign in arca gap OpenCod\n\u2026s/m/Code/arca (empty = \npartiful invite review O\n\u2026rep -c \"[C]hrome\"' time\nchancen tax submission O\n\u2026h-2025-US-Federal-Tax-R\narchie workflow setup Op\n\u2026=ses_e68462d97ffe3t2VR6\nccpa compliance redesign\n\u2026t-regbench\\narca-worktr\nUntitled session unknown\n\u2026anthropic\\narca-seo\\nar\nagent naming brainstorm \n\u2026nRegistrations\\\\nDomain\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098100.163,
+   "rows": 23,
+   "text": "find session \u00b7 14 of 153\nlead\nancestry germany leads O\nunderstand-leads OpenCod\n<environment_context> <c\neval labeller sourcing i\n\u2026ew example layout, clea\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098108.2773,
+   "rows": 23,
+   "text": "find session \u00b7 14 of 153\nlead\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\nlead water test kit requ\neu-biotech-data-leads Op\nlead opt ind meaning Ope\nsmartlead attio sync Ope\nsmartlead-attio-ledger O\nsmartlead attio sync Ope\nclay lead search OpenCod\ndigitalization interview\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098115.3032,
+   "rows": 23,
+   "text": "find session \u00b7 14 of 153\nlead\nancestry germany leads O\nunderstand-leads OpenCod\n<environment_context> <c\neval labeller sourcing i\n\u2026ew example layout, clea\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098127.396,
+   "rows": 23,
+   "text": "find session \u00b7 81 of 153\nlead\n<environment_context\u2026 Co\n\u2026announces-deborah-ramsd\n<environment_context\u2026 Co\n\u2026announces-deborah-ramsd\n<environment_context\u2026 Co\n\u20265 | Ida Arvidsson is id\n<environment_context\u2026 Co\n\u20265 | Ida Arvidsson is id\n<environment_context\u2026 Co\n\u2026 unknown | | 6 | A form\n<environment_context\u2026 Co\n\u2026 unknown | | 6 | A form\n<environment_context\u2026 Co\n\u2026e_signal\": \"yes\", \"work\neval labeller sourcing i\n\u2026ew example layout, clea\n<environment_context\u2026 Co\n\u2026tps://www.reutlingen-un\n<environment_context\u2026 Co\n\u2026ware-engineer count. | \n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098440.5544,
+   "rows": 23,
+   "text": "find session \u00b7 2506 of 1\nlead\n<environment_context> <c\n\u2026 supports a potential d\n<environment_context> <c\n\u2026ressure heatmaps. Poten\n<environment_context> <c\n\u2026mising patient care. Po\n<environment_context> <c\n\u2026ence database is a conc\n<environment_context> <c\n\u2026. Instead of having our\n<environment_context> <c\n\u2026well-known that Biotin \n<environment_context> <c\n\u2026nging solutions that en\n<environment_context> <c\n\u2026rdiometabolic pipeline,\n<environment_context> <c\n\u2026r 80 derivatives screen\neval labeller sourcing i\n\u2026ew example layout, clea\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098555.2715,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\nsecurity advisory board \nposthog recent error log\nagentview start error Op\nwasher fix ticket OpenCo\nsettings-modal-and-back-\nnotch-distraction-milest\ncronus-ai-branding OpenC\nelectron notification ha\ntts plugin start latency\nagent naming brainstorm \nagentview sync debug Ope\nedisonscientific teardow\nslide 7 redo OpenCode 13\nsidebar state persistenc\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nvoice agent silent midth\ngpt 6 astra benchmark er\nbrightness fine grained \n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098657.5103,
+   "rows": 23,
+   "text": "find session \u00b7 2506 of 1\nerror\n<environment_context> <c\n\u2026Connect Foam Care B.V.)\n<environment_context> <c\n\u2026iosistemika/\", \"quote\":\n<environment_context> <c\n\u2026\":[\"https://www.gerwing\n<environment_context> <c\n\u2026rl\":\"https://www.serag-\n<environment_context> <c\n\u2026goal to this day: becom\n<environment_context> <c\n\u2026https://www.leica-micro\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098672.9338,
+   "rows": 23,
+   "text": "find session \u00b7 27 of 153\nerror\nyolo mode permissions er\ntranscription socket err\nmanual entry duplicate e\nConfigure Exponential Ba\nAdd HTTP Error Retry Log\nTroubleshooting opencode\neval labeller sourcing i\n\u2026port; it fails on main \n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098680.2993,
+   "rows": 23,
+   "text": "find session \u00b7 83 of 153\nerror\n<environment_context> <c\n\u2026 trials run in Finland,\n<environment_context> <c\n\u2026amazing regarding probl\n<environment_context> <c\n\u2026changes have been saved\n<environment_context> <c\n\u2026anyone in your organisa\n<environment_context> <c\n\u2026s, accelerating revenue\n<environment_context> <c\n\u2026elerate document creati\n<environment_context> <c\n\u2026ING IN MINUTES # THE EN\neval labeller sourcing i\n\u2026port; it fails on main \n<environment_context\u2026 Co\n\u2026it duration, response t\n<environment_context\u2026 Co\n\u2026ent; archive requests r\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098692.1704,
+   "rows": 23,
+   "text": "find session \u00b7 83 of 153\nerror\n<environment_context> <c\n\u2026ield teams work faster \n<environment_context> <c\n\u2026pleteness, timeliness, \n<environment_context> <c\n\u2026while reducing preventa\n<environment_context> <c\n\u2026 in our day to day live\n<environment_context> <c\n\u2026 the digital age to sav\n<environment_context> <c\n\u2026ost expansive databases\n<environment_context> <c\n\u2026URATION OF AN EEG ... 1\n<environment_context> <c\n\u2026port; it fails on main \n<environment_context\u2026 Co\n\u2026it duration, response t\n<environment_context\u2026 Co\n\u2026ent; archive requests r\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098695.3162,
+   "rows": 23,
+   "text": "find session \u00b7 83 of 153\nerror\n<environment_context> <c\n\u2026ield teams work faster \n<environment_context> <c\n\u2026pleteness, timeliness, \n<environment_context> <c\n\u2026while reducing preventa\n<environment_context> <c\n\u2026 in our day to day live\n<environment_context> <c\n\u2026 the digital age to sav\n<environment_context> <c\n\u2026ost expansive databases\n<environment_context> <c\n\u2026URATION OF AN EEG ... 1\n<environment_context> <c\n\u2026vided on a beta basis a\n<environment_context> <c\n\u2026ormation to help identi\n<environment_context> <c\n\u2026eadable reports. Reduce\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098731.392,
+   "rows": 23,
+   "text": "find session \u00b7 824 of 15\nerror\n<environment_context> <c\n\u2026ield teams work faster \n<environment_context> <c\n\u2026pleteness, timeliness, \n<environment_context> <c\n\u2026while reducing preventa\n<environment_context> <c\n\u2026 in our day to day live\n<environment_context> <c\n\u2026 the digital age to sav\n<environment_context> <c\n\u2026ost expansive databases\n<environment_context> <c\n\u2026URATION OF AN EEG ... 1\n<environment_context> <c\n\u2026vided on a beta basis a\n<environment_context> <c\n\u2026ormation to help identi\n<environment_context> <c\n\u2026eadable reports. Reduce\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098847.2878,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098951.8848,
+   "rows": 23,
+   "text": "find session \u00b7 824 of 15\nthe\n<environment_context> <c\n\u2026rned no readable conten\n<environment_context> <c\n\u2026r portal returned sessi\n<environment_context> <c\n\u2026onal register was opene\n<environment_context> <c\n\u2026ened but returned sessi\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098960.914,
+   "rows": 23,
+   "text": "find session \u00b7 62 of 153\nthe\n<environment_context\u2026 Co\n\u2026ction. A partner report\neval labeller sourcing i\nThe longer subagent fini\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098966.1372,
+   "rows": 23,
+   "text": "find session \u00b7 62 of 153\nthe\nsidenav padding regressi\nathens diff view feature\ngoethe lebensweisheit au\nasset-lots-other-europe \nathens lite landing page\nathens-external-edit-liv\nathens light session res\nanthe\u043c abrechnung icu Op\nathens lite file access \ncell therapy content ana\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098974.2947,
+   "rows": 23,
+   "text": "find session \u00b7 62 of 153\nthe\n<environment_context\u2026 Co\n\u2026ction. A partner report\neval labeller sourcing i\nThe longer subagent fini\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384098982.804,
+   "rows": 23,
+   "text": "find session \u00b7 62 of 153\nthe\nUntitled session unknown\napi key authentication s\nDisplaying Session Title\nRun sleep 15 then reply \nReply with exactly the w\nFix TryAthens.com Model \nFix OpenCode Dark Theme \nFix Trailing Parenthesis\nThe History of Tea: A Gl\nForce OpenCode CLI Sessi\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099066.6733,
+   "rows": 23,
+   "text": "find session \u00b7 1315 of 1\nthe\nUntitled session unknown\napi key authentication s\nDisplaying Session Title\nRun sleep 15 then reply \nReply with exactly the w\nFix TryAthens.com Model \nFix OpenCode Dark Theme \nFix Trailing Parenthesis\nThe History of Tea: A Gl\nForce OpenCode CLI Sessi\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099183.9116,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\n<environment_context> <c\nkarabiner cmd w shortcut\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\n<environment_context> <c\nchat delivery bug OpenCo\nUntitled session unknown\nUntitled session unknown\nagentvoice session_not_f\ndashboard demo video sea\nhtml attachment issue Op\npalantir article access \nduplicate image ocr Open\nmissing receipts submiss\nsarah eimer ackermann ca\ndata brokerage partnersh\nfullenrich mcp integrati\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099289.0984,
+   "rows": 23,
+   "text": "find session \u00b7 1315 of 1\nkepler\n<environment_context> <c\n\u2026gnals\":[],\"searched_but\n<environment_context> <c\n\u2026niversity of Warsaw spi\n<environment_context> <c\n\u2026y called OPTO, which ve\neval labeller sourcing i\nThe longer subagent fini\n<environment_context> <c\nAsk me whether I prefer \n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099296.7642,
+   "rows": 23,
+   "text": "find session \u00b7 8 of 1531\nkepler\nkepler email setup inqui\nkepler-build-site OpenCo\nkepler-seo-content OpenC\nkepler-seo-content-2 Ope\nkepler-buy-domains OpenC\nbio fabrics email draft \n\u2026y-batch8-draft-review-2\nmac swap critical OpenCo\n\u2026-profile github-scraper\nopencode unresponsivenes\n\u2026es (do not copy session\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099302.8706,
+   "rows": 23,
+   "text": "find session \u00b7 22 of 153\nkepler\nkepler email setup inqui\nkepler-build-site OpenCo\nkepler-seo-content OpenC\nkepler-seo-content-2 Ope\nkepler-buy-domains OpenC\nbio fabrics email draft \n\u2026y-batch8-draft-review-2\nmac swap critical OpenCo\n\u2026-profile github-scraper\nopencode unresponsivenes\n\u2026es (do not copy session\n<environment_context> <c\n\u2026mmierte Krankenanstalte\n<environment_context> <c\n\u2026 in Microbiology, 2024.\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099324.4978,
+   "rows": 23,
+   "text": "find session \u00b7 22 of 153\nkepler\n<environment_context> <c\n\u2026et in Contact ASKION Gm\n<environment_context> <c\n\u2026cation. ### Contact US \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099389.4587,
+   "rows": 23,
+   "text": "find session \u00b7 80 of 153\nkepler\nveritula mockup redesign\n\u2026t\":\"The planets go arou\nccpa compliance redesign\n\u2026b-visual-feed\\ngtm-agen\nbatch8-status-west OpenC\n\u2026dtech.md\\ncontext-layer\nbatch8-status-nordic Ope\n\u2026dtech.md\\ncontext-layer\nasset-lots-dach-fr OpenC\n\u2026dtech.md\\ncontext-layer\nUntitled session unknown\n\u2026dtech.md\\ncontext-layer\n<environment_context> <c\n\u2026 # Impressum Herausgebe\n<environment_context> <c\n\u2026et in Contact ASKION Gm\n<environment_context> <c\n\u2026cation. ### Contact US \ndigitalization-expert-in\n\u2026r. Michael Derntl +49 (\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099503.305,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\n<environment_context> <c\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099608.8906,
+   "rows": 23,
+   "text": "find session \u00b7 80 of 153\nopencode agentview\nveritula mockup redesign\n\u2026t\":\"The planets go arou\nccpa compliance redesign\n\u2026b-visual-feed\\ngtm-agen\nbatch8-status-west OpenC\n\u2026dtech.md\\ncontext-layer\nbatch8-status-nordic Ope\n\u2026dtech.md\\ncontext-layer\nasset-lots-dach-fr OpenC\n\u2026dtech.md\\ncontext-layer\nUntitled session unknown\n\u2026dtech.md\\ncontext-layer\n<environment_context> <c\n\u2026 # Impressum Herausgebe\n<environment_context> <c\n\u2026et in Contact ASKION Gm\n<environment_context> <c\n\u2026cation. ### Contact US \ndigitalization-expert-in\n\u2026r. Michael Derntl +49 (\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099621.4224,
+   "rows": 23,
+   "text": "find session \u00b7 2 of 1531\nopencode agentview\nopencode agentview switc\nUntitled session unknown\n\u2026nst s = await tools.she\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099705.1301,
+   "rows": 23,
+   "text": "find session \u00b7 128 of 15\nopencode agentview\nvoice-write-reliability-\n\u2026/n9/hr809bk55vb2tm653_t\nopen agent view improvem\n\u2026ere meant to be opencod\ndigitalization-expert-in\n\u2026p.py #!/bin/bash # Star\nsemantic search benchmar\n\u20260_30.md]: 2026-10-30: a\nReplicating Claude Code \n\u2026t-view.git && git fetch\ndemo archetypes bug Open\n\u2026The agent didn't appear\nUntitled session unknown\n\u2026nst s = await tools.she\ncua driver mac bug OpenC\n\u2026 2026 0.0 7728 /Users/m\nbetteragentview offline \n\u2026ning PID' binary=home+'\nUntitled session unknown\n\u2026onst r = await tools.sh\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099822.0398,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099926.007,
+   "rows": 23,
+   "text": "find session \u00b7 128 of 15\nerr\nvoice-write-reliability-\n\u2026/n9/hr809bk55vb2tm653_t\nopen agent view improvem\n\u2026ere meant to be opencod\ndigitalization-expert-in\n\u2026p.py #!/bin/bash # Star\nsemantic search benchmar\n\u20260_30.md]: 2026-10-30: a\nReplicating Claude Code \n\u2026t-view.git && git fetch\ndemo archetypes bug Open\n\u2026The agent didn't appear\nUntitled session unknown\n\u2026nst s = await tools.she\ncua driver mac bug OpenC\n\u2026 2026 0.0 7728 /Users/m\nbetteragentview offline \n\u2026ning PID' binary=home+'\nUntitled session unknown\n\u2026onst r = await tools.sh\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099935.6028,
+   "rows": 23,
+   "text": "find session \u00b7 91 of 153\nerr\neval labeller sourcing i\n\u2026y. He has to show why t\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099942.1206,
+   "rows": 23,
+   "text": "find session \u00b7 91 of 153\nerr\narca-silent-override-aud\nchatgpt voice lookup err\nmcp email check error Op\nupwork fiverr followup O\ntrpc client fetch error \nerror correction moralit\nreact error 185 bug Open\nposthog recent error log\nagentview start error Op\ngpt 6 astra benchmark er\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099951.014,
+   "rows": 23,
+   "text": "find session \u00b7 91 of 153\nerr\neval labeller sourcing i\n\u2026y. He has to show why t\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384099959.5107,
+   "rows": 23,
+   "text": "find session \u00b7 91 of 153\nerr\ncronus mp4 error OpenCod\nerror tracking review Op\nduplicate entry trpc err\nopencode model error Ope\nEvaluating and Negotiati\nusage limit error OpenCo\nanthropic usage error Op\ncredit balance api error\nsentry errors review Ope\nsentri errors review Ope\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384100149.1438,
+   "rows": 23,
+   "text": "find session \u00b7 2695 of 1\nerr\ncronus mp4 error OpenCod\nerror tracking review Op\nduplicate entry trpc err\nopencode model error Ope\nEvaluating and Negotiati\nusage limit error OpenCo\nanthropic usage error Op\ncredit balance api error\nsentry errors review Ope\nsentri errors review Ope\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384100262.0874,
+   "rows": 23,
+   "text": "find session \u00b7 15315 of \ntype a name, folder, ID,\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n<environment_context\u2026 Co\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  }
+ ],
+ "samples": [
+  {
+   "t_ms": 1796384096760,
+   "mem_used_mb": 598,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 31796,
+   "db_fds": [],
+   "rss_kb": 12908,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796384097767,
+   "mem_used_mb": 709,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 33044,
+   "db_fds": [],
+   "rss_kb": 139408,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796384098771,
+   "mem_used_mb": 771,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 33112,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 387272,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796384099775,
+   "mem_used_mb": 788,
+   "mem_cached_mb": 352,
+   "harness_rss_kb": 33160,
+   "db_fds": [
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-shm",
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db-wal",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-shm",
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db-wal",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-shm",
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db-wal"
+   ],
+   "rss_kb": 262920,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  }
+ ],
+ "perf": {
+  "history_search_legacy": 0,
+  "history_search_v2": 0,
+  "first_answer_ms": {
+   "n": 32,
+   "p50": 6.005913,
+   "p95": 32.7314295,
+   "max": 33.029287
+  },
+  "answered_ms": {
+   "n": 0,
+   "p50": null,
+   "p95": null,
+   "max": null
+  },
+  "choices_ms": {
+   "n": 64,
+   "p50": 0.6099625,
+   "p95": 2.0735563500000005,
+   "max": 14.145171
+  },
+  "busy_ms": {
+   "n": 10,
+   "p50": 9.8,
+   "p95": 30.650000000000027,
+   "max": 47.3
+  },
+  "busy_phases": {
+   "draw": 10
+  },
+  "migrated": [],
+  "migration_failed": [],
+  "phases": [],
+  "primed": [],
+  "read_ahead": [
+   {
+    "t_ms": 1796384096952,
+    "text": "read ahead 1646 MB in 130.406887ms"
+   }
+  ],
+  "draw": {
+   "n": 81,
+   "p50": 0.41,
+   "p95": 1.06,
+   "max": 1.57
+  },
+  "dashboard_stalls": []
+ },
+ "mode": "navigation",
+ "binary": "/home/cua/bin-correctness6ff/agentview",
+ "checks": [
+  {
+   "query": "arch",
+   "initial": {
+    "answered": "arch",
+    "complete": false,
+    "current": true,
+    "current_generation": 6,
+    "filter": "arch",
+    "generation": 6,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+     "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+     "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+     "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+     "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+     "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+     "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+     "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+     "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+     "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+    ],
+    "page_start": 0,
+    "pending": true,
+    "selected": "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+    "stored_answered": "arch",
+    "top": [
+     "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+     "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+     "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+     "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+     "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+     "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+     "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+     "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+     "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+     "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+    ],
+    "t_ms": 1796384096991
+   },
+   "chosen": {
+    "answered": "arch",
+    "complete": false,
+    "current": true,
+    "current_generation": 6,
+    "filter": "arch",
+    "generation": 6,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dd78a7549ffeWvC1YPMxvRCtbu",
+     "opencode:host:ses_ddc5ed9bfffehwOxk79dk91k4k",
+     "opencode:host:ses_de11c73e5ffeVjc8RR0CTZpIt3",
+     "opencode:host:ses_de5d71360ffeIpHvdYAFsi0dyG",
+     "opencode:host:ses_de5456fedffeBKHtAWbqfrCfaF",
+     "opencode:host:ses_defa21e12ffeURsLABQIY9ut8j",
+     "opencode:host:ses_defa169c5ffey2Run1vw2Ldf2l",
+     "opencode:host:ses_e47764425ffekrRlFfz4gDRttY",
+     "opencode:host:ses_df5e5e93fffef22IUVaClVJCr4",
+     "opencode:host:ses_e103b7847ffexpPxFJWiZyMrLM"
+    ],
+    "page_start": 10,
+    "pending": true,
+    "selected": "opencode:host:ses_de5456fedffeBKHtAWbqfrCfaF",
+    "stored_answered": "arch",
+    "top": [
+     "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+     "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+     "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+     "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+     "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+     "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+     "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+     "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+     "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+     "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+    ],
+    "t_ms": 1796384097014
+   },
+   "after": {
+    "answered": "arch",
+    "complete": true,
+    "current": true,
+    "current_generation": 8,
+    "filter": "arch",
+    "generation": 8,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dd78a7549ffeWvC1YPMxvRCtbu",
+     "opencode:host:ses_ddc5ed9bfffehwOxk79dk91k4k",
+     "opencode:host:ses_de11c73e5ffeVjc8RR0CTZpIt3",
+     "opencode:host:ses_de5d71360ffeIpHvdYAFsi0dyG",
+     "opencode:host:ses_de5456fedffeBKHtAWbqfrCfaF",
+     "opencode:host:ses_defa21e12ffeURsLABQIY9ut8j",
+     "opencode:host:ses_defa169c5ffey2Run1vw2Ldf2l",
+     "opencode:host:ses_e47764425ffekrRlFfz4gDRttY",
+     "opencode:host:ses_df5e5e93fffef22IUVaClVJCr4",
+     "opencode:host:ses_e103b7847ffexpPxFJWiZyMrLM"
+    ],
+    "page_start": 10,
+    "pending": false,
+    "selected": "opencode:host:ses_de5456fedffeBKHtAWbqfrCfaF",
+    "stored_answered": "arch",
+    "top": [
+     "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+     "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+     "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+     "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+     "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+     "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+     "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+     "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+     "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+     "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+    ],
+    "t_ms": 1796384097280
+   },
+   "intended": "opencode:host:ses_de5456fedffeBKHtAWbqfrCfaF",
+   "selected_stable": true,
+   "enter_correct": true,
+   "receipts": [
+    {
+     "fenced": true,
+     "state": {
+      "answered": "arch",
+      "complete": true,
+      "current": true,
+      "current_generation": 8,
+      "filter": "arch",
+      "generation": 8,
+      "notice": null,
+      "page": [
+       "opencode:host:ses_dd78a7549ffeWvC1YPMxvRCtbu",
+       "opencode:host:ses_ddc5ed9bfffehwOxk79dk91k4k",
+       "opencode:host:ses_de11c73e5ffeVjc8RR0CTZpIt3",
+       "opencode:host:ses_de5d71360ffeIpHvdYAFsi0dyG",
+       "opencode:host:ses_de5456fedffeBKHtAWbqfrCfaF",
+       "opencode:host:ses_defa21e12ffeURsLABQIY9ut8j",
+       "opencode:host:ses_defa169c5ffey2Run1vw2Ldf2l",
+       "opencode:host:ses_e47764425ffekrRlFfz4gDRttY",
+       "opencode:host:ses_df5e5e93fffef22IUVaClVJCr4",
+       "opencode:host:ses_e103b7847ffexpPxFJWiZyMrLM"
+      ],
+      "page_start": 10,
+      "pending": false,
+      "selected": "opencode:host:ses_de5456fedffeBKHtAWbqfrCfaF",
+      "stored_answered": "arch",
+      "top": [
+       "opencode:host:ses_dc1e8a0e9ffeUEQW6LGNv8NyWc",
+       "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+       "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+       "opencode:host:ses_dcaeca0f8ffe3r67odoDxGIliK",
+       "opencode:host:ses_dcd9d27bcffeh47TNkUSuPEZ07",
+       "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+       "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+       "opencode:host:ses_e1a324629ffeVAQ4W1WEC9k7bI",
+       "opencode:host:ses_ddb0645a9ffeA7yNjsrJA6kdBS",
+       "opencode:host:ses_dd7f85304ffeBh008Xuft4X89v"
+      ]
+     },
+     "target": "opencode:host:ses_de5456fedffeBKHtAWbqfrCfaF"
+    }
+   ]
+  },
+  {
+   "query": "archivlicht",
+   "initial": {
+    "answered": "archivlicht",
+    "complete": false,
+    "current": true,
+    "current_generation": 19,
+    "filter": "archivlicht",
+    "generation": 19,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG"
+    ],
+    "page_start": 0,
+    "pending": true,
+    "selected": "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+    "stored_answered": "archivlicht",
+    "top": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG"
+    ],
+    "t_ms": 1796384097513
+   },
+   "chosen": {
+    "answered": "archivlicht",
+    "complete": false,
+    "current": true,
+    "current_generation": 19,
+    "filter": "archivlicht",
+    "generation": 19,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG"
+    ],
+    "page_start": 0,
+    "pending": true,
+    "selected": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+    "stored_answered": "archivlicht",
+    "top": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG"
+    ],
+    "t_ms": 1796384097537
+   },
+   "after": {
+    "answered": "archivlicht",
+    "complete": true,
+    "current": true,
+    "current_generation": 19,
+    "filter": "archivlicht",
+    "generation": 19,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+     "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+     "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+     "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+     "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+     "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+    ],
+    "page_start": 0,
+    "pending": false,
+    "selected": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+    "stored_answered": "archivlicht",
+    "top": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+     "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+     "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+     "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+     "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+     "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+    ],
+    "t_ms": 1796384097565
+   },
+   "intended": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+   "selected_stable": true,
+   "enter_correct": true,
+   "receipts": [
+    {
+     "fenced": true,
+     "state": {
+      "answered": "archivlicht",
+      "complete": true,
+      "current": true,
+      "current_generation": 19,
+      "filter": "archivlicht",
+      "generation": 19,
+      "notice": null,
+      "page": [
+       "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+       "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+       "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+       "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+       "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+       "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+       "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+       "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+       "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+       "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "selected": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+      "stored_answered": "archivlicht",
+      "top": [
+       "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+       "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+       "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+       "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+       "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+       "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+       "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+       "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+       "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+       "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+      ]
+     },
+     "target": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9"
+    }
+   ]
+  },
+  {
+   "query": "archiv licht",
+   "initial": {
+    "answered": "archiv licht",
+    "complete": false,
+    "current": true,
+    "current_generation": 38,
+    "filter": "archiv licht",
+    "generation": 38,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG"
+    ],
+    "page_start": 0,
+    "pending": true,
+    "selected": "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+    "stored_answered": "archiv licht",
+    "top": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG"
+    ],
+    "t_ms": 1796384097793
+   },
+   "chosen": {
+    "answered": "archiv licht",
+    "complete": false,
+    "current": true,
+    "current_generation": 38,
+    "filter": "archiv licht",
+    "generation": 38,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+     "codex:host:01a21f92-7dde-7242-b9b0-a4a59736dffe",
+     "codex:host:01a21d72-ff1d-7ab0-b119-eb8d8677abe1",
+     "codex:host:01a21ea1-eb34-7893-92f0-a11f40fecfd7",
+     "codex:host:01a21c8b-b869-7020-b7be-38d582e6e2d1",
+     "codex:host:01a21c95-3478-7cd2-9ff1-3613ff56c839"
+    ],
+    "page_start": 0,
+    "pending": true,
+    "selected": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+    "stored_answered": "archiv licht",
+    "top": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+     "codex:host:01a21f92-7dde-7242-b9b0-a4a59736dffe",
+     "codex:host:01a21d72-ff1d-7ab0-b119-eb8d8677abe1",
+     "codex:host:01a21ea1-eb34-7893-92f0-a11f40fecfd7",
+     "codex:host:01a21c8b-b869-7020-b7be-38d582e6e2d1",
+     "codex:host:01a21c95-3478-7cd2-9ff1-3613ff56c839"
+    ],
+    "t_ms": 1796384097816
+   },
+   "after": {
+    "answered": "archiv licht",
+    "complete": true,
+    "current": true,
+    "current_generation": 38,
+    "filter": "archiv licht",
+    "generation": 38,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+     "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+     "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+     "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+     "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+     "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+    ],
+    "page_start": 0,
+    "pending": false,
+    "selected": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+    "stored_answered": "archiv licht",
+    "top": [
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+     "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+     "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+     "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+     "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+     "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+    ],
+    "t_ms": 1796384097876
+   },
+   "intended": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+   "selected_stable": true,
+   "enter_correct": true,
+   "receipts": [
+    {
+     "fenced": true,
+     "state": {
+      "answered": "archiv licht",
+      "complete": true,
+      "current": true,
+      "current_generation": 38,
+      "filter": "archiv licht",
+      "generation": 38,
+      "notice": null,
+      "page": [
+       "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+       "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+       "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+       "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+       "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+       "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+       "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+       "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+       "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+       "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "selected": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+      "stored_answered": "archiv licht",
+      "top": [
+       "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+       "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+       "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+       "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+       "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+       "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+       "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+       "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+       "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+       "opencode:host:ses_de1b31f67ffeE2z1OwJQrt1x0a"
+      ]
+     },
+     "target": "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9"
+    }
+   ]
+  },
+  {
+   "query": "lead",
+   "initial": {
+    "answered": "lead",
+    "complete": false,
+    "current": true,
+    "current_generation": 50,
+    "filter": "lead",
+    "generation": 50,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_e6848c828ffePSokG8doSFjANQ",
+     "opencode:host:ses_ef1f01809ffeH08CigQ90xRNBZ",
+     "codex:host:01a21de6-12c8-77e2-8a1e-101180d8f353",
+     "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a"
+    ],
+    "page_start": 10,
+    "pending": true,
+    "selected": "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a",
+    "stored_answered": "lead",
+    "top": [
+     "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+     "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+     "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+     "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+     "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+     "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+     "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+     "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+     "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+     "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+    ],
+    "t_ms": 1796384098097
+   },
+   "chosen": {
+    "answered": "lead",
+    "complete": false,
+    "current": true,
+    "current_generation": 50,
+    "filter": "lead",
+    "generation": 50,
+    "notice": null,
+    "page": [
+     "codex:host:01a23f9b-65c3-7663-8606-39f85d8b6698",
+     "codex:host:01a23f98-7bed-7a30-a1f2-4a35796c1a94",
+     "codex:host:01a23f92-efda-7c71-be5b-0c2a6788f8e0",
+     "codex:host:01a23f8f-bfa6-79f3-8806-22332504a513",
+     "codex:host:01a23f8a-8e4e-7ad0-abd7-7a0777ba8e01",
+     "codex:host:01a23f87-4b97-7023-b94e-23cd604b8856",
+     "codex:host:01a23f89-005f-7680-ab56-3521ad6bde31",
+     "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a",
+     "codex:host:01a23fd3-d7e1-7743-913b-bbfbed90fd31",
+     "codex:host:01a23fd3-8d72-7a92-b0ac-dfb2d3531413"
+    ],
+    "page_start": 40,
+    "pending": true,
+    "selected": "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a",
+    "stored_answered": "lead",
+    "top": [
+     "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+     "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+     "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+     "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+     "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+     "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+     "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+     "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+     "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+     "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+    ],
+    "t_ms": 1796384098128
+   },
+   "after": {
+    "answered": "lead",
+    "complete": true,
+    "current": true,
+    "current_generation": 50,
+    "filter": "lead",
+    "generation": 50,
+    "notice": null,
+    "page": [
+     "codex:host:01a21ec0-e0c9-7330-b48f-25bc6f5ddff7",
+     "codex:host:01a21ec0-7b45-7a43-9479-3d8770042b7e",
+     "codex:host:01a21ec1-9efa-73a3-acf2-9f912653f576",
+     "codex:host:01a21ebf-7a61-7d10-98d0-13f3bc1a7f52",
+     "codex:host:01a21ec0-87c4-7583-a980-80c6b5f794f0",
+     "codex:host:01a21ebe-6c89-7162-a2b1-6d856f24b950",
+     "codex:host:01a21ebd-c836-7743-80ef-7ba5521b29dd",
+     "codex:host:01a21ebd-9142-7101-a8b2-db062b1e42e8",
+     "codex:host:01a21ebc-bf07-7871-9c13-269f6ac72271",
+     "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a"
+    ],
+    "page_start": 920,
+    "pending": false,
+    "selected": "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a",
+    "stored_answered": "lead",
+    "top": [
+     "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+     "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+     "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+     "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+     "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+     "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+     "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+     "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+     "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+     "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+    ],
+    "t_ms": 1796384098435
+   },
+   "intended": "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a",
+   "selected_stable": true,
+   "enter_correct": true,
+   "receipts": [
+    {
+     "fenced": true,
+     "state": {
+      "answered": "lead",
+      "complete": true,
+      "current": true,
+      "current_generation": 50,
+      "filter": "lead",
+      "generation": 50,
+      "notice": null,
+      "page": [
+       "codex:host:01a21ec0-e0c9-7330-b48f-25bc6f5ddff7",
+       "codex:host:01a21ec0-7b45-7a43-9479-3d8770042b7e",
+       "codex:host:01a21ec1-9efa-73a3-acf2-9f912653f576",
+       "codex:host:01a21ebf-7a61-7d10-98d0-13f3bc1a7f52",
+       "codex:host:01a21ec0-87c4-7583-a980-80c6b5f794f0",
+       "codex:host:01a21ebe-6c89-7162-a2b1-6d856f24b950",
+       "codex:host:01a21ebd-c836-7743-80ef-7ba5521b29dd",
+       "codex:host:01a21ebd-9142-7101-a8b2-db062b1e42e8",
+       "codex:host:01a21ebc-bf07-7871-9c13-269f6ac72271",
+       "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a"
+      ],
+      "page_start": 920,
+      "pending": false,
+      "selected": "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a",
+      "stored_answered": "lead",
+      "top": [
+       "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+       "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+       "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+       "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+       "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+       "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+       "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+       "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+       "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+       "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ]
+     },
+     "target": "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a"
+    }
+   ]
+  },
+  {
+   "query": "error",
+   "initial": {
+    "answered": "error",
+    "complete": false,
+    "current": true,
+    "current_generation": 55,
+    "filter": "error",
+    "generation": 55,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_ea84ac1caffe9pwwBFR9dNWbfN",
+     "opencode:host:ses_ebdf41067ffe6C24h4Vp4L9HhM",
+     "opencode:host:ses_ed8659832ffeprffejglDqjIge",
+     "opencode:host:ses_ef3d41877ffeEG3r7e7UL0B9Hd",
+     "opencode:host:ses_efcfbbbefffeSifOHt3hMr3jmu",
+     "opencode:host:ses_f005d0dbcffeuLP20zJR4Qxy0a",
+     "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a"
+    ],
+    "page_start": 20,
+    "pending": true,
+    "selected": "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a",
+    "stored_answered": "error",
+    "top": [
+     "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+     "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+     "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+     "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+     "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+     "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+     "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+     "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt",
+     "opencode:host:ses_e256c2af5ffevRQMiRJsZlMMCr",
+     "opencode:host:ses_e2a0f8e22ffetzXTi05KlDfvvs"
+    ],
+    "t_ms": 1796384098668
+   },
+   "chosen": {
+    "answered": "error",
+    "complete": false,
+    "current": true,
+    "current_generation": 55,
+    "filter": "error",
+    "generation": 55,
+    "notice": null,
+    "page": [
+     "codex:host:01a220c3-d3d1-7300-9b8f-bda32a925d3d",
+     "codex:host:01a220c2-7c93-7301-bbbf-ca9dbc41a6bd",
+     "codex:host:01a220c1-e00a-7953-af97-70d825d27ac3",
+     "codex:host:01a220c0-a6b6-7471-95f1-b0fea8befc54",
+     "codex:host:01a220be-d444-7de1-8908-88edd8d73f0d",
+     "codex:host:01a220be-6d6f-72c2-8c10-cc8e9b778e73",
+     "codex:host:01a220bd-9534-7830-8127-76734fd427fe",
+     "codex:host:01a220bc-e196-7d52-ad68-f1774ef2bf4d",
+     "codex:host:01a220bb-3115-76a2-b89c-9dc552c6eb21",
+     "codex:host:01a220b8-a887-7b20-a66d-f4b82ced652b"
+    ],
+    "page_start": 70,
+    "pending": true,
+    "selected": "codex:host:01a220c2-7c93-7301-bbbf-ca9dbc41a6bd",
+    "stored_answered": "error",
+    "top": [
+     "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+     "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+     "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+     "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+     "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+     "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+     "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+     "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt",
+     "opencode:host:ses_e256c2af5ffevRQMiRJsZlMMCr",
+     "opencode:host:ses_e2a0f8e22ffetzXTi05KlDfvvs"
+    ],
+    "t_ms": 1796384098690
+   },
+   "after": {
+    "answered": "error",
+    "complete": true,
+    "current": true,
+    "current_generation": 55,
+    "filter": "error",
+    "generation": 55,
+    "notice": null,
+    "page": [
+     "codex:host:01a220c3-d3d1-7300-9b8f-bda32a925d3d",
+     "codex:host:01a220c2-7c93-7301-bbbf-ca9dbc41a6bd",
+     "codex:host:01a220c1-e00a-7953-af97-70d825d27ac3",
+     "codex:host:01a220c0-a6b6-7471-95f1-b0fea8befc54",
+     "codex:host:01a220be-d444-7de1-8908-88edd8d73f0d",
+     "codex:host:01a220be-6d6f-72c2-8c10-cc8e9b778e73",
+     "codex:host:01a220bd-9534-7830-8127-76734fd427fe",
+     "codex:host:01a220bc-e196-7d52-ad68-f1774ef2bf4d",
+     "codex:host:01a220bb-3115-76a2-b89c-9dc552c6eb21",
+     "codex:host:01a220b8-a887-7b20-a66d-f4b82ced652b"
+    ],
+    "page_start": 480,
+    "pending": false,
+    "selected": "codex:host:01a220c2-7c93-7301-bbbf-ca9dbc41a6bd",
+    "stored_answered": "error",
+    "top": [
+     "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+     "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+     "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+     "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+     "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+     "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+     "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+     "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt",
+     "opencode:host:ses_e256c2af5ffevRQMiRJsZlMMCr",
+     "opencode:host:ses_e2a0f8e22ffetzXTi05KlDfvvs"
+    ],
+    "t_ms": 1796384098727
+   },
+   "intended": "codex:host:01a220c2-7c93-7301-bbbf-ca9dbc41a6bd",
+   "selected_stable": true,
+   "enter_correct": true,
+   "receipts": [
+    {
+     "fenced": true,
+     "state": {
+      "answered": "error",
+      "complete": true,
+      "current": true,
+      "current_generation": 55,
+      "filter": "error",
+      "generation": 55,
+      "notice": null,
+      "page": [
+       "codex:host:01a220c3-d3d1-7300-9b8f-bda32a925d3d",
+       "codex:host:01a220c2-7c93-7301-bbbf-ca9dbc41a6bd",
+       "codex:host:01a220c1-e00a-7953-af97-70d825d27ac3",
+       "codex:host:01a220c0-a6b6-7471-95f1-b0fea8befc54",
+       "codex:host:01a220be-d444-7de1-8908-88edd8d73f0d",
+       "codex:host:01a220be-6d6f-72c2-8c10-cc8e9b778e73",
+       "codex:host:01a220bd-9534-7830-8127-76734fd427fe",
+       "codex:host:01a220bc-e196-7d52-ad68-f1774ef2bf4d",
+       "codex:host:01a220bb-3115-76a2-b89c-9dc552c6eb21",
+       "codex:host:01a220b8-a887-7b20-a66d-f4b82ced652b"
+      ],
+      "page_start": 480,
+      "pending": false,
+      "selected": "codex:host:01a220c2-7c93-7301-bbbf-ca9dbc41a6bd",
+      "stored_answered": "error",
+      "top": [
+       "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+       "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+       "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+       "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+       "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+       "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+       "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+       "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt",
+       "opencode:host:ses_e256c2af5ffevRQMiRJsZlMMCr",
+       "opencode:host:ses_e2a0f8e22ffetzXTi05KlDfvvs"
+      ]
+     },
+     "target": "codex:host:01a220c2-7c93-7301-bbbf-ca9dbc41a6bd"
+    }
+   ]
+  },
+  {
+   "query": "the",
+   "initial": {
+    "answered": "the",
+    "complete": false,
+    "current": true,
+    "current_generation": 59,
+    "filter": "the",
+    "generation": 59,
+    "notice": null,
+    "page": [
+     "codex:host:01a23fcf-5031-7b33-bdf4-772573afb578",
+     "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a"
+    ],
+    "page_start": 60,
+    "pending": true,
+    "selected": "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a",
+    "stored_answered": "the",
+    "top": [
+     "opencode:host:ses_dcd1d3342ffemZtHev2eGy8kiL",
+     "opencode:host:ses_dcb596f81ffe0m8hTbZd4zOuQ5",
+     "opencode:host:ses_dd234e2dfffeupN1sCyp6ylboW",
+     "opencode:host:ses_ddf5463e5ffeCc8Nwm8iQPzFt9",
+     "opencode:host:ses_e0dbd943fffeBfi8Ae8VoD8HGN",
+     "opencode:host:ses_e0e7541e9ffeBb0Og0teffK8V8",
+     "opencode:host:ses_e0f01f8e1ffet0MEK1i5aCku31",
+     "opencode:host:ses_e31d296baffeqnr62bL36irJVw",
+     "opencode:host:ses_e21dfc098ffeKYTJuixyRdtAqW",
+     "opencode:host:ses_e34b2745affe49n8JRdqh8wRVq"
+    ],
+    "t_ms": 1796384098955
+   },
+   "chosen": {
+    "answered": "the",
+    "complete": false,
+    "current": true,
+    "current_generation": 59,
+    "filter": "the",
+    "generation": 59,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_eee68eaf1ffelACqNk4qY5thEa",
+     "opencode:host:ses_eaed3a17dffezeYGVbEuEO3s44",
+     "opencode:host:ses_efcda617fffez4xMfXTD966gBd",
+     "devin:host:concrete-bangle",
+     "codex:host:01a10c79-f2a4-7c42-8be9-963cd6025212",
+     "opencode:host:ses_f0191ef2bffeB87SnQeRiBPPor",
+     "opencode:host:ses_f02117431ffeoOStkC3GaD75M4",
+     "opencode:host:ses_f023de638ffe4G8CzJYufM7SQQ",
+     "opencode:host:ses_f06f3a702ffee59ofyDxteuzlY",
+     "opencode:host:ses_f06ebaab4ffehYULvYoJMWbJYh"
+    ],
+    "page_start": 10,
+    "pending": true,
+    "selected": "devin:host:concrete-bangle",
+    "stored_answered": "the",
+    "top": [
+     "opencode:host:ses_dcd1d3342ffemZtHev2eGy8kiL",
+     "opencode:host:ses_dcb596f81ffe0m8hTbZd4zOuQ5",
+     "opencode:host:ses_dd234e2dfffeupN1sCyp6ylboW",
+     "opencode:host:ses_ddf5463e5ffeCc8Nwm8iQPzFt9",
+     "opencode:host:ses_e0dbd943fffeBfi8Ae8VoD8HGN",
+     "opencode:host:ses_e0e7541e9ffeBb0Og0teffK8V8",
+     "opencode:host:ses_e0f01f8e1ffet0MEK1i5aCku31",
+     "opencode:host:ses_e31d296baffeqnr62bL36irJVw",
+     "opencode:host:ses_e21dfc098ffeKYTJuixyRdtAqW",
+     "opencode:host:ses_e34b2745affe49n8JRdqh8wRVq"
+    ],
+    "t_ms": 1796384098981
+   },
+   "after": {
+    "answered": "the",
+    "complete": true,
+    "current": true,
+    "current_generation": 59,
+    "filter": "the",
+    "generation": 59,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_eee68eaf1ffelACqNk4qY5thEa",
+     "opencode:host:ses_eaed3a17dffezeYGVbEuEO3s44",
+     "opencode:host:ses_efcda617fffez4xMfXTD966gBd",
+     "devin:host:concrete-bangle",
+     "codex:host:01a10c79-f2a4-7c42-8be9-963cd6025212",
+     "opencode:host:ses_f0191ef2bffeB87SnQeRiBPPor",
+     "opencode:host:ses_f02117431ffeoOStkC3GaD75M4",
+     "opencode:host:ses_f023de638ffe4G8CzJYufM7SQQ",
+     "opencode:host:ses_f06f3a702ffee59ofyDxteuzlY",
+     "opencode:host:ses_f06ebaab4ffehYULvYoJMWbJYh"
+    ],
+    "page_start": 10,
+    "pending": false,
+    "selected": "devin:host:concrete-bangle",
+    "stored_answered": "the",
+    "top": [
+     "opencode:host:ses_dcd1d3342ffemZtHev2eGy8kiL",
+     "opencode:host:ses_dcb596f81ffe0m8hTbZd4zOuQ5",
+     "opencode:host:ses_dd234e2dfffeupN1sCyp6ylboW",
+     "opencode:host:ses_ddf5463e5ffeCc8Nwm8iQPzFt9",
+     "opencode:host:ses_e0dbd943fffeBfi8Ae8VoD8HGN",
+     "opencode:host:ses_e0e7541e9ffeBb0Og0teffK8V8",
+     "opencode:host:ses_e0f01f8e1ffet0MEK1i5aCku31",
+     "opencode:host:ses_e31d296baffeqnr62bL36irJVw",
+     "opencode:host:ses_e21dfc098ffeKYTJuixyRdtAqW",
+     "opencode:host:ses_e34b2745affe49n8JRdqh8wRVq"
+    ],
+    "t_ms": 1796384099064
+   },
+   "intended": "devin:host:concrete-bangle",
+   "selected_stable": true,
+   "enter_correct": true,
+   "receipts": [
+    {
+     "fenced": true,
+     "state": {
+      "answered": "the",
+      "complete": true,
+      "current": true,
+      "current_generation": 59,
+      "filter": "the",
+      "generation": 59,
+      "notice": null,
+      "page": [
+       "opencode:host:ses_eee68eaf1ffelACqNk4qY5thEa",
+       "opencode:host:ses_eaed3a17dffezeYGVbEuEO3s44",
+       "opencode:host:ses_efcda617fffez4xMfXTD966gBd",
+       "devin:host:concrete-bangle",
+       "codex:host:01a10c79-f2a4-7c42-8be9-963cd6025212",
+       "opencode:host:ses_f0191ef2bffeB87SnQeRiBPPor",
+       "opencode:host:ses_f02117431ffeoOStkC3GaD75M4",
+       "opencode:host:ses_f023de638ffe4G8CzJYufM7SQQ",
+       "opencode:host:ses_f06f3a702ffee59ofyDxteuzlY",
+       "opencode:host:ses_f06ebaab4ffehYULvYoJMWbJYh"
+      ],
+      "page_start": 10,
+      "pending": false,
+      "selected": "devin:host:concrete-bangle",
+      "stored_answered": "the",
+      "top": [
+       "opencode:host:ses_dcd1d3342ffemZtHev2eGy8kiL",
+       "opencode:host:ses_dcb596f81ffe0m8hTbZd4zOuQ5",
+       "opencode:host:ses_dd234e2dfffeupN1sCyp6ylboW",
+       "opencode:host:ses_ddf5463e5ffeCc8Nwm8iQPzFt9",
+       "opencode:host:ses_e0dbd943fffeBfi8Ae8VoD8HGN",
+       "opencode:host:ses_e0e7541e9ffeBb0Og0teffK8V8",
+       "opencode:host:ses_e0f01f8e1ffet0MEK1i5aCku31",
+       "opencode:host:ses_e31d296baffeqnr62bL36irJVw",
+       "opencode:host:ses_e21dfc098ffeKYTJuixyRdtAqW",
+       "opencode:host:ses_e34b2745affe49n8JRdqh8wRVq"
+      ]
+     },
+     "target": "devin:host:concrete-bangle"
+    }
+   ]
+  },
+  {
+   "query": "kepler",
+   "initial": {
+    "answered": "kepler",
+    "complete": false,
+    "current": true,
+    "current_generation": 64,
+    "filter": "kepler",
+    "generation": 64,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_dd31b1146ffebvI731l5h9VF4E",
+     "opencode:host:ses_de4ce1d7effeK1XZjwP0I4M1lj",
+     "opencode:host:ses_de1505673ffepMf3imqeZP8Hs2",
+     "opencode:host:ses_de0a3e006ffeGVShEFt5XOBeQG",
+     "opencode:host:ses_de4ce2029ffez6sQlN8qkSdG2m",
+     "opencode:host:ses_dcdf29cf0ffeKOW1KotDIeVwwP",
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN"
+    ],
+    "page_start": 0,
+    "pending": true,
+    "selected": "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+    "stored_answered": "kepler",
+    "top": [
+     "opencode:host:ses_dd31b1146ffebvI731l5h9VF4E",
+     "opencode:host:ses_de4ce1d7effeK1XZjwP0I4M1lj",
+     "opencode:host:ses_de1505673ffepMf3imqeZP8Hs2",
+     "opencode:host:ses_de0a3e006ffeGVShEFt5XOBeQG",
+     "opencode:host:ses_de4ce2029ffez6sQlN8qkSdG2m",
+     "opencode:host:ses_dcdf29cf0ffeKOW1KotDIeVwwP",
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN"
+    ],
+    "t_ms": 1796384099294
+   },
+   "chosen": {
+    "answered": "kepler",
+    "complete": false,
+    "current": true,
+    "current_generation": 64,
+    "filter": "kepler",
+    "generation": 64,
+    "notice": null,
+    "page": [
+     "codex:host:01a21c7a-82ba-7e32-af98-910a7356c587",
+     "codex:host:01a21c79-91bd-7643-a0c3-e403fa0f0dc5"
+    ],
+    "page_start": 20,
+    "pending": true,
+    "selected": "codex:host:01a21c79-91bd-7643-a0c3-e403fa0f0dc5",
+    "stored_answered": "kepler",
+    "top": [
+     "opencode:host:ses_dd31b1146ffebvI731l5h9VF4E",
+     "opencode:host:ses_de4ce1d7effeK1XZjwP0I4M1lj",
+     "opencode:host:ses_de1505673ffepMf3imqeZP8Hs2",
+     "opencode:host:ses_de0a3e006ffeGVShEFt5XOBeQG",
+     "opencode:host:ses_de4ce2029ffez6sQlN8qkSdG2m",
+     "opencode:host:ses_dcdf29cf0ffeKOW1KotDIeVwwP",
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "codex:host:01a22098-16bc-7d01-a4ee-09ccbcbf5498",
+     "codex:host:01a22067-adbd-71c2-bb32-ea24138d67e9"
+    ],
+    "t_ms": 1796384099322
+   },
+   "after": {
+    "answered": "kepler",
+    "complete": true,
+    "current": true,
+    "current_generation": 64,
+    "filter": "kepler",
+    "generation": 64,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_eb7906af1ffemqJCTsd2IzGewQ",
+     "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA",
+     "opencode:host:ses_de076495affe4cFsoi5tgb808p",
+     "opencode:host:ses_de07647ebffeLepi54CCYbeTDe",
+     "opencode:host:ses_ddf5463e5ffdLMdrU2Qk8VQgBj",
+     "opencode:host:ses_ddfdbb7bcffdhEgi7HiayKNBrB",
+     "codex:host:01a21d76-6bf7-73c0-b438-2a758f943521",
+     "codex:host:01a21c7a-82ba-7e32-af98-910a7356c587",
+     "codex:host:01a21c79-91bd-7643-a0c3-e403fa0f0dc5",
+     "opencode:host:ses_e6845ef70ffeiJyeUP9s1ZH3yU"
+    ],
+    "page_start": 70,
+    "pending": false,
+    "selected": "codex:host:01a21c79-91bd-7643-a0c3-e403fa0f0dc5",
+    "stored_answered": "kepler",
+    "top": [
+     "opencode:host:ses_dd31b1146ffebvI731l5h9VF4E",
+     "opencode:host:ses_de4ce1d7effeK1XZjwP0I4M1lj",
+     "opencode:host:ses_de1505673ffepMf3imqeZP8Hs2",
+     "opencode:host:ses_de0a3e006ffeGVShEFt5XOBeQG",
+     "opencode:host:ses_de4ce2029ffez6sQlN8qkSdG2m",
+     "opencode:host:ses_dcdf29cf0ffeKOW1KotDIeVwwP",
+     "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG"
+    ],
+    "t_ms": 1796384099385
+   },
+   "intended": "codex:host:01a21c79-91bd-7643-a0c3-e403fa0f0dc5",
+   "selected_stable": true,
+   "enter_correct": true,
+   "receipts": [
+    {
+     "fenced": true,
+     "state": {
+      "answered": "kepler",
+      "complete": true,
+      "current": true,
+      "current_generation": 64,
+      "filter": "kepler",
+      "generation": 64,
+      "notice": null,
+      "page": [
+       "opencode:host:ses_eb7906af1ffemqJCTsd2IzGewQ",
+       "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA",
+       "opencode:host:ses_de076495affe4cFsoi5tgb808p",
+       "opencode:host:ses_de07647ebffeLepi54CCYbeTDe",
+       "opencode:host:ses_ddf5463e5ffdLMdrU2Qk8VQgBj",
+       "opencode:host:ses_ddfdbb7bcffdhEgi7HiayKNBrB",
+       "codex:host:01a21d76-6bf7-73c0-b438-2a758f943521",
+       "codex:host:01a21c7a-82ba-7e32-af98-910a7356c587",
+       "codex:host:01a21c79-91bd-7643-a0c3-e403fa0f0dc5",
+       "opencode:host:ses_e6845ef70ffeiJyeUP9s1ZH3yU"
+      ],
+      "page_start": 70,
+      "pending": false,
+      "selected": "codex:host:01a21c79-91bd-7643-a0c3-e403fa0f0dc5",
+      "stored_answered": "kepler",
+      "top": [
+       "opencode:host:ses_dd31b1146ffebvI731l5h9VF4E",
+       "opencode:host:ses_de4ce1d7effeK1XZjwP0I4M1lj",
+       "opencode:host:ses_de1505673ffepMf3imqeZP8Hs2",
+       "opencode:host:ses_de0a3e006ffeGVShEFt5XOBeQG",
+       "opencode:host:ses_de4ce2029ffez6sQlN8qkSdG2m",
+       "opencode:host:ses_dcdf29cf0ffeKOW1KotDIeVwwP",
+       "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+       "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+       "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+       "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG"
+      ]
+     },
+     "target": "codex:host:01a21c79-91bd-7643-a0c3-e403fa0f0dc5"
+    }
+   ]
+  },
+  {
+   "query": "opencode agentview",
+   "initial": {
+    "answered": "opencode agentview",
+    "complete": false,
+    "current": true,
+    "current_generation": 84,
+    "filter": "opencode agentview",
+    "generation": 84,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_e7aafa2bbffeHMVCZfPLeUgi8i",
+     "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL"
+    ],
+    "page_start": 0,
+    "pending": true,
+    "selected": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+    "stored_answered": "opencode agentview",
+    "top": [
+     "opencode:host:ses_e7aafa2bbffeHMVCZfPLeUgi8i",
+     "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL"
+    ],
+    "t_ms": 1796384099615
+   },
+   "chosen": {
+    "answered": "opencode agentview",
+    "complete": false,
+    "current": true,
+    "current_generation": 84,
+    "filter": "opencode agentview",
+    "generation": 84,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_e7aafa2bbffeHMVCZfPLeUgi8i",
+     "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL"
+    ],
+    "page_start": 0,
+    "pending": true,
+    "selected": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+    "stored_answered": "opencode agentview",
+    "top": [
+     "opencode:host:ses_e7aafa2bbffeHMVCZfPLeUgi8i",
+     "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL"
+    ],
+    "t_ms": 1796384099639
+   },
+   "after": {
+    "answered": "opencode agentview",
+    "complete": true,
+    "current": true,
+    "current_generation": 84,
+    "filter": "opencode agentview",
+    "generation": 84,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_de6de61dfffeDfOqid4JDvRE33",
+     "opencode:host:ses_f0be5e063ffehmWLtJjxyBW4UQ",
+     "opencode:host:ses_e6845ef70ffeiJyeUP9s1ZH3yU",
+     "opencode:host:ses_e6ab95ad0ffeg01neTYhiACiyb",
+     "opencode:host:ses_f06efb6f7ffeK5ZRB85XJ8pHw5",
+     "opencode:host:ses_f0767dc7bffebKMLOy4YSbXPNd",
+     "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+     "opencode:host:ses_dc7e0af46ffeu156XO8y2CXdZD",
+     "opencode:host:ses_dc8774ecaffeLQMCUYrIiI3bZj",
+     "opencode:host:ses_dd1e65cabffe4t3QnPatBF4Ycu"
+    ],
+    "page_start": 50,
+    "pending": false,
+    "selected": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+    "stored_answered": "opencode agentview",
+    "top": [
+     "opencode:host:ses_e7aafa2bbffeHMVCZfPLeUgi8i",
+     "opencode:host:ses_dcdf29cf0ffeKOW1KotDIeVwwP",
+     "opencode:host:ses_dc0e9b8a7ffeRo3NQnPDBsvkP7",
+     "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+     "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+     "opencode:host:ses_dc26514b8ffeY0vM8iWkCPhhNW",
+     "opencode:host:ses_dd02870beffeIrwRJoVohnxaD8",
+     "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+     "opencode:host:ses_ddcab8f05ffefVkMUTD2nM9fJg",
+     "opencode:host:ses_dcdb15ed7ffeNDomamdO0tIVMS"
+    ],
+    "t_ms": 1796384099700
+   },
+   "intended": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+   "selected_stable": true,
+   "enter_correct": true,
+   "receipts": [
+    {
+     "fenced": true,
+     "state": {
+      "answered": "opencode agentview",
+      "complete": true,
+      "current": true,
+      "current_generation": 84,
+      "filter": "opencode agentview",
+      "generation": 84,
+      "notice": null,
+      "page": [
+       "opencode:host:ses_de6de61dfffeDfOqid4JDvRE33",
+       "opencode:host:ses_f0be5e063ffehmWLtJjxyBW4UQ",
+       "opencode:host:ses_e6845ef70ffeiJyeUP9s1ZH3yU",
+       "opencode:host:ses_e6ab95ad0ffeg01neTYhiACiyb",
+       "opencode:host:ses_f06efb6f7ffeK5ZRB85XJ8pHw5",
+       "opencode:host:ses_f0767dc7bffebKMLOy4YSbXPNd",
+       "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+       "opencode:host:ses_dc7e0af46ffeu156XO8y2CXdZD",
+       "opencode:host:ses_dc8774ecaffeLQMCUYrIiI3bZj",
+       "opencode:host:ses_dd1e65cabffe4t3QnPatBF4Ycu"
+      ],
+      "page_start": 50,
+      "pending": false,
+      "selected": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL",
+      "stored_answered": "opencode agentview",
+      "top": [
+       "opencode:host:ses_e7aafa2bbffeHMVCZfPLeUgi8i",
+       "opencode:host:ses_dcdf29cf0ffeKOW1KotDIeVwwP",
+       "opencode:host:ses_dc0e9b8a7ffeRo3NQnPDBsvkP7",
+       "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+       "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+       "opencode:host:ses_dc26514b8ffeY0vM8iWkCPhhNW",
+       "opencode:host:ses_dd02870beffeIrwRJoVohnxaD8",
+       "opencode:host:ses_dc8c66ad6ffeAQ5lXvY55oNl4t",
+       "opencode:host:ses_ddcab8f05ffefVkMUTD2nM9fJg",
+       "opencode:host:ses_dcdb15ed7ffeNDomamdO0tIVMS"
+      ]
+     },
+     "target": "opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL"
+    }
+   ]
+  },
+  {
+   "query": "err",
+   "initial": {
+    "answered": "err",
+    "complete": false,
+    "current": true,
+    "current_generation": 101,
+    "filter": "err",
+    "generation": 101,
+    "notice": null,
+    "page": [
+     "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a"
+    ],
+    "page_start": 90,
+    "pending": true,
+    "selected": "claude:host:5fc48215-d8fa-4092-a106-e6a6cfb6875a",
+    "stored_answered": "err",
+    "top": [
+     "opencode:host:ses_ddb05803affeupadjt6laarbAr",
+     "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+     "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+     "opencode:host:ses_e29286bb0ffes3v4lVcKp65Fta",
+     "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+     "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+     "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+     "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+     "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+     "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt"
+    ],
+    "t_ms": 1796384099928
+   },
+   "chosen": {
+    "answered": "err",
+    "complete": false,
+    "current": true,
+    "current_generation": 101,
+    "filter": "err",
+    "generation": 101,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_e256c2af5ffevRQMiRJsZlMMCr",
+     "opencode:host:ses_e2a0f8e22ffetzXTi05KlDfvvs",
+     "opencode:host:ses_e37652cdcffeCVU8e5MjaSQju0",
+     "opencode:host:ses_e342a2a69ffeGKN5xwQXf1oANI",
+     "opencode:host:ses_f01e25e61ffe4tn49x10ZJtk3X",
+     "opencode:host:ses_e5b17c1adffeB3mg4m9V7H2zQu",
+     "opencode:host:ses_e60de0351ffeSEX8Ou1zqxKxMn",
+     "opencode:host:ses_e61099639ffe4fJBO933k33WT2",
+     "opencode:host:ses_e78ae5d78ffeM2BjgJsFP1lV4n",
+     "opencode:host:ses_e78ae8dd1ffe3zHLrnG8WJbnag"
+    ],
+    "page_start": 10,
+    "pending": true,
+    "selected": "opencode:host:ses_e342a2a69ffeGKN5xwQXf1oANI",
+    "stored_answered": "err",
+    "top": [
+     "opencode:host:ses_ddb05803affeupadjt6laarbAr",
+     "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+     "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+     "opencode:host:ses_e29286bb0ffes3v4lVcKp65Fta",
+     "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+     "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+     "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+     "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+     "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+     "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt"
+    ],
+    "t_ms": 1796384099957
+   },
+   "after": {
+    "answered": "err",
+    "complete": true,
+    "current": true,
+    "current_generation": 101,
+    "filter": "err",
+    "generation": 101,
+    "notice": null,
+    "page": [
+     "opencode:host:ses_e256c2af5ffevRQMiRJsZlMMCr",
+     "opencode:host:ses_e2a0f8e22ffetzXTi05KlDfvvs",
+     "opencode:host:ses_e37652cdcffeCVU8e5MjaSQju0",
+     "opencode:host:ses_e342a2a69ffeGKN5xwQXf1oANI",
+     "opencode:host:ses_f01e25e61ffe4tn49x10ZJtk3X",
+     "opencode:host:ses_e5b17c1adffeB3mg4m9V7H2zQu",
+     "opencode:host:ses_e60de0351ffeSEX8Ou1zqxKxMn",
+     "opencode:host:ses_e61099639ffe4fJBO933k33WT2",
+     "opencode:host:ses_e78ae5d78ffeM2BjgJsFP1lV4n",
+     "opencode:host:ses_e78ae8dd1ffe3zHLrnG8WJbnag"
+    ],
+    "page_start": 10,
+    "pending": false,
+    "selected": "opencode:host:ses_e342a2a69ffeGKN5xwQXf1oANI",
+    "stored_answered": "err",
+    "top": [
+     "opencode:host:ses_ddb05803affeupadjt6laarbAr",
+     "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+     "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+     "opencode:host:ses_e29286bb0ffes3v4lVcKp65Fta",
+     "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+     "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+     "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+     "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+     "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+     "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt"
+    ],
+    "t_ms": 1796384100145
+   },
+   "intended": "opencode:host:ses_e342a2a69ffeGKN5xwQXf1oANI",
+   "selected_stable": true,
+   "enter_correct": true,
+   "receipts": [
+    {
+     "fenced": true,
+     "state": {
+      "answered": "err",
+      "complete": true,
+      "current": true,
+      "current_generation": 101,
+      "filter": "err",
+      "generation": 101,
+      "notice": null,
+      "page": [
+       "opencode:host:ses_e256c2af5ffevRQMiRJsZlMMCr",
+       "opencode:host:ses_e2a0f8e22ffetzXTi05KlDfvvs",
+       "opencode:host:ses_e37652cdcffeCVU8e5MjaSQju0",
+       "opencode:host:ses_e342a2a69ffeGKN5xwQXf1oANI",
+       "opencode:host:ses_f01e25e61ffe4tn49x10ZJtk3X",
+       "opencode:host:ses_e5b17c1adffeB3mg4m9V7H2zQu",
+       "opencode:host:ses_e60de0351ffeSEX8Ou1zqxKxMn",
+       "opencode:host:ses_e61099639ffe4fJBO933k33WT2",
+       "opencode:host:ses_e78ae5d78ffeM2BjgJsFP1lV4n",
+       "opencode:host:ses_e78ae8dd1ffe3zHLrnG8WJbnag"
+      ],
+      "page_start": 10,
+      "pending": false,
+      "selected": "opencode:host:ses_e342a2a69ffeGKN5xwQXf1oANI",
+      "stored_answered": "err",
+      "top": [
+       "opencode:host:ses_ddb05803affeupadjt6laarbAr",
+       "opencode:host:ses_ddfdfd978ffeWDY6V3rQ78nHYl",
+       "opencode:host:ses_decbd5692ffeQupevB0CqF12W9",
+       "opencode:host:ses_e29286bb0ffes3v4lVcKp65Fta",
+       "opencode:host:ses_df47af981ffeKReWAnKvmbj5ou",
+       "opencode:host:ses_e230fcf0effeqUHwiXrcL0G0kc",
+       "opencode:host:ses_e00e1bc29ffejUJIiCMKM6DAWD",
+       "opencode:host:ses_e0f8397ecffe86oxLSAUyjfiSl",
+       "opencode:host:ses_e04903c7dffeyOkiEN4WRmktwU",
+       "opencode:host:ses_e235d4772ffeceLegvw3aGtCOt"
+      ]
+     },
+     "target": "opencode:host:ses_e342a2a69ffeGKN5xwQXf1oANI"
+    }
+   ]
+  }
+ ]
+}

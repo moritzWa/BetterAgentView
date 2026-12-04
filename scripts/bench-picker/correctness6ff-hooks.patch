@@ -1,0 +1,146 @@
+diff --git a/src/adapters/opencode.rs b/src/adapters/opencode.rs
+index fb526f0..a0fb73a 100644
+--- a/src/adapters/opencode.rs
++++ b/src/adapters/opencode.rs
+@@ -479,7 +479,7 @@ impl ProviderController for OpenCodeController {
+     }
+ 
+     fn history_search_index(&self) -> Result<Option<crate::history_index::HistoryIndex>> {
+-        if self.ownership.is_none() {
++        if self.ownership.is_none() && std::env::var_os("AGENTVIEW_BENCH_FORCE_OPENCODE_INDEX").is_none() {
+             return Ok(None);
+         }
+         let mut command =
+diff --git a/src/app.rs b/src/app.rs
+index bb0693b..a82640f 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -501,6 +501,7 @@ pub struct App {
+     indexed_matches: RefCell<Option<(String, BTreeMap<String, crate::history_index::SearchHit>)>>,
+     /// Runs the picker's message-text search off the UI thread when set.
+     picker_search: RefCell<Option<crate::picker_search::PickerSearch>>,
++    bench_answer_complete: Cell<bool>,
+     /// Picker text ranks for the current filter, so one keystroke ranks each row once.
+     text_rank_cache: RefCell<Option<TextRankCache>>,
+     /// Bumped wherever something the picker's rows depend on changes, so
+@@ -674,6 +675,7 @@ impl App {
+             history_index_ready: false,
+             indexed_matches: RefCell::new(None),
+             picker_search: RefCell::new(None),
++            bench_answer_complete: Cell::new(false),
+             text_rank_cache: RefCell::new(None),
+             picker_epoch: Cell::new(0),
+             candidates_epoch: Cell::new(0),
+@@ -3809,6 +3811,7 @@ impl App {
+             return;
+         }
+         if let Some(error) = &done.error {
++            crate::perf!("bench-search-error", "{}",serde_json::json!({"needle":done.needle,"generation":done.generation,"error":error,"complete":done.complete,"old_state":self.bench_picker_state()}));
+             self.set_notice(error.clone());
+             return;
+         }
+@@ -3852,6 +3855,7 @@ impl App {
+         }) {
+             self.notice = None;
+         }
++        self.bench_answer_complete.set(done.complete);
+         self.picker_answer_generation = Some(done.generation);
+         *self.indexed_matches.borrow_mut() = Some((done.needle, done.matches));
+         self.text_rank_cache.replace(None);
+@@ -4045,6 +4049,18 @@ impl App {
+         self.with_choice_order(<[usize]>::len)
+     }
+ 
++
++    /// BENCH ONLY: structured actual draw state, not a replacement search path.
++    pub fn bench_picker_state(&self)->String{
++      let answered=self.indexed_matches.borrow().as_ref().map(|(q,_)|q.clone());
++      let top:Vec<String>=(0..10).filter_map(|i|self.hidden_choice_at(i)).map(|r|r.id.clone()).collect();
++      let selected=self.hidden_choice_at(self.hidden_selection).map(|r|r.id.clone());
++      let page_len=self.hidden_rows_per_page(self.hidden_picker_rows).max(1);let page_start=(self.hidden_selection/page_len)*page_len;
++      let page:Vec<String>=self.hidden_choices_window(page_start,page_len).iter().map(|r|r.id.clone()).collect();
++      let current_generation=self.picker_search.borrow().as_ref().map(|s|s.generation());
++      let current=self.picker_answer_generation==current_generation;
++      serde_json::json!({"filter":self.hidden_filter,"answered":if current{answered.clone()}else{None},"stored_answered":answered,"current":current,"current_generation":current_generation,"top":top,"selected":selected,"page":page,"page_start":page_start,"pending":self.picker_search_pending(),"notice":self.notice,"generation":self.picker_answer_generation,"complete":self.hidden_filter.trim().chars().count()<3||(current&&self.bench_answer_complete.get()&&answered.as_deref()==Some(self.hidden_filter.to_ascii_lowercase().as_str()))}).to_string()
++    }
+     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {
+         self.with_choice_order(|order| {
+             order
+@@ -4423,6 +4439,7 @@ impl App {
+             return AppAction::None;
+         };
+         let session_id = record.id.clone();
++        if std::env::var_os("AGENTVIEW_BENCH_FENCE_ACTIONS").is_some(){crate::perf!("bench-action","{}",serde_json::json!({"target":session_id,"state":self.bench_picker_state(),"fenced":true}));return AppAction::None;}
+         if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+             search.cancel();
+         }
+diff --git a/src/history_index.rs b/src/history_index.rs
+index 1cd457c..03faf73 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -1699,6 +1699,7 @@ impl HistoryIndex {
+     /// The timestamp and source-session versions commit with the index, so a
+     /// cancelled/interrupted refresh cannot incorrectly mark stale data fresh.
+     pub fn refresh(&self, cancelled: Arc<AtomicBool>) -> Result<bool> {
++        if std::env::var_os("AGENTVIEW_BENCH_NO_REFRESH").is_some(){return Ok(false);}
+         if cancelled.load(Ordering::Relaxed) {
+             return Ok(false);
+         }
+@@ -5369,4 +5370,6 @@ pub(crate) mod tests {
+         assert!(!refresh(&index));
+         println!("unchanged refresh: {:?}", start.elapsed());
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/correctness6ff_recall.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/correctness6ff_interrupt.rs"));
+ }
+diff --git a/src/picker_search.rs b/src/picker_search.rs
+index a87c75d..628fcb5 100644
+--- a/src/picker_search.rs
++++ b/src/picker_search.rs
+@@ -1731,4 +1731,5 @@ mod tests {
+             0
+         );
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/correctness6ff_worker.rs"));
+ }
+diff --git a/src/terminal.rs b/src/terminal.rs
+index 8b028fd..758ba55 100644
+--- a/src/terminal.rs
++++ b/src/terminal.rs
+@@ -1258,7 +1258,9 @@ pub fn run_dashboard(
+         if needs_draw {
+             app.settle_hidden_selection();
+             watchdog::set_phase(watchdog::Phase::Draw);
++            let bench_draw_started=Instant::now();
+             terminal.terminal.draw(|frame| ui::render(frame, &app))?;
++            if app.overlay==Overlay::HiddenPicker{crate::perf!("picker-draw","filter={:?} ms={:.2} {}",app.hidden_filter,bench_draw_started.elapsed().as_secs_f64()*1000.0,app.bench_picker_state());}
+             terminal.set_title(&ui::terminal_title(&app));
+             crate::native_session::note_dashboard_drawn();
+             needs_draw = false;
+@@ -4087,7 +4089,26 @@ mod watchdog {
+         epoch().elapsed().as_millis() as u64
+     }
+ 
++    // BENCH ONLY (branch bench/picker-latency-fix, never ship): every stretch of the
++    // dashboard loop that was not waiting for input and lasted 8 ms or more.
++    static BUSY_FROM_US: AtomicU64 = AtomicU64::new(0);
++
+     pub fn set_phase(phase: Phase) {
++        let us = epoch().elapsed().as_micros() as u64 + 1;
++        let previous = PHASE.load(Ordering::Relaxed);
++        if phase as u8 == Phase::Wait as u8 {
++            let from = BUSY_FROM_US.swap(0, Ordering::Relaxed);
++            if from != 0 && us - from >= 8_000 && previous != Phase::Front as u8 {
++                crate::perf!(
++                    "bench-busy",
++                    "ms={:.1} last_phase={}",
++                    (us - from) as f64 / 1000.0,
++                    NAMES[previous as usize]
++                );
++            }
++        } else if previous == Phase::Wait as u8 {
++            BUSY_FROM_US.store(us, Ordering::Relaxed);
++        }
+         PHASE.store(phase as u8, Ordering::Relaxed);
+         TICK_MS.store(now_ms(), Ordering::Relaxed);
+     }

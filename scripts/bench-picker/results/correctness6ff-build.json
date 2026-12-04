@@ -1,0 +1,10 @@
+{
+  "tests": {
+    "binary": "/home/cua/bin-correctness6ff/agentview-tests",
+    "sha256": "f65328a1bc4aae313140fde94b361a8432b72e30256aea1f601d6963cc959377"
+  },
+  "app": {
+    "binary": "/home/cua/bin-correctness6ff/agentview",
+    "sha256": "dc037573461ffe6711d32a1475e729911787812649a5b8d5878d126487dd2f6b"
+  }
+}
