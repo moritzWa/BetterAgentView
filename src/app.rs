@@ -436,6 +436,21 @@ pub(crate) struct PreparedPickerInventory {
 }
 
 #[derive(Debug)]
+struct PriorityPickerView {
+    generation: u64,
+    needle: String,
+    ids: HashSet<String>,
+}
+
+#[derive(Debug)]
+struct PriorityPickerMetadata {
+    generation: u64,
+    load_generation: u64,
+    needle: String,
+    rows: VecDeque<RestorableSession>,
+}
+
+#[derive(Debug)]
 struct ProvisionalInventory {
     generation: u64,
     base_candidates_epoch: u64,
@@ -806,6 +821,9 @@ pub struct App {
     picker_snapshot_epoch: u64,
     picker_snapshot_cwds: HashMap<String, PathBuf>,
     provisional_inventory: Option<ProvisionalInventory>,
+    priority_metadata: Option<PriorityPickerMetadata>,
+    priority_view: Option<PriorityPickerView>,
+    opening_catalog_mutations: BTreeMap<String, RestorableSession>,
     /// Typing leaves the clamp of the selection to the next draw or action,
     /// so a burst of keys does not order thousands of rows per key.
     hidden_selection_dirty: bool,
@@ -974,6 +992,9 @@ impl App {
             picker_snapshot_epoch: 0,
             picker_snapshot_cwds: HashMap::new(),
             provisional_inventory: None,
+            priority_metadata: None,
+            priority_view: None,
+            opening_catalog_mutations: BTreeMap::new(),
             hidden_selection_dirty: false,
             choices_cache: RefCell::new(None),
             choices_computed: Cell::new(0),
@@ -1618,6 +1639,9 @@ impl App {
         self.deferred_refinement = None;
         self.unprojected_answer = None;
         self.provisional_inventory = None;
+        self.priority_metadata = None;
+        self.priority_view = None;
+        self.opening_catalog_mutations.clear();
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         self.notice = None;
@@ -3800,6 +3824,9 @@ impl App {
         }
         self.picker_load_generation += 1;
         self.provisional_inventory = None;
+        self.priority_metadata = None;
+        self.priority_view = None;
+        self.opening_catalog_mutations.clear();
         self.unprojected_answer = None;
         self.choices_cache.replace(None);
         self.catalog_selected_id = None;
@@ -3869,6 +3896,27 @@ impl App {
         &mut self,
         prepared: &mut PreparedPickerInventory,
     ) -> bool {
+        if let Some(view) = &self.priority_view {
+            let current = view.needle == self.hidden_filter.to_ascii_lowercase()
+                && self
+                    .picker_search
+                    .borrow()
+                    .as_ref()
+                    .map_or(true, |search| search.generation() == view.generation);
+            if current
+                && view
+                    .ids
+                    .iter()
+                    .any(|id| !prepared.seed.restorable.contains_key(id))
+            {
+                crate::perf!(
+                    "picker-inventory-reject",
+                    "weaker provisional would remove current FAST metadata generation={}",
+                    view.generation
+                );
+                return false;
+            }
+        }
         self.adopt_inventory(prepared, true)
     }
 
@@ -3961,6 +4009,11 @@ impl App {
         } else {
             None
         };
+        if !provisional {
+            self.priority_metadata = None;
+            self.priority_view = None;
+            self.opening_catalog_mutations.clear();
+        }
         crate::perf!(
             "picker-inventory-adopt",
             "provisional={} took={:?}",
@@ -4119,6 +4172,9 @@ impl App {
                     provisional
                         .mutations
                         .insert(session.id.clone(), session.clone());
+                } else if self.restorable_loading {
+                    self.opening_catalog_mutations
+                        .insert(session.id.clone(), session.clone());
                 }
             }
             self.restorable.insert(session.id.clone(), session);
@@ -4219,6 +4275,92 @@ impl App {
         }
     }
 
+    pub fn priority_metadata_pending(&self) -> bool {
+        self.restorable_loading
+            && self
+                .priority_metadata
+                .as_ref()
+                .is_some_and(|pending| !pending.rows.is_empty())
+    }
+
+    /// Hydrate only actual current FAST hits. Every outer tick yields after
+    /// at most 64 rows; the global catalog/fresh provider can remain blocked.
+    fn poll_priority_metadata(&mut self) -> bool {
+        let Some(mut pending) = self.priority_metadata.take() else {
+            return false;
+        };
+        if self.overlay != Overlay::HiddenPicker
+            || !self.restorable_loading
+            || pending.load_generation != self.picker_load_generation
+        {
+            return false;
+        }
+        // Synchronize typed query/scope before accepting a queued generation,
+        // including when input changed since the last draw.
+        let _ = self.picker_needle();
+        let current = pending.needle == self.hidden_filter.to_ascii_lowercase()
+            && self.picker_search.borrow().as_ref().map_or(true, |search| {
+                search.generation() == pending.generation
+                    && search.requested() == Some(pending.needle.as_str())
+            });
+        if !current {
+            return false;
+        }
+        let before = self.candidates_epoch.get();
+        let snapshot_epoch = self.picker_snapshot_epoch;
+        let count = pending.rows.len().min(64);
+        let started = Instant::now();
+        let rows: Vec<_> = pending.rows.drain(..count).collect();
+        let ids: Vec<_> = rows.iter().map(|row| row.id.clone()).collect();
+        let changed = self.merge_initial_batch(rows.into_iter());
+        if let Some(view) = self
+            .priority_view
+            .as_mut()
+            .filter(|view| view.generation == pending.generation && view.needle == pending.needle)
+        {
+            view.ids.extend(ids);
+        } else {
+            self.priority_view = Some(PriorityPickerView {
+                generation: pending.generation,
+                needle: pending.needle.clone(),
+                ids: ids.into_iter().collect(),
+            });
+        }
+        if changed > 0 {
+            if let Some(lineage) = &mut self.provisional_inventory {
+                // Never bless a real Catalog mutation as our own append.
+                if lineage.generation == self.picker_load_generation
+                    && lineage.adopted_epoch == before
+                {
+                    lineage.adopted_epoch = self.candidates_epoch.get();
+                }
+            } else {
+                self.provisional_inventory = Some(ProvisionalInventory {
+                    generation: self.picker_load_generation,
+                    base_candidates_epoch: before,
+                    base_snapshot_epoch: snapshot_epoch,
+                    adopted_epoch: self.candidates_epoch.get(),
+                    mutations: std::mem::take(&mut self.opening_catalog_mutations),
+                });
+            }
+        }
+        crate::perf!(
+            "picker-priority-metadata",
+            "generation={} needle={:?} consumed={} changed={} remaining={} loading={} took={:?}",
+            pending.generation,
+            pending.needle,
+            count,
+            changed,
+            pending.rows.len(),
+            self.restorable_loading,
+            started.elapsed()
+        );
+        if !pending.rows.is_empty() {
+            self.priority_metadata = Some(pending);
+        }
+        changed > 0
+    }
+
     /// Search every history index once per filter and keep the best hit per
     /// session; `read` then looks up one session's hit.
     fn indexed_hit<R>(
@@ -4287,8 +4429,9 @@ impl App {
                 changed |= self.apply_picker_answer(done);
             }
         }
-        changed |= self.apply_ready_refinement();
-        changed | self.project_pending_picker_answer()
+        changed |= self.poll_priority_metadata();
+        changed |= self.project_pending_picker_answer();
+        changed | self.apply_ready_refinement()
     }
 
     /// Reproject only after the inventory or its EOF state changed. A rejected
@@ -4319,7 +4462,10 @@ impl App {
             .map_or(true, |search| search.accepts(done))
     }
 
-    fn apply_picker_answer(&mut self, done: crate::picker_search::Done) -> bool {
+    fn apply_picker_answer(&mut self, mut done: crate::picker_search::Done) -> bool {
+        if !done.metadata.is_empty() {
+            let _ = self.picker_needle();
+        }
         if !self.picker_answer_is_current(&done) {
             return false;
         }
@@ -4327,6 +4473,33 @@ impl App {
             self.unprojected_answer = None;
             self.set_notice(error.clone());
             return true;
+        }
+        if self.overlay == Overlay::HiddenPicker
+            && self.restorable_loading
+            && !done.metadata.is_empty()
+            && done.needle == self.hidden_filter.to_ascii_lowercase()
+        {
+            // The worker validated provider/root namespaces. Do not hydrate
+            // extra IDs from a payload that is not part of this answer map.
+            done.metadata
+                .retain(|row| done.matches.contains_key(&row.id));
+            let rows = std::mem::take(&mut done.metadata);
+            if !rows.is_empty() {
+                if let Some(pending) = self.priority_metadata.as_mut().filter(|pending| {
+                    pending.generation == done.generation
+                        && pending.load_generation == self.picker_load_generation
+                        && pending.needle == done.needle
+                }) {
+                    pending.rows.extend(rows);
+                } else {
+                    self.priority_metadata = Some(PriorityPickerMetadata {
+                        generation: done.generation,
+                        load_generation: self.picker_load_generation,
+                        needle: done.needle.clone(),
+                        rows: rows.into(),
+                    });
+                }
+            }
         }
         // Neither a partial nor a complete SQL map proves a true empty picker
         // before inventory EOF. Retain valid matches for IDs arriving later.
@@ -4489,6 +4662,7 @@ impl App {
     pub fn picker_search_pending(&self) -> bool {
         // SQL completion is not picker completion while eligible IDs still arrive.
         self.restorable_loading
+            || self.priority_metadata_pending()
             || self.unprojected_answer.is_some()
             || self.deferred_refinement.is_some()
             || self
@@ -4980,6 +5154,9 @@ impl App {
         self.deferred_refinement = None;
         self.unprojected_answer = None;
         self.provisional_inventory = None;
+        self.priority_metadata = None;
+        self.priority_view = None;
+        self.opening_catalog_mutations.clear();
         self.restorable_loading = false;
         self.restorable_text_loading = false;
         if open {
@@ -7314,6 +7491,245 @@ mod tests {
         );
     }
 
+    fn priority_hit_answer(app: &App, count: usize) -> crate::picker_search::Done {
+        let metadata: Vec<_> = (0..count)
+            .map(|n| RestorableSession {
+                id: format!("codex:host:priority{n:03}"),
+                provider_session_id: format!("priority{n:03}"),
+                provider: Provider::Codex,
+                name: format!("Actual indexed title {n}"),
+                cwd: "/indexed/work".into(),
+                updated_at_ms: n as u64,
+                transcript: String::new(),
+            })
+            .collect();
+        let matches = metadata
+            .iter()
+            .map(|row| {
+                (
+                    row.id.clone(),
+                    crate::history_index::SearchHit {
+                        snippet: "needle in the actual history snippet".into(),
+                        distance: 0,
+                        partial: false,
+                        created_ms: row.updated_at_ms as i64,
+                    },
+                )
+            })
+            .collect();
+        crate::picker_search::Done {
+            metadata,
+            generation: app.picker_search.borrow().as_ref().unwrap().generation(),
+            needle: "needle".into(),
+            matches,
+            elapsed: Duration::ZERO,
+            complete: false,
+            refinement: false,
+            error: None,
+        }
+    }
+
+    #[test]
+    fn priority_hit_metadata_renders_before_held_global_prepare_and_final_adopts_without_rebase() {
+        let mut app = app_in_a_text_search("needle");
+        app.restorable_loading = true;
+        let seed = app.picker_inventory_seed();
+        let done = priority_hit_answer(&app, 99);
+        let mut final_rows = done.metadata.clone();
+        for row in &mut final_rows {
+            row.name = format!("Authoritative {}", row.provider_session_id);
+            row.cwd = "/fresh/work".into();
+        }
+        final_rows.insert(
+            0,
+            RestorableSession {
+                id: "codex:host:before".into(),
+                provider_session_id: "before".into(),
+                provider: Provider::Codex,
+                name: "New provider ID".into(),
+                cwd: "/fresh".into(),
+                updated_at_ms: 999,
+                transcript: String::new(),
+            },
+        );
+        let (entered, held) = std::sync::mpsc::channel();
+        let (release, gate) = std::sync::mpsc::channel();
+        let (prepared_tx, prepared_rx) = std::sync::mpsc::channel();
+        let global = std::thread::spawn(move || {
+            entered.send(()).unwrap();
+            gate.recv().unwrap();
+            prepared_tx.send(seed.prepare_final(final_rows)).unwrap();
+        });
+        held.recv().unwrap();
+        assert!(!app.apply_picker_answer(done));
+        assert!(app.poll_priority_metadata());
+        assert!(app.project_pending_picker_answer());
+        assert_eq!(
+            app.hidden_choice_count(),
+            64,
+            "one bounded hit-metadata chunk, not a full catalog tick"
+        );
+        assert!(app.restorable_loading);
+        assert!(app.picker_search_pending());
+        let row = app.hidden_choice_at(0).unwrap();
+        assert!(row
+            .name
+            .as_ref()
+            .unwrap()
+            .starts_with("Actual indexed title"));
+        assert_eq!(app.picker_cwd(&row.id), Some(Path::new("/indexed/work")));
+        assert!(app
+            .hidden_snippet_for(&row.id, 120)
+            .unwrap()
+            .0
+            .contains("needle"));
+        let selected = row.id.clone();
+        assert!(
+            matches!(
+                prepared_rx.try_recv(),
+                Err(std::sync::mpsc::TryRecvError::Empty)
+            ),
+            "global prepare remains blocked while current FAST history renders"
+        );
+        assert!(app.poll_priority_metadata());
+        app.settle_hidden_selection();
+        assert_eq!(app.hidden_choice_count(), 99);
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            selected
+        );
+        assert!(
+            app.provisional_inventory
+                .as_ref()
+                .unwrap()
+                .mutations
+                .is_empty(),
+            "priority rows are not genuine Catalog journal entries"
+        );
+        // A weaker six-row unrelated provisional must not erase the FAST view.
+        let mut weaker = app.picker_inventory_seed();
+        weaker.candidates_epoch = app
+            .provisional_inventory
+            .as_ref()
+            .unwrap()
+            .base_candidates_epoch;
+        weaker.restorable.clear();
+        weaker
+            .hidden
+            .retain(|row| !row.id.starts_with("codex:host:priority"));
+        weaker
+            .positions
+            .retain(|id, _| !id.starts_with("codex:host:priority"));
+        let mut weaker = weaker.prepare(Vec::new());
+        assert!(!app.adopt_provisional_inventory(&mut weaker));
+        assert_eq!(app.hidden_choice_count(), 99);
+        release.send(()).unwrap();
+        let mut full = prepared_rx.recv().unwrap();
+        assert!(
+            app.adopt_picker_inventory(&mut full),
+            "own priority phase allows canonical global O(1) adoption, no full rebase"
+        );
+        app.finish_restorable_load(&[]);
+        app.settle_hidden_selection();
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            selected
+        );
+        assert_eq!(app.restorable[&selected].cwd, PathBuf::from("/fresh/work"));
+        assert!(app.restorable[&selected].name.starts_with("Authoritative"));
+        assert!(app.take_inventory_rebase().is_none());
+        assert_eq!(
+            app.hidden_candidates[40].id, "codex:host:before",
+            "canonical final tail order, not priority arrival order"
+        );
+        assert!(!app.restorable_loading);
+        global.join().unwrap();
+    }
+
+    #[test]
+    fn priority_hit_enter_targets_the_current_actual_metadata_id_before_global_eof() {
+        let mut app = app_in_a_text_search("needle");
+        app.restorable_loading = true;
+        let done = priority_hit_answer(&app, 1);
+        assert!(!app.apply_picker_answer(done));
+        assert!(app.poll_priority_metadata());
+        assert!(app.project_pending_picker_answer());
+        assert!(app.restorable_loading);
+        match app.confirm_hidden_selection() {
+            AppAction::Restore { session, .. } => {
+                assert_eq!(session.id, "codex:host:priority000");
+                assert_eq!(session.name, "Actual indexed title 0");
+                assert_eq!(session.cwd, PathBuf::from("/indexed/work"));
+            }
+            action => panic!("expected exact current FAST restore, got {action:?}"),
+        }
+    }
+
+    #[test]
+    fn priority_hit_metadata_fences_stale_input_scope_reopen_and_nonmatching_namespaces() {
+        for change in 0..3 {
+            let mut app = app_in_a_text_search("needle");
+            app.restorable_loading = true;
+            let done = priority_hit_answer(&app, 99);
+            assert!(!app.apply_picker_answer(done));
+            match change {
+                0 => {
+                    app.hidden_filter = "new needle".into();
+                }
+                1 => {
+                    app.work_only = true;
+                }
+                _ => {
+                    app.close_hidden_picker();
+                    app.open_restore_picker(Vec::new());
+                }
+            }
+            assert!(!app.poll_priority_metadata());
+            assert!(!app.restorable.contains_key("codex:host:priority000"));
+        }
+        let mut app = app_in_a_text_search("needle");
+        app.restorable_loading = true;
+        let mut done = priority_hit_answer(&app, 1);
+        done.metadata[0].id = "opencode:host:priority000".into();
+        assert!(!app.apply_picker_answer(done));
+        assert!(!app.poll_priority_metadata());
+        assert!(app.restorable_loading);
+        assert!(!app.restorable.contains_key("opencode:host:priority000"));
+        let stale = priority_hit_answer(&app, 1);
+        app.hidden_filter = "changed before paint".into();
+        assert!(!app.apply_picker_answer(stale));
+        assert!(!app.poll_priority_metadata());
+    }
+
+    #[test]
+    fn priority_hit_append_does_not_bless_real_catalog_mutations_before_or_during_priority() {
+        for before_priority in [false, true] {
+            let mut app = app_in_a_text_search("needle");
+            app.restorable_loading = true;
+            let seed = app.picker_inventory_seed();
+            let done = priority_hit_answer(&app, 99);
+            let mut final_inventory = seed.prepare_final(done.metadata.clone());
+            let genuine = restorable("genuine", "Genuine latest title", "/genuine", 123);
+            if before_priority {
+                app.merge_catalog_batch(vec![genuine.clone()].into_iter());
+            }
+            assert!(!app.apply_picker_answer(done));
+            assert!(app.poll_priority_metadata());
+            if !before_priority {
+                app.merge_catalog_batch(vec![genuine.clone()].into_iter());
+            }
+            assert!(app.poll_priority_metadata());
+            assert!(!app.adopt_picker_inventory(&mut final_inventory));
+            let context = app.take_inventory_rebase().unwrap();
+            let mut rebased = std::thread::spawn(move || final_inventory.rebase_final(context))
+                .join()
+                .unwrap();
+            assert!(app.adopt_picker_inventory(&mut rebased));
+            app.finish_restorable_load(&[]);
+            assert_eq!(app.restorable[&genuine.id], genuine);
+        }
+    }
+
     #[test]
     fn metadata_first_final_replaces_cached_title_and_keeps_canonical_order_and_cursor() {
         let records = vec![hidden(
@@ -7681,6 +8097,7 @@ mod tests {
             let _ = app.picker_needle();
             let generation = app.picker_search.borrow().as_ref().unwrap().generation();
             let done = crate::picker_search::Done {
+                metadata: Vec::new(),
                 generation,
                 needle: "newneedle".into(),
                 matches: BTreeMap::from([(
@@ -7750,6 +8167,7 @@ mod tests {
         app.hidden_filter = "newneedle".into();
         let _ = app.picker_needle();
         let done = crate::picker_search::Done {
+            metadata: Vec::new(),
             generation: app.picker_search.borrow().as_ref().unwrap().generation(),
             needle: "newneedle".into(),
             matches: BTreeMap::new(),
@@ -7816,6 +8234,7 @@ mod tests {
         let before = app.indexed_matches.borrow().as_ref().unwrap().0.clone();
         let generation = app.picker_search.borrow().as_ref().unwrap().generation();
         app.apply_picker_answer(crate::picker_search::Done {
+            metadata: Vec::new(),
             generation,
             needle: "zzqx".into(),
             matches: Default::default(),
@@ -8015,6 +8434,7 @@ mod tests {
             })
             .collect();
         let done = crate::picker_search::Done {
+            metadata: Vec::new(),
             generation: app
                 .picker_search
                 .borrow()
@@ -8123,6 +8543,7 @@ mod tests {
         assert_eq!(top_ids(&app, 10), shown);
         assert_eq!(app.indexed_matches.borrow().as_ref().unwrap().0, "zzqx");
         let done = crate::picker_search::Done {
+            metadata: Vec::new(),
             generation: app
                 .picker_search
                 .borrow()
@@ -8181,6 +8602,7 @@ mod tests {
         assert_eq!(app.picker_needle(), "a");
         assert!(!app.picker_search_pending());
         let done = crate::picker_search::Done {
+            metadata: Vec::new(),
             generation: old_generation,
             needle: "archiv".into(),
             matches: Default::default(),

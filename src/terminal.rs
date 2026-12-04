@@ -1775,8 +1775,11 @@ pub fn run_dashboard(
         } else {
             refresh_interval.saturating_sub(last_refresh.elapsed())
         };
-        let poll = restorable_pending
-            .input_poll_delay(pending_open.is_some(), app.picker_search_pending());
+        let poll = if app.priority_metadata_pending() {
+            Duration::ZERO
+        } else {
+            restorable_pending.input_poll_delay(pending_open.is_some(), app.picker_search_pending())
+        };
         watchdog::set_phase(watchdog::Phase::Wait);
         if event_reader.poll(until_refresh.min(poll))? {
             watchdog::set_phase(watchdog::Phase::Key);
