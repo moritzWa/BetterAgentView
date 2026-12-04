@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "matched release builds passed; eight counterbalanced actual APP cases active",
+  "status": "done",
+  "phase": "published3f3e6c6; actual adoption/parity pass, latency/UI gates FAIL with broad baseline slowdown",
   "baseline": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522",
   "candidate": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_OWNED.md",
@@ -25,10 +25,39 @@
     "exit_code": 0,
     "finished": 1796392875.424577
   },
-  "live_shell": "sh_2415ecb80001hP9DJZBWxT6Klm",
-  "updated_at": "2026-12-04T14:04:30.622Z",
+  "live_shell": null,
+  "updated_at": "2026-12-04T14:07:12.581Z",
   "binaries": {
     "baseline": "ba0be8d3c9c85928b2452bcaa6217579e077ae1c8094c6b57f224319ef1eea48",
     "integrated": "a0c7eb845994f3c68845ae9eb56fc4366c71fbd44a4cf11dbe3f1c7272ba1402"
-  }
+  },
+  "published_commit": "3f3e6c6",
+  "report_pending": false,
+  "APP_cases": 8,
+  "APP_crashes": 0,
+  "map_exports": 32,
+  "full_map_order_parity_pass": true,
+  "typing_keys": 168,
+  "coalesced_keys": 0,
+  "candidate_first_history_ms": [
+    330.676025390625,
+    304.6220703125
+  ],
+  "candidate_complete_ms": [
+    1154.75244140625,
+    446.676025390625,
+    382.6220703125,
+    606.73291015625
+  ],
+  "candidate_initial_full_p95_ms": 1154.75244140625,
+  "candidate_max_UI_busy_ms": 59.2,
+  "candidate_UI_intervals_ge16": 9,
+  "baseline_max_UI_busy_ms": 104,
+  "baseline_UI_intervals_ge16": 7,
+  "candidate_typed_final_p95_ms": 193.94189453125,
+  "prepared_adopt_events": 4,
+  "prepared_reject_events": 0,
+  "latency_acceptance_pass": false,
+  "full_matrix_run": false,
+  "processes_stopped": true
 }

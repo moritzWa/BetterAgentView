@@ -93,3 +93,7 @@ Lead preEOF Down/Up/Down pins2/2 each arm and selectedID stays fixed through ado
 ## Scope
 
 Published report/raw/manifests/phaseanalysis with terminalstatus only after push. No extra job, fullmatrix, SQL experiment, install/deploy/merge or cleanup. All full sourceindices/currentbinaries/earlierproofs retained, local:bench-picker2 kept alive. Parent/UI/runtime receive this failed gate and new listcontrol attribution. Next scope/candidate belongs to owners; no speculative rerun.
+
+### Discovery overlap and current-load limitation
+
+Counterbalanced arms share the same real corpus and harness, but external host/discovery concurrency was not frozen or directly timestamped in this pair. No per-discovery overlap ledger exists, so whether another discovery job overlapped any long interval is unknown. Aggregate memory watchdog samples are not proof of equal CPU/I/O scheduling. Broad baseline slowdown prevents a clean intrinsic regression conclusion. All observed stretches remain failures; no unchanged rerun was launched. A controlled matched repeat or metadata-first route requires the parent’s next scope decision.
