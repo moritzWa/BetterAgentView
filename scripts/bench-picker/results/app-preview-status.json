@@ -1,0 +1,11 @@
+{
+  "status": "running",
+  "shell": "sh_24267f243001BPZ3l2H1Z13uIt",
+  "space": "local:bench-picker2",
+  "baseline": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+  "candidate": "9d6d43f312fc00506992f6ed21633c66195ec9a6",
+  "green_receipt": "app-preview-green-receipt.json",
+  "planned_cases": 8,
+  "stage_hashes_verified": true,
+  "held_provider_gate": "candidate held archiv lic only; gate the Codex visitor after emitting verified preview"
+}

@@ -1,0 +1,21 @@
+{
+  "commit": "9d6d43f312fc00506992f6ed21633c66195ec9a6",
+  "stage": "intra-provider-preview-full-suite",
+  "status": "done",
+  "sourcehashes": {
+    "src/app.rs": "f774b56bab4d99db1b6336929af20c24c8cce66c2b6e836cd07034577a926966",
+    "src/terminal.rs": "4a6700088ccce34970a8549f518006939f61bd992ae71e78890fd648a135359a",
+    "src/picker_search.rs": "2f64c81ca0634ef699e935a200c42cfb7be9a8985b320443885ccb203f7c0a6b",
+    "src/history_index.rs": "63edc2d2147ce6570c9ed7b81b973fc37cd52e3988f206948d6c3107ede488ce"
+  },
+  "started": 1796410282.6427772,
+  "log": "/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/picker-provider-preview-validation.log",
+  "exit_code": 0,
+  "finished": 1796410388.84531,
+  "final_sourcehashes": {
+    "src/app.rs": "f774b56bab4d99db1b6336929af20c24c8cce66c2b6e836cd07034577a926966",
+    "src/terminal.rs": "4a6700088ccce34970a8549f518006939f61bd992ae71e78890fd648a135359a",
+    "src/picker_search.rs": "2f64c81ca0634ef699e935a200c42cfb7be9a8985b320443885ccb203f7c0a6b",
+    "src/history_index.rs": "63edc2d2147ce6570c9ed7b81b973fc37cd52e3988f206948d6c3107ede488ce"
+  }
+}
