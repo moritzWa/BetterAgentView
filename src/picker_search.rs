@@ -37,6 +37,9 @@ const FAST_ROWS: usize = 75;
 #[cfg(test)]
 const FAST_SESSIONS: usize = 10;
 const FAST_MAX_ROWS: i64 = 300;
+// Only probe the first few distinct, ranked file roots for a preview. The
+// regular FAST answer still hydrates its entire result after the fetch.
+const PREVIEW_FILE_PROBES: usize = 4;
 /// Rows of the full-depth answer.
 const DEEP_ROWS: i64 = 3000;
 /// Send the fast answer first, then refine as soon as the request queue is
@@ -422,6 +425,11 @@ struct IndexAnswer {
     metadata: Vec<crate::control::RestorableSession>,
 }
 
+enum ProviderEvent {
+    Preview(IndexAnswer),
+    Finished(anyhow::Result<Option<IndexAnswer>>),
+}
+
 /// Registry ownership follows live states, never historical connections. Only
 /// the coordinator mutates States; rebuilding under this mutex cannot remove a
 /// replacement reader because some stale handle is later dropped.
@@ -500,14 +508,16 @@ fn rank_fast_row(
     locators: &mut BTreeMap<String, i64>,
     row: &CachedRow,
     lowered: &str,
-) {
+) -> bool {
     let previous = best.len();
     index.rank_row(best, row, lowered);
-    if index.is_file_index() && best.len() > previous {
+    let added = best.len() > previous;
+    if added && index.is_file_index() {
         // Capture the primary-key locator during the existing rank pass.
         // No second candidate/corpus walk to hydrate this query's hit roots.
         locators.insert(row.root.clone(), row.id);
     }
+    added
 }
 
 fn remember(state: &mut IndexState, entry: CacheEntry) {
@@ -569,7 +579,7 @@ fn fast_answer(
     needle: &str,
     stale: &(dyn Fn() -> bool + Sync),
 ) -> Result<Option<IndexAnswer>, anyhow::Error> {
-    fast_eligible_answer(index, state, needle, stale, None)
+    fast_eligible_answer(index, state, needle, stale, None, None)
 }
 
 fn has_eligible(matches: &Matches, eligible: Option<&HashSet<String>>) -> bool {
@@ -584,6 +594,7 @@ fn fast_eligible_answer(
     needle: &str,
     stale: &(dyn Fn() -> bool + Sync),
     eligible: Option<&HashSet<String>>,
+    mut preview: Option<&mut dyn FnMut(IndexAnswer)>,
 ) -> Result<Option<IndexAnswer>, anyhow::Error> {
     let lowered = needle.trim().to_ascii_lowercase();
     if state.searcher.is_v2() {
@@ -629,11 +640,53 @@ fn fast_eligible_answer(
     let mut locators = BTreeMap::new();
     let limit = FAST_MAX_ROWS;
     let mut seen = 0usize;
-    let fetched = index.fetch_rows(&state.searcher, needle, limit, stale, &mut |row| {
-        seen += 1;
-        rank_fast_row(index, &mut best, &mut locators, row, &lowered);
-        seen >= FAST_ROWS && has_eligible(&best, eligible)
-    })?;
+    let mut file_probes = 0;
+    let fetched = index.fetch_rows_with_snapshot(
+        &state.searcher,
+        needle,
+        limit,
+        stale,
+        &mut |row, snapshot| {
+            seen += 1;
+            let added = rank_fast_row(index, &mut best, &mut locators, row, &lowered);
+            if added && seen < FAST_ROWS && preview.is_some() && !stale() {
+                let id = if index.is_file_index() {
+                    std::borrow::Cow::Borrowed(row.root.as_str())
+                } else {
+                    std::borrow::Cow::Owned(format!("opencode:host:{}", row.root))
+                };
+                let known = eligible.map_or(true, |ids| ids.contains(id.as_ref()));
+                let metadata =
+                    if !known && index.is_file_index() && file_probes < PREVIEW_FILE_PROBES {
+                        file_probes += 1;
+                        match index.file_hit_sessions_in(snapshot, &[(id.as_ref(), row.id)], stale)
+                        {
+                            Ok(Some(rows)) => rows,
+                            Ok(None) => Vec::new(),
+                            // Catalog readiness/shape is optional. Skip further
+                            // speculative probes, but keep scanning for known IDs.
+                            Err(_) => {
+                                file_probes = PREVIEW_FILE_PROBES;
+                                Vec::new()
+                            }
+                        }
+                    } else {
+                        Vec::new()
+                    };
+                if (known || !metadata.is_empty()) && !stale() {
+                    if let Some(emit) = preview.take() {
+                        let hit = best[id.as_ref()].clone();
+                        emit(IndexAnswer {
+                            matches: Matches::from([(id.into_owned(), hit)]),
+                            exact: false,
+                            metadata,
+                        });
+                    }
+                }
+            }
+            seen >= FAST_ROWS && has_eligible(&best, eligible)
+        },
+    )?;
     let Some(fetched) = fetched else {
         return Ok(None);
     };
@@ -957,8 +1010,8 @@ fn prime_with_boundary(
 }
 
 /// Each provider retains its connection/cache across requests, but independent
-/// providers may read concurrently. The coordinator streams completed providers
-/// immediately and folds final results in the original provider order.
+/// providers may read concurrently. Previews never enter the final fold, which
+/// uses only finished providers in the original provider order.
 fn index_answers(
     states: &mut States,
     request: &Request,
@@ -966,7 +1019,7 @@ fn index_answers(
     interrupted: &Arc<AtomicBool>,
     interrupts: &Interrupts,
     deep: bool,
-    mut arrived: impl FnMut(usize, &IndexAnswer),
+    mut arrived: impl FnMut(usize, &IndexAnswer, bool),
 ) -> anyhow::Result<Option<Vec<IndexAnswer>>> {
     for index in &request.indices {
         state_for(states, index, interrupted, interrupts)?;
@@ -994,12 +1047,16 @@ fn index_answers(
                 let result = if deep {
                     deep_answer(index, state, &request.needle, &stale)
                 } else {
+                    let mut preview = |answer| {
+                        let _ = tx.send((position, ProviderEvent::Preview(answer)));
+                    };
                     fast_eligible_answer(
                         index,
                         state,
                         &request.needle,
                         &stale,
                         request.eligible.as_deref(),
+                        (request.retries == 0).then_some(&mut preview as &mut dyn FnMut(_)),
                     )
                 };
                 crate::perf!(
@@ -1010,21 +1067,22 @@ fn index_answers(
                     if deep { "deep" } else { "fast" },
                     started.elapsed()
                 );
-                let _ = tx.send((position, result));
+                let _ = tx.send((position, ProviderEvent::Finished(result)));
             });
         }
         drop(tx);
         let mut answers = Vec::new();
         let mut cancelled = false;
         let mut failure = None;
-        for (position, result) in rx {
-            match result {
-                Ok(Some(answer)) => {
-                    arrived(position, &answer);
+        for (position, event) in rx {
+            match event {
+                ProviderEvent::Preview(answer) => arrived(position, &answer, true),
+                ProviderEvent::Finished(Ok(Some(answer))) => {
+                    arrived(position, &answer, false);
                     answers.push((position, answer));
                 }
-                Ok(None) => cancelled = true,
-                Err(error) => {
+                ProviderEvent::Finished(Ok(None)) => cancelled = true,
+                ProviderEvent::Finished(Err(error)) => {
                     failure = Some(error);
                 }
             }
@@ -1122,6 +1180,7 @@ fn fast(
     }
     let mut partial = Matches::new();
     let mut partial_metadata = BTreeMap::new();
+    let mut previews = BTreeMap::<usize, (Matches, Vec<crate::control::RestorableSession>)>::new();
     let answers = match index_answers(
         states,
         &request,
@@ -1129,18 +1188,48 @@ fn fast(
         interrupted,
         interrupts,
         false,
-        |position, answer| {
-            merge(&mut partial, answer.matches.clone());
-            partial_metadata.insert(position, answer.metadata.clone());
-            if (has_eligible(&partial, request.eligible.as_deref())
-                || partial_metadata.values().any(|rows| !rows.is_empty()))
-                && !stale()
+        |position, answer, preview| {
+            if stale() {
+                return;
+            }
+            if preview {
+                previews.insert(position, (answer.matches.clone(), answer.metadata.clone()));
+                crate::perf!(
+                    "picker-provider-preview",
+                    "generation={} needle={:?} provider_position={} in {:?}",
+                    request.generation,
+                    request.needle,
+                    position,
+                    started.elapsed()
+                );
+            } else {
+                previews.remove(&position);
+                merge(&mut partial, answer.matches.clone());
+                partial_metadata.insert(position, answer.metadata.clone());
+            }
+            if !previews.is_empty()
+                || has_eligible(&partial, request.eligible.as_deref())
+                || partial_metadata.values().any(|rows| !rows.is_empty())
             {
+                let mut visible = partial.clone();
+                // A Done replaces the displayed map, so active previews from
+                // other providers must remain until their own FAST result.
+                for (matches, _) in previews.values() {
+                    merge(&mut visible, matches.clone());
+                }
+                let metadata = (0..request.indices.len()).flat_map(|position| {
+                    partial_metadata
+                        .get(&position)
+                        .or_else(|| previews.get(&position).map(|(_, rows)| rows))
+                        .into_iter()
+                        .flatten()
+                        .cloned()
+                });
                 let _ = done.send(Done {
                     generation: request.generation,
                     needle: request.needle.clone(),
-                    matches: partial.clone(),
-                    metadata: merge_metadata(partial_metadata.values().flatten().cloned()),
+                    matches: visible,
+                    metadata: merge_metadata(metadata),
                     elapsed: started.elapsed(),
                     complete: false,
                     refinement: false,
@@ -1216,7 +1305,7 @@ fn deep(
         interrupted,
         interrupts,
         true,
-        |_, _| {},
+        |_, _, _| {},
     )?
     else {
         anyhow::ensure!(
@@ -1286,6 +1375,77 @@ mod tests {
     }
 
     #[test]
+    fn intra_provider_preview_precedes_same_provider_finish_and_cancels() {
+        let (_dir, index) = crate::history_index::tests::file_hit_fixture();
+        for cancel in [false, true] {
+            let (preview_tx, preview_rx) = channel();
+            let (release_tx, release_rx) = channel();
+            let (finished_tx, finished_rx) = channel();
+            let latest = AtomicU64::new(1);
+            std::thread::scope(|scope| {
+                let latest = &latest;
+                let index = &index;
+                scope.spawn(move || {
+                    let mut states = States::new();
+                    let interrupt = Arc::new(AtomicBool::new(false));
+                    let registry = Arc::new(Mutex::new(Vec::new()));
+                    let state = state_for(&mut states, index, &interrupt, &registry).unwrap();
+                    let result = fast_eligible_answer(
+                        index,
+                        state,
+                        "hydration",
+                        &|| latest.load(Ordering::SeqCst) != 1,
+                        Some(&HashSet::new()),
+                        Some(&mut |answer| {
+                            preview_tx.send(answer).unwrap();
+                            release_rx.recv_timeout(Duration::from_secs(30)).unwrap();
+                        }),
+                    )
+                    .unwrap();
+                    assert!(
+                        state.searcher.is_usable(),
+                        "preview must not leave a reader transaction behind"
+                    );
+                    finished_tx.send(result).unwrap();
+                });
+                let first = preview_rx.recv_timeout(Duration::from_secs(30)).unwrap();
+                assert!(!first.exact);
+                assert_eq!(first.matches.len(), 1);
+                assert_eq!(first.metadata.len(), 1);
+                assert!(first.matches.contains_key(&first.metadata[0].id));
+                assert!(matches!(
+                    finished_rx.try_recv(),
+                    Err(std::sync::mpsc::TryRecvError::Empty)
+                ));
+                if cancel {
+                    latest.store(2, Ordering::SeqCst);
+                }
+                release_tx.send(()).unwrap();
+                let result = finished_rx.recv_timeout(Duration::from_secs(30)).unwrap();
+                if cancel {
+                    assert!(result.is_none());
+                } else {
+                    let result = result.unwrap();
+                    assert!(result.exact);
+                    let expected = index.search("hydration").unwrap();
+                    assert_eq!(ids(&result.matches), ids(&expected));
+                    for (id, hit) in expected {
+                        let got = &result.matches[&id];
+                        assert_eq!(
+                            (got.rank(), got.created_ms, &got.snippet),
+                            (hit.rank(), hit.created_ms, &hit.snippet)
+                        );
+                    }
+                }
+                assert!(
+                    preview_rx.try_recv().is_err(),
+                    "at most one preview per provider"
+                );
+            });
+        }
+    }
+
+    #[test]
     fn fast_hit_metadata_streams_without_global_inventory_and_preserves_full_matches() {
         let (_dir, index) = crate::history_index::tests::file_hit_fixture();
         let mut states = States::new();
@@ -1313,14 +1473,18 @@ mod tests {
             &interrupts,
         );
         let answers: Vec<_> = rx.try_iter().collect();
-        assert!(
-            answers.len() >= 2,
-            "hydrated provider must stream even when the global inventory is empty"
+        assert_eq!(
+            answers.len(),
+            3,
+            "expected one preview, one finished provider, and the aggregate FAST answer"
         );
+        assert_eq!(answers[0].metadata.len(), 1);
+        assert!(!answers[0].complete);
+        assert_eq!(answers[1].metadata.len(), 2);
         for answer in &answers {
             assert_eq!(answer.generation, 7);
             assert_eq!(answer.needle, "hydration");
-            assert_eq!(answer.metadata.len(), 2);
+            assert!(!answer.metadata.is_empty());
             assert!(answer
                 .metadata
                 .iter()
@@ -1332,9 +1496,10 @@ mod tests {
         // A cached narrowing uses the same retained reader and still hydrates
         // only current roots, rather than depending on the global catalog.
         let state = states.get_mut(index.path()).unwrap();
-        let narrowed = fast_eligible_answer(&index, state, "hydration beacon", &|| false, None)
-            .unwrap()
-            .unwrap();
+        let narrowed =
+            fast_eligible_answer(&index, state, "hydration beacon", &|| false, None, None)
+                .unwrap()
+                .unwrap();
         assert_eq!(narrowed.metadata.len(), 2);
         assert_eq!(
             ids(&narrowed.matches),
@@ -1356,9 +1521,16 @@ mod tests {
             caches: Vec::new(),
             before_answer: None,
         };
-        let answer = fast_answer(&index, &mut state, "hydration", &|| false)
-            .unwrap()
-            .unwrap();
+        let answer = fast_eligible_answer(
+            &index,
+            &mut state,
+            "hydration",
+            &|| false,
+            Some(&HashSet::new()),
+            Some(&mut |_| panic!("no eligible or hydrated rows to preview")),
+        )
+        .unwrap()
+        .unwrap();
         assert!(answer.metadata.is_empty());
         assert!(answer.exact);
         assert_eq!(answer.matches.len(), 2);
@@ -1503,7 +1675,7 @@ mod tests {
             &interrupted,
             &interrupts,
             false,
-            |_, _| panic!("failed provider cannot answer"),
+            |_, _, _| panic!("failed provider cannot answer"),
         );
         assert!(result.is_err(),"an interrupted start/prepare is a provider error, not an empty successful provider set");
     }
@@ -1561,12 +1733,26 @@ mod tests {
         search.request("common marker", std::slice::from_ref(&index));
         assert!(search.awaiting_final());
         let seen = wait_for_complete(&mut search);
-        assert!(seen.len() >= 2, "{} answers", seen.len());
-        let (fast, full) = (&seen[0], seen.last().unwrap());
+        assert_eq!(seen.len(), 4, "preview, provider FAST, combined FAST, deep");
+        let (preview, fast, full) = (&seen[0], &seen[1], seen.last().unwrap());
+        assert!(!preview.refinement && !preview.complete);
+        assert_eq!(preview.matches.len(), 1);
         assert!(!fast.refinement && !fast.complete);
         assert!(fast.matches.len() >= FAST_SESSIONS && fast.matches.len() < 600);
+        assert!(preview
+            .matches
+            .keys()
+            .all(|id| fast.matches.contains_key(id)));
         assert!(full.refinement && full.complete && full.matches.len() == 600);
         assert!(fast.matches.keys().all(|id| full.matches.contains_key(id)));
+        let expected = index.search("common marker").unwrap();
+        for (id, hit) in expected {
+            let got = &full.matches[&id];
+            assert_eq!(
+                (got.rank(), got.created_ms, &got.snippet),
+                (hit.rank(), hit.created_ms, &hit.snippet)
+            );
+        }
         assert!(!search.awaiting_final());
     }
 
@@ -1812,18 +1998,26 @@ mod tests {
         let mut states = States::new();
         let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
         let old = HashSet::from(["opencode:host:r00049".to_owned()]);
-        let first = fast_eligible_answer(&index, state, "common marker", &|| false, Some(&old))
-            .unwrap()
-            .unwrap();
+        let first =
+            fast_eligible_answer(&index, state, "common marker", &|| false, Some(&old), None)
+                .unwrap()
+                .unwrap();
         assert!(first.exact);
         assert!(first.matches.contains_key("opencode:host:r00000"));
         let grown = HashSet::from([
             "opencode:host:r00049".to_owned(),
             "opencode:host:r00000".to_owned(),
         ]);
-        let replay = fast_eligible_answer(&index, state, "common marker", &|| false, Some(&grown))
-            .unwrap()
-            .unwrap();
+        let replay = fast_eligible_answer(
+            &index,
+            state,
+            "common marker",
+            &|| false,
+            Some(&grown),
+            None,
+        )
+        .unwrap()
+        .unwrap();
         assert!(replay.exact);
         assert_eq!(
             ids(&replay.matches),
@@ -1862,8 +2056,10 @@ mod tests {
                 &interrupted,
                 &interrupts,
                 false,
-                |_, answer| {
-                    arrived_tx.send(answer.matches.len()).unwrap();
+                |_, answer, preview| {
+                    if !preview {
+                        arrived_tx.send(answer.matches.len()).unwrap();
+                    }
                 },
             )
             .unwrap()
@@ -1927,10 +2123,16 @@ mod tests {
         let root: String = rusqlite::Connection::open(index.path()).unwrap()
             .query_row("SELECT root FROM documents WHERE text='common marker text' ORDER BY id DESC LIMIT 1 OFFSET 50", [], |r| r.get(0)).unwrap();
         let eligible = HashSet::from([format!("opencode:host:{root}")]);
-        let answer =
-            fast_eligible_answer(&index, state, "common marker", &|| false, Some(&eligible))
-                .unwrap()
-                .unwrap();
+        let answer = fast_eligible_answer(
+            &index,
+            state,
+            "common marker",
+            &|| false,
+            Some(&eligible),
+            None,
+        )
+        .unwrap()
+        .unwrap();
         assert!(
             has_eligible(&answer.matches, Some(&eligible)),
             "fresh SQL must run now, not after the deep idle timeout"

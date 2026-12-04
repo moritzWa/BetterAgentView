@@ -571,6 +571,9 @@ pub struct Searcher {
     interrupted: Arc<AtomicBool>,
 }
 
+/// Opaque access to metadata in a verified candidate visitor's snapshot.
+pub(crate) struct HitSnapshot<'a>(&'a Connection);
+
 impl Searcher {
     #[cfg(test)]
     pub(crate) fn test_leave_read_transaction_open(&self) {
@@ -1426,16 +1429,29 @@ impl HistoryIndex {
         if cancelled() {
             return Ok(None);
         }
-        let Some(provider) = self.provider else {
-            return Ok(Some(Vec::new()));
-        };
-        if hits.is_empty() {
+        if self.provider.is_none() || hits.is_empty() {
             return Ok(Some(Vec::new()));
         }
         let snapshot = ReadSnapshot {
             transaction: Some(searcher.db.unchecked_transaction()?),
             searcher,
         };
+        self.file_hit_sessions_in(&HitSnapshot(&snapshot), hits, cancelled)
+    }
+
+    pub(crate) fn file_hit_sessions_in(
+        &self,
+        snapshot: &HitSnapshot<'_>,
+        hits: &[(&str, i64)],
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Option<Vec<crate::control::RestorableSession>>> {
+        if cancelled() {
+            return Ok(None);
+        }
+        let Some(provider) = self.provider else {
+            return Ok(Some(Vec::new()));
+        };
+        let snapshot = snapshot.0;
         let ready: bool = snapshot.query_row(
             "SELECT EXISTS(SELECT 1 FROM meta WHERE key='refreshed') AND EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='file_catalog')",
             [],
@@ -1602,6 +1618,24 @@ impl HistoryIndex {
         self.fetch_rows_resuming(searcher, needle, limit, cancelled, visit, None)
     }
 
+    pub(crate) fn fetch_rows_with_snapshot(
+        &self,
+        searcher: &Searcher,
+        needle: &str,
+        limit: i64,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        visit: &mut dyn FnMut(&CachedRow, &HitSnapshot<'_>) -> bool,
+    ) -> Result<Option<Fetched>> {
+        self.fetch_rows_mode(
+            searcher,
+            needle,
+            (limit, usize::MAX),
+            cancelled,
+            visit,
+            None,
+        )
+    }
+
     /// Continue a fast prefix only if the current read snapshot has the same
     /// committed content generation. Per-predicate counts/cursors preserve
     /// every alternative's original newest-3000 semantics.
@@ -1619,7 +1653,7 @@ impl HistoryIndex {
             needle,
             (limit, usize::MAX),
             cancelled,
-            visit,
+            &mut |row, _| visit(row),
             prefix,
         )
     }
@@ -1637,7 +1671,14 @@ impl HistoryIndex {
         prefix: Option<(Vec<CachedRow>, Continuation)>,
     ) -> Result<Option<Fetched>> {
         let keep = prefix.as_ref().map_or(0, |(rows, _)| rows.len());
-        self.fetch_rows_mode(searcher, needle, (limit, keep), cancelled, visit, prefix)
+        self.fetch_rows_mode(
+            searcher,
+            needle,
+            (limit, keep),
+            cancelled,
+            &mut |row, _| visit(row),
+            prefix,
+        )
     }
 
     fn fetch_rows_mode(
@@ -1646,7 +1687,7 @@ impl HistoryIndex {
         needle: &str,
         limits: (i64, usize),
         cancelled: &(dyn Fn() -> bool + Sync),
-        visit: &mut dyn FnMut(&CachedRow) -> bool,
+        visit: &mut dyn FnMut(&CachedRow, &HitSnapshot<'_>) -> bool,
         prefix: Option<(Vec<CachedRow>, Continuation)>,
     ) -> Result<Option<Fetched>> {
         let (limit, retained_rows) = limits;
@@ -1682,12 +1723,13 @@ impl HistoryIndex {
             }
             _ => (Vec::new(), vec![QueryProgress::default(); queries.len()]),
         };
+        let hit_snapshot = HitSnapshot(&snapshot);
         let mut seen: std::collections::HashSet<i64> = rows.iter().map(|r| r.id).collect();
         for row in &rows {
             if cancelled() {
                 return Ok(None);
             }
-            if visit(row) {
+            if visit(row, &hit_snapshot) {
                 return Ok(Some(Fetched {
                     rows,
                     complete: false,
@@ -1770,7 +1812,7 @@ impl HistoryIndex {
                         text,
                         created_ms: row.get(3)?,
                     };
-                    let stop = visit(&cached);
+                    let stop = visit(&cached, &hit_snapshot);
                     rows.push(cached);
                     stop
                 } else {
@@ -1785,7 +1827,7 @@ impl HistoryIndex {
                     scratch.lower.clear();
                     scratch.lower.push_str(text);
                     scratch.lower.make_ascii_lowercase();
-                    visit(&scratch)
+                    visit(&scratch, &hit_snapshot)
                 };
                 if stop {
                     break 'queries;
