@@ -1,0 +1,106 @@
+[
+  {
+    "label": "app-owned-baseline-r0-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-owned-baseline/agentview",
+      "sha256": "ba0be8d3c9c85928b2452bcaa6217579e077ae1c8094c6b57f224319ef1eea48",
+      "commit": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522"
+    }
+  },
+  {
+    "label": "app-owned-baseline-r0-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-owned-baseline/agentview",
+      "sha256": "ba0be8d3c9c85928b2452bcaa6217579e077ae1c8094c6b57f224319ef1eea48",
+      "commit": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522"
+    }
+  },
+  {
+    "label": "app-owned-integrated-r0-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-owned-integrated/agentview",
+      "sha256": "a0c7eb845994f3c68845ae9eb56fc4366c71fbd44a4cf11dbe3f1c7272ba1402",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    }
+  },
+  {
+    "label": "app-owned-integrated-r0-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-owned-integrated/agentview",
+      "sha256": "a0c7eb845994f3c68845ae9eb56fc4366c71fbd44a4cf11dbe3f1c7272ba1402",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    }
+  },
+  {
+    "label": "app-owned-integrated-r1-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-owned-integrated/agentview",
+      "sha256": "a0c7eb845994f3c68845ae9eb56fc4366c71fbd44a4cf11dbe3f1c7272ba1402",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    }
+  },
+  {
+    "label": "app-owned-integrated-r1-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-owned-integrated/agentview",
+      "sha256": "a0c7eb845994f3c68845ae9eb56fc4366c71fbd44a4cf11dbe3f1c7272ba1402",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    }
+  },
+  {
+    "label": "app-owned-baseline-r1-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-owned-baseline/agentview",
+      "sha256": "ba0be8d3c9c85928b2452bcaa6217579e077ae1c8094c6b57f224319ef1eea48",
+      "commit": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522"
+    }
+  },
+  {
+    "label": "app-owned-baseline-r1-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-owned-baseline/agentview",
+      "sha256": "ba0be8d3c9c85928b2452bcaa6217579e077ae1c8094c6b57f224319ef1eea48",
+      "commit": "c357e5dcb1a67f6c7d9b95af2c12e6c83e9f5522"
+    }
+  }
+]
