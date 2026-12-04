@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
-use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -567,9 +567,19 @@ impl PickerInventorySeed {
             )
         }));
         let base_labels = started.elapsed();
+        let first_occurrences: Vec<bool> = {
+            let mut seen: HashSet<&str> = self.restorable.keys().map(String::as_str).collect();
+            sessions
+                .iter()
+                .map(|row| seen.insert(row.id.as_str()))
+                .collect()
+        };
+        self.hidden.reserve(sessions.len());
+        let mut new_positions = Vec::with_capacity(sessions.len());
+        let mut new_rows = Vec::with_capacity(sessions.len());
         let mut fallback = Vec::with_capacity(sessions.len());
-        for session in sessions {
-            if self.restorable.contains_key(&session.id) {
+        for (session, first) in sessions.into_iter().zip(first_occurrences) {
+            if !first {
                 fallback.push(InitialInventoryRow::Original(Box::new(session)));
                 continue;
             }
@@ -603,8 +613,7 @@ impl PickerInventorySeed {
                     labels[physical] = picker_label_haystack(record, Some(&session.cwd));
                 }
                 None => {
-                    self.positions
-                        .insert(session.id.clone(), (false, self.hidden.len()));
+                    new_positions.push((session.id.clone(), (false, self.hidden.len())));
                     let record = HiddenSessionRecord {
                         id: session.id.clone(),
                         provider: Some(session.provider.clone()),
@@ -618,15 +627,23 @@ impl PickerInventorySeed {
                 }
             }
             fallback.push(InitialInventoryRow::Stored(session.id.clone()));
-            self.restorable.insert(session.id.clone(), session);
+            new_rows.push((session.id.clone(), session));
         }
+        // Bulk-build balanced trees from unique owned rows. Candidate vectors
+        // retain input order; no growing-tree lookup/insert per appended ID.
+        let bulk_started = Instant::now();
+        self.positions
+            .append(&mut new_positions.into_iter().collect());
+        self.restorable.append(&mut new_rows.into_iter().collect());
+        let bulk_maps = bulk_started.elapsed();
         crate::perf!(
             "picker-inventory-prepare",
-            "rows={} took={:?} base_labels={:?} merge_and_labels={:?}",
+            "rows={} took={:?} base_labels={:?} merge_and_labels={:?} bulk_maps={:?}",
             self.open.len() + self.hidden.len(),
             started.elapsed(),
             base_labels,
-            started.elapsed().saturating_sub(base_labels)
+            started.elapsed().saturating_sub(base_labels),
+            bulk_maps
         );
         PreparedPickerInventory {
             seed: self,

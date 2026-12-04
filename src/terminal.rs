@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::io::{self, Stdout};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -539,6 +539,20 @@ impl CatalogCache {
     }
 }
 
+fn cached_inventory(catalogs: &CatalogCache) -> BTreeMap<String, RestorableSession> {
+    // Deduplicate borrowed IDs explicitly in catalog precedence order, then
+    // bulk-build the sorted map. No duplicate-value collection ambiguity and
+    // no growing B-tree entry lookup for every cached row.
+    let mut seen = HashSet::new();
+    catalogs
+        .entries
+        .iter()
+        .flat_map(|(_, _, rows)| rows.values())
+        .filter(|row| seen.insert(row.id.as_str()))
+        .map(|row| (row.id.clone(), row.clone()))
+        .collect()
+}
+
 /// The searched index snapshot can supply useful rows without waiting for
 /// unrelated providers. It is provisional: only the fresh union closes EOF.
 fn publish_cached_inventory(
@@ -555,12 +569,7 @@ fn publish_cached_inventory(
             errors.push(error.to_string());
         }
     }
-    let mut cached = BTreeMap::new();
-    for (_, _, catalog) in &catalogs.entries {
-        for (id, row) in catalog {
-            cached.entry(id.clone()).or_insert_with(|| row.clone());
-        }
-    }
+    let cached = cached_inventory(catalogs);
     crate::perf!(
         "picker-inventory-cached-ready",
         "generation={} indices={} cached_rows={}",
@@ -624,12 +633,11 @@ fn publish_final_inventory(
         errors: mut cached_errors,
     } = request;
     cached_errors.extend(errors);
-    let mut sessions: BTreeMap<_, _> = sessions.into_iter().map(|s| (s.id.clone(), s)).collect();
-    for (_, _, catalog) in &catalogs.entries {
-        for (id, row) in catalog {
-            sessions.entry(id.clone()).or_insert_with(|| row.clone());
-        }
-    }
+    let mut fresh: BTreeMap<_, _> = sessions.into_iter().map(|s| (s.id.clone(), s)).collect();
+    let mut sessions = cached_inventory(catalogs);
+    // append is a sorted merge and takes the appended (fresh) metadata on
+    // conflicts. Cached-only IDs remain, without 13k growing entry lookups.
+    sessions.append(&mut fresh);
     let prepared = Box::new(seed.prepare_final(sessions.into_values().collect()));
     let _ = results.send(RestorableUpdate::Prepared(
         generation,
@@ -4667,6 +4675,70 @@ mod tests {
             updated_at_ms: n as u64,
             transcript: String::new(),
         }
+    }
+
+    #[test]
+    fn bulk_cached_union_keeps_first_catalog_and_final_merge_prefers_fresh_metadata() {
+        use super::*;
+        let index = crate::history_index::tests::fixture().1;
+        let mut first = queued_session(10);
+        first.name = "First catalog authority".into();
+        let mut duplicate = first.clone();
+        duplicate.name = "Later catalog loses".into();
+        let only = queued_session(11);
+        let catalogs = CatalogCache {
+            entries: vec![
+                (
+                    index.clone(),
+                    0,
+                    BTreeMap::from([(first.id.clone(), first.clone())]),
+                ),
+                (
+                    index,
+                    0,
+                    BTreeMap::from([
+                        (duplicate.id.clone(), duplicate),
+                        (only.id.clone(), only.clone()),
+                    ]),
+                ),
+            ],
+        };
+        let cached = cached_inventory(&catalogs);
+        assert_eq!(cached.len(), 2);
+        assert_eq!(cached[&first.id], first);
+        let mut app = App::new(SessionSnapshot::default());
+        app.open_restore_picker(Vec::new());
+        let request = FreshInventoryRequest {
+            generation: app.picker_load_generation(),
+            seed: app.picker_inventory_seed(),
+            errors: Vec::new(),
+        };
+        let mut fresh = queued_session(10);
+        fresh.name = "Fresh provider wins".into();
+        let (results, updates) = mpsc::channel();
+        publish_final_inventory(
+            &catalogs,
+            request,
+            vec![fresh.clone(), queued_session(1)],
+            Vec::new(),
+            &results,
+        );
+        let mut pending = PendingRestorables::default();
+        pending.receive(&app, updates.recv().unwrap());
+        assert!(pending.tick(&mut app));
+        assert_eq!(app.restorable[&fresh.id], fresh);
+        assert_eq!(app.restorable[&only.id], only);
+        assert_eq!(
+            app.hidden_choices()
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            vec![
+                "opencode:host:s0001",
+                "opencode:host:s0010",
+                "opencode:host:s0011"
+            ]
+        );
     }
 
     #[test]
