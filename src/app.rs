@@ -521,6 +521,8 @@ pub struct App {
     history_states: Vec<(bool, bool)>,
     /// Row merges done by `add_restorable_sessions`, for tests.
     restorable_merges: Cell<u64>,
+    catalog_positions: BTreeMap<String, (bool, usize)>,
+    catalog_selected_id: Option<String>,
     /// Typing leaves the clamp of the selection to the next draw or action,
     /// so a burst of keys does not order thousands of rows per key.
     hidden_selection_dirty: bool,
@@ -682,6 +684,8 @@ impl App {
             label_haystacks: RefCell::new(None),
             history_states: Vec::new(),
             restorable_merges: Cell::new(0),
+            catalog_positions: BTreeMap::new(),
+            catalog_selected_id: None,
             hidden_selection_dirty: false,
             choices_cache: RefCell::new(None),
             choices_computed: Cell::new(0),
@@ -3498,6 +3502,19 @@ impl App {
             open.sort_by_key(|record| std::cmp::Reverse(record.hidden_at_ms));
             self.open_candidates = open;
         }
+        self.catalog_selected_id = None;
+        self.catalog_positions = self
+            .open_candidates
+            .iter()
+            .enumerate()
+            .map(|(n, r)| (r.id.clone(), (true, n)))
+            .chain(
+                self.hidden_candidates
+                    .iter()
+                    .enumerate()
+                    .map(|(n, r)| (r.id.clone(), (false, n))),
+            )
+            .collect();
         self.restorable_loading = loading;
         self.restorable_text_loading =
             !self.history_indices.is_empty() && !self.history_index_ready;
@@ -3514,21 +3531,12 @@ impl App {
 
     /// Merge saved provider sessions into the open picker, after the hidden
     /// ones and skipping rows the list already shows.
-    pub fn add_restorable_sessions(
-        &mut self,
-        mut sessions: Vec<RestorableSession>,
-        errors: &[String],
-    ) {
+    pub fn add_restorable_sessions(&mut self, sessions: Vec<RestorableSession>, errors: &[String]) {
         if self.overlay != Overlay::HiddenPicker || !self.restorable_loading {
             return;
         }
         self.restorable_merges.set(self.restorable_merges.get() + 1);
         self.restorable_loading = false;
-        for index in &self.history_indices {
-            if let Ok(found) = index.file_sessions() {
-                sessions.extend(found);
-            }
-        }
         let listed = self
             .snapshot
             .sessions
@@ -3560,6 +3568,11 @@ impl App {
         }
         self.text_rank_cache.replace(None);
         self.touch_candidates();
+        let offset = self.hidden_candidates.len();
+        for (n, record) in added.iter().enumerate() {
+            self.catalog_positions
+                .insert(record.id.clone(), (false, offset + n));
+        }
         self.hidden_candidates.extend(added);
         // CLI hides can contain only an ID. Refresh their display metadata
         // from provider history, including titles renamed since the hide.
@@ -3590,11 +3603,79 @@ impl App {
         self.reconcile_hidden_selection();
     }
 
-    /// The worker offers an index when it first exists and again when its text
-    /// changed (a refresh that added nothing is not sent). Only a new index,
-    /// or one whose readiness or schema flipped, changes what the picker can
-    /// do and merges the saved sessions again; new text only asks for the
-    /// current search again while its answer stays on screen.
+    pub fn picker_history_indices(&self) -> Vec<crate::history_index::HistoryIndex> {
+        self.history_indices.clone()
+    }
+
+    /// Catalog deltas are computed by the restorable worker. One UI tick merges
+    /// at most 64 new/changed rows, with direct position lookup, not an inventory
+    /// scan. Text-index and schema notifications alone never rebuild these rows.
+    pub fn merge_catalog_batch(
+        &mut self,
+        sessions: impl Iterator<Item = RestorableSession>,
+    ) -> usize {
+        if self.overlay != Overlay::HiddenPicker {
+            return 0;
+        }
+        if self.catalog_selected_id.is_none() {
+            self.catalog_selected_id = self
+                .choices_cache
+                .borrow()
+                .as_ref()
+                .and_then(|cache| cache.order.get(self.hidden_selection))
+                .map(|&position| self.candidate_at(position).id.clone());
+        }
+        let mut changed = 0;
+        for mut session in sessions.take(64) {
+            let old = self.restorable.get(&session.id);
+            if old.is_some_and(|old| {
+                old.name == session.name
+                    && old.cwd == session.cwd
+                    && old.updated_at_ms == session.updated_at_ms
+            }) {
+                continue;
+            }
+            if session.transcript.is_empty() {
+                if let Some(old) = self.restorable.get_mut(&session.id) {
+                    session.transcript = std::mem::take(&mut old.transcript);
+                }
+            }
+            if let Some(&(open, position)) = self.catalog_positions.get(&session.id) {
+                let rows = if open {
+                    &mut self.open_candidates
+                } else {
+                    &mut self.hidden_candidates
+                };
+                rows[position].name = Some(session.name.clone());
+                rows[position].provider = Some(session.provider.clone());
+                rows[position].hidden_at_ms = session.updated_at_ms;
+            } else {
+                let position = self.hidden_candidates.len();
+                self.hidden_candidates.push(HiddenSessionRecord {
+                    id: session.id.clone(),
+                    provider: Some(session.provider.clone()),
+                    name: Some(session.name.clone()),
+                    hidden_at_ms: session.updated_at_ms,
+                });
+                self.catalog_positions
+                    .insert(session.id.clone(), (false, position));
+            }
+            self.restorable.insert(session.id.clone(), session);
+            changed += 1;
+        }
+        if changed > 0 {
+            // Preserve the selected ID; resolve its new position lazily during
+            // the normal draw, not by ordering the whole inventory here.
+            self.text_rank_cache.replace(None);
+            self.touch_candidates();
+            self.hidden_selection_dirty = true;
+        }
+        changed
+    }
+
+    /// Text/readiness/schema notifications invalidate answers, never the
+    /// candidate inventory. The restorable worker loads catalog changes and
+    /// sends bounded deltas separately. Keep the current answer on screen.
     pub fn set_history_index(&mut self, index: Option<crate::history_index::HistoryIndex>) {
         let known = index
             .as_ref()
@@ -4299,6 +4380,11 @@ impl App {
     pub fn settle_hidden_selection(&mut self) {
         if std::mem::take(&mut self.hidden_selection_dirty) {
             self.reconcile_hidden_selection();
+            if let Some(id) = self.catalog_selected_id.take() {
+                if let Some(position) = self.hidden_choice_position(&id) {
+                    self.hidden_selection = position;
+                }
+            }
         }
     }
 

@@ -539,6 +539,7 @@ pub struct IndexFingerprint {
     newest_document: i64,
     sessions: i64,
     content_generation: i64,
+    catalog_generation: i64,
 }
 
 /// A reusable read-only connection to one index file.
@@ -970,38 +971,47 @@ impl HistoryIndex {
     /// it is ready, and its newest document and session count. A refresh
     /// that changed nothing leaves it as it was.
     pub fn fingerprint(&self) -> IndexFingerprint {
-        let (ready, newest_document, sessions, content_generation) = read_only(self.path())
-            .ok()
-            .map(|db| {
-                let ready = db
-                    .query_row("SELECT value FROM meta WHERE key='refreshed'", [], |r| {
-                        r.get::<_, i64>(0)
-                    })
-                    .is_ok();
-                let newest: i64 = db
-                    .query_row("SELECT COALESCE(max(id),0) FROM documents", [], |r| {
-                        r.get(0)
-                    })
-                    .unwrap_or(0);
-                let sessions: i64 = db
-                    .query_row("SELECT count(*) FROM sessions", [], |r| r.get(0))
-                    .unwrap_or(0);
-                let generation: i64 = db
-                    .query_row(
-                        "SELECT value FROM meta WHERE key='content_generation'",
-                        [],
-                        |r| r.get(0),
-                    )
-                    .unwrap_or(0);
-                (ready, newest, sessions, generation)
-            })
-            .unwrap_or((false, 0, 0, 0));
+        let (ready, newest_document, sessions, content_generation, catalog_generation) =
+            read_only(self.path())
+                .ok()
+                .map(|db| {
+                    let ready = db
+                        .query_row("SELECT value FROM meta WHERE key='refreshed'", [], |r| {
+                            r.get::<_, i64>(0)
+                        })
+                        .is_ok();
+                    let newest: i64 = db
+                        .query_row("SELECT COALESCE(max(id),0) FROM documents", [], |r| {
+                            r.get(0)
+                        })
+                        .unwrap_or(0);
+                    let sessions: i64 = db
+                        .query_row("SELECT count(*) FROM sessions", [], |r| r.get(0))
+                        .unwrap_or(0);
+                    let generation: i64 = db
+                        .query_row(
+                            "SELECT value FROM meta WHERE key='content_generation'",
+                            [],
+                            |r| r.get(0),
+                        )
+                        .unwrap_or(0);
+                    let catalog_generation = db
+                        .query_row(
+                            "SELECT value FROM meta WHERE key='catalog_generation'",
+                            [],
+                            |r| r.get(0),
+                        )
+                        .unwrap_or(0);
+                    (ready, newest, sessions, generation, catalog_generation)
+                })
+                .unwrap_or((false, 0, 0, 0, 0));
         IndexFingerprint {
             path: self.path().to_path_buf(),
             ready,
             newest_document,
             sessions,
             content_generation,
+            catalog_generation,
         }
     }
 
@@ -1076,6 +1086,24 @@ impl HistoryIndex {
         index.path = prefixed(&index.path)?;
         index.provider = Some(provider);
         Ok(index)
+    }
+
+    /// Read by the catalog worker, never on the UI thread. Old catalogs have
+    /// generation zero until their next source refresh installs the triggers.
+    pub fn catalog_generation(&self) -> Result<Option<i64>> {
+        if !self.is_file_index() || !self.is_ready() {
+            return Ok(None);
+        }
+        let db = read_only(self.path())?;
+        Ok(Some(
+            db.query_row(
+                "SELECT value FROM meta WHERE key='catalog_generation'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?
+            .unwrap_or(0),
+        ))
     }
 
     pub fn file_sessions(&self) -> Result<Vec<crate::control::RestorableSession>> {
@@ -1803,7 +1831,7 @@ impl HistoryIndex {
         cancelled: &AtomicBool,
     ) -> Result<usize> {
         let mut changed = 0;
-        tx.execute_batch("CREATE TABLE IF NOT EXISTS file_catalog (source TEXT PRIMARY KEY, id TEXT NOT NULL, name TEXT NOT NULL, cwd TEXT NOT NULL, updated_ms INTEGER NOT NULL);")?;
+        tx.execute_batch(FILE_CATALOG)?;
         let versions = {
             let mut q = tx.prepare("SELECT id, updated FROM sessions")?;
             let rows = q.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
@@ -1998,7 +2026,9 @@ impl HistoryIndex {
             )?;
             if catalog {
                 db.execute_batch(FILE_CATALOG)?;
-                db.execute_batch("INSERT INTO main.file_catalog SELECT source,id,name,cwd,updated_ms FROM old.file_catalog;")?;
+                db.execute_batch("INSERT INTO main.file_catalog SELECT source,id,name,cwd,updated_ms FROM old.file_catalog;
+                    DELETE FROM main.meta WHERE key='catalog_generation';
+                    INSERT OR REPLACE INTO main.meta SELECT key,value FROM old.meta WHERE key='catalog_generation';")?;
             }
         }
         phase("copied documents", step);
@@ -2147,7 +2177,16 @@ fn maintain_fts(db: &Connection, optimize: bool) {
     }
 }
 
-const FILE_CATALOG: &str = "CREATE TABLE IF NOT EXISTS file_catalog (source TEXT PRIMARY KEY, id TEXT NOT NULL, name TEXT NOT NULL, cwd TEXT NOT NULL, updated_ms INTEGER NOT NULL);";
+const FILE_CATALOG: &str = "CREATE TABLE IF NOT EXISTS file_catalog (source TEXT PRIMARY KEY, id TEXT NOT NULL, name TEXT NOT NULL, cwd TEXT NOT NULL, updated_ms INTEGER NOT NULL);
+    CREATE TRIGGER IF NOT EXISTS catalog_ai AFTER INSERT ON file_catalog BEGIN
+      INSERT INTO meta(key,value) VALUES('catalog_generation',1) ON CONFLICT(key) DO UPDATE SET value=value+1;
+    END;
+    CREATE TRIGGER IF NOT EXISTS catalog_ad AFTER DELETE ON file_catalog BEGIN
+      INSERT INTO meta(key,value) VALUES('catalog_generation',1) ON CONFLICT(key) DO UPDATE SET value=value+1;
+    END;
+    CREATE TRIGGER IF NOT EXISTS catalog_au AFTER UPDATE ON file_catalog BEGIN
+      INSERT INTO meta(key,value) VALUES('catalog_generation',1) ON CONFLICT(key) DO UPDATE SET value=value+1;
+    END;";
 
 /// `path` with `suffix` appended to the file name.
 fn sidecar(path: &Path, suffix: &str) -> PathBuf {
@@ -2419,6 +2458,21 @@ pub fn lower_worker_priority() {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    pub(crate) fn file_fixture(
+        provider: crate::file_history::FileProvider,
+    ) -> (tempfile::TempDir, HistoryIndex) {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        std::fs::create_dir_all(&home).unwrap();
+        let index = HistoryIndex {
+            source: home,
+            path: dir.path().join("catalog.db"),
+            legacy: None,
+            provider: Some(provider),
+        };
+        (dir, index)
+    }
 
     pub fn fixture() -> (tempfile::TempDir, HistoryIndex) {
         let dir = tempfile::tempdir().unwrap();
@@ -4099,6 +4153,34 @@ pub(crate) mod tests {
                 "recent first; legacy={legacy}"
             );
         }
+    }
+
+    #[test]
+    fn catalog_generation_notifies_metadata_only_commits_but_not_rollbacks() {
+        let (_dir, index) = file_fixture(crate::file_history::FileProvider::Claude);
+        refresh(&index);
+        let mut db = Connection::open(index.path()).unwrap();
+        db.execute(
+            "INSERT INTO file_catalog VALUES('one','one','Old name','/work',1)",
+            [],
+        )
+        .unwrap();
+        let before = index.fingerprint();
+        let tx = db.transaction().unwrap();
+        tx.execute("UPDATE file_catalog SET name='Rolled back'", [])
+            .unwrap();
+        assert_eq!(index.fingerprint(), before);
+        tx.rollback().unwrap();
+        assert_eq!(index.fingerprint(), before);
+        db.execute("UPDATE file_catalog SET name='New name'", [])
+            .unwrap();
+        let after = index.fingerprint();
+        assert_eq!(before.content_generation, after.content_generation);
+        assert_ne!(
+            before, after,
+            "metadata-only updates must reach the catalog worker"
+        );
+        assert_eq!(after.catalog_generation, before.catalog_generation + 1);
     }
 
     #[test]

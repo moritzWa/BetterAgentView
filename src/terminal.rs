@@ -259,6 +259,128 @@ fn save_sort_keys(
     }
 }
 
+enum RestorableJob {
+    List(Vec<crate::history_index::HistoryIndex>),
+    Catalog(crate::history_index::HistoryIndex),
+}
+
+enum RestorableUpdate {
+    Initial(Vec<RestorableSession>, Vec<String>),
+    Catalog(Vec<RestorableSession>),
+}
+
+#[derive(Default)]
+struct CatalogCache {
+    entries: Vec<(
+        crate::history_index::HistoryIndex,
+        i64,
+        BTreeMap<String, RestorableSession>,
+    )>,
+}
+
+impl CatalogCache {
+    fn update(
+        &mut self,
+        index: &crate::history_index::HistoryIndex,
+    ) -> Result<Vec<RestorableSession>> {
+        let Some(generation) = index.catalog_generation()? else {
+            return Ok(Vec::new());
+        };
+        let known = self.entries.iter().position(|(old, _, _)| old == index);
+        if known.is_some_and(|n| self.entries[n].1 == generation) {
+            return Ok(Vec::new());
+        }
+        let catalog: BTreeMap<_, _> = index
+            .file_sessions()?
+            .into_iter()
+            .map(|s| (s.id.clone(), s))
+            .collect();
+        let changed = catalog
+            .iter()
+            .filter(|(id, s)| known.map_or(true, |n| self.entries[n].2.get(*id) != Some(*s)))
+            .map(|(_, s)| s.clone())
+            .collect();
+        if let Some(n) = known {
+            self.entries[n] = (index.clone(), generation, catalog);
+        } else {
+            self.entries.push((index.clone(), generation, catalog));
+        }
+        Ok(changed)
+    }
+}
+
+/// Provider inventory and catalog diffs share one off-UI worker. Only changed
+/// catalog rows return to the UI, where they are merged in bounded batches.
+struct RestorableWorker {
+    jobs: Option<mpsc::Sender<RestorableJob>>,
+    updates: mpsc::Receiver<RestorableUpdate>,
+    worker: Option<thread::JoinHandle<()>>,
+}
+
+impl RestorableWorker {
+    fn start(control: ControlHub) -> Self {
+        let (jobs, requests) = mpsc::channel();
+        let (results, updates) = mpsc::channel();
+        let worker = thread::spawn(move || {
+            let mut catalogs = CatalogCache::default();
+            while let Ok(job) = requests.recv() {
+                match job {
+                    RestorableJob::List(indices) => {
+                        let (sessions, mut errors) = control.restorable_sessions();
+                        let mut sessions: BTreeMap<_, _> =
+                            sessions.into_iter().map(|s| (s.id.clone(), s)).collect();
+                        for index in indices {
+                            if let Err(error) = catalogs.update(&index) {
+                                errors.push(error.to_string());
+                            }
+                            if let Some((_, _, catalog)) =
+                                catalogs.entries.iter().find(|(old, _, _)| old == &index)
+                            {
+                                for (id, session) in catalog {
+                                    sessions
+                                        .entry(id.clone())
+                                        .or_insert_with(|| session.clone());
+                                }
+                            }
+                        }
+                        let _ = results.send(RestorableUpdate::Initial(
+                            sessions.into_values().collect(),
+                            errors,
+                        ));
+                    }
+                    RestorableJob::Catalog(index) => match catalogs.update(&index) {
+                        Ok(changed) if !changed.is_empty() => {
+                            let _ = results.send(RestorableUpdate::Catalog(changed));
+                        }
+                        Ok(_) => {}
+                        Err(error) => crate::perf!("restorable-catalog", "failed: {error:#}"),
+                    },
+                }
+            }
+        });
+        Self {
+            jobs: Some(jobs),
+            updates,
+            worker: Some(worker),
+        }
+    }
+
+    fn send(&self, job: RestorableJob) {
+        if let Some(jobs) = &self.jobs {
+            let _ = jobs.send(job);
+        }
+    }
+}
+
+impl Drop for RestorableWorker {
+    fn drop(&mut self) {
+        self.jobs = None;
+        if let Some(worker) = self.worker.take() {
+            let _ = worker.join();
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn run_dashboard(
     engine: &DiscoveryEngine,
@@ -288,7 +410,8 @@ pub fn run_dashboard(
     let (models_tx, models_rx) = mpsc::channel::<ModelLoad>();
     let (launch_tx, launch_rx) = mpsc::channel::<LaunchWorkerResult>();
     let (migration_tx, migration_rx) = mpsc::channel::<MigrationWorkerResult>();
-    let (restorable_tx, restorable_rx) = mpsc::channel::<(Vec<RestorableSession>, Vec<String>)>();
+    let restorable_worker = RestorableWorker::start(control.clone());
+    let mut catalog_pending = VecDeque::new();
     let (history_worker, history_index_rx) = crate::history_index::Worker::start(control.clone());
     let voice_host = control.provider_io_enabled().then(|| {
         crate::voice::host::DashboardHost::new(
@@ -695,11 +818,24 @@ pub fn run_dashboard(
                 Err(TryRecvError::Disconnected) => break,
             }
         }
-        while let Ok((sessions, errors)) = restorable_rx.try_recv() {
-            app.add_restorable_sessions(sessions, &errors);
+        while let Ok(update) = restorable_worker.updates.try_recv() {
+            match update {
+                RestorableUpdate::Initial(sessions, errors) => {
+                    catalog_pending.clear();
+                    app.add_restorable_sessions(sessions, &errors)
+                }
+                RestorableUpdate::Catalog(sessions) => catalog_pending.extend(sessions),
+            }
             needs_draw = true;
         }
+        let batch = catalog_pending.len().min(64);
+        if batch > 0 {
+            needs_draw |= app.merge_catalog_batch(catalog_pending.drain(..batch)) > 0;
+        }
         while let Ok(index) = history_index_rx.try_recv() {
+            if index.is_file_index() {
+                restorable_worker.send(RestorableJob::Catalog(index.clone()));
+            }
             app.set_history_index(Some(index));
             needs_draw = true;
         }
@@ -1402,11 +1538,9 @@ pub fn run_dashboard(
                             }
                             AppAction::BrowseHidden => {
                                 app.open_restore_picker(hidden_sessions.list());
-                                let worker_control = control.clone();
-                                let sender = restorable_tx.clone();
-                                let _restorable_worker = thread::spawn(move || {
-                                    let _ = sender.send(worker_control.restorable_sessions());
-                                });
+                                catalog_pending.clear();
+                                restorable_worker
+                                    .send(RestorableJob::List(app.picker_history_indices()));
                                 ActionEffect::default()
                             }
                             AppAction::UndoHide
@@ -4042,6 +4176,97 @@ impl Drop for TerminalSession {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn catalog_readiness_adds_new_sessions_to_the_open_picker_in_bounded_batches() {
+        use super::*;
+        use crate::file_history::FileProvider;
+        for provider in [FileProvider::Claude, FileProvider::Codex] {
+            let (_dir, index) = crate::history_index::tests::file_fixture(provider);
+            let mut app = App::new(SessionSnapshot::default());
+            app.open_restore_picker(vec![crate::hidden::HiddenSessionRecord {
+                id: "keep-selected".into(),
+                provider: Some(Provider::Claude),
+                name: Some("Keep selected".into()),
+                hidden_at_ms: 0,
+            }]);
+            app.add_restorable_sessions(Vec::new(), &[]);
+            app.set_history_index(Some(index.clone()));
+            let _ = app.hidden_choices();
+            let mut catalogs = CatalogCache::default();
+            assert!(catalogs.update(&index).unwrap().is_empty());
+            index
+                .refresh(Arc::new(std::sync::atomic::AtomicBool::new(false)))
+                .unwrap();
+            let db = rusqlite::Connection::open(index.path()).unwrap();
+            for n in 0..130 {
+                db.execute(
+                    "INSERT INTO file_catalog VALUES(?1,?1,?2,'/work',99)",
+                    rusqlite::params![format!("new{n}"), format!("New session {n}")],
+                )
+                .unwrap();
+            }
+            app.set_history_index(Some(index.clone()));
+            let merges = app.picker_row_merges();
+            let computed = app.picker_choices_computed();
+            let worker_index = index.clone();
+            let (mut catalogs, changed) = thread::spawn(move || {
+                let changed = catalogs.update(&worker_index).unwrap();
+                (catalogs, changed)
+            })
+            .join()
+            .unwrap();
+            let mut pending: VecDeque<_> = changed.into();
+            assert_eq!(pending.len(), 130);
+            let mut total = 0;
+            while !pending.is_empty() {
+                let batch = pending.len().min(64);
+                total += app.merge_catalog_batch(pending.drain(..batch));
+                assert_eq!(
+                    app.picker_choices_computed(),
+                    computed,
+                    "UI merge must not rebuild/order the inventory"
+                );
+            }
+            assert_eq!(total, 130);
+            assert_eq!(app.picker_row_merges(), merges);
+            app.settle_hidden_selection();
+            assert_eq!(
+                app.hidden_choices()[app.hidden_selection].id,
+                "keep-selected"
+            );
+            assert!(app
+                .hidden_choices()
+                .iter()
+                .any(|r| r.id.ends_with(":new129")));
+            assert_eq!(app.overlay, Overlay::HiddenPicker);
+            db.execute(
+                "UPDATE file_catalog SET name='Renamed',cwd='/new' WHERE id='new129'",
+                [],
+            )
+            .unwrap();
+            let changed = catalogs.update(&index).unwrap();
+            assert_eq!(changed.len(), 1);
+            assert_eq!(app.merge_catalog_batch(changed.into_iter()), 1);
+            app.settle_hidden_selection();
+            assert_eq!(
+                app.hidden_choices()[app.hidden_selection].id,
+                "keep-selected"
+            );
+            let renamed = app
+                .hidden_choices()
+                .into_iter()
+                .find(|r| r.id.ends_with(":new129"))
+                .unwrap();
+            assert_eq!(renamed.name.as_deref(), Some("Renamed"));
+            assert_eq!(
+                app.picker_cwd(&renamed.id),
+                Some(std::path::Path::new("/new"))
+            );
+            db.execute_batch("DROP TABLE file_catalog").unwrap();
+            assert!(catalogs.update(&index).unwrap().is_empty());
+        }
+    }
+
     #[test]
     fn scripted_demo_call_connects_then_reveals_lines_by_time() {
         use crate::adapters::FixtureVoiceLine;
