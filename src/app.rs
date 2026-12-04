@@ -408,6 +408,124 @@ struct WorkReturn {
     launch_directory: Option<LaunchDirectory>,
 }
 
+/// Query-independent inventory copied at picker opening. No live App or search
+/// worker crosses threads. Candidate/snapshot epochs reject superseded seeds.
+pub(crate) struct PickerInventorySeed {
+    generation: u64,
+    candidates_epoch: u64,
+    snapshot_epoch: u64,
+    open: Vec<HiddenSessionRecord>,
+    hidden: Vec<HiddenSessionRecord>,
+    hidden_ids: BTreeSet<String>,
+    snapshot_cwds: HashMap<String, PathBuf>,
+    restorable: BTreeMap<String, RestorableSession>,
+    transcripts: BTreeMap<String, String>,
+    positions: BTreeMap<String, (bool, usize)>,
+}
+
+pub(crate) struct PreparedPickerInventory {
+    seed: PickerInventorySeed,
+    labels: Option<(u64, Vec<String>)>,
+    retired_text: Option<TextRankCache>,
+    retired_choices: Option<ChoicesCache>,
+    /// Retained off-thread for bounded hydration if the seed was superseded.
+    pub(crate) fallback: Vec<RestorableSession>,
+}
+
+impl PickerInventorySeed {
+    pub(crate) fn prepare(mut self, sessions: Vec<RestorableSession>) -> PreparedPickerInventory {
+        let started = Instant::now();
+        for session in &sessions {
+            if self.restorable.contains_key(&session.id) {
+                continue;
+            }
+            let position = self.positions.get(&session.id).copied();
+            if position.is_none()
+                && !self.hidden_ids.contains(&session.id)
+                && self.snapshot_cwds.contains_key(&session.id)
+            {
+                continue;
+            }
+            if !session.transcript.is_empty() {
+                self.transcripts
+                    .insert(session.id.clone(), session.transcript.to_ascii_lowercase());
+            }
+            match position {
+                Some((open, position)) => {
+                    let rows = if open {
+                        &mut self.open
+                    } else {
+                        &mut self.hidden
+                    };
+                    rows[position].name = Some(session.name.clone());
+                    rows[position].provider = Some(session.provider.clone());
+                }
+                None => {
+                    self.positions
+                        .insert(session.id.clone(), (false, self.hidden.len()));
+                    self.hidden.push(HiddenSessionRecord {
+                        id: session.id.clone(),
+                        provider: Some(session.provider.clone()),
+                        name: Some(session.name.clone()),
+                        hidden_at_ms: session.updated_at_ms,
+                    });
+                }
+            }
+            self.restorable.insert(session.id.clone(), session.clone());
+        }
+        let labels = self
+            .open
+            .iter()
+            .chain(&self.hidden)
+            .map(|record| {
+                let cwd = self
+                    .restorable
+                    .get(&record.id)
+                    .map(|s| s.cwd.as_path())
+                    .or_else(|| {
+                        self.positions
+                            .get(&record.id)
+                            .filter(|(open, _)| *open)
+                            .and_then(|_| self.snapshot_cwds.get(&record.id).map(PathBuf::as_path))
+                    });
+                picker_label_haystack(record, cwd)
+            })
+            .collect();
+        crate::perf!(
+            "picker-inventory-prepare",
+            "rows={} took={:?}",
+            self.open.len() + self.hidden.len(),
+            started.elapsed()
+        );
+        PreparedPickerInventory {
+            seed: self,
+            labels: Some((0, labels)),
+            retired_text: None,
+            retired_choices: None,
+            fallback: sessions,
+        }
+    }
+}
+
+fn picker_label_haystack(record: &HiddenSessionRecord, cwd: Option<&Path>) -> String {
+    let mut joined = String::with_capacity(128);
+    if let Some(name) = &record.name {
+        joined.push_str(name);
+    }
+    joined.push('\0');
+    if let Some(provider) = &record.provider {
+        joined.push_str(provider.label());
+    }
+    joined.push('\0');
+    joined.push_str(&record.id);
+    joined.push('\0');
+    if let Some(cwd) = cwd {
+        joined.push_str(&cwd.to_string_lossy());
+    }
+    joined.make_ascii_lowercase();
+    joined
+}
+
 #[derive(Debug)]
 pub struct App {
     pub update_available: Option<String>,
@@ -527,6 +645,7 @@ pub struct App {
     catalog_positions: BTreeMap<String, (bool, usize)>,
     catalog_selected_id: Option<String>,
     picker_load_generation: u64,
+    picker_snapshot_epoch: u64,
     /// Typing leaves the clamp of the selection to the next draw or action,
     /// so a burst of keys does not order thousands of rows per key.
     hidden_selection_dirty: bool,
@@ -692,6 +811,7 @@ impl App {
             catalog_positions: BTreeMap::new(),
             catalog_selected_id: None,
             picker_load_generation: 0,
+            picker_snapshot_epoch: 0,
             hidden_selection_dirty: false,
             choices_cache: RefCell::new(None),
             choices_computed: Cell::new(0),
@@ -767,6 +887,7 @@ impl App {
     }
 
     fn snapshot_changed(&mut self, previous_keys: &[SelectionKey]) {
+        self.picker_snapshot_epoch += 1;
         self.rebuild_snapshot_cache();
         let previous_selection = self.selection.clone();
         self.reconcile_selection_near(previous_keys);
@@ -3543,6 +3664,85 @@ impl App {
         self.picker_load_generation
     }
 
+    pub(crate) fn picker_inventory_seed(&self) -> PickerInventorySeed {
+        let started = Instant::now();
+        let seed = PickerInventorySeed {
+            generation: self.picker_load_generation,
+            candidates_epoch: self.candidates_epoch.get(),
+            snapshot_epoch: self.picker_snapshot_epoch,
+            open: self.open_candidates.clone(),
+            hidden: self.hidden_candidates.clone(),
+            hidden_ids: self.hidden_ids.clone(),
+            snapshot_cwds: self
+                .snapshot
+                .sessions
+                .iter()
+                .map(|s| (s.id.clone(), s.cwd.clone()))
+                .collect(),
+            restorable: self.restorable.clone(),
+            transcripts: self.transcripts_lower.clone(),
+            positions: self.catalog_positions.clone(),
+        };
+        crate::perf!(
+            "picker-inventory-seed",
+            "rows={} took={:?}",
+            seed.open.len() + seed.hidden.len(),
+            started.elapsed()
+        );
+        seed
+    }
+
+    /// Swap prebuilt containers, without scanning/ranking the inventory. The
+    /// caller returns the displaced containers to the worker for destruction.
+    pub(crate) fn adopt_picker_inventory(
+        &mut self,
+        prepared: &mut PreparedPickerInventory,
+    ) -> bool {
+        let seed = &mut prepared.seed;
+        if self.overlay != Overlay::HiddenPicker
+            || !self.restorable_loading
+            || seed.generation != self.picker_load_generation
+            || seed.candidates_epoch != self.candidates_epoch.get()
+            || seed.snapshot_epoch != self.picker_snapshot_epoch
+        {
+            return false;
+        }
+        let started = Instant::now();
+        let selected = self
+            .choices_cache
+            .borrow()
+            .as_ref()
+            .and_then(|cache| cache.order.get(self.hidden_selection))
+            .map(|&position| self.candidate_at(position).id.clone());
+        std::mem::swap(&mut self.open_candidates, &mut seed.open);
+        std::mem::swap(&mut self.hidden_candidates, &mut seed.hidden);
+        std::mem::swap(&mut self.restorable, &mut seed.restorable);
+        std::mem::swap(&mut self.transcripts_lower, &mut seed.transcripts);
+        std::mem::swap(&mut self.catalog_positions, &mut seed.positions);
+        if self.catalog_selected_id.is_none() {
+            self.catalog_selected_id = selected;
+        }
+        std::mem::swap(
+            &mut *self.text_rank_cache.borrow_mut(),
+            &mut prepared.retired_text,
+        );
+        std::mem::swap(
+            &mut *self.choices_cache.borrow_mut(),
+            &mut prepared.retired_choices,
+        );
+        self.touch_candidates();
+        if let Some((epoch, _)) = &mut prepared.labels {
+            *epoch = self.candidates_epoch.get();
+        }
+        std::mem::swap(
+            &mut *self.label_haystacks.borrow_mut(),
+            &mut prepared.labels,
+        );
+        self.hidden_selection_dirty = true;
+        crate::perf!("picker-inventory-adopt", "took={:?}", started.elapsed());
+        true
+    }
+
     /// Synchronous convenience for callers with a complete inventory. The
     /// terminal uses merge_initial_batch and finishes only after its queue drains.
     pub fn add_restorable_sessions(&mut self, sessions: Vec<RestorableSession>, errors: &[String]) {
@@ -4281,22 +4481,7 @@ impl App {
     }
 
     fn label_haystack(&self, record: &HiddenSessionRecord) -> String {
-        let mut joined = String::with_capacity(128);
-        if let Some(name) = &record.name {
-            joined.push_str(name);
-        }
-        joined.push('\0');
-        if let Some(provider) = &record.provider {
-            joined.push_str(provider.label());
-        }
-        joined.push('\0');
-        joined.push_str(&record.id);
-        joined.push('\0');
-        if let Some(cwd) = self.picker_cwd(&record.id) {
-            joined.push_str(&cwd.to_string_lossy());
-        }
-        joined.make_ascii_lowercase();
-        joined
+        picker_label_haystack(record, self.picker_cwd(&record.id))
     }
 
     fn picker_record_eligible(&self, record: &HiddenSessionRecord) -> bool {
@@ -6822,6 +7007,106 @@ mod tests {
     }
 
     #[test]
+    fn prepared_initial_matches_bounded_merge_labels_order_and_cursor() {
+        let listed = session("opencode:host:listed", SessionState::Working);
+        let records = vec![hidden(
+            "opencode:host:kept",
+            "Original",
+            Provider::OpenCode,
+            999,
+        )];
+        let mut chunked = app_with(vec![listed.clone()]);
+        let mut app = app_with(vec![listed]);
+        chunked.open_restore_picker(records.clone());
+        app.open_restore_picker(records);
+        let mut rows = vec![
+            restorable("kept", "Renamed Ünicode", "/work/hidden", 1),
+            restorable("listed", "Open renamed", "/work/open", 2),
+        ];
+        rows.extend((0..193).map(|n| {
+            let mut row = restorable(&format!("new{n:03}"), "Unrelated", "/work", n);
+            row.transcript = format!("MATCH needle {n}");
+            row
+        }));
+        rows.push(restorable("new000", "Duplicate must lose", "/wrong", 0));
+        let mut prepared = app.picker_inventory_seed().prepare(rows.clone());
+        let label_pointer = prepared.labels.as_ref().unwrap().1.as_ptr();
+        // A query/scope change while preparing does not invalidate inventory.
+        app.hidden_filter = "needle".into();
+        chunked.hidden_filter = "needle".into();
+        app.work_only = true;
+        chunked.work_only = true;
+        assert!(app.adopt_picker_inventory(&mut prepared));
+        assert!(app.restorable_loading, "adoption alone is not EOF");
+        assert_eq!(
+            app.label_haystacks.borrow().as_ref().unwrap().1.as_ptr(),
+            label_pointer
+        );
+        app.finish_restorable_load(&[]);
+        chunked.add_restorable_sessions(rows, &[]);
+        assert_eq!(app.restorable, chunked.restorable);
+        assert_eq!(app.transcripts_lower, chunked.transcripts_lower);
+        assert_eq!(app.catalog_positions, chunked.catalog_positions);
+        app.with_label_haystacks(|labels| {
+            chunked.with_label_haystacks(|expected| assert_eq!(labels, expected))
+        });
+        assert_eq!(app.hidden_candidates[0].hidden_at_ms, 999);
+        for needle in ["", "needle", "renamed", "new000", "/work/open", "Ünicode"] {
+            for work_only in [true, false] {
+                app.work_only = work_only;
+                chunked.work_only = work_only;
+                assert_eq!(
+                    app.compute_choice_order(needle),
+                    chunked.compute_choice_order(needle)
+                );
+            }
+        }
+        app.hidden_filter.clear();
+        app.touch_picker();
+        app.hidden_selection = 7;
+        let selected = app.hidden_choice_at(7).unwrap().id.clone();
+        // Use a new empty seed to exercise preserving the displayed ID.
+        app.restorable_loading = true;
+        let mut next = app
+            .picker_inventory_seed()
+            .prepare(vec![restorable("last", "Last", "/", 9999)]);
+        assert!(app.adopt_picker_inventory(&mut next));
+        app.finish_restorable_load(&[]);
+        app.settle_hidden_selection();
+        assert_eq!(
+            app.hidden_choice_at(app.hidden_selection).unwrap().id,
+            selected
+        );
+    }
+
+    #[test]
+    fn prepared_initial_rejects_reopen_catalog_change_snapshot_change_and_closed_picker() {
+        for change in 0..4 {
+            let mut app = app_with(Vec::new());
+            app.open_restore_picker(Vec::new());
+            let mut prepared = app
+                .picker_inventory_seed()
+                .prepare(vec![restorable("old", "Old", "/old", 1)]);
+            match change {
+                0 => app.open_restore_picker(Vec::new()),
+                1 => {
+                    app.merge_catalog_batch(vec![restorable("new", "New", "/new", 2)].into_iter());
+                }
+                2 => {
+                    app.replace_snapshot(SessionSnapshot::default());
+                }
+                _ => {
+                    app.overlay = Overlay::None;
+                }
+            }
+            let before = app.restorable.clone();
+            assert!(!app.adopt_picker_inventory(&mut prepared));
+            assert_eq!(app.restorable, before);
+            assert_eq!(prepared.fallback.len(), 1);
+        }
+    }
+
+    #[test]
     fn picker_cwd_uses_positions_but_keeps_unregistered_fixture_fallback() {
         let mut listed = session("opencode:host:listed", SessionState::Working);
         listed.cwd = "/listed".into();
@@ -6876,7 +7161,7 @@ mod tests {
 
     #[test]
     fn unprojectable_answers_survive_until_late_inventory_without_query_restart() {
-        for complete in [false, true] {
+        for (complete, prepared) in [(false, false), (true, false), (false, true), (true, true)] {
             let mut app = app_in_a_text_search("oldneedle");
             answer_with(&mut app, "oldneedle", &[("ses_000001", 0)], false);
             app.restorable_loading = true;
@@ -6917,9 +7202,14 @@ mod tests {
                 "unchanged inventory is not rescanned"
             );
             assert_eq!(app.picker_choices_computed(), computed);
-            app.merge_initial_batch(
-                vec![restorable("late", "Unrelated label", "/work", 9)].into_iter(),
-            );
+            let rows = vec![restorable("late", "Unrelated label", "/work", 9)];
+            if prepared {
+                let mut inventory = app.picker_inventory_seed().prepare(rows);
+                assert!(app.adopt_picker_inventory(&mut inventory));
+                app.finish_restorable_load(&[]);
+            } else {
+                app.merge_initial_batch(rows.into_iter());
+            }
             assert!(app.project_pending_picker_answer());
             assert!(app.unprojected_answer.is_none());
             assert_eq!(
