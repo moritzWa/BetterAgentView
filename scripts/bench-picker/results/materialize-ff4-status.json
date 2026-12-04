@@ -1,0 +1,14 @@
+{
+  "status": "done",
+  "phase": "single raw-prefix variant fixtures and paired real-data report complete",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/MATERIALIZE_FF4.md",
+  "candidate": "ff4d9082365476dcf3f1ed3d0f8983ecc15afee5",
+  "updated_at": "2026-12-04T12:24:37.731758+00:00",
+  "live_shell": null,
+  "report_pending": false,
+  "all_ordered_row_and_full_snippet_parity_pass": true,
+  "real_cases": 16,
+  "conclusion": "No clear general win; Codex prefix CPU shifts into Rust; OC sample benefit not established from one pair",
+  "second_variant_run": false,
+  "full_matrix_run": false
+}

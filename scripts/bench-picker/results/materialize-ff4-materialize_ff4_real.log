@@ -1,0 +1,23 @@
+
+running 1 test
+test history_index::tests::materialize_ff4_real ... MATERIALIZE lead codex fresh raw=false wall=225.374568
+MATERIALIZE lead codex fresh raw=true wall=230.452855
+MATERIALIZE lead codex repeat raw=false wall=168.92576200000002
+MATERIALIZE lead codex repeat raw=true wall=169.55547800000002
+MATERIALIZE lead opencode fresh raw=true wall=113.84137
+MATERIALIZE lead opencode fresh raw=false wall=156.089821
+MATERIALIZE lead opencode repeat raw=true wall=37.150225
+MATERIALIZE lead opencode repeat raw=false wall=34.61682
+MATERIALIZE archiv lic codex fresh raw=true wall=176.823475
+MATERIALIZE archiv lic codex fresh raw=false wall=164.1312
+MATERIALIZE archiv lic codex repeat raw=true wall=124.934952
+MATERIALIZE archiv lic codex repeat raw=false wall=126.082174
+MATERIALIZE archiv lic opencode fresh raw=false wall=77.55848499999999
+MATERIALIZE archiv lic opencode fresh raw=true wall=72.194339
+MATERIALIZE archiv lic opencode repeat raw=false wall=54.380382
+MATERIALIZE archiv lic opencode repeat raw=true wall=52.702821
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1255 filtered out; finished in 2.03s
+
+

@@ -1,0 +1,715 @@
+{
+  "rows": [
+    {
+      "query": "lead",
+      "provider": "codex",
+      "pass_": "fresh",
+      "raw": false,
+      "outer_wall_ms": 225.374568,
+      "provider_wall_ms": 225.343568,
+      "step_wall_ms": 85.789691,
+      "provider_thread_cpu_ms": 210.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 28869558,
+      "prefix_text_bytes": 28869558,
+      "copy_ms": 3.0545709999999997,
+      "lower_ms": 1.173543,
+      "rank_ms": 134.19571399999998,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 50376
+        }
+      ],
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 94,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "a96074dc65d4ac7a72996b1c44b42c4fb7796debe8791477200e8373a8e47607",
+      "full_signature": "b4f355090a65ed0a45a58dd069476f3b2cb3ee96ce1f762afe3f22d7592e4f36"
+    },
+    {
+      "query": "lead",
+      "provider": "codex",
+      "pass_": "fresh",
+      "raw": true,
+      "outer_wall_ms": 230.452855,
+      "provider_wall_ms": 230.427271,
+      "step_wall_ms": 80.933481,
+      "provider_thread_cpu_ms": 220.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 28986018,
+      "prefix_text_bytes": 28869558,
+      "copy_ms": 14.971329,
+      "lower_ms": 1.127942,
+      "rank_ms": 132.090798,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 47374
+        }
+      ],
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 99,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "a96074dc65d4ac7a72996b1c44b42c4fb7796debe8791477200e8373a8e47607",
+      "full_signature": "b4f355090a65ed0a45a58dd069476f3b2cb3ee96ce1f762afe3f22d7592e4f36"
+    },
+    {
+      "query": "lead",
+      "provider": "codex",
+      "pass_": "repeat",
+      "raw": false,
+      "outer_wall_ms": 168.92576200000002,
+      "provider_wall_ms": 168.867137,
+      "step_wall_ms": 31.400536,
+      "provider_thread_cpu_ms": 150.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 28869558,
+      "prefix_text_bytes": 28869558,
+      "copy_ms": 2.994315,
+      "lower_ms": 1.12271,
+      "rank_ms": 132.20534,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 50376
+        }
+      ],
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 99,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "a96074dc65d4ac7a72996b1c44b42c4fb7796debe8791477200e8373a8e47607",
+      "full_signature": "b4f355090a65ed0a45a58dd069476f3b2cb3ee96ce1f762afe3f22d7592e4f36"
+    },
+    {
+      "query": "lead",
+      "provider": "codex",
+      "pass_": "repeat",
+      "raw": true,
+      "outer_wall_ms": 169.55547800000002,
+      "provider_wall_ms": 169.491102,
+      "step_wall_ms": 21.584963,
+      "provider_thread_cpu_ms": 140.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 28986018,
+      "prefix_text_bytes": 28869558,
+      "copy_ms": 15.028454,
+      "lower_ms": 1.090103,
+      "rank_ms": 130.41440100000003,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 47374
+        }
+      ],
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 100,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "a96074dc65d4ac7a72996b1c44b42c4fb7796debe8791477200e8373a8e47607",
+      "full_signature": "b4f355090a65ed0a45a58dd069476f3b2cb3ee96ce1f762afe3f22d7592e4f36"
+    },
+    {
+      "query": "lead",
+      "provider": "opencode",
+      "pass_": "fresh",
+      "raw": true,
+      "outer_wall_ms": 113.84137,
+      "provider_wall_ms": 113.817245,
+      "step_wall_ms": 73.12329,
+      "provider_thread_cpu_ms": 110.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 4395145,
+      "prefix_text_bytes": 4393487,
+      "copy_ms": 2.000047,
+      "lower_ms": 0.17415599999999998,
+      "rank_ms": 35.141194,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 47682
+        }
+      ],
+      "cache_hits": 20710,
+      "cache_misses": 3853,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 16008040,
+        "read_bytes": 0,
+        "syscr": 3914,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "1cceda3d755965610f49b1e6cf10ba000e9a8c674520022fb19b1f8d2b8b01d6",
+      "full_signature": "ebcd15f3547908ef3ae9b10866e218006593d4ccd41cf5ad77b2d11eded4caf2"
+    },
+    {
+      "query": "lead",
+      "provider": "opencode",
+      "pass_": "fresh",
+      "raw": false,
+      "outer_wall_ms": 156.089821,
+      "provider_wall_ms": 156.065945,
+      "step_wall_ms": 106.736338,
+      "provider_thread_cpu_ms": 150.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 4393487,
+      "prefix_text_bytes": 4393487,
+      "copy_ms": 0.832429,
+      "lower_ms": 0.815435,
+      "rank_ms": 45.065084999999996,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 50684
+        }
+      ],
+      "cache_hits": 20710,
+      "cache_misses": 3853,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 16008045,
+        "read_bytes": 0,
+        "syscr": 3914,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "1cceda3d755965610f49b1e6cf10ba000e9a8c674520022fb19b1f8d2b8b01d6",
+      "full_signature": "ebcd15f3547908ef3ae9b10866e218006593d4ccd41cf5ad77b2d11eded4caf2"
+    },
+    {
+      "query": "lead",
+      "provider": "opencode",
+      "pass_": "repeat",
+      "raw": true,
+      "outer_wall_ms": 37.150225,
+      "provider_wall_ms": 37.107766,
+      "step_wall_ms": 10.789117000000001,
+      "provider_thread_cpu_ms": 40.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 4395145,
+      "prefix_text_bytes": 4393487,
+      "copy_ms": 1.982787,
+      "lower_ms": 0.147243,
+      "rank_ms": 23.461806000000003,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 47682
+        }
+      ],
+      "cache_hits": 24555,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 226157,
+        "read_bytes": 0,
+        "syscr": 61,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "1cceda3d755965610f49b1e6cf10ba000e9a8c674520022fb19b1f8d2b8b01d6",
+      "full_signature": "ebcd15f3547908ef3ae9b10866e218006593d4ccd41cf5ad77b2d11eded4caf2"
+    },
+    {
+      "query": "lead",
+      "provider": "opencode",
+      "pass_": "repeat",
+      "raw": false,
+      "outer_wall_ms": 34.61682,
+      "provider_wall_ms": 34.567319999999995,
+      "step_wall_ms": 10.437018,
+      "provider_thread_cpu_ms": 30.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 4393487,
+      "prefix_text_bytes": 4393487,
+      "copy_ms": 0.371485,
+      "lower_ms": 0.142288,
+      "rank_ms": 22.889148000000002,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 50684
+        }
+      ],
+      "cache_hits": 24555,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 226157,
+        "read_bytes": 0,
+        "syscr": 61,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "1cceda3d755965610f49b1e6cf10ba000e9a8c674520022fb19b1f8d2b8b01d6",
+      "full_signature": "ebcd15f3547908ef3ae9b10866e218006593d4ccd41cf5ad77b2d11eded4caf2"
+    },
+    {
+      "query": "archiv lic",
+      "provider": "codex",
+      "pass_": "fresh",
+      "raw": true,
+      "outer_wall_ms": 176.823475,
+      "provider_wall_ms": 176.76797399999998,
+      "step_wall_ms": 67.765533,
+      "provider_thread_cpu_ms": 170.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 15957391,
+      "prefix_text_bytes": 15765566,
+      "copy_ms": 8.376107000000001,
+      "lower_ms": 0.612617,
+      "rank_ms": 98.864349,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 51364
+        }
+      ],
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 105,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "a9bf604ceb15d4ff23e71667c1b47508def4ccf71123abcc0cd59e77460a4289",
+      "full_signature": "5755e81e8b6d1952e64194ff525ec00ef55076030772410800a9933090c4748b"
+    },
+    {
+      "query": "archiv lic",
+      "provider": "codex",
+      "pass_": "fresh",
+      "raw": false,
+      "outer_wall_ms": 164.1312,
+      "provider_wall_ms": 164.10682400000002,
+      "step_wall_ms": 61.388431,
+      "provider_thread_cpu_ms": 150.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 15765566,
+      "prefix_text_bytes": 15765566,
+      "copy_ms": 1.539295,
+      "lower_ms": 0.622693,
+      "rank_ms": 99.108662,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 54366
+        }
+      ],
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 105,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "a9bf604ceb15d4ff23e71667c1b47508def4ccf71123abcc0cd59e77460a4289",
+      "full_signature": "5755e81e8b6d1952e64194ff525ec00ef55076030772410800a9933090c4748b"
+    },
+    {
+      "query": "archiv lic",
+      "provider": "codex",
+      "pass_": "repeat",
+      "raw": true,
+      "outer_wall_ms": 124.934952,
+      "provider_wall_ms": 124.870285,
+      "step_wall_ms": 17.320986,
+      "provider_thread_cpu_ms": 100.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 15957391,
+      "prefix_text_bytes": 15765566,
+      "copy_ms": 8.146439,
+      "lower_ms": 0.551159,
+      "rank_ms": 97.425278,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 51364
+        }
+      ],
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 106,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "a9bf604ceb15d4ff23e71667c1b47508def4ccf71123abcc0cd59e77460a4289",
+      "full_signature": "5755e81e8b6d1952e64194ff525ec00ef55076030772410800a9933090c4748b"
+    },
+    {
+      "query": "archiv lic",
+      "provider": "codex",
+      "pass_": "repeat",
+      "raw": false,
+      "outer_wall_ms": 126.082174,
+      "provider_wall_ms": 126.016673,
+      "step_wall_ms": 23.55631,
+      "provider_thread_cpu_ms": 110.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 15765566,
+      "prefix_text_bytes": 15765566,
+      "copy_ms": 1.504835,
+      "lower_ms": 0.575167,
+      "rank_ms": 98.90148599999999,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 54366
+        }
+      ],
+      "cache_hits": 1,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 106,
+        "read_bytes": 0,
+        "syscr": 4,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "a9bf604ceb15d4ff23e71667c1b47508def4ccf71123abcc0cd59e77460a4289",
+      "full_signature": "5755e81e8b6d1952e64194ff525ec00ef55076030772410800a9933090c4748b"
+    },
+    {
+      "query": "archiv lic",
+      "provider": "opencode",
+      "pass_": "fresh",
+      "raw": false,
+      "outer_wall_ms": 77.55848499999999,
+      "provider_wall_ms": 77.53636,
+      "step_wall_ms": 37.800634,
+      "provider_thread_cpu_ms": 80.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 5893361,
+      "prefix_text_bytes": 5893361,
+      "copy_ms": 0.566648,
+      "lower_ms": 0.19288000000000002,
+      "rank_ms": 38.274023,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 51222
+        }
+      ],
+      "cache_hits": 15367,
+      "cache_misses": 3259,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 14386616,
+        "read_bytes": 0,
+        "syscr": 3519,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "d9616c7dcf8e13d8555cf5cd8fe45dc3267182938657c7bd14b9f159e92d7287",
+      "full_signature": "b7d3927a5e26f3a415f611c10b326187ed9fa14e7acca190ca00ce4db44c50c2"
+    },
+    {
+      "query": "archiv lic",
+      "provider": "opencode",
+      "pass_": "fresh",
+      "raw": true,
+      "outer_wall_ms": 72.194339,
+      "provider_wall_ms": 72.174589,
+      "step_wall_ms": 29.596338,
+      "provider_thread_cpu_ms": 70.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 6369309,
+      "prefix_text_bytes": 5893361,
+      "copy_ms": 3.010126,
+      "lower_ms": 0.20115899999999998,
+      "rank_ms": 38.566995,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 48220
+        }
+      ],
+      "cache_hits": 15367,
+      "cache_misses": 3259,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 14386617,
+        "read_bytes": 0,
+        "syscr": 3519,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "d9616c7dcf8e13d8555cf5cd8fe45dc3267182938657c7bd14b9f159e92d7287",
+      "full_signature": "b7d3927a5e26f3a415f611c10b326187ed9fa14e7acca190ca00ce4db44c50c2"
+    },
+    {
+      "query": "archiv lic",
+      "provider": "opencode",
+      "pass_": "repeat",
+      "raw": false,
+      "outer_wall_ms": 54.380382,
+      "provider_wall_ms": 54.329423,
+      "step_wall_ms": 15.495257,
+      "provider_thread_cpu_ms": 50.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 5893361,
+      "prefix_text_bytes": 5893361,
+      "copy_ms": 0.5608380000000001,
+      "lower_ms": 0.19956800000000002,
+      "rank_ms": 37.284417,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 51222
+        }
+      ],
+      "cache_hits": 18618,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 1037753,
+        "read_bytes": 0,
+        "syscr": 260,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "d9616c7dcf8e13d8555cf5cd8fe45dc3267182938657c7bd14b9f159e92d7287",
+      "full_signature": "b7d3927a5e26f3a415f611c10b326187ed9fa14e7acca190ca00ce4db44c50c2"
+    },
+    {
+      "query": "archiv lic",
+      "provider": "opencode",
+      "pass_": "repeat",
+      "raw": true,
+      "outer_wall_ms": 52.702821,
+      "provider_wall_ms": 52.684404,
+      "step_wall_ms": 11.414137,
+      "provider_thread_cpu_ms": 50.0,
+      "sql_rows": 3000,
+      "sql_text_bytes": 6369309,
+      "prefix_text_bytes": 5893361,
+      "copy_ms": 3.0086340000000003,
+      "lower_ms": 0.19159299999999999,
+      "rank_ms": 37.497339,
+      "statement_work": [
+        {
+          "fullscan_step": 0,
+          "sort": 0,
+          "vm_step": 48220
+        }
+      ],
+      "cache_hits": 18618,
+      "cache_misses": 0,
+      "io": {
+        "cancelled_write_bytes": 0,
+        "rchar": 1037753,
+        "read_bytes": 0,
+        "syscr": 260,
+        "syscw": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rusage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "schedstat": null,
+      "ordered_rows_signature": "d9616c7dcf8e13d8555cf5cd8fe45dc3267182938657c7bd14b9f159e92d7287",
+      "full_signature": "b7d3927a5e26f3a415f611c10b326187ed9fa14e7acca190ca00ce4db44c50c2"
+    }
+  ],
+  "parity": [
+    {
+      "query": "lead",
+      "provider": "codex",
+      "all_four_pass": true
+    },
+    {
+      "query": "lead",
+      "provider": "opencode",
+      "all_four_pass": true
+    },
+    {
+      "query": "archiv lic",
+      "provider": "codex",
+      "all_four_pass": true
+    },
+    {
+      "query": "archiv lic",
+      "provider": "opencode",
+      "all_four_pass": true
+    }
+  ],
+  "all_parity_pass": true
+}
