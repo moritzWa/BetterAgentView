@@ -1,0 +1,284 @@
+diff --git a/src/adapters/opencode.rs b/src/adapters/opencode.rs
+index d2d1a83..2231a29 100644
+--- a/src/adapters/opencode.rs
++++ b/src/adapters/opencode.rs
+@@ -479,7 +479,7 @@ impl ProviderController for OpenCodeController {
+     }
+ 
+     fn history_search_index(&self) -> Result<Option<crate::history_index::HistoryIndex>> {
+-        if self.ownership.is_none() {
++        if self.ownership.is_none() && std::env::var_os("AGENTVIEW_BENCH_FORCE_OPENCODE_INDEX").is_none() {
+             return Ok(None);
+         }
+         let mut command =
+diff --git a/src/app.rs b/src/app.rs
+index 50394a4..a2da129 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -548,6 +548,11 @@ impl PickerInventorySeed {
+     }
+ 
+     pub(crate) fn prepare(mut self, sessions: Vec<RestorableSession>) -> PreparedPickerInventory {
++        let count_cpu = crate::bench_thread_cpu::Span::new("prepare.input_byte_count");
++        let input_bytes: usize = sessions.iter().map(|s| s.id.len()+s.name.len()+s.cwd.as_os_str().len()+s.transcript.len()).sum();
++        count_cpu.finish(sessions.len(), input_bytes);
++        let total_cpu = crate::bench_thread_cpu::Span::new("prepare.total");
++        let base_cpu = crate::bench_thread_cpu::Span::new("prepare.base_labels");
+         let started = Instant::now();
+         let mut labels = Vec::with_capacity(self.open.len() + self.hidden.len() + sessions.len());
+         // Existing rows need no provider-catalog lookup. An open row's cwd
+@@ -566,7 +571,9 @@ impl PickerInventorySeed {
+                 self.restorable.get(&record.id).map(|s| s.cwd.as_path()),
+             )
+         }));
++        base_cpu.finish(labels.len(), labels.iter().map(String::len).sum());
+         let base_labels = started.elapsed();
++        let dedupe_cpu = crate::bench_thread_cpu::Span::new("prepare.borrowed_dedupe");
+         let first_occurrences: Vec<bool> = {
+             let mut seen: HashSet<&str> = self.restorable.keys().map(String::as_str).collect();
+             sessions
+@@ -574,6 +581,8 @@ impl PickerInventorySeed {
+                 .map(|row| seen.insert(row.id.as_str()))
+                 .collect()
+         };
++        dedupe_cpu.finish(sessions.len(), input_bytes);
++        let rows_cpu = crate::bench_thread_cpu::Span::new("prepare.row_merge_and_labels");
+         self.hidden.reserve(sessions.len());
+         let mut new_positions = Vec::with_capacity(sessions.len());
+         let mut new_rows = Vec::with_capacity(sessions.len());
+@@ -631,11 +640,17 @@ impl PickerInventorySeed {
+         }
+         // Bulk-build balanced trees from unique owned rows. Candidate vectors
+         // retain input order; no growing-tree lookup/insert per appended ID.
++        rows_cpu.finish(labels.len(), input_bytes);
++        let maps_cpu = crate::bench_thread_cpu::Span::new("prepare.bulk_maps");
+         let bulk_started = Instant::now();
+         self.positions
+             .append(&mut new_positions.into_iter().collect());
+         self.restorable.append(&mut new_rows.into_iter().collect());
+         let bulk_maps = bulk_started.elapsed();
++        maps_cpu.finish(self.positions.len(), input_bytes);
++        let label_bytes:usize=labels.iter().map(String::len).sum();
++        total_cpu.finish(labels.len(), label_bytes);
++        crate::perf!("bench-label-bytes", "rows={} label_bytes={} input_session_bytes={}", labels.len(), label_bytes, input_bytes);
+         crate::perf!(
+             "picker-inventory-prepare",
+             "rows={} took={:?} base_labels={:?} merge_and_labels={:?} bulk_maps={:?}",
+@@ -777,6 +792,7 @@ pub struct App {
+     indexed_matches: RefCell<Option<(String, BTreeMap<String, crate::history_index::SearchHit>)>>,
+     /// Runs the picker's message-text search off the UI thread when set.
+     picker_search: RefCell<Option<crate::picker_search::PickerSearch>>,
++    bench_answer_complete: Cell<bool>,
+     /// Picker text ranks for the current filter, so one keystroke ranks each row once.
+     text_rank_cache: RefCell<Option<TextRankCache>>,
+     /// Bumped wherever something the picker's rows depend on changes, so
+@@ -957,6 +973,7 @@ impl App {
+             history_index_ready: false,
+             indexed_matches: RefCell::new(None),
+             picker_search: RefCell::new(None),
++            bench_answer_complete: Cell::new(false),
+             text_rank_cache: RefCell::new(None),
+             picker_epoch: Cell::new(0),
+             candidates_epoch: Cell::new(0),
+@@ -4378,6 +4395,7 @@ impl App {
+         }) {
+             self.notice = None;
+         }
++        self.bench_answer_complete.set(done.complete);
+         self.picker_answer_generation = Some(done.generation);
+         *self.indexed_matches.borrow_mut() = Some((done.needle, done.matches));
+         self.text_rank_cache.replace(None);
+@@ -4590,6 +4608,26 @@ impl App {
+         self.with_choice_order(<[usize]>::len)
+     }
+ 
++    /// BENCH ONLY: structured actual draw state, not a replacement search path.
++    pub fn bench_picker_state(&self)->String{
++      let answered=self.indexed_matches.borrow().as_ref().map(|(q,_)|q.clone());
++      let top:Vec<String>=(0..10).filter_map(|i|self.hidden_choice_at(i)).map(|r|r.id.clone()).collect();
++      let selected=self.hidden_choice_at(self.hidden_selection).map(|r|r.id.clone());
++      let page_len=self.hidden_rows_per_page(self.hidden_picker_rows).max(1);let page_start=(self.hidden_selection/page_len)*page_len;
++      let page:Vec<String>=self.hidden_choices_window(page_start,page_len).iter().map(|r|r.id.clone()).collect();
++      let current_generation=self.picker_search.borrow().as_ref().map(|s|s.generation());
++      let current=self.picker_answer_generation==current_generation;
++      let late=std::env::var("AGENTVIEW_BENCH_LATE_ID").ok();let late_position=late.as_ref().and_then(|id|self.hidden_choice_position(id));let late_in_inventory=late.as_ref().map_or(false,|id|self.catalog_positions.contains_key(id));
++      let typed=self.hidden_filter.to_ascii_lowercase();let display_needle=self.picker_needle();
++      let label_top_ids:Vec<String>=(0..10).filter_map(|i|self.hidden_choice_at(i)).filter(|r|self.label_haystack(r).contains(&typed)).map(|r|r.id.clone()).collect();
++      let cached=self.indexed_matches.borrow();let same_query=cached.as_ref().filter(|(q,_)|q==&typed);let indexed_count=same_query.map(|(_,m)|m.len());
++      let history_top_ids:Vec<String>=(0..10).filter_map(|i|self.hidden_choice_at(i)).filter(|r|!self.label_haystack(r).contains(&typed)&&same_query.map_or(false,|(_,m)|m.contains_key(&r.id))).map(|r|r.id.clone()).collect();
++      let late_record=late.as_ref().and_then(|id|self.catalog_positions.get(id)).and_then(|(open,n)|if *open{self.open_candidates.get(*n)}else{self.hidden_candidates.get(*n)});
++      let late_label_match=late_record.map(|r|self.label_haystack(r).contains(&typed));let late_history_match=late.as_ref().map_or(false,|id|same_query.map_or(false,|(_,m)|m.contains_key(id)));drop(cached);
++      let search_complete=self.hidden_filter.trim().chars().count()<3||(current&&self.bench_answer_complete.get()&&answered.as_deref()==Some(self.hidden_filter.to_ascii_lowercase().as_str()));
++      serde_json::json!({"filter":self.hidden_filter,"display_needle":display_needle,"label_top_ids":label_top_ids,"history_top_ids":history_top_ids,"indexed_count":indexed_count,"late_label_match":late_label_match,"late_history_match":late_history_match,"answered":if current{answered.clone()}else{None},"stored_answered":answered,"current":current,"current_generation":current_generation,"candidates":self.open_candidates.len()+self.hidden_candidates.len(),"top":top,"selected":selected,"page":page,"page_start":page_start,"pending":self.picker_search_pending(),"notice":self.notice,"initial_loading":self.restorable_loading,"load_generation":self.picker_load_generation(),"selection":self.hidden_selection,"late_id":late,"late_in_inventory":late_in_inventory,"late_position":late_position,"late_on_page":late.as_ref().map_or(false,|id|page.contains(id)),"search_complete":search_complete,"generation":self.picker_answer_generation,"complete":search_complete&&!self.restorable_loading}).to_string()
++    }
++    pub fn bench_export_map(&self)->String{use sha2::{Digest,Sha256};let m=self.indexed_matches.borrow();let data=m.as_ref().map(|(q,m)|{let rows:Vec<_>=m.iter().map(|(id,h)|(id,h.distance,h.partial,h.created_ms,&h.snippet)).collect();serde_json::json!({"query":q,"count":m.len(),"signature":format!("{:x}",Sha256::digest(serde_json::to_vec(&rows).unwrap()))})});let ids:Vec<_>=self.hidden_choices().into_iter().map(|r|r.id.clone()).collect();serde_json::json!({"map":data,"choice_count":ids.len(),"choice_order_sha256":format!("{:x}",Sha256::digest(serde_json::to_vec(&ids).unwrap()))}).to_string()}
+     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {
+         self.with_choice_order(|order| {
+             order
+@@ -4955,6 +4993,8 @@ impl App {
+             return AppAction::None;
+         };
+         let session_id = record.id.clone();
++        if std::env::var_os("AGENTVIEW_BENCH_FENCE_ACTIONS").is_some(){crate::perf!("bench-action","{}",serde_json::json!({"target":session_id,"state":self.bench_picker_state(),"fenced":true}));return AppAction::None;}
++
+         if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+             search.cancel();
+         }
+diff --git a/src/history_index.rs b/src/history_index.rs
+index 2546dc3..95a1b39 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -1963,6 +1963,7 @@ impl HistoryIndex {
+     /// The timestamp and source-session versions commit with the index, so a
+     /// cancelled/interrupted refresh cannot incorrectly mark stale data fresh.
+     pub fn refresh(&self, cancelled: Arc<AtomicBool>) -> Result<bool> {
++        if std::env::var_os("AGENTVIEW_BENCH_NO_REFRESH").is_some(){return Ok(false);}
+         if cancelled.load(Ordering::Relaxed) {
+             return Ok(false);
+         }
+diff --git a/src/lib.rs b/src/lib.rs
+index 895eb58..b987a84 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -64,3 +64,5 @@ pub mod bridge;
+ pub mod completion;
+ pub mod dashboard_snapshot;
+ mod directory_groups;
++
++pub(crate) mod bench_thread_cpu;
+diff --git a/src/terminal.rs b/src/terminal.rs
+index c7c7392..823526d 100644
+--- a/src/terminal.rs
++++ b/src/terminal.rs
+@@ -511,6 +511,8 @@ impl CatalogCache {
+         index: &crate::history_index::HistoryIndex,
+         deltas: bool,
+     ) -> Result<Vec<RestorableSession>> {
++        let catalog_cpu = crate::bench_thread_cpu::Span::new("catalog.refresh_total");
++        let read_cpu = crate::bench_thread_cpu::Span::new("catalog.read_file_sessions");
+         let Some(generation) = index.catalog_generation()? else {
+             return Ok(Vec::new());
+         };
+@@ -523,6 +525,8 @@ impl CatalogCache {
+             .into_iter()
+             .map(|s| (s.id.clone(), s))
+             .collect();
++        read_cpu.finish(catalog.len(), catalog.values().map(|s|s.id.len()+s.name.len()+s.cwd.as_os_str().len()+s.transcript.len()).sum());
++        let install_cpu = crate::bench_thread_cpu::Span::new("catalog.delta_and_install");
+         let changed = catalog
+             .iter()
+             .filter(|(id, s)| {
+@@ -535,6 +539,8 @@ impl CatalogCache {
+         } else {
+             self.entries.push((index.clone(), generation, catalog));
+         }
++        install_cpu.finish(self.entries.iter().map(|(_,_,rows)|rows.len()).sum(), 0);
++        catalog_cpu.finish(self.entries.iter().map(|(_,_,rows)|rows.len()).sum(), 0);
+         Ok(changed)
+     }
+ }
+@@ -543,14 +549,18 @@ fn cached_inventory(catalogs: &CatalogCache) -> BTreeMap<String, RestorableSessi
+     // Deduplicate borrowed IDs explicitly in catalog precedence order, then
+     // bulk-build the sorted map. No duplicate-value collection ambiguity and
+     // no growing B-tree entry lookup for every cached row.
++    let cpu=crate::bench_thread_cpu::Span::new("catalog.cached_union_clone");
+     let mut seen = HashSet::new();
+-    catalogs
++    let result: BTreeMap<String, RestorableSession> = catalogs
+         .entries
+         .iter()
+         .flat_map(|(_, _, rows)| rows.values())
+         .filter(|row| seen.insert(row.id.as_str()))
+         .map(|row| (row.id.clone(), row.clone()))
+-        .collect()
++        .collect();
++    let bytes=result.values().map(|s|s.id.len()+s.name.len()+s.cwd.as_os_str().len()+s.transcript.len()).sum();
++    cpu.finish(result.len(), bytes);
++    result
+ }
+ 
+ /// The searched index snapshot can supply useful rows without waiting for
+@@ -579,7 +589,10 @@ fn publish_cached_inventory(
+     );
+     if !cached.is_empty() {
+         let rows = cached.len();
+-        let prepared = Box::new(seed.clone().prepare(cached.into_values().collect()));
++        let clone_cpu=crate::bench_thread_cpu::Span::new("publish.seed_clone");
++        let cloned_seed=seed.clone();
++        clone_cpu.finish(0,0);
++        let prepared = Box::new(cloned_seed.prepare(cached.into_values().collect()));
+         crate::perf!(
+             "picker-inventory-provisional",
+             "generation={} rows={} took={:?}",
+@@ -676,7 +689,7 @@ impl RestorableWorker {
+         let fresh_input = fresh_queue.clone();
+         let fresh_output = jobs.clone();
+         let fresh_latest = latest.clone();
+-        let fresh_worker = thread::spawn(move || loop {
++        let fresh_worker = thread::spawn(move || {crate::bench_thread_cpu::clock_probe(); loop {
+             let (lock, ready) = &*fresh_input;
+             let mut queue = lock.lock().unwrap();
+             while queue.pending.is_none() && !queue.stop {
+@@ -714,10 +727,11 @@ impl RestorableWorker {
+             {
+                 break;
+             }
+-        });
++        }});
+         let inventory_fresh_queue = fresh_queue.clone();
+         let inventory_latest = latest.clone();
+         let worker = thread::spawn(move || {
++            crate::bench_thread_cpu::clock_probe();
+             let mut active: Option<ActiveCachedOpening> = None;
+             while let Ok(job) = requests.recv() {
+                 match job {
+@@ -1748,7 +1762,10 @@ pub fn run_dashboard(
+         if needs_draw {
+             app.settle_hidden_selection();
+             watchdog::set_phase(watchdog::Phase::Draw);
+-            terminal.terminal.draw(|frame| ui::render(frame, &app))?;
++            let bench_draw_started=Instant::now();terminal.terminal.draw(|frame| ui::render(frame, &app))?;
++            if app.overlay==Overlay::HiddenPicker{crate::perf!("picker-draw","filter={:?} ms={:.2} {}",app.hidden_filter,bench_draw_started.elapsed().as_secs_f64()*1000.0,app.bench_picker_state());}
++            if app.overlay==Overlay::HiddenPicker{if let Some(p)=std::env::var_os("AGENTVIEW_BENCH_MAP_REQUEST"){let path=std::path::PathBuf::from(p);if path.is_file(){let t=Instant::now();let data=app.bench_export_map();std::fs::write(path.with_extension("json"),data)?;std::fs::remove_file(path)?;crate::perf!("bench-map-export","ms={:.3}",t.elapsed().as_secs_f64()*1000.0);}}}
++
+             terminal.set_title(&ui::terminal_title(&app));
+             crate::native_session::note_dashboard_drawn();
+             needs_draw = false;
+@@ -4575,13 +4592,37 @@ mod watchdog {
+         epoch().elapsed().as_millis() as u64
+     }
+ 
++    // BENCH ONLY (branch bench/picker-latency-fix, never ship): every stretch of the
++    // dashboard loop that was not waiting for input and lasted 8 ms or more.
++    static BUSY_FROM_US: AtomicU64 = AtomicU64::new(0);
++    thread_local! {static CPU_BUSY: std::cell::RefCell<Option<crate::bench_thread_cpu::Span>> = const {std::cell::RefCell::new(None)};}
++
++
+     pub fn set_phase(phase: Phase) {
++        let us = epoch().elapsed().as_micros() as u64 + 1;
++        let previous = PHASE.load(Ordering::Relaxed);
++        if phase as u8 == Phase::Wait as u8 {
++            let from = BUSY_FROM_US.swap(0, Ordering::Relaxed);
++            CPU_BUSY.with(|v| {let stamp=v.borrow_mut().take(); if us.saturating_sub(from)>=8_000 {drop(stamp);}else{std::mem::forget(stamp);}});
++            if from != 0 && us - from >= 8_000 && previous != Phase::Front as u8 {
++                crate::perf!(
++                    "bench-busy",
++                    "ms={:.1} last_phase={}",
++                    (us - from) as f64 / 1000.0,
++                    NAMES[previous as usize]
++                );
++            }
++        } else if previous == Phase::Wait as u8 {
++            BUSY_FROM_US.store(us, Ordering::Relaxed);
++            CPU_BUSY.with(|v|*v.borrow_mut()=Some(crate::bench_thread_cpu::Span::new("UI.busy_interval")));
++        }
+         PHASE.store(phase as u8, Ordering::Relaxed);
+         TICK_MS.store(now_ms(), Ordering::Relaxed);
+     }
+ 
+     /// Watch the loop while the perf log is on.
+     pub fn spawn() {
++        crate::bench_thread_cpu::clock_probe();
+         if !crate::perf_log::enabled() {
+             return;
+         }

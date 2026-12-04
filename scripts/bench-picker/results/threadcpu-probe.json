@@ -1,0 +1,23 @@
+{
+  "clock": "CLOCK_THREAD_CPUTIME_ID",
+  "return_codes": [
+    0
+  ],
+  "clock_getres_rc": 0,
+  "res_ns": 1,
+  "min_positive_delta_ns": null,
+  "distinct": 1,
+  "python_arch": "aarch64",
+  "proc_self_stat": "58138 (python3) R 58137 58137 1 0 0 0 0 0 0 0 3 1 0 0 20 0 1 0 3311613 26120192 4555 18446744073709551615 0 0 0 0 0 0 0 0 0 0 0 0 17 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+  "schedstat": "unavailable",
+  "tools": {
+    "perf": null,
+    "gdb": null,
+    "readelf": "/usr/bin/readelf",
+    "nm": "/usr/bin/nm",
+    "objdump": "/usr/bin/objdump",
+    "file": null,
+    "rustc": "/usr/local/bin/rustc",
+    "cargo": "/usr/local/bin/cargo"
+  }
+}

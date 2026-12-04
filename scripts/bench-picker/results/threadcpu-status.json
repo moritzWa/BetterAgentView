@@ -1,0 +1,36 @@
+{
+  "status": "running",
+  "phase": "boundary CPU instrumentation staged; one finite queued build+twoAPP job",
+  "candidate": "3390175fa947f30ec7e936fa922e48e462970f0c",
+  "launches_planned": 2,
+  "queries": [
+    "lead",
+    "archiv lic"
+  ],
+  "source_mutation": "diagnostic observers only; no production implementation edits",
+  "probe": {
+    "clock": "CLOCK_THREAD_CPUTIME_ID",
+    "return_codes": [
+      0
+    ],
+    "clock_getres_rc": 0,
+    "res_ns": 1,
+    "min_positive_delta_ns": null,
+    "distinct": 1,
+    "python_arch": "aarch64",
+    "proc_self_stat": "58138 (python3) R 58137 58137 1 0 0 0 0 0 0 0 3 1 0 0 20 0 1 0 3311613 26120192 4555 18446744073709551615 0 0 0 0 0 0 0 0 0 0 0 0 17 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+    "schedstat": "unavailable",
+    "tools": {
+      "perf": null,
+      "gdb": null,
+      "readelf": "/usr/bin/readelf",
+      "nm": "/usr/bin/nm",
+      "objdump": "/usr/bin/objdump",
+      "file": null,
+      "rustc": "/usr/local/bin/rustc",
+      "cargo": "/usr/local/bin/cargo"
+    }
+  },
+  "updated_at": "2026-12-04T16:08:56.232Z",
+  "live_shell": "sh_241d0daeb001GoUqrPiA83cOuL"
+}

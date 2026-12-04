@@ -1,0 +1,18 @@
+{
+  "source/src/app.rs": "394c7c816e576eb9a57ee1a2c05add762b2317e8219188c193480feb18b2ac32",
+  "source/src/terminal.rs": "9628b4e3c142e3accc4ea09e600dc903aeeb9f027b765ecd277f4952f4e0c8d4",
+  "source/src/history_index.rs": "5339a928e44a11efe09b7ee2b4a8220d620614b304502aee753be2465733f592",
+  "source/src/adapters/opencode.rs": "96094104398164cffc59b21a2a950560d8fd54570b3ee9c8ffab51bb244ca9fe",
+  "source/src/lib.rs": "b6b5f57d0f89e15ed72d0fef59ea17ff75b4b4472de50419008938b33a70bca5",
+  "source/src/bench_thread_cpu.rs": "254752134708905e358bdc64a0ec24345956d69330135290465768d687c1ddf3",
+  "harness/build_app_threadcpu.py": "7b82d2e652a72d698cbd656d6fcb5c00002e883de0240b4a3fbaadba64dad820",
+  "harness/app_threadcpu.py": "ca58d29414b9a0ba176e9f4c317b706561574a59beec49b1d59607de7db3a903",
+  "harness/app_threadcpu_native.py": "8899afe80dcd00b7a807d37e93933e61f400056c04d62a872a76fb9c00fbc8fb",
+  "harness/threadcpu_observers.py": "6940ef39a46d616c94f30990210a6cd051627f605ecf6903446f7ec4c33ce141",
+  "harness/app_native.py": "b9b685e93e44246dc33515284d6769219f135d6875269678bba42206509a6f10",
+  "harness/bench.py": "7c0750cfbbbd1acd48e82fbcc3739312ecb7207db773fe3a323a2de6a34710c3",
+  "harness/fix4.py": "2b09837312ea92cc96dbaa84420c3e04a0d29ad5f573749c2f19cc14e7a5da93",
+  "harness/measure_next.py": "7eec7db187ef54a6ebd855af7705096248b02f7e07f467b49b06f4621f5e5bd1",
+  "harness/measure6ff.py": "56db6ef8d84666f9fe1405258ca419485d1ebcb61c53bbaeaac517a8374ead91",
+  "harness/navigation_next.py": "321b60f2aa0878e71014ef22199ddc94f6e1a83f6e28f6cbe2d84134a8a03121"
+}
