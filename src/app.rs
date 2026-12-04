@@ -3725,7 +3725,7 @@ impl App {
             let mut cache = self.text_rank_cache.borrow_mut();
             let stale = cache
                 .as_ref()
-                .is_none_or(|cache| cache.needle != needle || cache.shape != shape);
+                .map_or(true, |cache| cache.needle != needle || cache.shape != shape);
             if stale {
                 *cache = Some(TextRankCache {
                     needle: needle.to_owned(),
