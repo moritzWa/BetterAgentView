@@ -260,13 +260,77 @@ fn save_sort_keys(
 }
 
 enum RestorableJob {
-    List(Vec<crate::history_index::HistoryIndex>),
+    List(u64, Vec<crate::history_index::HistoryIndex>),
     Catalog(crate::history_index::HistoryIndex),
 }
 
 enum RestorableUpdate {
-    Initial(Vec<RestorableSession>, Vec<String>),
+    Initial(u64, Vec<RestorableSession>, Vec<String>),
     Catalog(Vec<RestorableSession>),
+}
+
+/// One initial inventory belongs to one opening of the picker. Keeping the
+/// iterator here makes receiving a 15k-row result constant work on the UI thread.
+struct InitialRestorables {
+    generation: u64,
+    sessions: std::vec::IntoIter<RestorableSession>,
+    errors: Vec<String>,
+}
+
+#[derive(Default)]
+struct PendingRestorables {
+    initial: Option<InitialRestorables>,
+    catalog: VecDeque<RestorableSession>,
+}
+
+impl PendingRestorables {
+    fn receive(&mut self, app: &App, update: RestorableUpdate) {
+        match update {
+            RestorableUpdate::Initial(generation, sessions, errors) => {
+                if app.overlay == Overlay::HiddenPicker
+                    && generation == app.picker_load_generation()
+                    && app.restorable_loading
+                {
+                    // The serial worker's Initial snapshot includes preceding
+                    // catalog notifications. Do not replay older metadata over it.
+                    self.catalog.clear();
+                    self.initial = Some(InitialRestorables {
+                        generation,
+                        sessions: sessions.into_iter(),
+                        errors,
+                    });
+                }
+            }
+            RestorableUpdate::Catalog(sessions) => self.catalog.extend(sessions),
+        }
+    }
+
+    /// At most 64 rows TOTAL per UI tick, including the initial inventory.
+    fn tick(&mut self, app: &mut App) -> bool {
+        if app.overlay != Overlay::HiddenPicker {
+            *self = Self::default();
+            return false;
+        }
+        if let Some(initial) = self.initial.as_mut() {
+            if initial.generation != app.picker_load_generation() {
+                self.initial = None;
+                return false;
+            }
+            let changed = app.merge_initial_batch(&mut initial.sessions) > 0;
+            if initial.sessions.len() == 0 {
+                let initial = self.initial.take().unwrap();
+                app.finish_restorable_load(&initial.errors);
+                return true;
+            }
+            return changed;
+        }
+        // A catalog notification must not overtake the initial first-wins load.
+        if app.restorable_loading {
+            return false;
+        }
+        let batch = self.catalog.len().min(64);
+        app.merge_catalog_batch(self.catalog.drain(..batch)) > 0
+    }
 }
 
 #[derive(Default)]
@@ -325,7 +389,7 @@ impl RestorableWorker {
             let mut catalogs = CatalogCache::default();
             while let Ok(job) = requests.recv() {
                 match job {
-                    RestorableJob::List(indices) => {
+                    RestorableJob::List(generation, indices) => {
                         let (sessions, mut errors) = control.restorable_sessions();
                         let mut sessions: BTreeMap<_, _> =
                             sessions.into_iter().map(|s| (s.id.clone(), s)).collect();
@@ -333,17 +397,18 @@ impl RestorableWorker {
                             if let Err(error) = catalogs.update(&index) {
                                 errors.push(error.to_string());
                             }
-                            if let Some((_, _, catalog)) =
-                                catalogs.entries.iter().find(|(old, _, _)| old == &index)
-                            {
-                                for (id, session) in catalog {
-                                    sessions
-                                        .entry(id.clone())
-                                        .or_insert_with(|| session.clone());
-                                }
+                        }
+                        // Keep catalogs already learned by this worker even if a
+                        // just-created index was absent from the UI's List request.
+                        for (_, _, catalog) in &catalogs.entries {
+                            for (id, session) in catalog {
+                                sessions
+                                    .entry(id.clone())
+                                    .or_insert_with(|| session.clone());
                             }
                         }
                         let _ = results.send(RestorableUpdate::Initial(
+                            generation,
                             sessions.into_values().collect(),
                             errors,
                         ));
@@ -411,7 +476,7 @@ pub fn run_dashboard(
     let (launch_tx, launch_rx) = mpsc::channel::<LaunchWorkerResult>();
     let (migration_tx, migration_rx) = mpsc::channel::<MigrationWorkerResult>();
     let restorable_worker = RestorableWorker::start(control.clone());
-    let mut catalog_pending = VecDeque::new();
+    let mut restorable_pending = PendingRestorables::default();
     let (history_worker, history_index_rx) = crate::history_index::Worker::start(control.clone());
     let voice_host = control.provider_io_enabled().then(|| {
         crate::voice::host::DashboardHost::new(
@@ -819,19 +884,9 @@ pub fn run_dashboard(
             }
         }
         while let Ok(update) = restorable_worker.updates.try_recv() {
-            match update {
-                RestorableUpdate::Initial(sessions, errors) => {
-                    catalog_pending.clear();
-                    app.add_restorable_sessions(sessions, &errors)
-                }
-                RestorableUpdate::Catalog(sessions) => catalog_pending.extend(sessions),
-            }
-            needs_draw = true;
+            restorable_pending.receive(&app, update);
         }
-        let batch = catalog_pending.len().min(64);
-        if batch > 0 {
-            needs_draw |= app.merge_catalog_batch(catalog_pending.drain(..batch)) > 0;
-        }
+        needs_draw |= restorable_pending.tick(&mut app);
         while let Ok(index) = history_index_rx.try_recv() {
             if index.is_file_index() {
                 restorable_worker.send(RestorableJob::Catalog(index.clone()));
@@ -1287,7 +1342,10 @@ pub fn run_dashboard(
         };
         let poll = if pending_open.is_some() {
             DEFERRED_OPEN_POLL
-        } else if app.picker_search_pending() {
+        } else if app.picker_search_pending()
+            || restorable_pending.initial.is_some()
+            || !restorable_pending.catalog.is_empty()
+        {
             Duration::from_millis(4)
         } else {
             Duration::from_millis(50)
@@ -1538,9 +1596,11 @@ pub fn run_dashboard(
                             }
                             AppAction::BrowseHidden => {
                                 app.open_restore_picker(hidden_sessions.list());
-                                catalog_pending.clear();
-                                restorable_worker
-                                    .send(RestorableJob::List(app.picker_history_indices()));
+                                restorable_pending = PendingRestorables::default();
+                                restorable_worker.send(RestorableJob::List(
+                                    app.picker_load_generation(),
+                                    app.picker_history_indices(),
+                                ));
                                 ActionEffect::default()
                             }
                             AppAction::UndoHide
@@ -4176,6 +4236,245 @@ impl Drop for TerminalSession {
 
 #[cfg(test)]
 mod tests {
+    fn queued_session(n: usize) -> super::RestorableSession {
+        use super::*;
+        RestorableSession {
+            id: format!("opencode:host:s{n:04}"),
+            provider_session_id: format!("s{n:04}"),
+            provider: Provider::OpenCode,
+            name: format!("Session {n:04}"),
+            cwd: "/work".into(),
+            updated_at_ms: n as u64,
+            transcript: String::new(),
+        }
+    }
+
+    #[test]
+    fn initial_inventory_is_bounded_per_tick_and_accepts_navigation_during_load() {
+        use super::*;
+        let mut app = App::new(SessionSnapshot::default());
+        app.open_restore_picker(Vec::new());
+        let mut pending = PendingRestorables::default();
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(
+                app.picker_load_generation(),
+                (0..193).map(queued_session).collect(),
+                vec!["one provider failed".into()],
+            ),
+        );
+        for tick in 0..4 {
+            assert!(pending.tick(&mut app));
+            app.settle_hidden_selection();
+            assert_eq!(app.picker_candidate_count(), ((tick + 1) * 64).min(193));
+            if tick == 0 {
+                assert!(app.restorable_loading);
+                assert!(app.notice.is_none());
+                app.push_input('S');
+                app.move_hidden_selection(5);
+            }
+            assert_eq!(app.overlay, Overlay::HiddenPicker);
+            if tick > 0 {
+                assert_eq!(
+                    app.hidden_choice_at(app.hidden_selection).unwrap().id,
+                    "opencode:host:s0005"
+                );
+            }
+            assert_eq!(app.restorable_loading, tick < 3);
+        }
+        assert_eq!(
+            app.notice.as_deref(),
+            Some("could not list every saved session: one provider failed")
+        );
+        assert!(pending.initial.is_none());
+        assert!(!pending.tick(&mut app));
+        let ids: Vec<_> = app.hidden_choices().iter().map(|r| r.id.clone()).collect();
+        assert_eq!(
+            ids,
+            (0..193).map(|n| queued_session(n).id).collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn a_late_initial_id_is_not_reported_as_a_complete_empty_search() {
+        use super::*;
+        let mut app = App::new(SessionSnapshot::default());
+        app.open_restore_picker(Vec::new());
+        app.hidden_filter = "Session 0192".into();
+        let mut pending = PendingRestorables::default();
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(
+                app.picker_load_generation(),
+                (0..193).map(queued_session).collect(),
+                Vec::new(),
+            ),
+        );
+        for _ in 0..3 {
+            pending.tick(&mut app);
+            app.settle_hidden_selection();
+            assert_eq!(app.hidden_choice_count(), 0);
+            assert!(
+                app.picker_search_pending(),
+                "inventory EOF, not SQL completion, determines readiness"
+            );
+            assert!(app.restorable_loading);
+            assert_eq!(app.overlay, Overlay::HiddenPicker);
+        }
+        pending.tick(&mut app);
+        app.settle_hidden_selection();
+        assert!(!app.picker_search_pending());
+        assert!(!app.restorable_loading);
+        assert_eq!(app.hidden_choice_count(), 1);
+        assert_eq!(app.hidden_choice_at(0).unwrap().id, "opencode:host:s0192");
+    }
+
+    #[test]
+    fn initial_results_are_generation_scoped_and_empty_state_is_final_only() {
+        use super::*;
+        let mut app = App::new(SessionSnapshot::default());
+        let mut pending = PendingRestorables::default();
+        app.open_restore_picker(Vec::new());
+        let old_generation = app.picker_load_generation();
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(
+                old_generation,
+                (0..130).map(queued_session).collect(),
+                Vec::new(),
+            ),
+        );
+        pending.tick(&mut app);
+        assert!(app.restorable_loading);
+        app.close_hidden_picker();
+        pending.tick(&mut app);
+        app.open_restore_picker(Vec::new());
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(
+                old_generation,
+                vec![queued_session(999)],
+                vec!["stale error".into()],
+            ),
+        );
+        assert!(!pending.tick(&mut app));
+        assert!(app.restorable_loading);
+        assert_eq!(app.picker_candidate_count(), 0);
+        assert_eq!(app.overlay, Overlay::HiddenPicker);
+        let current = app.picker_load_generation();
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(current, (0..130).map(queued_session).collect(), Vec::new()),
+        );
+        for _ in 0..3 {
+            pending.tick(&mut app);
+        }
+        assert_eq!(
+            app.picker_candidate_count(),
+            130,
+            "reopening reloads the whole inventory, not just a dropped suffix"
+        );
+        assert!(!app.restorable_loading);
+        assert!(app.notice.is_none());
+        app.close_hidden_picker();
+        app.open_restore_picker(Vec::new());
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(app.picker_load_generation(), Vec::new(), Vec::new()),
+        );
+        assert_eq!(app.overlay, Overlay::HiddenPicker);
+        assert!(pending.tick(&mut app));
+        assert_eq!(app.overlay, Overlay::None);
+        assert_eq!(
+            app.notice.as_deref(),
+            Some("no hidden or older sessions to restore")
+        );
+        app.open_restore_picker(Vec::new());
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(
+                app.picker_load_generation(),
+                Vec::new(),
+                vec!["provider failure".into()],
+            ),
+        );
+        pending.tick(&mut app);
+        assert_eq!(app.overlay, Overlay::None);
+        assert_eq!(
+            app.notice.as_deref(),
+            Some("could not list every saved session: provider failure")
+        );
+    }
+
+    #[test]
+    fn initial_supersedes_older_catalog_metadata_but_not_later_notifications() {
+        use super::*;
+        let mut app = App::new(SessionSnapshot::default());
+        app.open_restore_picker(Vec::new());
+        let mut pending = PendingRestorables::default();
+        let mut old = queued_session(0);
+        old.name = "Old catalog".into();
+        pending.receive(&app, RestorableUpdate::Catalog(vec![old]));
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(
+                app.picker_load_generation(),
+                vec![queued_session(0)],
+                Vec::new(),
+            ),
+        );
+        pending.tick(&mut app);
+        pending.tick(&mut app);
+        assert_eq!(
+            app.hidden_choice_at(0).unwrap().name.as_deref(),
+            Some("Session 0000")
+        );
+        let mut new = queued_session(0);
+        new.name = "Later catalog".into();
+        pending.receive(&app, RestorableUpdate::Catalog(vec![new]));
+        pending.tick(&mut app);
+        assert_eq!(
+            app.hidden_choice_at(0).unwrap().name.as_deref(),
+            Some("Later catalog")
+        );
+    }
+
+    #[test]
+    fn catalog_updates_follow_initial_and_share_its_tick_budget() {
+        use super::*;
+        let mut app = App::new(SessionSnapshot::default());
+        app.open_restore_picker(Vec::new());
+        let mut pending = PendingRestorables::default();
+        pending.receive(
+            &app,
+            RestorableUpdate::Initial(
+                app.picker_load_generation(),
+                (0..65).map(queued_session).collect(),
+                Vec::new(),
+            ),
+        );
+        let mut renamed = queued_session(0);
+        renamed.name = "Renamed after initial".into();
+        pending.receive(&app, RestorableUpdate::Catalog(vec![renamed]));
+        pending.tick(&mut app);
+        assert_eq!(app.picker_candidate_count(), 64);
+        assert_eq!(
+            app.hidden_choice_at(0).unwrap().name.as_deref(),
+            Some("Session 0000")
+        );
+        pending.tick(&mut app);
+        assert_eq!(app.picker_candidate_count(), 65);
+        assert_eq!(
+            app.hidden_choice_at(0).unwrap().name.as_deref(),
+            Some("Session 0000")
+        );
+        pending.tick(&mut app);
+        assert_eq!(
+            app.hidden_choice_at(0).unwrap().name.as_deref(),
+            Some("Renamed after initial")
+        );
+    }
+
     #[test]
     fn catalog_readiness_adds_new_sessions_to_the_open_picker_in_bounded_batches() {
         use super::*;

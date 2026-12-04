@@ -523,6 +523,7 @@ pub struct App {
     restorable_merges: Cell<u64>,
     catalog_positions: BTreeMap<String, (bool, usize)>,
     catalog_selected_id: Option<String>,
+    picker_load_generation: u64,
     /// Typing leaves the clamp of the selection to the next draw or action,
     /// so a burst of keys does not order thousands of rows per key.
     hidden_selection_dirty: bool,
@@ -686,6 +687,7 @@ impl App {
             restorable_merges: Cell::new(0),
             catalog_positions: BTreeMap::new(),
             catalog_selected_id: None,
+            picker_load_generation: 0,
             hidden_selection_dirty: false,
             choices_cache: RefCell::new(None),
             choices_computed: Cell::new(0),
@@ -3502,6 +3504,8 @@ impl App {
             open.sort_by_key(|record| std::cmp::Reverse(record.hidden_at_ms));
             self.open_candidates = open;
         }
+        self.picker_load_generation += 1;
+        self.choices_cache.replace(None);
         self.catalog_selected_id = None;
         self.catalog_positions = self
             .open_candidates
@@ -3529,63 +3533,43 @@ impl App {
         self.warm_picker_search();
     }
 
-    /// Merge saved provider sessions into the open picker, after the hidden
-    /// ones and skipping rows the list already shows.
+    pub fn picker_load_generation(&self) -> u64 {
+        self.picker_load_generation
+    }
+
+    /// Synchronous convenience for callers with a complete inventory. The
+    /// terminal uses merge_initial_batch and finishes only after its queue drains.
     pub fn add_restorable_sessions(&mut self, sessions: Vec<RestorableSession>, errors: &[String]) {
+        if self.overlay != Overlay::HiddenPicker || !self.restorable_loading {
+            return;
+        }
+        let mut sessions = sessions.into_iter().peekable();
+        while sessions.peek().is_some() {
+            self.merge_initial_batch(&mut sessions);
+        }
+        self.finish_restorable_load(errors);
+        self.settle_hidden_selection();
+    }
+
+    /// Keep initial provider order and first-wins duplicates, but do no more
+    /// than one tick's inventory work. Loading/empty/error state is finalized
+    /// separately, never at a temporarily empty intermediate batch.
+    pub fn merge_initial_batch(
+        &mut self,
+        sessions: impl Iterator<Item = RestorableSession>,
+    ) -> usize {
+        if self.overlay != Overlay::HiddenPicker || !self.restorable_loading {
+            return 0;
+        }
+        self.merge_restorable_batch(sessions, true)
+    }
+
+    pub fn finish_restorable_load(&mut self, errors: &[String]) {
         if self.overlay != Overlay::HiddenPicker || !self.restorable_loading {
             return;
         }
         self.restorable_merges.set(self.restorable_merges.get() + 1);
         self.restorable_loading = false;
-        let listed = self
-            .snapshot
-            .sessions
-            .iter()
-            .map(|session| session.id.as_str())
-            .collect::<BTreeSet<_>>();
-        let mut added = Vec::new();
-        for session in sessions {
-            if self.restorable.contains_key(&session.id) {
-                continue;
-            }
-            let open = self.is_open_choice(&session.id);
-            if !self.hidden_ids.contains(&session.id) && !open {
-                if listed.contains(session.id.as_str()) {
-                    continue;
-                }
-                added.push(HiddenSessionRecord {
-                    id: session.id.clone(),
-                    provider: Some(session.provider.clone()),
-                    name: Some(session.name.clone()),
-                    hidden_at_ms: session.updated_at_ms,
-                });
-            }
-            if !session.transcript.is_empty() {
-                self.transcripts_lower
-                    .insert(session.id.clone(), session.transcript.to_ascii_lowercase());
-            }
-            self.restorable.insert(session.id.clone(), session);
-        }
-        self.text_rank_cache.replace(None);
-        self.touch_candidates();
-        let offset = self.hidden_candidates.len();
-        for (n, record) in added.iter().enumerate() {
-            self.catalog_positions
-                .insert(record.id.clone(), (false, offset + n));
-        }
-        self.hidden_candidates.extend(added);
-        // CLI hides can contain only an ID. Refresh their display metadata
-        // from provider history, including titles renamed since the hide.
-        for record in self
-            .hidden_candidates
-            .iter_mut()
-            .chain(&mut self.open_candidates)
-        {
-            if let Some(session) = self.restorable.get(&record.id) {
-                record.name = Some(session.name.clone());
-                record.provider = Some(session.provider.clone());
-            }
-        }
         if !errors.is_empty() {
             self.set_notice(format!(
                 "could not list every saved session: {}",
@@ -3598,9 +3582,7 @@ impl App {
             if errors.is_empty() {
                 self.set_notice("no hidden or older sessions to restore");
             }
-            return;
         }
-        self.reconcile_hidden_selection();
     }
 
     pub fn picker_history_indices(&self) -> Vec<crate::history_index::HistoryIndex> {
@@ -3617,60 +3599,129 @@ impl App {
         if self.overlay != Overlay::HiddenPicker {
             return 0;
         }
-        if self.catalog_selected_id.is_none() {
-            self.catalog_selected_id = self
-                .choices_cache
-                .borrow()
-                .as_ref()
-                .and_then(|cache| cache.order.get(self.hidden_selection))
-                .map(|&position| self.candidate_at(position).id.clone());
-        }
+        self.merge_restorable_batch(sessions, false)
+    }
+
+    fn merge_restorable_batch(
+        &mut self,
+        sessions: impl Iterator<Item = RestorableSession>,
+        initial: bool,
+    ) -> usize {
+        // Read the displayed order, without triggering a full rank just to
+        // remember the cursor. Only retain this ID if something actually changes.
+        let selected = self
+            .choices_cache
+            .borrow()
+            .as_ref()
+            .and_then(|cache| cache.order.get(self.hidden_selection))
+            .map(|&position| self.candidate_at(position).id.clone());
+        let mut changed_positions = Vec::new();
         let mut changed = 0;
         for mut session in sessions.take(64) {
             let old = self.restorable.get(&session.id);
-            if old.is_some_and(|old| {
-                old.name == session.name
-                    && old.cwd == session.cwd
-                    && old.updated_at_ms == session.updated_at_ms
-            }) {
+            if initial && old.is_some() {
+                continue;
+            }
+            if !initial
+                && old.is_some_and(|old| {
+                    old.name == session.name
+                        && old.cwd == session.cwd
+                        && old.updated_at_ms == session.updated_at_ms
+                })
+            {
+                continue;
+            }
+            let position = self.catalog_positions.get(&session.id).copied();
+            if initial
+                && position.is_none()
+                && !self.hidden_ids.contains(&session.id)
+                && self.snapshot_contains(&session.id)
+            {
                 continue;
             }
             if session.transcript.is_empty() {
                 if let Some(old) = self.restorable.get_mut(&session.id) {
                     session.transcript = std::mem::take(&mut old.transcript);
                 }
-            }
-            if let Some(&(open, position)) = self.catalog_positions.get(&session.id) {
-                let rows = if open {
-                    &mut self.open_candidates
-                } else {
-                    &mut self.hidden_candidates
-                };
-                rows[position].name = Some(session.name.clone());
-                rows[position].provider = Some(session.provider.clone());
-                rows[position].hidden_at_ms = session.updated_at_ms;
             } else {
-                let position = self.hidden_candidates.len();
-                self.hidden_candidates.push(HiddenSessionRecord {
-                    id: session.id.clone(),
-                    provider: Some(session.provider.clone()),
-                    name: Some(session.name.clone()),
-                    hidden_at_ms: session.updated_at_ms,
-                });
-                self.catalog_positions
-                    .insert(session.id.clone(), (false, position));
+                self.transcripts_lower
+                    .insert(session.id.clone(), session.transcript.to_ascii_lowercase());
             }
+            let (open, position) = match position {
+                Some((open, position)) => {
+                    let rows = if open {
+                        &mut self.open_candidates
+                    } else {
+                        &mut self.hidden_candidates
+                    };
+                    rows[position].name = Some(session.name.clone());
+                    rows[position].provider = Some(session.provider.clone());
+                    // Initial metadata used to rename hidden rows without
+                    // changing their registry order/activity timestamp.
+                    if !initial {
+                        rows[position].hidden_at_ms = session.updated_at_ms;
+                    }
+                    (open, position)
+                }
+                None => {
+                    let position = self.hidden_candidates.len();
+                    self.hidden_candidates.push(HiddenSessionRecord {
+                        id: session.id.clone(),
+                        provider: Some(session.provider.clone()),
+                        name: Some(session.name.clone()),
+                        hidden_at_ms: session.updated_at_ms,
+                    });
+                    self.catalog_positions
+                        .insert(session.id.clone(), (false, position));
+                    (false, position)
+                }
+            };
+            changed_positions.push(if open {
+                position
+            } else {
+                self.open_candidates.len() + position
+            });
             self.restorable.insert(session.id.clone(), session);
             changed += 1;
         }
         if changed > 0 {
-            // Preserve the selected ID; resolve its new position lazily during
-            // the normal draw, not by ordering the whole inventory here.
+            if self.catalog_selected_id.is_none() {
+                self.catalog_selected_id = selected;
+            }
             self.text_rank_cache.replace(None);
-            self.touch_candidates();
+            self.update_candidate_labels(&changed_positions);
             self.hidden_selection_dirty = true;
         }
         changed
+    }
+
+    /// Existing labels stay valid when a batch only appends/renames candidates.
+    /// Rebuild at most the changed 64 labels rather than all provider history.
+    fn update_candidate_labels(&self, positions: &[usize]) {
+        let previous_epoch = self.candidates_epoch.get();
+        self.touch_candidates();
+        let can_update = self
+            .label_haystacks
+            .borrow()
+            .as_ref()
+            .is_some_and(|(epoch, _)| *epoch == previous_epoch);
+        if !can_update {
+            return;
+        }
+        let labels: Vec<_> = positions
+            .iter()
+            .map(|&position| (position, self.label_haystack(self.candidate_at(position))))
+            .collect();
+        if let Some((epoch, hay)) = self.label_haystacks.borrow_mut().as_mut() {
+            hay.resize_with(
+                self.open_candidates.len() + self.hidden_candidates.len(),
+                String::new,
+            );
+            for (position, label) in labels {
+                hay[position] = label;
+            }
+            *epoch = self.candidates_epoch.get();
+        }
     }
 
     /// Text/readiness/schema notifications invalidate answers, never the
@@ -3693,6 +3744,7 @@ impl App {
             self.touch_picker();
             return;
         }
+        self.settle_hidden_selection();
         let selected = self
             .hidden_choice_at(self.hidden_selection)
             .map(|r| r.id.clone());
@@ -3844,6 +3896,7 @@ impl App {
             done.elapsed,
             done.matches.len()
         );
+        self.settle_hidden_selection();
         let selected = self
             .hidden_choice_at(self.hidden_selection)
             .map(|record| record.id.clone());
@@ -3961,7 +4014,9 @@ impl App {
 
     /// Whether a search the picker asked for has not come back yet.
     pub fn picker_search_pending(&self) -> bool {
-        self.deferred_refinement.is_some()
+        // SQL completion is not picker completion while eligible IDs still arrive.
+        self.restorable_loading
+            || self.deferred_refinement.is_some()
             || self
                 .picker_search
                 .borrow()
@@ -4026,6 +4081,22 @@ impl App {
 
     /// Whether a picker row is a session the list already shows.
     pub fn is_open_choice(&self, id: &str) -> bool {
+        if let Some(&(open, position)) = self.catalog_positions.get(id) {
+            let rows = if open {
+                &self.open_candidates
+            } else {
+                &self.hidden_candidates
+            };
+            if rows.get(position).is_some_and(|record| record.id == id) {
+                return open;
+            }
+        } else if self.catalog_positions.len()
+            == self.open_candidates.len() + self.hidden_candidates.len()
+        {
+            return false;
+        }
+        // Some direct fixtures construct candidate vectors without the normal
+        // picker setup. Preserve their lookup semantics without taxing live rows.
         self.open_candidates.iter().any(|record| record.id == id)
     }
 
@@ -4162,28 +4233,30 @@ impl App {
             .open_candidates
             .iter()
             .chain(&self.hidden_candidates)
-            .map(|record| {
-                let mut joined = String::with_capacity(128);
-                if let Some(name) = &record.name {
-                    joined.push_str(name);
-                }
-                joined.push('\0');
-                if let Some(provider) = &record.provider {
-                    joined.push_str(provider.label());
-                }
-                joined.push('\0');
-                joined.push_str(&record.id);
-                joined.push('\0');
-                if let Some(cwd) = self.picker_cwd(&record.id) {
-                    joined.push_str(&cwd.to_string_lossy());
-                }
-                joined.make_ascii_lowercase();
-                joined
-            })
+            .map(|record| self.label_haystack(record))
             .collect();
         let result = read(&hay);
         *self.label_haystacks.borrow_mut() = Some((epoch, hay));
         result
+    }
+
+    fn label_haystack(&self, record: &HiddenSessionRecord) -> String {
+        let mut joined = String::with_capacity(128);
+        if let Some(name) = &record.name {
+            joined.push_str(name);
+        }
+        joined.push('\0');
+        if let Some(provider) = &record.provider {
+            joined.push_str(provider.label());
+        }
+        joined.push('\0');
+        joined.push_str(&record.id);
+        joined.push('\0');
+        if let Some(cwd) = self.picker_cwd(&record.id) {
+            joined.push_str(&cwd.to_string_lossy());
+        }
+        joined.make_ascii_lowercase();
+        joined
     }
 
     fn picker_record_eligible(&self, record: &HiddenSessionRecord) -> bool {
@@ -6629,6 +6702,112 @@ mod tests {
     }
 
     #[test]
+    fn initial_batches_preserve_order_metadata_cursor_and_incremental_labels() {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(vec![hidden(
+            "opencode:host:kept",
+            "Old",
+            Provider::OpenCode,
+            99,
+        )]);
+        let mut input = vec![restorable("kept", "Renamed", "/work/renamed", 1)];
+        input.extend((0..193).map(|n| restorable(&format!("new{n:03}"), "Session", "/work", n)));
+        input.push(restorable(
+            "new000",
+            "Duplicate must not rename",
+            "/wrong",
+            999,
+        ));
+        let mut input = input.into_iter();
+        app.hidden_filter = "Renamed".into();
+        app.with_label_haystacks(|_| ());
+        let mut existing_label = None;
+        let mut merged = 0;
+        while input.len() > 0 {
+            let before = input.len();
+            let computed = app.picker_choices_computed();
+            merged += app.merge_initial_batch(&mut input);
+            assert!(before - input.len() <= 64);
+            assert_eq!(
+                app.picker_choices_computed(),
+                computed,
+                "merge never ranks all rows"
+            );
+            assert!(app.restorable_loading);
+            assert_eq!(app.overlay, Overlay::HiddenPicker);
+            app.settle_hidden_selection();
+            assert_eq!(
+                app.hidden_choice_at(app.hidden_selection).unwrap().id,
+                "opencode:host:kept"
+            );
+            let cache = app.label_haystacks.borrow();
+            let (epoch, labels) = cache.as_ref().unwrap();
+            assert_eq!(*epoch, app.candidates_epoch.get());
+            assert_eq!(labels.len(), app.picker_candidate_count());
+            assert!(labels[0].contains("renamed"));
+            if let Some(pointer) = existing_label {
+                assert_eq!(
+                    labels[0].as_ptr(),
+                    pointer,
+                    "unchanged labels are not rebuilt per batch"
+                );
+            }
+            existing_label = Some(labels[0].as_ptr());
+        }
+        assert_eq!(merged, 194);
+        assert_eq!(
+            app.hidden_candidates[0].hidden_at_ms, 99,
+            "hidden registry order survives metadata updates"
+        );
+        assert_eq!(
+            app.picker_cwd("opencode:host:kept"),
+            Some(Path::new("/work/renamed"))
+        );
+        app.finish_restorable_load(&["provider unavailable".into()]);
+        assert!(!app.restorable_loading);
+        assert_eq!(
+            app.notice.as_deref(),
+            Some("could not list every saved session: provider unavailable")
+        );
+        app.hidden_filter.clear();
+        let ids: Vec<_> = app.hidden_choices().iter().map(|r| r.id.clone()).collect();
+        let mut expected = vec!["opencode:host:kept".to_owned()];
+        expected.extend((0..193).map(|n| format!("opencode:host:new{n:03}")));
+        assert_eq!(
+            ids, expected,
+            "original positions then initial input order, first duplicate wins"
+        );
+        assert_eq!(app.restorable["opencode:host:new000"].name, "Session");
+    }
+
+    #[test]
+    fn picker_cwd_uses_positions_but_keeps_unregistered_fixture_fallback() {
+        let mut listed = session("opencode:host:listed", SessionState::Working);
+        listed.cwd = "/listed".into();
+        let mut app = app_with(vec![listed]);
+        app.open_restore_picker(vec![hidden(
+            "opencode:host:hidden",
+            "Hidden",
+            Provider::OpenCode,
+            1,
+        )]);
+        assert!(app.is_open_choice("opencode:host:listed"));
+        assert!(!app.is_open_choice("opencode:host:hidden"));
+        assert_eq!(
+            app.picker_cwd("opencode:host:listed"),
+            Some(Path::new("/listed"))
+        );
+        assert_eq!(app.picker_cwd("opencode:host:hidden"), None);
+        assert_eq!(app.picker_cwd("missing"), None);
+        app.catalog_positions.clear(); // direct fixture, no authoritative position map
+        assert!(app.is_open_choice("opencode:host:listed"));
+        assert_eq!(
+            app.picker_cwd("opencode:host:listed"),
+            Some(Path::new("/listed"))
+        );
+    }
+
+    #[test]
     fn known_index_readiness_swap_preserves_inventory_and_selected_id() {
         let (_dir, index) = crate::history_index::tests::fixture();
         let mut app = app_with_saved_sessions(2000);
@@ -6998,7 +7177,17 @@ mod tests {
         assert!(!app.picker_search_pending());
         app.open_restore_picker(vec![hidden("x", "a name", Provider::Claude, 1)]);
         assert_eq!(app.picker_needle(), "");
-        assert!(!app.picker_search_pending());
+        assert!(app
+            .picker_search
+            .borrow()
+            .as_ref()
+            .unwrap()
+            .requested()
+            .is_none());
+        assert!(
+            app.picker_search_pending(),
+            "a new inventory load is pending even without a SQL query"
+        );
     }
 
     #[test]
