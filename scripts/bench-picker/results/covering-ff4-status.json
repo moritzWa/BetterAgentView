@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "ONE queued binary build then full-corpus LZ4 scratch build/roundtrip and matched actual-worker pair active",
+  "status": "done",
+  "phase": "published 1ace13b; full corpus/worker parity passes, covering rejected for matched latency regression",
   "actual_count": 673318,
   "total_text_bytes": 830703859,
   "total_root_bytes": 20932265,
@@ -8,11 +8,31 @@
   "required_with_reserve_bytes": 2935699264,
   "observed_actual_free_bytes": 3716808704,
   "admitted": true,
-  "cache_built": false,
+  "cache_built": true,
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/COVERING_FF4.md",
-  "updated_at": "2026-12-04T12:51:32.417Z",
-  "live_shell": "sh_2411bd862001AtDc3Nb5ep7KMe",
+  "updated_at": "2026-12-04T12:55:24.125Z",
+  "live_shell": null,
   "disk_watch": "results/covering-disk.csv; actual shared Linux df, abort sentinel below1GiB",
   "cleanup_removed_paths": [],
-  "cleanup_freed_bytes": 0
+  "cleanup_freed_bytes": 0,
+  "report_pending": false,
+  "published_commit": "1ace13b",
+  "cache_rows": 673318,
+  "cache_file_bytes": 689078272,
+  "build_wall_ms": 7000.957669,
+  "disk_free_floor_bytes": 2998509568,
+  "full_corpus_roundtrip_pass": true,
+  "all_immutable_worker_maps_pass": true,
+  "actual_cancel_pass": true,
+  "native_complete_ms": [
+    178.735627,
+    121.696474
+  ],
+  "covering_complete_ms": [
+    252.907508,
+    170.422405
+  ],
+  "production_adopted": false,
+  "cache_retained": true,
+  "app_RSS_available": false
 }
