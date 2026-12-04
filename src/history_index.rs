@@ -16,6 +16,10 @@ use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 /// documents instead of an arbitrary prefix. (Ordering by bm25 instead costs
 /// 300 ms on common words and favors the shortest documents.)
 const SEARCH_CANDIDATES: i64 = 3000;
+// Full-v2 persistent-reader measurements favor 256 MiB; larger mappings did
+// not help the dominant provider and slowed some new-needle reads. SQLite
+// may use less (or none) on an unsupported platform. Legacy readers stay as-is.
+const READER_MMAP_BYTES: i64 = 256 << 20;
 
 /// Interactive activity shared by the search and migration threads. No provider
 /// database is involved. Migration never waits while holding a source read snapshot.
@@ -474,9 +478,26 @@ pub struct CachedRow {
 #[derive(Debug)]
 pub struct Fetched {
     pub rows: Vec<CachedRow>,
+    pub continuation: Option<Continuation>,
     /// Nothing was left out: no query reached its limit and `visit` never
     /// stopped it. The rows are then every document the candidate queries match.
     pub complete: bool,
+}
+
+/// Progress tied to the committed document generation read in the SAME
+/// SQLite snapshot as the rows. Never resume cached rows across a refresh.
+#[derive(Clone, Debug)]
+pub struct Continuation {
+    generation: i64,
+    needle: String,
+    queries: Vec<QueryProgress>,
+}
+
+#[derive(Clone, Debug, Default)]
+struct QueryProgress {
+    count: i64,
+    last_id: Option<i64>,
+    exhausted: bool,
 }
 
 /// Whether the candidate rows of one needle contain those of another.
@@ -680,6 +701,36 @@ fn candidate_filters(lowered: &str) -> Vec<Filter> {
     }
 }
 
+/// Remove only equivalent work: a longer required substring implies a shorter
+/// one in the SAME conjunction. Do not drop a narrower OR alternative merely
+/// because it implies a broader one: their newest-3000 cutoffs can differ.
+fn query_filters(lowered: &str) -> Vec<Filter> {
+    let mut result = Vec::new();
+    for filter in candidate_filters(lowered) {
+        let filter = match filter {
+            Filter::Like(terms) => Filter::Like(
+                terms
+                    .iter()
+                    .enumerate()
+                    .filter(|(n, term)| {
+                        !terms.iter().enumerate().any(|(other, stronger)| {
+                            other != *n
+                                && stronger.contains(term.as_str())
+                                && (stronger.len() > term.len() || other < *n)
+                        })
+                    })
+                    .map(|(_, term)| term.clone())
+                    .collect(),
+            ),
+            other => other,
+        };
+        if !result.contains(&filter) {
+            result.push(filter);
+        }
+    }
+    result
+}
+
 /// The candidate queries and their parameters (the row limit is the last one).
 fn candidate_queries(
     v2: bool,
@@ -699,7 +750,7 @@ fn candidate_queries(
             vec![Value::Text(fts_query(needle)), Value::Integer(limit)],
         )];
     }
-    candidate_filters(lowered)
+    query_filters(lowered)
         .into_iter()
         .map(|filter| match filter {
             Filter::Scan(text) => (
@@ -1156,8 +1207,11 @@ impl HistoryIndex {
         let db = read_only(self.path())?;
         db.busy_timeout(Duration::from_millis(50))?;
         db.execute_batch("PRAGMA cache_size=-131072; PRAGMA query_only=1;")?;
-        db.progress_handler(500, Some(move || interrupted.load(Ordering::Relaxed)));
         let v2 = is_v2_schema(&db);
+        if v2 {
+            db.pragma_update(None, "mmap_size", READER_MMAP_BYTES)?;
+        }
+        db.progress_handler(500, Some(move || interrupted.load(Ordering::Relaxed)));
         let interrupt = Arc::new(db.get_interrupt_handle());
         Ok(Searcher { db, v2, interrupt })
     }
@@ -1241,13 +1295,79 @@ impl HistoryIndex {
         cancelled: &(dyn Fn() -> bool + Sync),
         visit: &mut dyn FnMut(&CachedRow) -> bool,
     ) -> Result<Option<Fetched>> {
+        self.fetch_rows_resuming(searcher, needle, limit, cancelled, visit, None)
+    }
+
+    /// Continue a fast prefix only if the current read snapshot has the same
+    /// committed content generation. Per-predicate counts/cursors preserve
+    /// every alternative's original newest-3000 semantics.
+    pub fn fetch_rows_resuming(
+        &self,
+        searcher: &Searcher,
+        needle: &str,
+        limit: i64,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        visit: &mut dyn FnMut(&CachedRow) -> bool,
+        prefix: Option<(Vec<CachedRow>, Continuation)>,
+    ) -> Result<Option<Fetched>> {
         let lowered = needle.trim().to_ascii_lowercase();
         let queries = candidate_queries(searcher.v2, needle, &lowered, limit);
-        let mut rows: Vec<CachedRow> = Vec::new();
-        let mut seen: std::collections::HashSet<i64> = std::collections::HashSet::new();
-        let mut complete = true;
-        'queries: for (sql, values) in queries {
-            let mut statement = searcher.db.prepare_cached(&sql)?;
+        // Establish a coherent read snapshot before checking its token. The
+        // transaction ends here, never across typing-idle or another request.
+        let snapshot = searcher.db.unchecked_transaction()?;
+        let generation: Option<i64> = if searcher.v2 {
+            snapshot
+                .query_row(
+                    "SELECT value FROM meta WHERE key='content_generation'",
+                    [],
+                    |r| r.get(0),
+                )
+                .optional()?
+        } else {
+            None
+        };
+        let (mut rows, mut progress) = match prefix {
+            Some((rows, continuation))
+                if generation == Some(continuation.generation)
+                    && continuation.needle == lowered
+                    && continuation.queries.len() == queries.len()
+                    && continuation.queries.iter().all(|p| p.count <= limit) =>
+            {
+                (rows, continuation.queries)
+            }
+            _ => (Vec::new(), vec![QueryProgress::default(); queries.len()]),
+        };
+        let mut seen: std::collections::HashSet<i64> = rows.iter().map(|r| r.id).collect();
+        for row in &rows {
+            if cancelled() {
+                return Ok(None);
+            }
+            if visit(row) {
+                return Ok(Some(Fetched {
+                    rows,
+                    complete: false,
+                    continuation: None,
+                }));
+            }
+        }
+        'queries: for (position, (mut sql, mut values)) in queries.into_iter().enumerate() {
+            let cursor = &mut progress[position];
+            if cursor.exhausted || cursor.count >= limit {
+                continue;
+            }
+            let remaining = limit - cursor.count;
+            *values.last_mut().unwrap() = rusqlite::types::Value::Integer(remaining);
+            if let Some(last_id) = cursor.last_id {
+                let order = sql.find("ORDER BY").expect("candidate row order");
+                let column = if sql.contains("FROM messages_fts f") {
+                    "f.rowid"
+                } else {
+                    "d.id"
+                };
+                sql.insert_str(order, &format!("AND {column} < ?{} ", values.len() + 1));
+                values.push(rusqlite::types::Value::Integer(last_id));
+            }
+            let mut statement = snapshot.prepare_cached(&sql)?;
             let mut found = statement.query(rusqlite::params_from_iter(values))?;
             let mut count = 0i64;
             loop {
@@ -1263,10 +1383,13 @@ impl HistoryIndex {
                     row => row?,
                 };
                 let Some(row) = row else {
+                    cursor.exhausted = count < remaining;
                     break;
                 };
                 count += 1;
+                cursor.count += 1;
                 let id: i64 = row.get(0)?;
+                cursor.last_id = Some(id);
                 if !seen.insert(id) {
                     continue;
                 }
@@ -1281,15 +1404,27 @@ impl HistoryIndex {
                 let stop = visit(&cached);
                 rows.push(cached);
                 if stop {
-                    complete = false;
                     break 'queries;
                 }
             }
-            if count >= limit {
-                complete = false;
-            }
         }
-        Ok(Some(Fetched { rows, complete }))
+        let complete = progress.iter().all(|p| p.exhausted);
+        // If the fast stage already entered another alternative, its rows
+        // would precede newly read rows of the first alternative. Reordering
+        // those ties can change snippets, so restart unless all alternatives
+        // were exhausted (a complete set can be replayed without new rows).
+        let continuation = generation
+            .filter(|_| complete || progress.iter().skip(1).all(|p| p.count == 0))
+            .map(|generation| Continuation {
+                generation,
+                needle: lowered,
+                queries: progress,
+            });
+        Ok(Some(Fetched {
+            rows,
+            complete,
+            continuation,
+        }))
     }
 
     /// Rank `row` for the ASCII-lowercase `lowered` needle into `best`, which
@@ -3417,6 +3552,375 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn mapped_readers_observe_wal_commits_and_keep_transaction_snapshots() {
+        for requested in [0_i64, 256 * 1024 * 1024] {
+            let (_dir, index) = fixture();
+            refresh(&index);
+            let mut writer = Connection::open(index.path()).unwrap();
+            writer.execute("INSERT INTO documents(source,root,text) VALUES('mapped','mapped','mapped original')",[]).unwrap();
+            writer
+                .execute_batch("PRAGMA wal_checkpoint(TRUNCATE)")
+                .unwrap();
+            let searcher = index
+                .open_searcher(Arc::new(AtomicBool::new(false)))
+                .unwrap();
+            searcher
+                .db
+                .pragma_update(None, "mmap_size", requested)
+                .unwrap();
+            let effective: i64 = searcher
+                .db
+                .pragma_query_value(None, "mmap_size", |r| r.get(0))
+                .unwrap();
+            assert!(effective >= 0 && effective <= requested);
+            eprintln!("mapped WAL reader requested={requested} effective={effective}");
+            let snapshot = searcher.db.unchecked_transaction().unwrap();
+            let before: String = snapshot
+                .query_row(
+                    "SELECT text FROM documents WHERE source='mapped'",
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            let tx = writer.transaction().unwrap();
+            tx.execute("DELETE FROM documents WHERE source='mapped'", [])
+                .unwrap();
+            tx.execute("INSERT INTO documents(source,root,text) VALUES('mapped','mapped','mapped changed')",[]).unwrap();
+            tx.commit().unwrap();
+            assert_eq!(
+                snapshot
+                    .query_row(
+                        "SELECT text FROM documents WHERE source='mapped'",
+                        [],
+                        |r| r.get::<_, String>(0)
+                    )
+                    .unwrap(),
+                before
+            );
+            snapshot.rollback().unwrap();
+            let found = index
+                .search_on(&searcher, "changed", &|| false)
+                .unwrap()
+                .unwrap();
+            assert!(found.contains_key("opencode:host:mapped"));
+            let error = searcher
+                .db
+                .execute("DELETE FROM documents", [])
+                .unwrap_err();
+            assert_eq!(
+                error.sqlite_error_code(),
+                Some(rusqlite::ErrorCode::ReadOnly)
+            );
+        }
+    }
+
+    #[test]
+    fn partial_resume_preserves_per_query_limits_order_and_owned_prefix_rows() {
+        let (_dir, index) = fixture();
+        refresh(&index);
+        let db = Connection::open(index.path()).unwrap();
+        for n in 0..150 {
+            let text = match n % 3 {
+                0 => "archivlicht lead error",
+                1 => "archiv licht lead the",
+                _ => "archi vlicht error the",
+            };
+            db.execute(
+                "INSERT INTO documents(source,root,text,created_ms) VALUES(?1,?1,?2,?3)",
+                params![format!("r{n}"), text, n],
+            )
+            .unwrap();
+        }
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let describe = |rows: &[CachedRow]| {
+            rows.iter()
+                .map(|r| {
+                    (
+                        r.id,
+                        r.root.clone(),
+                        r.text.clone(),
+                        r.lower.clone(),
+                        r.created_ms,
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        for needle in [
+            "lead",
+            "archiv lic",
+            "archivlicht",
+            "archi vlicht",
+            "error",
+            "the",
+        ] {
+            let mut count = 0;
+            let prefix = index
+                .fetch_rows(&searcher, needle, 13, &|| false, &mut |_| {
+                    count += 1;
+                    count == 7
+                })
+                .unwrap()
+                .unwrap();
+            assert_eq!(prefix.rows.len(), 7);
+            let allocation = prefix.rows[0].text.as_ptr();
+            let resumed = index
+                .fetch_rows_resuming(
+                    &searcher,
+                    needle,
+                    41,
+                    &|| false,
+                    &mut |_| false,
+                    Some((prefix.rows, prefix.continuation.unwrap())),
+                )
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                resumed.rows[0].text.as_ptr(),
+                allocation,
+                "prefix allocations must be moved, not reread or cloned"
+            );
+            let fresh = index
+                .fetch_rows(&searcher, needle, 41, &|| false, &mut |_| false)
+                .unwrap()
+                .unwrap();
+            assert_eq!(describe(&resumed.rows), describe(&fresh.rows), "{needle}");
+            assert_eq!(resumed.complete, fresh.complete);
+            assert_eq!(
+                format!("{:?}", rank_all(&index, &resumed.rows, needle)),
+                format!("{:?}", rank_all(&index, &fresh.rows, needle))
+            );
+        }
+    }
+
+    #[test]
+    fn partial_resume_restarts_on_same_ids_new_generation_or_changed_needle() {
+        let (_dir, index) = fixture();
+        refresh(&index);
+        let db = Connection::open(index.path()).unwrap();
+        for n in 0..60 {
+            db.execute(
+                "INSERT INTO documents(source,root,text) VALUES(?1,?1,'lead before')",
+                [format!("r{n}")],
+            )
+            .unwrap();
+        }
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let mut count = 0;
+        let prefix = index
+            .fetch_rows(&searcher, "lead", 13, &|| false, &mut |_| {
+                count += 1;
+                count == 7
+            })
+            .unwrap()
+            .unwrap();
+        let ids: Vec<_> = prefix.rows.iter().map(|r| r.id).collect();
+        db.execute(
+            "UPDATE documents SET text='lead changed' WHERE source LIKE 'r%'",
+            [],
+        )
+        .unwrap();
+        let resumed = index
+            .fetch_rows_resuming(
+                &searcher,
+                "lead",
+                41,
+                &|| false,
+                &mut |_| false,
+                Some((prefix.rows, prefix.continuation.unwrap())),
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            resumed
+                .rows
+                .iter()
+                .take(7)
+                .map(|r| r.id)
+                .collect::<Vec<_>>(),
+            ids
+        );
+        assert!(resumed.rows.iter().all(|r| r.text == "lead changed"));
+        let mut count = 0;
+        let prefix = index
+            .fetch_rows(&searcher, "lead", 13, &|| false, &mut |_| {
+                count += 1;
+                count == 7
+            })
+            .unwrap()
+            .unwrap();
+        let resumed = index
+            .fetch_rows_resuming(
+                &searcher,
+                "upload",
+                41,
+                &|| false,
+                &mut |_| false,
+                Some((prefix.rows, prefix.continuation.unwrap())),
+            )
+            .unwrap()
+            .unwrap();
+        assert!(resumed
+            .rows
+            .iter()
+            .all(|r| r.text.to_ascii_lowercase().contains("upload")));
+    }
+
+    #[test]
+    fn generated_compound_patterns_resume_at_exact_original_depths() {
+        let (_dir, index) = fixture();
+        refresh(&index);
+        let db = Connection::open(index.path()).unwrap();
+        let atoms = [
+            "arch",
+            "archivlicht",
+            "lead",
+            "error",
+            "the",
+            "100%",
+            "snake_case",
+        ];
+        for a in atoms {
+            for b in atoms {
+                for n in 0..3 {
+                    let text = format!("{a} {b} {a}{b} {n}");
+                    db.execute(
+                        "INSERT INTO documents(source,root,text) VALUES(?1,?1,?2)",
+                        params![text, text],
+                    )
+                    .unwrap();
+                }
+            }
+        }
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        for a in atoms {
+            for b in atoms {
+                for needle in [format!("{a} {b}"), format!("{a}{b}"), format!("{a}%{b}")] {
+                    let mut count = 0;
+                    let prefix = index
+                        .fetch_rows(&searcher, &needle, 5, &|| false, &mut |_| {
+                            count += 1;
+                            count == 3
+                        })
+                        .unwrap()
+                        .unwrap();
+                    let seed = prefix.continuation.map(|c| (prefix.rows, c));
+                    let resumed = index
+                        .fetch_rows_resuming(
+                            &searcher,
+                            &needle,
+                            17,
+                            &|| false,
+                            &mut |_| false,
+                            seed,
+                        )
+                        .unwrap()
+                        .unwrap();
+                    let fresh = index
+                        .fetch_rows(&searcher, &needle, 17, &|| false, &mut |_| false)
+                        .unwrap()
+                        .unwrap();
+                    assert_eq!(
+                        resumed.rows.iter().map(|r| r.id).collect::<Vec<_>>(),
+                        fresh.rows.iter().map(|r| r.id).collect::<Vec<_>>(),
+                        "{needle}"
+                    );
+                    assert_eq!(
+                        format!("{:?}", rank_all(&index, &resumed.rows, &needle)),
+                        format!("{:?}", rank_all(&index, &fresh.rows, &needle)),
+                        "{needle}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn redundant_predicates_are_removed_without_dropping_limited_alternatives() {
+        assert_eq!(
+            query_filters("archiv archivlicht"),
+            vec![Filter::Like(vec!["archivlicht".into()])]
+        );
+        let raw = candidate_filters("abcdefghijklmnopqrstuvwx");
+        let reduced = query_filters("abcdefghijklmnopqrstuvwx");
+        assert_eq!(
+            raw.len(),
+            reduced.len(),
+            "substring implication across OR alternatives does not preserve per-query depth"
+        );
+        let atoms = [
+            "arch",
+            "archivlicht",
+            "light",
+            "lead",
+            "leadleadlead",
+            "error",
+            "the",
+            "100%",
+            "snake_case",
+        ];
+        let (_dir, index) = fixture();
+        refresh(&index);
+        let db = Connection::open(index.path()).unwrap();
+        for a in atoms {
+            for b in atoms {
+                let text = format!("{a} {b} {a}{b}");
+                db.execute(
+                    "INSERT INTO documents(source,root,text) VALUES(?1,?1,?2)",
+                    params![text, text],
+                )
+                .unwrap();
+            }
+        }
+        let rows = |filters: Vec<Filter>, limit: usize| {
+            let mut ids = BTreeSet::new();
+            for filter in filters {
+                let terms = match filter {
+                    Filter::Like(terms) => terms,
+                    Filter::Scan(text) => vec![text],
+                };
+                let sql = format!(
+                    "SELECT id FROM documents WHERE {} ORDER BY id DESC LIMIT {limit}",
+                    (1..=terms.len())
+                        .map(|n| format!("instr(lower(text),?{n})>0"))
+                        .collect::<Vec<_>>()
+                        .join(" AND ")
+                );
+                let mut statement = db.prepare(&sql).unwrap();
+                ids.extend(
+                    statement
+                        .query_map(rusqlite::params_from_iter(terms), |r| r.get::<_, i64>(0))
+                        .unwrap()
+                        .collect::<rusqlite::Result<Vec<_>>>()
+                        .unwrap(),
+                );
+            }
+            ids
+        };
+        // Deterministic generated patterns include repeated/subsumed terms,
+        // compound alternatives and wildcard stretches. Tiny limits catch the
+        // unsafe 'drop narrow alternatives' optimization as well as full depth.
+        for a in atoms {
+            for b in atoms {
+                for pattern in [format!("{a} {b}"), format!("{a}{b}"), format!("{a}%{b}")] {
+                    for limit in [2, 7, 3000] {
+                        assert_eq!(
+                            rows(candidate_filters(&pattern), limit),
+                            rows(query_filters(&pattern), limit),
+                            "{pattern:?}, limit={limit}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn candidate_filters_keep_every_literal_stretch_and_drop_short_words() {
         let like = |terms: &[&str]| Filter::Like(terms.iter().map(|t| t.to_string()).collect());
         assert_eq!(candidate_filters("kepler"), vec![like(&["kepler"])]);
@@ -3924,6 +4428,10 @@ pub(crate) mod tests {
         for via_progress_flag in [false, true] {
             let flag = Arc::new(AtomicBool::new(false));
             let searcher = index.open_searcher(flag.clone()).unwrap();
+            searcher
+                .db
+                .pragma_update(None, "mmap_size", 256_i64 * 1024 * 1024)
+                .unwrap();
             let handle = searcher.interrupt_handle();
             let (running_tx, running_rx) = std::sync::mpsc::channel();
             let (release_tx, release_rx) = std::sync::mpsc::channel();

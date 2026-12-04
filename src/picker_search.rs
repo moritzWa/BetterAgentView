@@ -25,7 +25,9 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use crate::history_index::{narrowing, CachedRow, HistoryIndex, Narrowing, SearchHit, Searcher};
+use crate::history_index::{
+    narrowing, CachedRow, Continuation, HistoryIndex, Narrowing, SearchHit, Searcher,
+};
 
 pub type Matches = BTreeMap<String, SearchHit>;
 
@@ -57,6 +59,7 @@ const WARM_EVERY: Duration = Duration::from_secs(120);
 
 struct Request {
     generation: u64,
+    requested_at: Instant,
     needle: String,
     indices: Vec<HistoryIndex>,
     /// The index text changed since the last request: earlier rows are stale.
@@ -158,6 +161,7 @@ impl PickerSearch {
         if let Some(requests) = &self.requests {
             let _ = requests.send(Message::Search(Request {
                 generation,
+                requested_at: Instant::now(),
                 needle: needle.to_owned(),
                 indices: indices.to_vec(),
                 cache_epoch: self.cache_epoch,
@@ -354,6 +358,7 @@ struct CacheEntry {
     rows: Arc<Vec<CachedRow>>,
     /// `rows` hold every document the needle's candidate queries match.
     complete: bool,
+    continuation: Option<Continuation>,
 }
 
 struct IndexState {
@@ -477,6 +482,7 @@ fn fast_eligible_answer(
                         needle: lowered.clone(),
                         rows,
                         complete: exact,
+                        continuation: None,
                     },
                 );
                 return Ok(Some(IndexAnswer { matches, exact }));
@@ -501,6 +507,7 @@ fn fast_eligible_answer(
                 needle: lowered,
                 rows: Arc::new(fetched.rows),
                 complete: fetched.complete,
+                continuation: fetched.continuation,
             },
         );
     }
@@ -520,23 +527,27 @@ fn deep_answer(
     stale: &(dyn Fn() -> bool + Sync),
 ) -> Result<Option<IndexAnswer>, anyhow::Error> {
     let lowered = needle.trim().to_ascii_lowercase();
-    if let Some(entry) = state
+    let prefix = state
         .caches
         .iter()
-        .find(|entry| entry.needle == lowered && entry.complete)
-    {
-        return Ok(
-            rank_rows(index, &entry.rows, &lowered, stale).map(|matches| IndexAnswer {
-                matches,
-                exact: true,
-            }),
-        );
-    }
+        .position(|entry| entry.needle == lowered && entry.continuation.is_some())
+        .map(|position| {
+            let entry = state.caches.remove(position);
+            let rows = Arc::try_unwrap(entry.rows).unwrap_or_else(|shared| shared.as_ref().clone());
+            (rows, entry.continuation.unwrap())
+        });
     let mut best = Matches::new();
-    let fetched = index.fetch_rows(&state.searcher, needle, DEEP_ROWS, stale, &mut |row| {
-        index.rank_row(&mut best, row, &lowered);
-        false
-    })?;
+    let fetched = index.fetch_rows_resuming(
+        &state.searcher,
+        needle,
+        DEEP_ROWS,
+        stale,
+        &mut |row| {
+            index.rank_row(&mut best, row, &lowered);
+            false
+        },
+        prefix,
+    )?;
     let Some(fetched) = fetched else {
         return Ok(None);
     };
@@ -547,6 +558,7 @@ fn deep_answer(
                 needle: lowered,
                 rows: Arc::new(fetched.rows),
                 complete: fetched.complete,
+                continuation: fetched.continuation,
             },
         );
     }
@@ -570,7 +582,13 @@ fn run(
     let mut deferred: Option<Request> = None;
     loop {
         let message = if deferred.is_some() {
-            match requests.recv_timeout(DEEP_AFTER_IDLE) {
+            // Idle is measured since the input, not since the slowest
+            // provider finished its fast answer. Retrieval already consumed
+            // some of the same idle interval; do not add it a second time.
+            let remaining = deferred.as_ref().map_or(DEEP_AFTER_IDLE, |request| {
+                refinement_wait(request.requested_at, Instant::now())
+            });
+            match requests.recv_timeout(remaining) {
                 Ok(message) => Some(message),
                 Err(RecvTimeoutError::Timeout) => None,
                 Err(RecvTimeoutError::Disconnected) => return,
@@ -654,6 +672,10 @@ fn run(
             }
         }
     }
+}
+
+fn refinement_wait(requested_at: Instant, now: Instant) -> Duration {
+    DEEP_AFTER_IDLE.saturating_sub(now.saturating_duration_since(requested_at))
 }
 
 fn rolling_trigrams(text: &str) -> Vec<String> {
@@ -995,6 +1017,24 @@ mod tests {
     }
 
     #[test]
+    fn refinement_idle_includes_time_already_spent_fetching_fast_answers() {
+        let input = Instant::now();
+        assert_eq!(refinement_wait(input, input), DEEP_AFTER_IDLE);
+        assert_eq!(
+            refinement_wait(input, input + Duration::from_millis(10)),
+            DEEP_AFTER_IDLE - Duration::from_millis(10)
+        );
+        assert_eq!(
+            refinement_wait(input, input + DEEP_AFTER_IDLE),
+            Duration::ZERO
+        );
+        assert_eq!(
+            refinement_wait(input, input + Duration::from_secs(1)),
+            Duration::ZERO
+        );
+    }
+
+    #[test]
     fn a_fast_answer_comes_first_and_the_full_depth_follows_when_typing_pauses() {
         let (_dir, index) = index_with_documents(600);
         let mut search = PickerSearch::start();
@@ -1156,6 +1196,7 @@ mod tests {
         let worker = std::thread::spawn(move || {
             let request = Request {
                 generation: 1,
+                requested_at: Instant::now(),
                 needle: "common".into(),
                 indices: vec![first, second],
                 cache_epoch: 0,
@@ -1188,7 +1229,7 @@ mod tests {
     }
 
     #[test]
-    fn deep_reuses_complete_fast_rows_without_reading_sql_again() {
+    fn deep_reuses_complete_fast_rows_only_in_the_current_snapshot() {
         let (_dir, index) = index_with_documents(50);
         let interrupted = Arc::new(AtomicBool::new(false));
         let interrupts = Arc::new(Mutex::new(Vec::new()));
@@ -1198,6 +1239,10 @@ mod tests {
             .unwrap()
             .unwrap();
         assert!(fast.exact);
+        let unchanged = deep_answer(&index, state, "common", &|| false)
+            .unwrap()
+            .unwrap();
+        assert_eq!(ids(&unchanged.matches), ids(&fast.matches));
         rusqlite::Connection::open(index.path())
             .unwrap()
             .execute("DELETE FROM documents WHERE root LIKE 'r%'", [])
@@ -1205,7 +1250,7 @@ mod tests {
         let deep = deep_answer(&index, state, "common", &|| false)
             .unwrap()
             .unwrap();
-        assert_eq!(ids(&deep.matches), ids(&fast.matches));
+        assert!(deep.matches.is_empty(),"a committed refresh invalidates even a complete fast prefix before its notification arrives");
     }
 
     #[test]
@@ -1223,6 +1268,7 @@ mod tests {
             needle: "common".into(),
             rows: Arc::new(fetched.rows),
             complete: false,
+            continuation: None,
         });
         // The only eligible document is older than the deliberately sparse cached prefix.
         let root: String = rusqlite::Connection::open(index.path()).unwrap()
