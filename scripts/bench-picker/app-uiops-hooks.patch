@@ -1,0 +1,277 @@
+diff --git a/src/adapters/opencode.rs b/src/adapters/opencode.rs
+index d2d1a83..2231a29 100644
+--- a/src/adapters/opencode.rs
++++ b/src/adapters/opencode.rs
+@@ -479,7 +479,7 @@ impl ProviderController for OpenCodeController {
+     }
+ 
+     fn history_search_index(&self) -> Result<Option<crate::history_index::HistoryIndex>> {
+-        if self.ownership.is_none() {
++        if self.ownership.is_none() && std::env::var_os("AGENTVIEW_BENCH_FORCE_OPENCODE_INDEX").is_none() {
+             return Ok(None);
+         }
+         let mut command =
+diff --git a/src/app.rs b/src/app.rs
+index d983bfe..d2902e2 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -792,6 +792,7 @@ pub struct App {
+     indexed_matches: RefCell<Option<(String, BTreeMap<String, crate::history_index::SearchHit>)>>,
+     /// Runs the picker's message-text search off the UI thread when set.
+     picker_search: RefCell<Option<crate::picker_search::PickerSearch>>,
++    bench_answer_complete: Cell<bool>,
+     /// Picker text ranks for the current filter, so one keystroke ranks each row once.
+     text_rank_cache: RefCell<Option<TextRankCache>>,
+     /// Bumped wherever something the picker's rows depend on changes, so
+@@ -975,6 +976,7 @@ impl App {
+             history_index_ready: false,
+             indexed_matches: RefCell::new(None),
+             picker_search: RefCell::new(None),
++            bench_answer_complete: Cell::new(false),
+             text_rank_cache: RefCell::new(None),
+             picker_epoch: Cell::new(0),
+             candidates_epoch: Cell::new(0),
+@@ -3787,6 +3789,7 @@ impl App {
+     /// Open the restore picker over the hidden registry while the providers'
+     /// saved sessions load; `add_restorable_sessions` merges them in.
+     pub fn open_restore_picker(&mut self, records: Vec<HiddenSessionRecord>) {
++        let _diag=crate::bench_uiops::Span::new("popup-open");
+         self.show_restore_picker(records, true);
+     }
+ 
+@@ -3861,6 +3864,7 @@ impl App {
+     }
+ 
+     pub(crate) fn picker_inventory_seed(&self) -> PickerInventorySeed {
++        let _diag=crate::bench_uiops::Span::new("inventory-seed-clone");
+         let started = Instant::now();
+         let seed = PickerInventorySeed {
+             generation: self.picker_load_generation,
+@@ -3939,6 +3943,7 @@ impl App {
+         prepared: &mut PreparedPickerInventory,
+         provisional: bool,
+     ) -> bool {
++        let _diag=crate::bench_uiops::Span::new("adopt-inventory");
+         let seed = &mut prepared.seed;
+         let own_provisional = self.provisional_inventory.as_ref().is_some_and(|lineage| {
+             lineage.generation == seed.generation
+@@ -4415,6 +4420,7 @@ impl App {
+     /// rank sessions above ones already on screen, so it waits until the user
+     /// has paused or until it would leave the visible rows as they are.
+     pub fn poll_picker_search(&mut self) -> bool {
++        let _diag=crate::bench_uiops::Span::new("app-search-project");
+         let answers = self
+             .picker_search
+             .borrow_mut()
+@@ -4551,6 +4557,7 @@ impl App {
+         }) {
+             self.notice = None;
+         }
++        self.bench_answer_complete.set(done.complete);
+         self.picker_answer_generation = Some(done.generation);
+         *self.indexed_matches.borrow_mut() = Some((done.needle, done.matches));
+         self.text_rank_cache.replace(None);
+@@ -4764,6 +4771,26 @@ impl App {
+         self.with_choice_order(<[usize]>::len)
+     }
+ 
++    /// BENCH ONLY: structured actual draw state, not a replacement search path.
++    pub fn bench_picker_state(&self)->String{
++      let answered=self.indexed_matches.borrow().as_ref().map(|(q,_)|q.clone());
++      let top:Vec<String>=(0..10).filter_map(|i|self.hidden_choice_at(i)).map(|r|r.id.clone()).collect();
++      let selected=self.hidden_choice_at(self.hidden_selection).map(|r|r.id.clone());
++      let page_len=self.hidden_rows_per_page(self.hidden_picker_rows).max(1);let page_start=(self.hidden_selection/page_len)*page_len;
++      let page:Vec<String>=self.hidden_choices_window(page_start,page_len).iter().map(|r|r.id.clone()).collect();
++      let current_generation=self.picker_search.borrow().as_ref().map(|s|s.generation());
++      let current=self.picker_answer_generation==current_generation;
++      let late=std::env::var("AGENTVIEW_BENCH_LATE_ID").ok();let late_position=late.as_ref().and_then(|id|self.hidden_choice_position(id));let late_in_inventory=late.as_ref().map_or(false,|id|self.catalog_positions.contains_key(id));
++      let typed=self.hidden_filter.to_ascii_lowercase();let display_needle=self.picker_needle();
++      let label_top_ids:Vec<String>=(0..10).filter_map(|i|self.hidden_choice_at(i)).filter(|r|self.label_haystack(r).contains(&typed)).map(|r|r.id.clone()).collect();
++      let cached=self.indexed_matches.borrow();let same_query=cached.as_ref().filter(|(q,_)|q==&typed);let indexed_count=same_query.map(|(_,m)|m.len());
++      let history_top_ids:Vec<String>=(0..10).filter_map(|i|self.hidden_choice_at(i)).filter(|r|!self.label_haystack(r).contains(&typed)&&same_query.map_or(false,|(_,m)|m.contains_key(&r.id))).map(|r|r.id.clone()).collect();
++      let late_record=late.as_ref().and_then(|id|self.catalog_positions.get(id)).and_then(|(open,n)|if *open{self.open_candidates.get(*n)}else{self.hidden_candidates.get(*n)});
++      let late_label_match=late_record.map(|r|self.label_haystack(r).contains(&typed));let late_history_match=late.as_ref().map_or(false,|id|same_query.map_or(false,|(_,m)|m.contains_key(id)));let top_metadata:Vec<_>=(0..10).filter_map(|i|self.hidden_choice_at(i)).map(|r|{let source=self.restorable.get(&r.id);let hit=same_query.and_then(|(_,m)|m.get(&r.id));serde_json::json!({"id":r.id,"name":r.name,"cwd":source.map(|s|s.cwd.to_string_lossy().to_string()),"has_restorable":source.is_some(),"snippet":hit.map(|h|h.snippet.clone()),"history_match":hit.is_some(),"priority_origin":self.priority_view.as_ref().map_or(false,|view| view.ids.contains(&r.id))})}).collect();drop(cached);
++      let search_complete=self.hidden_filter.trim().chars().count()<3||(current&&self.bench_answer_complete.get()&&answered.as_deref()==Some(self.hidden_filter.to_ascii_lowercase().as_str()));
++      serde_json::json!({"top_metadata":top_metadata,"filter":self.hidden_filter,"display_needle":display_needle,"label_top_ids":label_top_ids,"history_top_ids":history_top_ids,"indexed_count":indexed_count,"late_label_match":late_label_match,"late_history_match":late_history_match,"answered":if current{answered.clone()}else{None},"stored_answered":answered,"current":current,"current_generation":current_generation,"candidates":self.open_candidates.len()+self.hidden_candidates.len(),"top":top,"selected":selected,"page":page,"page_start":page_start,"pending":self.picker_search_pending(),"notice":self.notice,"initial_loading":self.restorable_loading,"load_generation":self.picker_load_generation(),"selection":self.hidden_selection,"late_id":late,"late_in_inventory":late_in_inventory,"late_position":late_position,"late_on_page":late.as_ref().map_or(false,|id|page.contains(id)),"search_complete":search_complete,"generation":self.picker_answer_generation,"complete":search_complete&&!self.restorable_loading}).to_string()
++    }
++    pub fn bench_export_map(&self)->String{use sha2::{Digest,Sha256};let m=self.indexed_matches.borrow();let data=m.as_ref().map(|(q,m)|{let rows:Vec<_>=m.iter().map(|(id,h)|(id,h.distance,h.partial,h.created_ms,&h.snippet)).collect();serde_json::json!({"query":q,"count":m.len(),"signature":format!("{:x}",Sha256::digest(serde_json::to_vec(&rows).unwrap()))})});let ids:Vec<_>=self.hidden_choices().into_iter().map(|r|r.id.clone()).collect();serde_json::json!({"map":data,"choice_count":ids.len(),"choice_order_sha256":format!("{:x}",Sha256::digest(serde_json::to_vec(&ids).unwrap()))}).to_string()}
+     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {
+         self.with_choice_order(|order| {
+             order
+@@ -5129,6 +5156,8 @@ impl App {
+             return AppAction::None;
+         };
+         let session_id = record.id.clone();
++        if std::env::var_os("AGENTVIEW_BENCH_FENCE_ACTIONS").is_some(){crate::perf!("bench-action","{}",serde_json::json!({"target":session_id,"state":self.bench_picker_state(),"fenced":true}));return AppAction::None;}
++
+         if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+             search.cancel();
+         }
+diff --git a/src/history_index.rs b/src/history_index.rs
+index 9ffd381..6ad73ff 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -2035,6 +2035,7 @@ impl HistoryIndex {
+     /// The timestamp and source-session versions commit with the index, so a
+     /// cancelled/interrupted refresh cannot incorrectly mark stale data fresh.
+     pub fn refresh(&self, cancelled: Arc<AtomicBool>) -> Result<bool> {
++        if std::env::var_os("AGENTVIEW_BENCH_NO_REFRESH").is_some(){return Ok(false);}
+         if cancelled.load(Ordering::Relaxed) {
+             return Ok(false);
+         }
+diff --git a/src/lib.rs b/src/lib.rs
+index 895eb58..107bea1 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -64,3 +64,5 @@ pub mod bridge;
+ pub mod completion;
+ pub mod dashboard_snapshot;
+ mod directory_groups;
++
++pub mod bench_uiops;
+diff --git a/src/terminal.rs b/src/terminal.rs
+index 5400c90..5c457d5 100644
+--- a/src/terminal.rs
++++ b/src/terminal.rs
+@@ -1,5 +1,5 @@
+ use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
+-use std::io::{self, Stdout};
++use std::io::{self};
+ use std::path::PathBuf;
+ use std::sync::atomic::{AtomicU64, Ordering};
+ use std::sync::mpsc::{self, SyncSender, TryRecvError, TrySendError};
+@@ -1137,6 +1137,7 @@ pub fn run_dashboard(
+     let mut previewed_row: Option<(String, u64)> = None;
+     let mut pending_open: Option<PendingOpen> = None;
+     let _focus_registration = crate::session_focus::register().ok();
++    crate::bench_uiops::probe();
+     watchdog::spawn();
+ 
+     let mut dashboard_publisher = crate::dashboard_snapshot::Publisher::new();
+@@ -1179,6 +1180,7 @@ pub fn run_dashboard(
+         loop {
+             match snapshot_rx.try_recv() {
+                 Ok((mut snapshot, complete)) => {
++                    let _diag=crate::bench_uiops::Span::new("snapshot-ok-body");
+                     if let Some(pending) = pending_launch.as_ref() {
+                         if let Some(launched) = snapshot.sessions.iter().find(|session| {
+                             session.provider == pending.provider
+@@ -1217,7 +1219,7 @@ pub fn run_dashboard(
+                         snapshot.sessions.len(),
+                         crate::perf_log::ms(dashboard_started.elapsed())
+                     );
+-                    app.replace_snapshot(snapshot);
++                    {let _diag=crate::bench_uiops::Span::new("replace-snapshot");app.replace_snapshot(snapshot);}
+                     if let Some(id) = restore_selection.as_deref() {
+                         if app.select_and_reveal_session(id) || complete {
+                             restore_selection = None;
+@@ -1312,7 +1314,7 @@ pub fn run_dashboard(
+         while let Ok(update) = restorable_worker.updates.try_recv() {
+             restorable_pending.receive(&app, update);
+         }
+-        needs_draw |= restorable_pending.tick(&mut app);
++        {let _diag=crate::bench_uiops::Span::new("restorable-tick");needs_draw |= restorable_pending.tick(&mut app);}
+         if let Some(job) = restorable_pending.rebase.take() {
+             restorable_worker.send(job);
+         }
+@@ -1329,7 +1331,7 @@ pub fn run_dashboard(
+             app.set_history_index(Some(index));
+             needs_draw = true;
+         }
+-        if app.poll_picker_search() {
++        if {let _diag=crate::bench_uiops::Span::new("poll-picker-search");app.poll_picker_search()} {
+             needs_draw = true;
+         }
+         let mut completed_launch_needs_refresh = false;
+@@ -1746,11 +1748,23 @@ pub fn run_dashboard(
+             }
+         }
+         if needs_draw {
+-            app.settle_hidden_selection();
++            {let _diag=crate::bench_uiops::Span::new("settle-selection");app.settle_hidden_selection();}
+             watchdog::set_phase(watchdog::Phase::Draw);
+-            terminal.terminal.draw(|frame| ui::render(frame, &app))?;
+-            terminal.set_title(&ui::terminal_title(&app));
+-            crate::native_session::note_dashboard_drawn();
++            let bench_draw_started=Instant::now();
++            {let _diag=crate::bench_uiops::Span::new("terminal-draw");crate::bench_uiops::begin_draw();
++            let result=terminal.terminal.draw(|frame| {let _render=crate::bench_uiops::Span::new("ui-render");ui::render(frame, &app)});
++            crate::bench_uiops::end_draw();result?;}
++
++            if app.overlay==Overlay::HiddenPicker{let elapsed=bench_draw_started.elapsed().as_secs_f64()*1000.0;
++            let state={let _diag=crate::bench_uiops::Span::new("observer-json");app.bench_picker_state()};
++            {let _diag=crate::bench_uiops::Span::new("observer-perf-write");crate::perf!("picker-draw","filter={:?} ms={:.2} {}",app.hidden_filter,elapsed,state);}}
++
++            if app.overlay==Overlay::HiddenPicker{if let Some(p)=std::env::var_os("AGENTVIEW_BENCH_MAP_REQUEST"){let path=std::path::PathBuf::from(p);if path.is_file(){let t=Instant::now();let data=app.bench_export_map();std::fs::write(path.with_extension("json"),data)?;std::fs::remove_file(path)?;crate::perf!("bench-map-export","ms={:.3}",t.elapsed().as_secs_f64()*1000.0);}}}
++
++
++            let title={let _diag=crate::bench_uiops::Span::new("title-calculate");ui::terminal_title(&app)};
++            {let _diag=crate::bench_uiops::Span::new("title-set");terminal.set_title(&title);}
++            {let _diag=crate::bench_uiops::Span::new("native-draw-note");crate::native_session::note_dashboard_drawn();}
+             needs_draw = false;
+             if first_draw_logged && !picker_warmed && app.has_history_indices() {
+                 picker_warmed = true;
+@@ -1767,7 +1781,7 @@ pub fn run_dashboard(
+         }
+ 
+         if control.provider_io_enabled() {
+-            dashboard_publisher.publish(&app);
++            {let _diag=crate::bench_uiops::Span::new("dashboard-publish");dashboard_publisher.publish(&app);}
+         }
+ 
+         let until_refresh = if refresh_in_flight {
+@@ -2025,7 +2039,7 @@ pub fn run_dashboard(
+                                 ActionEffect::default()
+                             }
+                             AppAction::BrowseHidden => {
+-                                app.open_restore_picker(hidden_sessions.list());
++                                let hidden={let _diag=crate::bench_uiops::Span::new("hidden-store-list");hidden_sessions.list()};app.open_restore_picker(hidden);
+                                 restorable_pending = PendingRestorables::default();
+                                 restorable_worker.send(RestorableJob::List(
+                                     app.picker_load_generation(),
+@@ -4389,7 +4403,7 @@ fn handle_action_legacy<T: DashboardTerminal, C: DashboardControl>(
+ }
+ 
+ struct TerminalSession {
+-    terminal: Terminal<CrosstermBackend<Stdout>>,
++    terminal: Terminal<CrosstermBackend<crate::bench_uiops::Output>>,
+     active: bool,
+     // Gates every VT input mode, not only the Kitty keyboard flags: bracketed
+     // paste rides on it too, because the legacy Windows console rejects both.
+@@ -4434,7 +4448,7 @@ impl TerminalSession {
+         execute!(stdout, crossterm::cursor::Hide)?;
+         #[cfg(unix)]
+         execute!(stdout, crossterm::style::Print(PUSH_TITLE))?;
+-        let terminal = Terminal::new(CrosstermBackend::new(stdout))?;
++        let terminal = Terminal::new(CrosstermBackend::new(crate::bench_uiops::Output(stdout)))?;
+         Ok(Self {
+             terminal,
+             active: true,
+@@ -4578,7 +4592,27 @@ mod watchdog {
+         epoch().elapsed().as_millis() as u64
+     }
+ 
++    // BENCH ONLY (branch bench/picker-latency-fix, never ship): every stretch of the
++    // dashboard loop that was not waiting for input and lasted 8 ms or more.
++    static BUSY_FROM_US: AtomicU64 = AtomicU64::new(0);
++
+     pub fn set_phase(phase: Phase) {
++        crate::bench_uiops::boundary(phase as u8 == Phase::Wait as u8);
++        let us = epoch().elapsed().as_micros() as u64 + 1;
++        let previous = PHASE.load(Ordering::Relaxed);
++        if phase as u8 == Phase::Wait as u8 {
++            let from = BUSY_FROM_US.swap(0, Ordering::Relaxed);
++            if from != 0 && us - from >= 8_000 && previous != Phase::Front as u8 {
++                crate::perf!(
++                    "bench-busy",
++                    "ms={:.1} last_phase={}",
++                    (us - from) as f64 / 1000.0,
++                    NAMES[previous as usize]
++                );
++            }
++        } else if previous == Phase::Wait as u8 {
++            BUSY_FROM_US.store(us, Ordering::Relaxed);
++        }
+         PHASE.store(phase as u8, Ordering::Relaxed);
+         TICK_MS.store(now_ms(), Ordering::Relaxed);
+     }
