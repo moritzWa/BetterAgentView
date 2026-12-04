@@ -1,0 +1,40 @@
+{
+  "codec": "lz4 crate1.28.1 C LZ4 via lz4-sys; exact resolved versions in Cargo.lock",
+  "full_corpus_roundtrip_pass": true,
+  "records": [
+    {
+      "cache": "/home/cua/covering-payload/claude-history-search-v2-88ccc742ba945d29.db.lz4.db",
+      "compressed_bytes": 126731,
+      "count": 280,
+      "file_bytes": 180224,
+      "full_corpus_roundtrip_sha256": "3b4635a051f29f39dfa412bb58a70f7fcb531ec53eeb79bb601d92f0272dd68b",
+      "generation": 1,
+      "max_raw_len": 27885,
+      "raw_bytes": 162914,
+      "source": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db"
+    },
+    {
+      "cache": "/home/cua/covering-payload/codex-history-search-v2-e40aabef3a78e99e.db.lz4.db",
+      "compressed_bytes": 93613529,
+      "count": 42805,
+      "file_bytes": 111796224,
+      "full_corpus_roundtrip_sha256": "3fc777edb2bd7df5266bab3e9a5dcaee9579edc681edd7470754e9cf44e66a22",
+      "generation": 1,
+      "max_raw_len": 120547,
+      "raw_bytes": 154994499,
+      "source": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db"
+    },
+    {
+      "cache": "/home/cua/covering-payload/history-search-v2-49ae3dbe0efe6393.db.lz4.db",
+      "compressed_bytes": 464557884,
+      "count": 630233,
+      "file_bytes": 577101824,
+      "full_corpus_roundtrip_sha256": "c746f3d7b6892f47670ec7e180137c177c6c106a17c6fd468ae8dbe496dadd07",
+      "generation": 1,
+      "max_raw_len": 729332,
+      "raw_bytes": 675546446,
+      "source": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db"
+    }
+  ],
+  "wall_ms": 7000.957669
+}

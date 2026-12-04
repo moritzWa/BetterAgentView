@@ -1,0 +1,18 @@
+{
+  "status": "running",
+  "phase": "ONE queued binary build then full-corpus LZ4 scratch build/roundtrip and matched actual-worker pair active",
+  "actual_count": 673318,
+  "total_text_bytes": 830703859,
+  "total_root_bytes": 20932265,
+  "lz4_worst_bytes": 845407927,
+  "required_with_reserve_bytes": 2935699264,
+  "observed_actual_free_bytes": 3716808704,
+  "admitted": true,
+  "cache_built": false,
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/COVERING_FF4.md",
+  "updated_at": "2026-12-04T12:51:32.417Z",
+  "live_shell": "sh_2411bd862001AtDc3Nb5ep7KMe",
+  "disk_watch": "results/covering-disk.csv; actual shared Linux df, abort sentinel below1GiB",
+  "cleanup_removed_paths": [],
+  "cleanup_freed_bytes": 0
+}

@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+      "count": 280,
+      "text_bytes": 162914,
+      "root_bytes": 13440,
+      "max_text_bytes": 27885,
+      "wall_sec": 0.000790088000940159
+    },
+    {
+      "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+      "count": 42805,
+      "text_bytes": 154994499,
+      "root_bytes": 2011835,
+      "max_text_bytes": 120547,
+      "wall_sec": 0.19721067199861864
+    },
+    {
+      "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+      "count": 630233,
+      "text_bytes": 675546446,
+      "root_bytes": 18906990,
+      "max_text_bytes": 729332,
+      "wall_sec": 0.8939990939979907
+    }
+  ],
+  "actual_count": 673318,
+  "total_text_bytes": 830703859,
+  "total_root_bytes": 20932265,
+  "lz4_worst_bytes": 845407927,
+  "required_bytes_with_1GiB_reserve": 2935699264,
+  "note": "Requested 2x(codec bound + rootbytes +96B/actualrow) +1GiB. No compression or scratch build performed."
+}

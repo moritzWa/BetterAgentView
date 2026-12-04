@@ -1,0 +1,216 @@
+{
+  "all_immutable_worker_maps_pass": true,
+  "actual_worker_cancel_after_real_row": true,
+  "full_corpus_roundtrip_pass": true,
+  "total_rows": 673318,
+  "cache_file_bytes": 689078272,
+  "compressed_bytes": 558298144,
+  "build_wall_ms": 7000.957669,
+  "worker_samples": [
+    {
+      "query": "lead",
+      "covering": false,
+      "first_eligible_ms": 2.9225179999999997,
+      "full_ms": 178.73562700000002,
+      "deep": [
+        {
+          "provider": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+          "wall_ms": 0.211501,
+          "thread_cpu_ms": 0,
+          "posting_ms": 0,
+          "payload_lookup_decode_ms": 0,
+          "decompress_ms": 0,
+          "native_verify_ms": 0,
+          "visited": 9,
+          "retained": 9,
+          "posting_rows": 0,
+          "qualified_rows": 0,
+          "compressed_bytes": 0
+        },
+        {
+          "provider": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+          "wall_ms": 141.616268,
+          "thread_cpu_ms": 140,
+          "posting_ms": 132.20290500000002,
+          "payload_lookup_decode_ms": 0,
+          "decompress_ms": 0,
+          "native_verify_ms": 2.8586869999999998,
+          "visited": 3000,
+          "retained": 300,
+          "posting_rows": 4747,
+          "qualified_rows": 2700,
+          "compressed_bytes": 0
+        },
+        {
+          "provider": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+          "wall_ms": 142.713691,
+          "thread_cpu_ms": 100,
+          "posting_ms": 111.652809,
+          "payload_lookup_decode_ms": 0,
+          "decompress_ms": 0,
+          "native_verify_ms": 11.018689,
+          "visited": 3000,
+          "retained": 75,
+          "posting_rows": 4165,
+          "qualified_rows": 2925,
+          "compressed_bytes": 0
+        }
+      ]
+    },
+    {
+      "query": "lead",
+      "covering": true,
+      "first_eligible_ms": 4.166526,
+      "full_ms": 252.907508,
+      "deep": [
+        {
+          "provider": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+          "wall_ms": 0.50417,
+          "thread_cpu_ms": 0,
+          "posting_ms": 0,
+          "payload_lookup_decode_ms": 0,
+          "decompress_ms": 0,
+          "native_verify_ms": 0,
+          "visited": 9,
+          "retained": 9,
+          "posting_rows": 0,
+          "qualified_rows": 0,
+          "compressed_bytes": 0
+        },
+        {
+          "provider": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+          "wall_ms": 158.544831,
+          "thread_cpu_ms": 150,
+          "posting_ms": 1.471086,
+          "payload_lookup_decode_ms": 149.614915,
+          "decompress_ms": 1.710596,
+          "native_verify_ms": 2.845732,
+          "visited": 3000,
+          "retained": 300,
+          "posting_rows": 4747,
+          "qualified_rows": 2700,
+          "compressed_bytes": 5209676
+        },
+        {
+          "provider": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+          "wall_ms": 216.010192,
+          "thread_cpu_ms": 210,
+          "posting_ms": 1.347008,
+          "payload_lookup_decode_ms": 182.71966,
+          "decompress_ms": 9.163640000000001,
+          "native_verify_ms": 10.912566,
+          "visited": 3000,
+          "retained": 75,
+          "posting_rows": 4165,
+          "qualified_rows": 2925,
+          "compressed_bytes": 21571573
+        }
+      ]
+    },
+    {
+      "query": "archiv lic",
+      "covering": true,
+      "first_eligible_ms": 7.596256,
+      "full_ms": 170.422405,
+      "deep": [
+        {
+          "provider": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+          "wall_ms": 0.269752,
+          "thread_cpu_ms": 0,
+          "posting_ms": 0,
+          "payload_lookup_decode_ms": 0,
+          "decompress_ms": 0,
+          "native_verify_ms": 0,
+          "visited": 0,
+          "retained": 0,
+          "posting_rows": 0,
+          "qualified_rows": 0,
+          "compressed_bytes": 0
+        },
+        {
+          "provider": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+          "wall_ms": 90.424652,
+          "thread_cpu_ms": 90,
+          "posting_ms": 2.605895,
+          "payload_lookup_decode_ms": 71.47759500000001,
+          "decompress_ms": 1.3790479999999998,
+          "native_verify_ms": 3.5059739999999997,
+          "visited": 3000,
+          "retained": 300,
+          "posting_rows": 2749,
+          "qualified_rows": 2700,
+          "compressed_bytes": 4169020
+        },
+        {
+          "provider": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+          "wall_ms": 133.268213,
+          "thread_cpu_ms": 130,
+          "posting_ms": 1.68653,
+          "payload_lookup_decode_ms": 91.25986,
+          "decompress_ms": 3.945842,
+          "native_verify_ms": 8.975912000000001,
+          "visited": 3000,
+          "retained": 75,
+          "posting_rows": 3012,
+          "qualified_rows": 2925,
+          "compressed_bytes": 9300153
+        }
+      ]
+    },
+    {
+      "query": "archiv lic",
+      "covering": false,
+      "first_eligible_ms": 5.9172460000000004,
+      "full_ms": 121.696474,
+      "deep": [
+        {
+          "provider": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+          "wall_ms": 0.7147549999999999,
+          "thread_cpu_ms": 0,
+          "posting_ms": 0,
+          "payload_lookup_decode_ms": 0,
+          "decompress_ms": 0,
+          "native_verify_ms": 0,
+          "visited": 0,
+          "retained": 0,
+          "posting_rows": 0,
+          "qualified_rows": 0,
+          "compressed_bytes": 0
+        },
+        {
+          "provider": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+          "wall_ms": 35.246347,
+          "thread_cpu_ms": 30,
+          "posting_ms": 18.915129999999998,
+          "payload_lookup_decode_ms": 0,
+          "decompress_ms": 0,
+          "native_verify_ms": 3.4591969999999996,
+          "visited": 3000,
+          "retained": 300,
+          "posting_rows": 2749,
+          "qualified_rows": 2700,
+          "compressed_bytes": 0
+        },
+        {
+          "provider": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+          "wall_ms": 84.819283,
+          "thread_cpu_ms": 80,
+          "posting_ms": 43.580089,
+          "payload_lookup_decode_ms": 0,
+          "decompress_ms": 0,
+          "native_verify_ms": 9.002095,
+          "visited": 3000,
+          "retained": 75,
+          "posting_rows": 3012,
+          "qualified_rows": 2925,
+          "compressed_bytes": 0
+        }
+      ]
+    }
+  ],
+  "disk_free_floor_bytes": 2998509568,
+  "sampled_space_peak_build_MB": 2755,
+  "sampled_space_peak_run_MB": 615,
+  "app_RSS_available": false,
+  "decision": "reject this diagnostic covering configuration; matched whole-worker regression; no extra variant or immediate pair"
+}
