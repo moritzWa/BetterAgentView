@@ -1,0 +1,173 @@
+{
+ "label": "ui-initial6ff",
+ "launch_wall_ms": 1796384525385,
+ "keys": [
+  {
+   "t_ms": 1796384525522.2112,
+   "state": "lead",
+   "kind": "paste",
+   "mode": "one-initial-query",
+   "query": "lead",
+   "end_ms": 1796384526769.2402
+  }
+ ],
+ "truth": {},
+ "screens": [
+  {
+   "t_ms": 1796384525522.072,
+   "rows": 23,
+   "text": "find session \u00b7 2467 of 2\ntype a name, folder, ID,\nUntitled session unknown\nimage deletion diff Open\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384525620.964,
+   "rows": 23,
+   "text": "find session \u00b7 12 of 246\nlead\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\nlead water test kit requ\neu-biotech-data-leads Op\nlead opt ind meaning Ope\nsmartlead attio sync Ope\nsmartlead-attio-ledger O\nsmartlead attio sync Ope\nclay lead search OpenCod\ndigitalization interview\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\nUntitled session unknown\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384525624.5723,
+   "rows": 23,
+   "text": "find session \u00b7 12 of 246\nlead\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\nlead water test kit requ\neu-biotech-data-leads Op\nlead opt ind meaning Ope\nsmartlead attio sync Ope\nsmartlead-attio-ledger O\nsmartlead attio sync Ope\nclay lead search OpenCod\ndigitalization interview\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384526268.3232,
+   "rows": 23,
+   "text": "find session \u00b7 269 of 15\nlead\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\nlead water test kit requ\neu-biotech-data-leads Op\nlead opt ind meaning Ope\nsmartlead attio sync Ope\nsmartlead-attio-ledger O\nsmartlead attio sync Ope\nclay lead search OpenCod\ndigitalization interview\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "t_ms": 1796384526611.7048,
+   "rows": 23,
+   "text": "find session \u00b7 2506 of 1\nlead\n\ud83e\uddec bio data leads researc\nresearch-institute-data-\nlead water test kit requ\neu-biotech-data-leads Op\nlead opt ind meaning Ope\nsmartlead attio sync Ope\nsmartlead-attio-ledger O\nsmartlead attio sync Ope\nclay lead search OpenCod\ndigitalization interview\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  }
+ ],
+ "samples": [
+  {
+   "t_ms": 1796384525407,
+   "mem_used_mb": 597,
+   "mem_cached_mb": 352,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  },
+  {
+   "t_ms": 1796384526412,
+   "mem_used_mb": 686,
+   "mem_cached_mb": 352,
+   "files": {
+    "history-search-49ae3dbe0efe6393.db": 8817995776,
+    "codex-history-search-e40aabef3a78e99e.db": 620347392,
+    "claude-history-search-88ccc742ba945d29.db": 1040384,
+    "claude-history-search-v2-88ccc742ba945d29.db": 724992,
+    "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+    "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+    "codex-history-search-v2-e40aabef3a78e99e.db": 257667072,
+    "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+    "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+    "history-search-v2-49ae3dbe0efe6393.db": 1467871232,
+    "history-search-v2-49ae3dbe0efe6393.db-wal": 0,
+    "history-search-v2-49ae3dbe0efe6393.db-shm": 32768
+   }
+  }
+ ],
+ "perf": {
+  "history_search_legacy": 0,
+  "history_search_v2": 0,
+  "first_answer_ms": {
+   "n": 5,
+   "p50": 56.713901,
+   "p95": 90.40694819999999,
+   "max": 98.467166
+  },
+  "answered_ms": {
+   "n": 0,
+   "p50": null,
+   "p95": null,
+   "max": null
+  },
+  "choices_ms": {
+   "n": 12,
+   "p50": 0.7329835,
+   "p95": 27.586291399999997,
+   "max": 32.02262
+  },
+  "busy_ms": {
+   "n": 10,
+   "p50": 9.75,
+   "p95": 82.80500000000004,
+   "max": 102.2
+  },
+  "busy_phases": {
+   "draw": 3,
+   "preview": 7
+  },
+  "migrated": [],
+  "migration_failed": [],
+  "phases": [],
+  "primed": [],
+  "read_ahead": [
+   {
+    "t_ms": 1796384526116,
+    "text": "read ahead 1646 MB in 641.84069ms"
+   }
+  ],
+  "draw": {
+   "n": 8,
+   "p50": 0.525,
+   "p95": 11.521000000000006,
+   "max": 17.38
+  },
+  "dashboard_stalls": []
+ },
+ "binary": "/home/cua/bin-correctness6ff/app-ui-initial6ff",
+ "binary_sha256": "1c13de11e2e190c7ca0293c61f0340a528809403b9d1793fd56c98bbe93a17cc",
+ "mode": "single-initial-inventory-attribution",
+ "final_frame": {
+  "answered": "lead",
+  "candidates": 15315,
+  "complete": true,
+  "current": true,
+  "current_generation": 8,
+  "filter": "lead",
+  "generation": 8,
+  "notice": null,
+  "page": [
+   "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+   "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+   "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+   "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+   "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+   "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+   "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+   "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+   "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+   "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+  ],
+  "page_start": 0,
+  "pending": false,
+  "selected": "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+  "stored_answered": "lead",
+  "top": [
+   "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+   "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+   "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+   "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+   "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+   "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+   "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+   "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+   "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+   "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+  ],
+  "t_ms": 1796384526610
+ }
+}

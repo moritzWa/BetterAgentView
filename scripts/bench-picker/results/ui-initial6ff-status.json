@@ -1,0 +1,14 @@
+{
+  "status": "done",
+  "phase": "Initialwholemerge+fullmetadata+labelrebuildattributed; reportready",
+  "candidate": "6ff54a7e14534e10472e6e9978827b7a828c50f7",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/UI_INITIAL6FF.md",
+  "updated_at": "2026-12-04T11:44:49.811137+00:00",
+  "live_shell": null,
+  "report_pending": false,
+  "initial_merge_ms": 54.882098,
+  "initial_label_build_ms": 22.554768,
+  "catalog64_is_culprit": false,
+  "original_sample_retrospective_exact_split_available": false,
+  "implementation_changed": false
+}

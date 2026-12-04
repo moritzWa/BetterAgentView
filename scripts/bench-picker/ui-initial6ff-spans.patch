@@ -1,0 +1,181 @@
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -3537,14 +3537,18 @@
+         if self.overlay != Overlay::HiddenPicker || !self.restorable_loading {
+             return;
+         }
++        let ui_all=Instant::now();let ui_input=sessions.len();let ui_before=self.open_candidates.len()+self.hidden_candidates.len();
++        let mut ui_clone=Duration::ZERO;let mut ui_insert=Duration::ZERO;let mut ui_lower=Duration::ZERO;
+         self.restorable_merges.set(self.restorable_merges.get() + 1);
+         self.restorable_loading = false;
++        let ui_phase=Instant::now();
+         let listed = self
+             .snapshot
+             .sessions
+             .iter()
+             .map(|session| session.id.as_str())
+             .collect::<BTreeSet<_>>();
++        let ui_listed_ms=ui_phase.elapsed().as_secs_f64()*1000.0;let ui_loop=Instant::now();
+         let mut added = Vec::new();
+         for session in sessions {
+             if self.restorable.contains_key(&session.id) {
+@@ -3555,19 +3559,25 @@
+                 if listed.contains(session.id.as_str()) {
+                     continue;
+                 }
++                let ui_clone_at=Instant::now();
+                 added.push(HiddenSessionRecord {
+                     id: session.id.clone(),
+                     provider: Some(session.provider.clone()),
+                     name: Some(session.name.clone()),
+                     hidden_at_ms: session.updated_at_ms,
+                 });
++                ui_clone+=ui_clone_at.elapsed();
+             }
+             if !session.transcript.is_empty() {
++                let ui_lower_at=Instant::now();
+                 self.transcripts_lower
+                     .insert(session.id.clone(), session.transcript.to_ascii_lowercase());
+-            }
+-            self.restorable.insert(session.id.clone(), session);
+-        }
++                ui_lower+=ui_lower_at.elapsed();
++            }
++            let ui_clone_at=Instant::now();let ui_key=session.id.clone();ui_clone+=ui_clone_at.elapsed();
++            let ui_insert_at=Instant::now();self.restorable.insert(ui_key, session);ui_insert+=ui_insert_at.elapsed();
++        }
++        let ui_loop_ms=ui_loop.elapsed().as_secs_f64()*1000.0;let ui_positions=Instant::now();let ui_added=added.len();
+         self.text_rank_cache.replace(None);
+         self.touch_candidates();
+         let offset = self.hidden_candidates.len();
+@@ -3576,6 +3586,7 @@
+                 .insert(record.id.clone(), (false, offset + n));
+         }
+         self.hidden_candidates.extend(added);
++        let ui_positions_ms=ui_positions.elapsed().as_secs_f64()*1000.0;let ui_metadata=Instant::now();
+         // CLI hides can contain only an ID. Refresh their display metadata
+         // from provider history, including titles renamed since the hide.
+         for record in self
+@@ -3588,6 +3599,7 @@
+                 record.provider = Some(session.provider.clone());
+             }
+         }
++        let ui_metadata_ms=ui_metadata.elapsed().as_secs_f64()*1000.0;
+         if !errors.is_empty() {
+             self.set_notice(format!(
+                 "could not list every saved session: {}",
+@@ -3602,7 +3614,8 @@
+             }
+             return;
+         }
+-        self.reconcile_hidden_selection();
++        let ui_reconcile=Instant::now();self.reconcile_hidden_selection();let ui_reconcile_ms=ui_reconcile.elapsed().as_secs_f64()*1000.0;
++        crate::perf!("ui-initial-merge","{}",serde_json::json!({"input":ui_input,"before":ui_before,"after":self.open_candidates.len()+self.hidden_candidates.len(),"added":ui_added,"listed_set_ms":ui_listed_ms,"input_loop_ms":ui_loop_ms,"record_key_clone_ms":ui_clone.as_secs_f64()*1000.0,"restorable_insert_ms":ui_insert.as_secs_f64()*1000.0,"transcript_lower_insert_ms":ui_lower.as_secs_f64()*1000.0,"loop_other_ms":(ui_loop_ms-ui_clone.as_secs_f64()*1000.0-ui_insert.as_secs_f64()*1000.0-ui_lower.as_secs_f64()*1000.0),"position_extend_ms":ui_positions_ms,"metadata_scan_clone_ms":ui_metadata_ms,"reconcile_choice_ms":ui_reconcile_ms,"total_ms":ui_all.elapsed().as_secs_f64()*1000.0}));
+     }
+ 
+     pub fn picker_history_indices(&self) -> Vec<crate::history_index::HistoryIndex> {
+@@ -4059,7 +4072,7 @@
+       let page:Vec<String>=self.hidden_choices_window(page_start,page_len).iter().map(|r|r.id.clone()).collect();
+       let current_generation=self.picker_search.borrow().as_ref().map(|s|s.generation());
+       let current=self.picker_answer_generation==current_generation;
+-      serde_json::json!({"filter":self.hidden_filter,"answered":if current{answered.clone()}else{None},"stored_answered":answered,"current":current,"current_generation":current_generation,"top":top,"selected":selected,"page":page,"page_start":page_start,"pending":self.picker_search_pending(),"notice":self.notice,"generation":self.picker_answer_generation,"complete":self.hidden_filter.trim().chars().count()<3||(current&&self.bench_answer_complete.get()&&answered.as_deref()==Some(self.hidden_filter.to_ascii_lowercase().as_str()))}).to_string()
++      serde_json::json!({"filter":self.hidden_filter,"answered":if current{answered.clone()}else{None},"stored_answered":answered,"current":current,"current_generation":current_generation,"candidates":self.open_candidates.len()+self.hidden_candidates.len(),"top":top,"selected":selected,"page":page,"page_start":page_start,"pending":self.picker_search_pending(),"notice":self.notice,"generation":self.picker_answer_generation,"complete":self.hidden_filter.trim().chars().count()<3||(current&&self.bench_answer_complete.get()&&answered.as_deref()==Some(self.hidden_filter.to_ascii_lowercase().as_str()))}).to_string()
+     }
+     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {
+         self.with_choice_order(|order| {
+@@ -4174,6 +4187,7 @@
+                 }
+             }
+         }
++        let ui_label=Instant::now();
+         let hay: Vec<String> = self
+             .open_candidates
+             .iter()
+@@ -4197,6 +4211,7 @@
+                 joined
+             })
+             .collect();
++        crate::perf!("ui-label-build","{}",serde_json::json!({"rows":hay.len(),"bytes":hay.iter().map(|s|s.len()).sum::<usize>(),"epoch":epoch,"ms":ui_label.elapsed().as_secs_f64()*1000.0}));
+         let result = read(&hay);
+         *self.label_haystacks.borrow_mut() = Some((epoch, hay));
+         result
+@@ -4210,6 +4225,7 @@
+     }
+ 
+     fn compute_choice_order(&self, needle: &str) -> Vec<usize> {
++        let ui_order=Instant::now();
+         let total = self.open_candidates.len() + self.hidden_candidates.len();
+         let mut by_label: Vec<usize> = Vec::with_capacity(total);
+         let mut by_text: Vec<(crate::history_index::TextRank, u64, usize)> = Vec::new();
+@@ -4241,9 +4257,11 @@
+         // A session where the words sit together outranks one that only
+         // mentions each word somewhere; a whole word outranks a partial one.
+         // Equal ranks put the more recently active session first.
++        let ui_rankscan_ms=ui_order.elapsed().as_secs_f64()*1000.0;let ui_sort=Instant::now();
+         by_text.sort_by_key(|&(rank, activity, position)| {
+             (rank, std::cmp::Reverse(activity), position)
+         });
++        let ui_sort_ms=ui_sort.elapsed().as_secs_f64()*1000.0;
+         if needle.is_empty() {
+             if let Some(opens) = &self.search_opens {
+                 let now_ms = self.picker_now_ms;
+@@ -4261,6 +4279,7 @@
+                 by_label = scored.into_iter().map(|(_, position)| position).collect();
+             }
+         }
++        crate::perf!("ui-choice-split","{}",serde_json::json!({"needle":needle,"total":total,"label_matches":by_label.len(),"text_matches":by_text.len(),"scan_including_labelbuild_ms":ui_rankscan_ms,"text_sort_ms":ui_sort_ms}));
+         by_label.extend(by_text.into_iter().map(|(_, _, position)| position));
+         by_label
+     }
+--- a/src/terminal.rs
++++ b/src/terminal.rs
+@@ -326,9 +326,11 @@
+             while let Ok(job) = requests.recv() {
+                 match job {
+                     RestorableJob::List(indices) => {
+-                        let (sessions, mut errors) = control.restorable_sessions();
++                        let ui_source=Instant::now();let (sessions, mut errors) = control.restorable_sessions();
++                        let ui_source_ms=ui_source.elapsed().as_secs_f64()*1000.0;let ui_sort=Instant::now();let ui_source_rows=sessions.len();
+                         let mut sessions: BTreeMap<_, _> =
+                             sessions.into_iter().map(|s| (s.id.clone(), s)).collect();
++                        let ui_sort_ms=ui_sort.elapsed().as_secs_f64()*1000.0;let ui_catalog=Instant::now();
+                         for index in indices {
+                             if let Err(error) = catalogs.update(&index) {
+                                 errors.push(error.to_string());
+@@ -343,10 +345,9 @@
+                                 }
+                             }
+                         }
+-                        let _ = results.send(RestorableUpdate::Initial(
+-                            sessions.into_values().collect(),
+-                            errors,
+-                        ));
++                        let ui_catalog_ms=ui_catalog.elapsed().as_secs_f64()*1000.0;let ui_collect=Instant::now();let sessions:Vec<_>=sessions.into_values().collect();
++                        crate::perf!("ui-worker-initial","{}",serde_json::json!({"source_rows":ui_source_rows,"final_rows":sessions.len(),"source_ms":ui_source_ms,"btree_id_order_ms":ui_sort_ms,"catalog_read_clone_insert_ms":ui_catalog_ms,"collect_ms":ui_collect.elapsed().as_secs_f64()*1000.0}));
++                        let _ = results.send(RestorableUpdate::Initial(sessions,errors));
+                     }
+                     RestorableJob::Catalog(index) => match catalogs.update(&index) {
+                         Ok(changed) if !changed.is_empty() => {
+@@ -821,8 +822,11 @@
+         while let Ok(update) = restorable_worker.updates.try_recv() {
+             match update {
+                 RestorableUpdate::Initial(sessions, errors) => {
++                    let ui_at=Instant::now();let ui_count=sessions.len();
++                    crate::perf!("ui-update-initial-start","input={}",ui_count);
+                     catalog_pending.clear();
+-                    app.add_restorable_sessions(sessions, &errors)
++                    app.add_restorable_sessions(sessions, &errors);
++                    crate::perf!("ui-update-initial-end","input={} ms={:.3}",ui_count,ui_at.elapsed().as_secs_f64()*1000.0);
+                 }
+                 RestorableUpdate::Catalog(sessions) => catalog_pending.extend(sessions),
+             }
+@@ -830,7 +834,8 @@
+         }
+         let batch = catalog_pending.len().min(64);
+         if batch > 0 {
+-            needs_draw |= app.merge_catalog_batch(catalog_pending.drain(..batch)) > 0;
++            let ui_at=Instant::now();needs_draw |= app.merge_catalog_batch(catalog_pending.drain(..batch)) > 0;
++            crate::perf!("ui-update-catalog-batch","batch={} ms={:.3}",batch,ui_at.elapsed().as_secs_f64()*1000.0);
+         }
+         while let Ok(index) = history_index_rx.try_recv() {
+             if index.is_file_index() {

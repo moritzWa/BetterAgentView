@@ -1,0 +1,171 @@
+1796384525416 - opencode-db path took=0.2ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796384525418 - discover-source source=session-migrate imports took=0.0ms
+1796384525418 - span partial-callback took=0.0ms
+1796384525418 - discover-source source=Terminal (agentview-owned) took=0.0ms
+1796384525418 - discover-source source=SSH hosts took=0.0ms
+1796384525419 - span partial-callback took=0.0ms
+1796384525419 - span partial-callback took=0.1ms
+1796384525419 - span opencode-shells-lookup took=0.1ms
+1796384525419 main startup first-draw since_start=4.1ms
+1796384525420 main bridge-dashboard-generated captured_at=1796384525420 session_count=0
+1796384525421 main bridge-dashboard-publish captured_at=1796384525420 session_count=0 result=ok
+1796384525435 - span opencode-holder-probe took=16.6ms
+1796384525435 - span opencode-live-server-pid took=0.1ms
+1796384525435 - opencode-db path took=0.1ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796384525438 - opencode-db direct took=2.3ms bytes=0
+1796384525438 - span opencode-history-incremental took=2.3ms
+1796384525456 - opencode-db cli took=18.8ms reason=no such table: session
+1796384525465 main startup snapshot sessions=0 complete=false since_start=49.4ms
+1796384525465 main startup snapshot sessions=0 complete=false since_start=49.4ms
+1796384525465 main startup snapshot sessions=0 complete=false since_start=49.4ms
+1796384525465 main ui-choice-split {"label_matches":2467,"needle":"","scan_including_labelbuild_ms":0.004333,"text_matches":0,"text_sort_ms":0.0,"total":2467}
+1796384525465 main picker-choices "": 2467 of 2467 rows in 20.959µs
+1796384525465 - discover-source source=Claude (host) took=46.9ms
+1796384525465 - span partial-callback took=0.0ms
+1796384525467 main ui-choice-split {"label_matches":2467,"needle":"","scan_including_labelbuild_ms":0.0052499999999999995,"text_matches":0,"text_sort_ms":0.0,"total":2467}
+1796384525467 main picker-choices "": 2467 of 2467 rows in 24µs
+1796384525468 main ui-choice-split {"label_matches":2467,"needle":"","scan_including_labelbuild_ms":0.004042,"text_matches":0,"text_sort_ms":0.0,"total":2467}
+1796384525468 main picker-choices "": 2467 of 2467 rows in 22.875µs
+1796384525469 - discover-source source=Codex (managed host) took=50.8ms
+1796384525470 - span partial-callback took=0.5ms
+1796384525472 - span opencode-history-query took=36.7ms
+1796384525472 - discover-source source=OpenCode (host) took=53.7ms
+1796384525472 - enrich provider=Claude took=0.0ms
+1796384525473 - enrich provider=Codex took=0.3ms
+1796384525473 - enrich provider=OpenCode took=0.0ms
+1796384525473 - enrich provider=Terminal took=0.0ms
+1796384525473 - refresh discover=54.6ms enrich=0.6ms sessions=0
+1796384525474 main ui-choice-split {"label_matches":2467,"needle":"","scan_including_labelbuild_ms":0.00425,"text_matches":0,"text_sort_ms":0.000042,"total":2467}
+1796384525474 main picker-choices "": 2467 of 2467 rows in 23.125µs
+1796384525474 main picker-draw filter="" ms=0.64 {"answered":null,"candidates":2467,"complete":true,"current":false,"current_generation":3,"filter":"","generation":null,"notice":null,"page":["opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL","opencode:host:ses_dc0bbf1feffeDa5jw4C617yt2k","opencode:host:ses_dc0b4dfb0ffeXFCFcrdoQZxdme","opencode:host:ses_dc0b58721ffebWKv4QPqX6UD8Z","opencode:host:ses_dc0b649f1ffeB3kBMTGqTWuNz6","opencode:host:ses_dc0b64ab2ffe6AOOQpNOWZbpd7","opencode:host:ses_dc0b7bdcbffe4WgHx38uque4wF","opencode:host:ses_dc0b885f1ffefyH0FkiKhYUZkr","opencode:host:ses_dc0b9e5e4ffe9nWf9chW8pRyvi","opencode:host:ses_dc0ba543fffe8OJwO1NMeNfnfX","opencode:host:ses_dc0ba86b2ffeIMG6sJ4AW4bGba","opencode:host:ses_dc0bd12b3ffeFTW0pxuCTB5sDx","opencode:host:ses_dc0bde77affeidrTsKFb50jsD1","opencode:host:ses_dc0be903affeNRi80LvH1ZDTyt","opencode:host:ses_dc0bf0220ffe9MbJU8yzbo5Wgh","opencode:host:ses_dc0bf7fb6ffernJqAuXN8rJ1Yk","opencode:host:ses_dc0bfea82ffeUwwgDSgpKhanvI","opencode:host:ses_dc0c06da1ffehIPzLxTwkoJ2v9","opencode:host:ses_dc0c0f7a2ffeEE8Id0GXEiMyuQ","opencode:host:ses_dc0c0f995ffeheimBL1s9Kt1oR"],"page_start":0,"pending":false,"selected":"opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL","stored_answered":null,"top":["opencode:host:ses_dc6420610ffeqA3Wb0zJ24GoLL","opencode:host:ses_dc0bbf1feffeDa5jw4C617yt2k","opencode:host:ses_dc0b4dfb0ffeXFCFcrdoQZxdme","opencode:host:ses_dc0b58721ffebWKv4QPqX6UD8Z","opencode:host:ses_dc0b649f1ffeB3kBMTGqTWuNz6","opencode:host:ses_dc0b64ab2ffe6AOOQpNOWZbpd7","opencode:host:ses_dc0b7bdcbffe4WgHx38uque4wF","opencode:host:ses_dc0b885f1ffefyH0FkiKhYUZkr","opencode:host:ses_dc0b9e5e4ffe9nWf9chW8pRyvi","opencode:host:ses_dc0ba543fffe8OJwO1NMeNfnfX"]}
+1796384525474 main bench-busy ms=11.1 last_phase=draw
+1796384525536 main startup snapshot sessions=0 complete=false since_start=120.9ms
+1796384525545 main startup snapshot sessions=0 complete=false since_start=130.2ms
+1796384525550 main startup snapshot sessions=0 complete=true since_start=135.1ms
+1796384525595 main ui-label-build {"bytes":162897,"epoch":1,"ms":22.208724,"rows":2467}
+1796384525600 main ui-choice-split {"label_matches":12,"needle":"lead","scan_including_labelbuild_ms":26.62371,"text_matches":0,"text_sort_ms":0.0,"total":2467}
+1796384525605 main picker-choices "lead": 12 of 2467 rows in 32.02262ms
+1796384525623 main picker-draw filter="lead" ms=17.38 {"answered":null,"candidates":2467,"complete":false,"current":false,"current_generation":6,"filter":"lead","generation":null,"notice":null,"page":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"],"page_start":0,"pending":true,"selected":"opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","stored_answered":null,"top":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"]}
+1796384525628 main bench-busy ms=102.2 last_phase=draw
+1796384525697 main bench-busy ms=9.1 last_phase=preview
+1796384525775 main bench-busy ms=8.3 last_phase=preview
+1796384525812 main bench-busy ms=8.7 last_phase=preview
+1796384525934 main bench-busy ms=9.2 last_phase=preview
+1796384525966 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lea" fast in 30.410401ms
+1796384525971 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lea" fast in 46.955589ms
+1796384525981 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lea" fast in 46.668253ms
+1796384526047 main bench-busy ms=13.9 last_phase=preview
+1796384526085 main bench-busy ms=10.3 last_phase=preview
+1796384526101 main bench-busy ms=8.5 last_phase=preview
+1796384526116 picker-warm picker-search read ahead 1646 MB in 641.84069ms
+1796384526121 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 1.564885ms
+1796384526156 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 36.988234ms
+1796384526165 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 45.985458ms
+1796384526167 picker-search picker-search "lead" fast answer in 98.447999ms: 260 sessions, deeper to follow
+1796384526167 main picker-search "lead" first answer in 98.467166ms: 260 sessions
+1796384526167 main ui-choice-split {"label_matches":12,"needle":"lead","scan_including_labelbuild_ms":0.122834,"text_matches":0,"text_sort_ms":0.0,"total":2467}
+1796384526167 main picker-choices "lead": 12 of 2467 rows in 158.21µs
+1796384526168 main picker-draw filter="lead" ms=0.36 {"answered":"lead","candidates":2467,"complete":false,"current":true,"current_generation":6,"filter":"lead","generation":6,"notice":null,"page":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"],"page_start":0,"pending":true,"selected":"opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","stored_answered":"lead","top":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"]}
+1796384526201 - ui-worker-initial {"btree_id_order_ms":3.8583160000000003,"catalog_read_clone_insert_ms":0.000167,"collect_ms":0.26496000000000003,"final_rows":12856,"source_ms":732.241637,"source_rows":12856}
+1796384526202 main ui-update-initial-start input=12856
+1796384526240 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 1.76347ms
+1796384526240 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 102.751µs
+1796384526256 main ui-label-build {"bytes":4791861,"epoch":2,"ms":22.554768,"rows":15315}
+1796384526257 main ui-choice-split {"label_matches":13,"needle":"lead","scan_including_labelbuild_ms":23.694650000000003,"text_matches":256,"text_sort_ms":0.010084000000000001,"total":15315}
+1796384526257 main picker-choices "lead": 269 of 15315 rows in 23.956568ms
+1796384526257 main ui-initial-merge {"added":12848,"after":15315,"before":2467,"input":12856,"input_loop_ms":13.658961000000001,"listed_set_ms":0.000167,"loop_other_ms":1.864949000000002,"metadata_scan_clone_ms":7.773674000000001,"position_extend_ms":5.868037,"reconcile_choice_ms":27.578592,"record_key_clone_ms":5.915058,"restorable_insert_ms":5.878953999999999,"total_ms":54.882098,"transcript_lower_insert_ms":0.0}
+1796384526258 main ui-update-initial-end input=12856 ms=55.074
+1796384526258 main ui-update-catalog-batch batch=6 ms=0.005
+1796384526258 main picker-search "lead" first answer in 4.42932ms: 255 sessions
+1796384526258 main ui-choice-split {"label_matches":13,"needle":"lead","scan_including_labelbuild_ms":0.553128,"text_matches":255,"text_sort_ms":0.00725,"total":15315}
+1796384526259 main picker-choices "lead": 268 of 15315 rows in 778.088µs
+1796384526259 main picker-search "lead" first answer in 11.598865ms: 256 sessions
+1796384526260 main ui-choice-split {"label_matches":13,"needle":"lead","scan_including_labelbuild_ms":0.755839,"text_matches":256,"text_sort_ms":0.007041,"total":15315}
+1796384526260 main picker-choices "lead": 269 of 15315 rows in 838.838µs
+1796384526261 main picker-draw filter="lead" ms=0.63 {"answered":"lead","candidates":15315,"complete":false,"current":true,"current_generation":8,"filter":"lead","generation":8,"notice":null,"page":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"],"page_start":0,"pending":true,"selected":"opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","stored_answered":"lead","top":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"]}
+1796384526262 main bench-busy ms=59.1 last_phase=draw
+1796384526293 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 53.140711ms
+1796384526293 picker-search picker-search "lead" fast answer in 56.766068ms: 260 sessions, deeper to follow
+1796384526293 main picker-search "lead" first answer in 56.713901ms: 260 sessions
+1796384526295 main ui-choice-split {"label_matches":13,"needle":"lead","scan_including_labelbuild_ms":0.9569650000000001,"text_matches":256,"text_sort_ms":0.008167,"total":15315}
+1796384526295 main picker-choices "lead": 269 of 15315 rows in 1.069382ms
+1796384526296 main picker-draw filter="lead" ms=0.45 {"answered":"lead","candidates":15315,"complete":false,"current":true,"current_generation":8,"filter":"lead","generation":8,"notice":null,"page":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"],"page_start":0,"pending":true,"selected":"opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","stored_answered":"lead","top":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"]}
+1796384526297 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" deep in 1.02284ms
+1796384526301 main picker-search "lead" first answer in 58.166077ms: 260 sessions
+1796384526301 main ui-choice-split {"label_matches":13,"needle":"lead","scan_including_labelbuild_ms":0.553253,"text_matches":256,"text_sort_ms":0.006833,"total":15315}
+1796384526301 main picker-choices "lead": 269 of 15315 rows in 687.879µs
+1796384526302 main picker-draw filter="lead" ms=0.50 {"answered":"lead","candidates":15315,"complete":false,"current":true,"current_generation":8,"filter":"lead","generation":8,"notice":null,"page":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"],"page_start":0,"pending":true,"selected":"opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","stored_answered":"lead","top":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"]}
+1796384526333 main ui-update-catalog-batch batch=64 ms=0.014
+1796384526333 main picker-draw filter="lead" ms=0.32 {"answered":"lead","candidates":15315,"complete":false,"current":true,"current_generation":8,"filter":"lead","generation":8,"notice":null,"page":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"],"page_start":0,"pending":true,"selected":"opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","stored_answered":"lead","top":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"]}
+1796384526338 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526344 main ui-update-catalog-batch batch=64 ms=0.010
+1796384526355 main ui-update-catalog-batch batch=64 ms=0.012
+1796384526359 main ui-update-catalog-batch batch=64 ms=0.021
+1796384526364 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526368 main ui-update-catalog-batch batch=64 ms=0.006
+1796384526372 main ui-update-catalog-batch batch=64 ms=0.007
+1796384526376 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526380 main ui-update-catalog-batch batch=64 ms=0.007
+1796384526385 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526390 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526394 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526399 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526403 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526407 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526411 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526415 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526420 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526424 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526429 main ui-update-catalog-batch batch=64 ms=0.017
+1796384526433 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526437 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526441 main ui-update-catalog-batch batch=64 ms=0.007
+1796384526445 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526450 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526454 main ui-update-catalog-batch batch=64 ms=0.010
+1796384526458 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526462 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526467 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526471 main ui-update-catalog-batch batch=64 ms=0.011
+1796384526475 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526479 main ui-update-catalog-batch batch=64 ms=0.012
+1796384526483 main ui-update-catalog-batch batch=64 ms=0.010
+1796384526487 main ui-update-catalog-batch batch=64 ms=0.012
+1796384526491 main ui-update-catalog-batch batch=64 ms=0.014
+1796384526495 main ui-update-catalog-batch batch=64 ms=0.012
+1796384526499 main ui-update-catalog-batch batch=64 ms=0.012
+1796384526504 main ui-update-catalog-batch batch=64 ms=0.012
+1796384526508 main ui-update-catalog-batch batch=64 ms=0.012
+1796384526512 main ui-update-catalog-batch batch=64 ms=0.014
+1796384526516 main ui-update-catalog-batch batch=64 ms=0.026
+1796384526521 main ui-update-catalog-batch batch=64 ms=0.027
+1796384526525 main ui-update-catalog-batch batch=64 ms=0.012
+1796384526528 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" deep in 231.599791ms
+1796384526529 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526533 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526538 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526542 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526546 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526550 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526554 main ui-update-catalog-batch batch=64 ms=0.007
+1796384526559 main ui-update-catalog-batch batch=64 ms=0.011
+1796384526563 main ui-update-catalog-batch batch=64 ms=0.007
+1796384526567 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526571 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526576 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526581 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526586 main ui-update-catalog-batch batch=64 ms=0.007
+1796384526590 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526595 main ui-update-catalog-batch batch=64 ms=0.008
+1796384526599 main ui-update-catalog-batch batch=64 ms=0.007
+1796384526603 main ui-update-catalog-batch batch=64 ms=0.009
+1796384526606 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" deep in 310.531537ms
+1796384526607 picker-search picker-search "lead" full answer in 312.454633ms: 2510 sessions
+1796384526608 main ui-update-catalog-batch batch=64 ms=0.010
+1796384526608 main picker-search "lead" full answer in 312.485717ms: 2510 sessions
+1796384526609 main ui-choice-split {"label_matches":13,"needle":"lead","scan_including_labelbuild_ms":1.107174,"text_matches":2493,"text_sort_ms":0.066875,"total":15315}
+1796384526609 main picker-choices "lead": 2506 of 15315 rows in 1.225258ms
+1796384526610 main picker-draw filter="lead" ms=0.55 {"answered":"lead","candidates":15315,"complete":true,"current":true,"current_generation":8,"filter":"lead","generation":8,"notice":null,"page":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"],"page_start":0,"pending":false,"selected":"opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","stored_answered":"lead","top":["opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy","opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe","opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO","opencode:host:ses_e2d969719ffewqblBmP3QAf3hG","opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB","opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63","opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b","opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF","opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC","opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"]}
+1796384526660 main ui-update-catalog-batch batch=64 ms=0.013
+1796384526710 main ui-update-catalog-batch batch=64 ms=0.011
+1796384526761 main ui-update-catalog-batch batch=64 ms=0.011
