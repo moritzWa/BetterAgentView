@@ -415,7 +415,7 @@ def launch(args):
     for p in ["pi", "cursor", "copilot", "antigravity", "mistral-vibe", "muse", "qwen", "kimi", "omp", "grok",
               "kilo", "openhands", "hermes", "mastracode", "devin"]:
         flags.append("--no-host-" + p)
-    command = " ".join([args.binary] + flags)
+    command = " ".join([args.binary] + flags) + f" 2>>{bench}/stderr-{args.label}.txt"
     t_launch = time.perf_counter()
     t_launch_wall = int(time.time() * 1000)
     tmux = Tmux(args.cols, args.rows, command, env)
