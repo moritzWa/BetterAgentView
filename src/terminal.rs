@@ -4518,7 +4518,11 @@ mod tests {
                     pending.tick(&mut app);
                 }
                 assert!(!app.restorable_loading);
-                assert_eq!(app.picker_candidate_count(), 131);
+                assert_eq!(
+                    app.restorable.len(),
+                    131,
+                    "scope filters presentation, not stored metadata"
+                );
                 assert!(app.notice.as_deref().unwrap().contains("provider error"));
             }
         }
