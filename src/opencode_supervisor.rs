@@ -2281,7 +2281,13 @@ impl OpenCodeSupervisor {
                         bail!("OpenCode V2 pagination did not terminate");
                     }
                     let next = format!("{route}?cursor={}", url_path_segment(&cursor));
+                    let page_started = Instant::now();
                     let response = request_http(record, "GET", &next, None)?;
+                    crate::perf!(
+                        "http",
+                        "GET {route}#page took={}",
+                        crate::perf_log::ms(page_started.elapsed())
+                    );
                     ensure_http_success(&response)?;
                     let mut page: Value = serde_json::from_slice(&response.body)?;
                     let rows = page["data"]
