@@ -7093,15 +7093,45 @@ mod tests {
         // The first read only asks; the UI thread never queries the index.
         assert!(app.hidden_choices().is_empty());
         assert!(app.picker_search_pending());
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-        while !app.poll_picker_search() {
-            assert!(
-                std::time::Instant::now() < deadline,
-                "no answer from worker"
-            );
-            std::thread::sleep(std::time::Duration::from_millis(2));
+        // A provider partial is observable before the explicit completion.
+        // Wait for the requested needle/generation, not poll's changed flag.
+        let current_answer = |app: &App, needle: &str| {
+            app.indexed_matches
+                .borrow()
+                .as_ref()
+                .is_some_and(|(answered, _)| answered == needle)
+                && app.picker_answer_generation
+                    == app
+                        .picker_search
+                        .borrow()
+                        .as_ref()
+                        .map(|search| search.generation())
+        };
+        let wait_complete = |app: &mut App, needle: &str| {
+            let deadline = Instant::now() + Duration::from_secs(30);
+            loop {
+                app.poll_picker_search();
+                let explicit_complete = app.picker_search.borrow().as_ref().is_some_and(|search| {
+                    search.requested() == Some(needle) && !search.awaiting_final()
+                });
+                if explicit_complete && !app.picker_search_pending() {
+                    break;
+                }
+                assert!(
+                    Instant::now() < deadline,
+                    "no complete answer for {needle:?}"
+                );
+                std::thread::sleep(Duration::from_millis(2));
+            }
+            assert!(current_answer(app, needle));
+            assert!(!app.picker_search_pending());
+        };
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while !current_answer(&app, "upload") {
+            app.poll_picker_search();
+            assert!(Instant::now() < deadline, "no current answer for upload");
+            std::thread::sleep(Duration::from_millis(2));
         }
-        assert!(!app.picker_search_pending());
         let ids = |app: &App| {
             app.hidden_choices()
                 .iter()
@@ -7113,18 +7143,26 @@ mod tests {
             .hidden_snippet_for("opencode:host:ses_chat", 60)
             .is_some());
 
+        wait_complete(&mut app, "upload");
+
         // A longer query is pending; the rows for "upload" stay meanwhile.
         app.push_input('x');
         assert!(app.picker_search_pending());
         assert_eq!(ids(&app), vec!["opencode:host:ses_chat"]);
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-        while !app.poll_picker_search() {
-            assert!(
-                std::time::Instant::now() < deadline,
-                "no answer from worker"
-            );
-            std::thread::sleep(std::time::Duration::from_millis(2));
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while !current_answer(&app, "uploadx") {
+            app.poll_picker_search();
+            if !current_answer(&app, "uploadx") {
+                assert_eq!(
+                    ids(&app),
+                    vec!["opencode:host:ses_chat"],
+                    "old rows must survive every non-current or projected-empty partial"
+                );
+            }
+            assert!(Instant::now() < deadline, "no current answer for uploadx");
+            std::thread::sleep(Duration::from_millis(2));
         }
+        wait_complete(&mut app, "uploadx");
         assert!(ids(&app).is_empty(), "answer for \"uploadx\" replaces it");
     }
 
