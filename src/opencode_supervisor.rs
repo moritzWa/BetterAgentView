@@ -211,6 +211,8 @@ pub struct ServerActivity {
     pub permissions: BTreeSet<String>,
 }
 
+type CachedBlockedRequests = (Instant, BTreeSet<String>, BTreeSet<String>);
+
 /// Reconnectable controller for one agentview-owned authenticated OpenCode server.
 pub struct OpenCodeSupervisor {
     executable: String,
@@ -224,7 +226,7 @@ pub struct OpenCodeSupervisor {
     recent_list: Mutex<Option<(Instant, Vec<ManagedOpenCodeSession>)>>,
     /// Pending questions and permission requests per folder, so the list and
     /// the activity probe of one refresh ask each folder's Location once.
-    blocked_recent: Mutex<BTreeMap<PathBuf, (Instant, BTreeSet<String>, BTreeSet<String>)>>,
+    blocked_recent: Mutex<BTreeMap<PathBuf, CachedBlockedRequests>>,
 }
 
 /// How far `/tui/select-session` can move one attached TUI.
