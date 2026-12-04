@@ -837,7 +837,7 @@ pub struct App {
     label_haystacks: RefCell<Option<(u64, Vec<String>)>>,
     /// Readiness and schema of each of `history_indices`, to tell a refresh
     /// that only added text from one that changes what the picker can do.
-    history_states: Vec<(bool, bool)>,
+    history_states: Vec<crate::history_index::HistoryIndexState>,
     /// Row merges done by `add_restorable_sessions`, for tests.
     restorable_merges: Cell<u64>,
     catalog_positions: BTreeMap<String, (bool, usize)>,
@@ -4249,16 +4249,28 @@ impl App {
         }
     }
 
+    /// Direct convenience entry point for callers without an index worker.
+    pub fn set_history_index(&mut self, index: Option<crate::history_index::HistoryIndex>) {
+        self.apply_history_index_update(
+            index.map(crate::history_index::HistoryIndex::observe_update),
+        );
+    }
+
     /// Text/readiness/schema notifications invalidate answers, never the
     /// candidate inventory. The restorable worker loads catalog changes and
     /// sends bounded deltas separately. Keep the current answer on screen.
-    pub fn set_history_index(&mut self, index: Option<crate::history_index::HistoryIndex>) {
-        let known = index
-            .as_ref()
-            .and_then(|index| self.history_indices.iter().position(|known| known == index));
-        if let (Some(index), Some(position)) = (&index, known) {
-            self.history_states[position] = (index.is_ready(), index.uses_v2());
-            self.history_index_ready = self.history_states.iter().all(|(ready, _)| *ready);
+    pub(crate) fn apply_history_index_update(
+        &mut self,
+        update: Option<crate::history_index::HistoryIndexUpdate>,
+    ) {
+        let known = update.as_ref().and_then(|update| {
+            self.history_indices
+                .iter()
+                .position(|known| known == &update.index)
+        });
+        if let (Some(update), Some(position)) = (update.as_ref(), known) {
+            self.history_states[position] = update.state.clone();
+            self.history_index_ready = self.history_states.iter().all(|state| state.ready);
             self.restorable_text_loading = !self.history_index_ready;
             if let Some(search) = self.picker_search.borrow_mut().as_mut() {
                 search.forget();
@@ -4273,19 +4285,14 @@ impl App {
         let selected = self
             .hidden_choice_at(self.hidden_selection)
             .map(|r| r.id.clone());
-        if let Some(index) = index {
-            if !self.history_indices.contains(&index) {
-                self.history_indices.push(index);
-            }
+        if let Some(update) = update {
+            self.history_indices.push(update.index);
+            self.history_states.push(update.state);
         } else {
             self.history_indices.clear();
+            self.history_states.clear();
         }
-        self.history_states = self
-            .history_indices
-            .iter()
-            .map(|index| (index.is_ready(), index.uses_v2()))
-            .collect();
-        self.history_index_ready = self.history_states.iter().all(|(ready, _)| *ready);
+        self.history_index_ready = self.history_states.iter().all(|state| state.ready);
         *self.indexed_matches.borrow_mut() = None;
         if let Some(search) = self.picker_search.borrow_mut().as_mut() {
             search.forget();
@@ -4747,7 +4754,13 @@ impl App {
     pub fn warm_picker_search(&self) {
         if let Some(search) = self.picker_search.borrow_mut().as_mut() {
             if !self.history_indices.is_empty() {
-                search.warm(&self.history_indices);
+                search.warm_paths(
+                    &self.history_indices,
+                    self.history_states
+                        .iter()
+                        .filter(|state| state.v2)
+                        .map(|state| state.path.as_path()),
+                );
             }
         }
     }
@@ -8244,6 +8257,53 @@ mod tests {
             app.picker_cwd("opencode:host:listed"),
             Some(Path::new("/listed"))
         );
+    }
+
+    #[test]
+    fn worker_history_update_uses_supplied_state_and_fences_the_previous_generation() {
+        use crate::history_index::{HistoryIndex, HistoryIndexState, HistoryIndexUpdate};
+
+        let dir = tempfile::tempdir().unwrap();
+        let first = dir.path().join("never-created.db");
+        let second = dir.path().join("also-missing.db");
+        let update = |path: &Path, ready, v2| HistoryIndexUpdate {
+            index: HistoryIndex::for_test_file(path.to_path_buf()),
+            state: HistoryIndexState {
+                path: path.to_path_buf(),
+                ready,
+                v2,
+            },
+        };
+        let mut app = app_with_saved_sessions(40);
+        app.enable_async_picker_search();
+        app.apply_history_index_update(Some(update(&first, true, false)));
+        app.apply_history_index_update(Some(update(&second, true, true)));
+        assert!(
+            app.history_index_ready,
+            "adding a provider never re-probes earlier readiness"
+        );
+        assert!(!app.restorable_text_loading);
+
+        app.hidden_filter = "zzqx".into();
+        let _ = app.picker_needle();
+        let first_answer = picker_done(&app, "zzqx", &[("ses_000001", 0)], false);
+        let stale = picker_done(&app, "zzqx", &[("ses_000002", 0)], false);
+        assert!(app.apply_picker_answer(first_answer));
+        let epoch = app.candidates_epoch.get();
+        let mut replacement = update(&first, false, true);
+        replacement.state.path = dir.path().join("new-observed-path.db");
+        app.apply_history_index_update(Some(replacement));
+        assert!(!app.history_index_ready);
+        assert!(app.restorable_text_loading);
+        assert!(app.history_states[0].v2);
+        assert_eq!(
+            app.history_states[0].path,
+            dir.path().join("new-observed-path.db")
+        );
+        assert_eq!(app.candidates_epoch.get(), epoch);
+        assert!(!app.apply_picker_answer(stale));
+        assert_eq!(top_ids(&app, 1), ["ses_000001"]);
+        assert!(!first.exists() && !second.exists());
     }
 
     #[test]

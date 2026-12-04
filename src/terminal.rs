@@ -1323,11 +1323,11 @@ pub fn run_dashboard(
         for retired in restorable_pending.retired.drain(..) {
             restorable_worker.send(RestorableJob::Retire(retired));
         }
-        while let Ok(index) = history_index_rx.try_recv() {
-            if index.is_file_index() {
-                restorable_worker.send(RestorableJob::Catalog(index.clone()));
+        while let Ok(update) = history_index_rx.try_recv() {
+            if update.index.is_file_index() {
+                restorable_worker.send(RestorableJob::Catalog(update.index.clone()));
             }
-            app.set_history_index(Some(index));
+            app.apply_history_index_update(Some(update));
             needs_draw = true;
         }
         if app.poll_picker_search() {

@@ -667,12 +667,26 @@ fn filter_implies(a: &Filter, b: &Filter) -> bool {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct IndexFingerprint {
-    path: PathBuf,
-    ready: bool,
+    state: HistoryIndexState,
     newest_document: i64,
     sessions: i64,
     content_generation: i64,
     catalog_generation: i64,
+}
+
+/// State observed by the index worker for the same resolved search file.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct HistoryIndexState {
+    pub path: PathBuf,
+    pub ready: bool,
+    /// Whether the current index is selected instead of the legacy fallback.
+    pub v2: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct HistoryIndexUpdate {
+    pub index: HistoryIndex,
+    pub state: HistoryIndexState,
 }
 
 /// A reusable read-only connection to one index file.
@@ -1231,7 +1245,7 @@ pub struct Worker {
 impl Worker {
     pub fn start(
         control: crate::control::ControlHub,
-    ) -> (Self, std::sync::mpsc::Receiver<HistoryIndex>) {
+    ) -> (Self, std::sync::mpsc::Receiver<HistoryIndexUpdate>) {
         let (sender, receiver) = std::sync::mpsc::channel();
         let (stop, stopped) = std::sync::mpsc::channel();
         let cancelled = Arc::new(AtomicBool::new(false));
@@ -1251,8 +1265,11 @@ impl Worker {
             // changed nothing is not announced.
             let mut announced: Vec<Option<IndexFingerprint>> = Vec::new();
             for index in &indices {
-                announced.push(Some(index.fingerprint()));
-                let _ = sender.send(index.clone());
+                let fingerprint = index.fingerprint();
+                if sender.send(index.update_from(&fingerprint)).is_err() {
+                    return;
+                }
+                announced.push(Some(fingerprint));
             }
             // First paint and startup searches get the disk before a legacy
             // rebuild begins. Direct refresh callers/tests are not delayed.
@@ -1283,10 +1300,10 @@ impl Worker {
                     }
                     let now = index.fingerprint();
                     if announced[position].as_ref() != Some(&now) {
-                        announced[position] = Some(now);
-                        if sender.send(index.clone()).is_err() {
+                        if sender.send(index.update_from(&now)).is_err() {
                             return;
                         }
+                        announced[position] = Some(now);
                     }
                 }
                 let delay = next_refresh
@@ -1342,10 +1359,34 @@ impl HistoryIndex {
     /// The file searches read: the v2 index once it exists, until then the
     /// previous schema's file, which keeps answering while v2 is built.
     pub fn path(&self) -> &Path {
+        self.resolve_search_file().0
+    }
+
+    fn resolve_search_file(&self) -> (&Path, bool) {
         match &self.legacy {
-            Some(legacy) if !self.path.exists() && legacy.exists() => legacy,
-            _ => &self.path,
+            Some(_) if self.path.exists() => (&self.path, true),
+            Some(legacy) if legacy.exists() => (legacy, false),
+            Some(_) => (&self.path, false),
+            None => (&self.path, true),
         }
+    }
+
+    fn update_from(&self, fingerprint: &IndexFingerprint) -> HistoryIndexUpdate {
+        HistoryIndexUpdate {
+            index: self.clone(),
+            state: fingerprint.state.clone(),
+        }
+    }
+
+    /// Convenience for direct callers without an index worker. Performs I/O.
+    pub(crate) fn observe_update(self) -> HistoryIndexUpdate {
+        let (path, v2) = self.resolve_search_file();
+        let state = HistoryIndexState {
+            path: path.to_path_buf(),
+            v2,
+            ready: read_only(path).ok().is_some_and(|db| index_is_ready(&db)),
+        };
+        HistoryIndexUpdate { index: self, state }
     }
 
     /// An index over a v2 file, for benchmarks and tests.
@@ -1369,15 +1410,13 @@ impl HistoryIndex {
     /// it is ready, and its newest document and session count. A refresh
     /// that changed nothing leaves it as it was.
     pub fn fingerprint(&self) -> IndexFingerprint {
+        let (path, v2) = self.resolve_search_file();
         let (ready, newest_document, sessions, content_generation, catalog_generation) =
-            read_only(self.path())
+            read_only(path)
                 .ok()
-                .map(|db| {
-                    let ready = db
-                        .query_row("SELECT value FROM meta WHERE key='refreshed'", [], |r| {
-                            r.get::<_, i64>(0)
-                        })
-                        .is_ok();
+                .and_then(|db| {
+                    let db = db.unchecked_transaction().ok()?;
+                    let ready = index_is_ready(&db);
                     let newest: i64 = db
                         .query_row("SELECT COALESCE(max(id),0) FROM documents", [], |r| {
                             r.get(0)
@@ -1400,12 +1439,15 @@ impl HistoryIndex {
                             |r| r.get(0),
                         )
                         .unwrap_or(0);
-                    (ready, newest, sessions, generation, catalog_generation)
+                    Some((ready, newest, sessions, generation, catalog_generation))
                 })
                 .unwrap_or((false, 0, 0, 0, 0));
         IndexFingerprint {
-            path: self.path().to_path_buf(),
-            ready,
+            state: HistoryIndexState {
+                path: path.to_path_buf(),
+                ready,
+                v2,
+            },
             newest_document,
             sessions,
             content_generation,
@@ -1444,12 +1486,9 @@ impl HistoryIndex {
     }
 
     pub fn is_ready(&self) -> bool {
-        read_only(self.path()).ok().is_some_and(|db| {
-            db.query_row("SELECT value FROM meta WHERE key='refreshed'", [], |r| {
-                r.get::<_, i64>(0)
-            })
-            .is_ok()
-        })
+        read_only(self.path())
+            .ok()
+            .is_some_and(|db| index_is_ready(&db))
     }
 
     pub fn for_source(source: PathBuf) -> Result<Self> {
@@ -3128,6 +3167,13 @@ fn match_excerpt(text: &str, words: &[String]) -> String {
             ""
         }
     )
+}
+
+fn index_is_ready(db: &Connection) -> bool {
+    db.query_row("SELECT value FROM meta WHERE key='refreshed'", [], |r| {
+        r.get::<_, i64>(0)
+    })
+    .is_ok()
 }
 
 fn read_only(path: &Path) -> Result<Connection> {
@@ -5997,6 +6043,29 @@ pub(crate) mod tests {
             1200 + 2,
             "plus two older sessions with the word"
         );
+    }
+
+    #[test]
+    fn worker_update_keeps_readiness_with_its_resolved_legacy_or_current_file() {
+        let (dir, index) = fixture();
+        let legacy = dir.path().join("worker-legacy.db");
+        legacy_file(&legacy, &[]);
+        let index = HistoryIndex {
+            path: dir.path().join("worker-current.db"),
+            legacy: Some(legacy.clone()),
+            ..index
+        };
+        let fingerprint = index.fingerprint();
+        let db = Connection::open(&index.path).unwrap();
+        let previous = index.update_from(&fingerprint);
+        assert_eq!(previous.state.path, legacy);
+        assert!(previous.state.ready && !previous.state.v2);
+
+        let current = index.fingerprint();
+        assert_ne!(current, fingerprint);
+        assert_eq!(current.state.path, index.path);
+        assert!(current.state.v2 && !current.state.ready);
+        drop(db);
     }
 
     #[test]

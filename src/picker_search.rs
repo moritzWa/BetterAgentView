@@ -18,7 +18,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::Read;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
@@ -279,6 +279,21 @@ impl PickerSearch {
     /// after a long idle do not wait on the disk. Low priority and bounded;
     /// a key typed in the meantime ends it.
     pub fn warm(&mut self, indices: &[HistoryIndex]) {
+        self.warm_paths(
+            indices,
+            indices
+                .iter()
+                .filter(|index| index.uses_v2())
+                .map(HistoryIndex::path),
+        );
+    }
+
+    /// Use paths already resolved by the index worker, without probing the UI filesystem.
+    pub(crate) fn warm_paths<'a>(
+        &mut self,
+        indices: &[HistoryIndex],
+        paths: impl Iterator<Item = &'a Path>,
+    ) {
         if self.has_searched
             || self.warming.load(Ordering::SeqCst)
             || self
@@ -287,11 +302,7 @@ impl PickerSearch {
         {
             return;
         }
-        let paths: Vec<PathBuf> = indices
-            .iter()
-            .filter(|index| index.uses_v2())
-            .map(|index| index.path().to_path_buf())
-            .collect();
+        let paths: Vec<PathBuf> = paths.map(Path::to_path_buf).collect();
         if paths.is_empty() {
             return;
         }
