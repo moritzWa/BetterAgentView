@@ -110,6 +110,7 @@ pub struct PickerSearch {
     stop: Arc<AtomicBool>,
     warming: Arc<AtomicBool>,
     last_warm: Option<Instant>,
+    has_searched: bool,
     requested: Option<String>,
     /// The needle whose complete answer has arrived.
     finished: Option<String>,
@@ -143,6 +144,7 @@ impl PickerSearch {
             stop: Arc::new(AtomicBool::new(false)),
             warming: Arc::new(AtomicBool::new(false)),
             last_warm: None,
+            has_searched: false,
             requested: None,
             finished: None,
             cache_epoch: 0,
@@ -157,6 +159,7 @@ impl PickerSearch {
         if self.requested.as_deref() == Some(needle) {
             return;
         }
+        self.has_searched = true;
         crate::history_index::note_interactive_search();
         let generation = self.latest.fetch_add(1, Ordering::SeqCst) + 1;
         self.interrupt_running();
@@ -269,7 +272,8 @@ impl PickerSearch {
     /// after a long idle do not wait on the disk. Low priority and bounded;
     /// a key typed in the meantime ends it.
     pub fn warm(&mut self, indices: &[HistoryIndex]) {
-        if self.warming.load(Ordering::SeqCst)
+        if self.has_searched
+            || self.warming.load(Ordering::SeqCst)
             || self
                 .last_warm
                 .is_some_and(|last| last.elapsed() < WARM_EVERY)
@@ -291,14 +295,21 @@ impl PickerSearch {
         let requests = self.requests.clone();
         let indices = indices.to_vec();
         let latest = self.latest.clone();
+        // Capture BEFORE any read. A query arriving during read-ahead must
+        // cancel this work, never relabel it as warming for the newer query.
+        let generation = latest.load(Ordering::SeqCst);
         let spawned = std::thread::Builder::new()
             .name("picker-warm".into())
             .spawn(move || {
                 crate::history_index::lower_worker_priority();
                 let started = Instant::now();
                 let mut bytes = 0u64;
+                let cancelled = || warm_cancelled(&stop, &latest, generation);
                 for path in &paths {
-                    bytes += read_ahead(path, &stop, started);
+                    if cancelled() {
+                        break;
+                    }
+                    bytes += read_ahead(path, &cancelled, started);
                 }
                 crate::perf!(
                     "picker-search",
@@ -307,12 +318,7 @@ impl PickerSearch {
                     started.elapsed()
                 );
                 if let Some(requests) = requests {
-                    if !stop.load(Ordering::Relaxed) {
-                        let _ = requests.send(Message::Prime {
-                            generation: latest.load(Ordering::SeqCst),
-                            indices,
-                        });
-                    }
+                    queue_prime_if_current(&requests, generation, indices, &stop, &latest);
                 }
                 warming.store(false, Ordering::SeqCst);
             });
@@ -322,9 +328,31 @@ impl PickerSearch {
     }
 }
 
-/// Read `path` front to back with plain reads, which the disk serves far
-/// faster than SQLite walking the same pages. Returns the bytes read.
-fn read_ahead(path: &std::path::Path, stop: &AtomicBool, started: Instant) -> u64 {
+fn queue_prime_if_current(
+    requests: &Sender<Message>,
+    generation: u64,
+    indices: Vec<HistoryIndex>,
+    stop: &AtomicBool,
+    latest: &AtomicU64,
+) {
+    if !warm_cancelled(stop, latest, generation) {
+        let _ = requests.send(Message::Prime {
+            generation,
+            indices,
+        });
+    }
+}
+
+fn warm_cancelled(stop: &AtomicBool, latest: &AtomicU64, generation: u64) -> bool {
+    stop.load(Ordering::SeqCst) || generation != latest.load(Ordering::SeqCst)
+}
+
+/// Read at most one chunk between cancellation checks. A foreground request
+/// permanently invalidates the generation captured before warming started.
+fn read_ahead(path: &std::path::Path, cancelled: &dyn Fn() -> bool, started: Instant) -> u64 {
+    if cancelled() {
+        return 0;
+    }
     let Ok(mut file) = std::fs::File::open(path) else {
         return 0;
     };
@@ -336,7 +364,7 @@ fn read_ahead(path: &std::path::Path, stop: &AtomicBool, started: Instant) -> u6
     }
     let mut buffer = vec![0u8; WARM_CHUNK];
     let mut total = 0u64;
-    while !stop.load(Ordering::Relaxed) && started.elapsed() < WARM_MAX_TIME {
+    while !cancelled() && started.elapsed() < WARM_MAX_TIME {
         match file.read(&mut buffer) {
             Ok(0) | Err(_) => break,
             Ok(read) => total += read as u64,
@@ -611,8 +639,29 @@ fn run(
     interrupted: Arc<AtomicBool>,
     interrupts: Interrupts,
 ) {
+    run_with_prime(requests, done, latest, interrupted, interrupts, prime);
+}
+
+fn run_with_prime(
+    requests: Receiver<Message>,
+    done: Sender<Done>,
+    latest: Arc<AtomicU64>,
+    interrupted: Arc<AtomicBool>,
+    interrupts: Interrupts,
+    mut prime_task: impl FnMut(
+        &mut States,
+        &[HistoryIndex],
+        u64,
+        &AtomicU64,
+        &Arc<AtomicBool>,
+        &Interrupts,
+    ),
+) {
     let mut states: States = HashMap::new();
     let mut applied_epoch = 0;
+    // Priming is startup-only best effort, never foreground work. Even an
+    // exact fast answer must not cause a queued old warmup to steal its I/O.
+    let mut foreground_started = false;
     // A request whose fast answer was sent. Queued keys take priority over
     // its cancelable full-depth refinement.
     let mut deferred: Option<Request> = None;
@@ -680,15 +729,26 @@ fn run(
                 Message::Prime {
                     generation,
                     indices,
-                } => prime(
-                    &mut states,
-                    &indices,
-                    generation,
-                    &latest,
-                    &interrupted,
-                    &interrupts,
-                ),
+                } => {
+                    // Hints never outrank a message already waiting, even if
+                    // a caller supplied the same generation for both.
+                    if let Ok(next) = requests.try_recv() {
+                        message = Some(next);
+                        continue;
+                    }
+                    if !foreground_started && deferred.is_none() {
+                        prime_task(
+                            &mut states,
+                            &indices,
+                            generation,
+                            &latest,
+                            &interrupted,
+                            &interrupts,
+                        );
+                    }
+                }
                 Message::Search(mut request) => {
+                    foreground_started = true;
                     let mut other = None;
                     while let Ok(newer) = requests.try_recv() {
                         match newer {
@@ -738,12 +798,36 @@ fn prime(
     interrupted: &Arc<AtomicBool>,
     interrupts: &Interrupts,
 ) {
+    prime_with_boundary(
+        states,
+        indices,
+        generation,
+        latest,
+        interrupted,
+        interrupts,
+        || {},
+    );
+}
+
+fn prime_with_boundary(
+    states: &mut States,
+    indices: &[HistoryIndex],
+    generation: u64,
+    latest: &AtomicU64,
+    interrupted: &Arc<AtomicBool>,
+    interrupts: &Interrupts,
+    mut boundary: impl FnMut(),
+) {
     let started = Instant::now();
     let stale = || generation != latest.load(Ordering::SeqCst) || started.elapsed() > PRIMING_TIME;
     if stale() {
         return;
     }
     interrupted.store(false, Ordering::SeqCst);
+    // A request can race the clearing of the old interrupt flag.
+    if stale() {
+        return;
+    }
     let current: Vec<_> = indices
         .iter()
         .map(|index| index.path().to_path_buf())
@@ -751,6 +835,9 @@ fn prime(
     states.retain(|path, _| current.contains(path));
     sync_interrupts(states, interrupts);
     for index in indices.iter().filter(|index| index.uses_v2()) {
+        if stale() {
+            return;
+        }
         let Ok(state) = state_for(states, index, interrupted, interrupts) else {
             continue;
         };
@@ -758,7 +845,13 @@ fn prime(
         for entry in &state.caches {
             needles.extend(rolling_trigrams(&entry.needle));
         }
+        if stale() {
+            return;
+        }
         for word in index.priming_words(&state.searcher, PRIMING_WORDS) {
+            if stale() {
+                return;
+            }
             // The prefixes a typist passes through, three characters on.
             let longest = word.chars().count().min(8);
             for length in 3..=longest {
@@ -779,6 +872,7 @@ fn prime(
             let _ = index.fetch_rows(&state.searcher, &needle, PRIMING_ROWS, &stale, &mut |_| {
                 false
             });
+            boundary();
         }
     }
     crate::perf!("picker-search", "primed in {:?}", started.elapsed());
@@ -1728,7 +1822,164 @@ mod tests {
     }
 
     #[test]
-    fn warming_reads_the_file_then_primes_and_does_not_block_a_search() {
+    fn queued_priming_never_outranks_fast_or_deferred_full_answers() {
+        let (_dir, index) = index_with_documents(600);
+        for prime_first in [false, true] {
+            let (tx, rx) = channel();
+            let (done, answers) = channel();
+            let prime = Message::Prime {
+                generation: 1,
+                indices: vec![index.clone()],
+            };
+            let request = Message::Search(Request {
+                generation: 1,
+                requested_at: Instant::now(),
+                retries: 0,
+                needle: "common marker".into(),
+                indices: vec![index.clone()],
+                cache_epoch: 0,
+                eligible: None,
+            });
+            if prime_first {
+                tx.send(prime).unwrap();
+                tx.send(request).unwrap();
+            } else {
+                tx.send(request).unwrap();
+                tx.send(prime).unwrap();
+            }
+            let worker = std::thread::spawn(move || {
+                run_with_prime(
+                    rx,
+                    done,
+                    Arc::new(AtomicU64::new(1)),
+                    Arc::new(AtomicBool::new(false)),
+                    Arc::new(Mutex::new(Vec::new())),
+                    |_, _, _, _, _, _| {
+                        panic!("speculative priming ran ahead of foreground completion")
+                    },
+                )
+            });
+            let first = answers.recv_timeout(Duration::from_secs(30)).unwrap();
+            assert!(!first.refinement && !first.complete);
+            loop {
+                let answer = answers.recv_timeout(Duration::from_secs(30)).unwrap();
+                if answer.complete {
+                    assert!(answer.refinement);
+                    assert_eq!(answer.matches.len(), 600);
+                    break;
+                }
+            }
+            drop(tx);
+            worker.join().unwrap();
+        }
+    }
+
+    #[test]
+    fn an_active_prime_yields_to_a_real_request_at_its_next_work_boundary() {
+        let (_dir, index) = index_with_documents(600);
+        let mut search = PickerSearch::start();
+        let (tx, rx) = channel();
+        search.requests = Some(tx.clone());
+        search.worker.take().unwrap().join().unwrap();
+        let (done, answers) = channel();
+        search.results = answers;
+        let (entered, waiting) = channel();
+        let (release, resume) = channel();
+        let boundaries = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = boundaries.clone();
+        let latest = search.latest.clone();
+        let interrupted = search.interrupted.clone();
+        let interrupts = search.interrupts.clone();
+        tx.send(Message::Prime {
+            generation: search.generation(),
+            indices: vec![index.clone()],
+        })
+        .unwrap();
+        let worker = std::thread::spawn(move || {
+            run_with_prime(
+                rx,
+                done,
+                latest,
+                interrupted,
+                interrupts,
+                |states, indices, generation, latest, interrupted, interrupts| {
+                    prime_with_boundary(
+                        states,
+                        indices,
+                        generation,
+                        latest,
+                        interrupted,
+                        interrupts,
+                        || {
+                            assert_eq!(
+                                seen.fetch_add(1, Ordering::SeqCst),
+                                0,
+                                "stale priming crossed another work boundary"
+                            );
+                            entered.send(()).unwrap();
+                            resume.recv_timeout(Duration::from_secs(30)).unwrap();
+                        },
+                    );
+                },
+            )
+        });
+        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        search.request("common marker", std::slice::from_ref(&index));
+        assert!(search.interrupted.load(Ordering::SeqCst));
+        release.send(()).unwrap();
+        let answers = wait_for_complete(&mut search);
+        assert_eq!(answers.last().unwrap().matches.len(), 600);
+        assert_eq!(boundaries.load(Ordering::SeqCst), 1);
+        search.requests.take();
+        drop(tx);
+        worker.join().unwrap();
+        search.cancel();
+        search.warm(&[index]);
+        assert_eq!(
+            search.last_warm, None,
+            "a later cancel cannot restart speculative I/O after foreground use"
+        );
+    }
+
+    #[test]
+    fn read_ahead_cancels_at_chunk_boundary_and_cannot_relabel_an_old_warmup() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("large-index");
+        std::fs::File::create(&path)
+            .unwrap()
+            .set_len((WARM_CHUNK * 3) as u64)
+            .unwrap();
+        let stop = AtomicBool::new(false);
+        let latest = AtomicU64::new(7);
+        let captured = latest.load(Ordering::SeqCst);
+        let checks = std::sync::atomic::AtomicUsize::new(0);
+        let bytes = read_ahead(
+            &path,
+            &|| {
+                // Before open, before first chunk, then at the next read boundary.
+                if checks.fetch_add(1, Ordering::SeqCst) == 2 {
+                    latest.fetch_add(1, Ordering::SeqCst);
+                }
+                warm_cancelled(&stop, &latest, captured)
+            },
+            Instant::now(),
+        );
+        assert_eq!(bytes, WARM_CHUNK as u64);
+        let (tx, rx) = channel();
+        queue_prime_if_current(&tx, captured, Vec::new(), &stop, &latest);
+        assert!(
+            matches!(rx.try_recv(), Err(std::sync::mpsc::TryRecvError::Empty)),
+            "read-ahead must not stamp itself with the later requested generation"
+        );
+        queue_prime_if_current(&tx, 8, Vec::new(), &stop, &latest);
+        assert!(matches!(
+            rx.recv().unwrap(),
+            Message::Prime { generation: 8, .. }
+        ));
+    }
+
+    #[test]
+    fn warming_yields_to_search_and_is_not_restarted_after_foreground_work() {
         let (_dir, index) = index_with_documents(200);
         let mut search = PickerSearch::start();
         search.warm(std::slice::from_ref(&index));
@@ -1938,11 +2189,21 @@ mod tests {
         let path = dir.path().join("file");
         std::fs::write(&path, vec![7u8; 3 << 20]).unwrap();
         let stop = AtomicBool::new(false);
-        assert_eq!(read_ahead(&path, &stop, Instant::now()), 3 << 20);
-        stop.store(true, Ordering::Relaxed);
-        assert_eq!(read_ahead(&path, &stop, Instant::now()), 0);
         assert_eq!(
-            read_ahead(&dir.path().join("missing"), &stop, Instant::now()),
+            read_ahead(&path, &|| stop.load(Ordering::Relaxed), Instant::now()),
+            3 << 20
+        );
+        stop.store(true, Ordering::Relaxed);
+        assert_eq!(
+            read_ahead(&path, &|| stop.load(Ordering::Relaxed), Instant::now()),
+            0
+        );
+        assert_eq!(
+            read_ahead(
+                &dir.path().join("missing"),
+                &|| stop.load(Ordering::Relaxed),
+                Instant::now()
+            ),
             0
         );
     }

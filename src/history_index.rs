@@ -5202,10 +5202,7 @@ pub(crate) mod tests {
         );
     }
 
-    #[test]
-    fn two_word_ranking_of_3000_kept_rows_is_cheap() {
-        let (_dir, index) = fixture();
-        assert!(refresh(&index));
+    fn ranking_3000_rows() -> Vec<CachedRow> {
         let rows: Vec<CachedRow> = (0..3000)
             .map(|n| {
                 let text = format!(
@@ -5221,13 +5218,83 @@ pub(crate) mod tests {
                 }
             })
             .collect();
-        for needle in [
-            "archiv licht",
-            "session worktree",
-            "error handling",
-            "opencode agentview",
-            "lead",
-        ] {
+        rows
+    }
+
+    const RANKING_3000_NEEDLES: [&str; 5] = [
+        "archiv licht",
+        "session worktree",
+        "error handling",
+        "opencode agentview",
+        "lead",
+    ];
+
+    #[test]
+    fn ranking_3000_rows_preserves_exact_phrase_maps_snippets_and_order() {
+        let (_dir, index) = fixture();
+        let rows = ranking_3000_rows();
+        for needle in RANKING_3000_NEEDLES {
+            let found = rank_all(&index, &rows, needle);
+            // Independent oracle: only these two literal phrases occur in
+            // this corpus. Every row must retain its exact snippet and time.
+            let expected: BTreeMap<String, (u32, bool, i64, String)> = rows
+                .iter()
+                .filter_map(|row| {
+                    if !matches!(needle, "session worktree" | "error handling") {
+                        return None;
+                    }
+                    let start = row.text.find(needle).unwrap();
+                    let snippet = row.text[start.saturating_sub(180)
+                        ..(start + needle.len() + 180).min(row.text.len())]
+                        .to_owned();
+                    Some((
+                        format!("opencode:host:{}", row.root),
+                        (0, false, row.created_ms, snippet),
+                    ))
+                })
+                .collect();
+            let actual: BTreeMap<_, _> = found
+                .iter()
+                .map(|(id, hit)| {
+                    (
+                        id.clone(),
+                        (
+                            hit.distance,
+                            hit.partial,
+                            hit.created_ms,
+                            hit.snippet.clone(),
+                        ),
+                    )
+                })
+                .collect();
+            assert_eq!(actual, expected, "full rank/payload oracle for {needle:?}");
+            let mut order: Vec<_> = found.iter().collect();
+            order.sort_by_key(|(id, hit)| (hit.rank(), std::cmp::Reverse(hit.created_ms), *id));
+            let expected_order: Vec<_> = if expected.is_empty() {
+                Vec::new()
+            } else {
+                rows.iter()
+                    .rev()
+                    .map(|row| format!("opencode:host:{}", row.root))
+                    .collect()
+            };
+            assert_eq!(
+                order
+                    .into_iter()
+                    .map(|(id, _)| id.clone())
+                    .collect::<Vec<_>>(),
+                expected_order,
+                "order oracle for {needle:?}"
+            );
+        }
+    }
+
+    #[test]
+    #[ignore = "explicit timing benchmark; run alone in a controlled Cua performance job"]
+    fn two_word_ranking_of_3000_kept_rows_is_cheap() {
+        let (_dir, index) = fixture();
+        let rows = ranking_3000_rows();
+        for needle in RANKING_3000_NEEDLES {
             let started = Instant::now();
             let found = rank_all(&index, &rows, needle);
             let took = started.elapsed();
