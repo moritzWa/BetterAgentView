@@ -261,8 +261,18 @@ pub fn now() -> u64 {
 /// Polls every provider in the background; `take_updates` hands the latest
 /// results to the event loop.
 pub struct UsageWatcher {
-    updates: mpsc::Receiver<Usage>,
+    updates: mpsc::Receiver<UsageUpdate>,
     stop: Arc<AtomicBool>,
+}
+
+pub struct UsageUpdate {
+    pub usage: Usage,
+    pub history: crate::usage_history::History,
+}
+
+struct FetchedUsage {
+    usage: Usage,
+    account_key: String,
 }
 
 impl UsageWatcher {
@@ -272,25 +282,44 @@ impl UsageWatcher {
         let stop_flag = Arc::clone(&stop);
         thread::Builder::new()
             .name("subscription-usage".into())
-            .spawn(move || loop {
-                for usage in fetch_claude_accounts().into_iter().chain(fetch_codex()) {
-                    if tx.send(usage).is_err() {
-                        return;
+            .spawn(move || {
+                let mut store = None;
+                let mut histories =
+                    std::collections::BTreeMap::<String, crate::usage_history::History>::new();
+                loop {
+                    // A temporary disk/permissions failure must not disable
+                    // persistence until the next dashboard restart.
+                    if store.is_none() {
+                        store = crate::usage_history::Store::open_default().ok();
                     }
-                }
-                let deadline = SystemTime::now() + POLL_INTERVAL;
-                while SystemTime::now() < deadline {
-                    if stop_flag.load(Ordering::Relaxed) {
-                        return;
+                    for fetched in fetch_claude_accounts().into_iter().chain(fetch_codex()) {
+                        let history = histories.entry(fetched.account_key.clone()).or_default();
+                        let at = now();
+                        history.capture(store.as_mut(), &fetched.account_key, &fetched.usage, at);
+                        if tx
+                            .send(UsageUpdate {
+                                usage: fetched.usage,
+                                history: history.clone(),
+                            })
+                            .is_err()
+                        {
+                            return;
+                        }
                     }
-                    thread::sleep(Duration::from_secs(1));
+                    let deadline = SystemTime::now() + POLL_INTERVAL;
+                    while SystemTime::now() < deadline {
+                        if stop_flag.load(Ordering::Relaxed) {
+                            return;
+                        }
+                        thread::sleep(Duration::from_secs(1));
+                    }
                 }
             })
             .ok()?;
         Some(Self { updates, stop })
     }
 
-    pub fn take_updates(&self) -> Vec<Usage> {
+    pub fn take_updates(&self) -> Vec<UsageUpdate> {
         self.updates.try_iter().collect()
     }
 }
@@ -361,15 +390,16 @@ fn matching_json_end(text: &str) -> Option<usize> {
     None
 }
 
+#[cfg(test)]
 fn fetch_claude() -> Option<Usage> {
-    fetch_claude_account("Claude Code-credentials", "claude", None)
+    fetch_claude_account("Claude Code-credentials", "claude", None).map(|fetched| fetched.usage)
 }
 
 /// Primary login plus each `~/.claude-*` profile. A missing extra account must
 /// not hide the primary row.
-fn fetch_claude_accounts() -> Vec<Usage> {
+fn fetch_claude_accounts() -> Vec<FetchedUsage> {
     let mut usages = Vec::new();
-    if let Some(usage) = fetch_claude() {
+    if let Some(usage) = fetch_claude_account("Claude Code-credentials", "claude", None) {
         usages.push(usage);
     }
     let Some(home) = home() else {
@@ -414,7 +444,7 @@ fn fetch_claude_account(
     service: &str,
     label: &'static str,
     profile: Option<&std::path::Path>,
-) -> Option<Usage> {
+) -> Option<FetchedUsage> {
     let file_fallback = profile.is_none();
     // Several dashboards may be open. Read credentials only after acquiring
     // the lock so they cannot simultaneously rotate the same refresh token.
@@ -428,8 +458,14 @@ fn fetch_claude_account(
             .flatten()
     })?;
     let mut credentials = parse_claude_credentials(&raw)?;
+    // Profile identity must survive display-label reordering. Some credential
+    // documents also supply an account UUID; do not persist OAuth tokens.
+    let account_key = claude_history_key(service, &credentials);
     if let Some(warning) = expired_claude_login(&credentials, label, profile, now()) {
-        return Some(warning);
+        return Some(FetchedUsage {
+            usage: warning,
+            account_key,
+        });
     }
     if claude_token_expiring(&credentials, now()) {
         refresh_claude_credentials(&mut credentials)?;
@@ -454,7 +490,15 @@ fn fetch_claude_account(
     )?;
     let mut usage = Usage::parse_claude(&body)?;
     usage.provider = label;
-    Some(usage)
+    Some(FetchedUsage { usage, account_key })
+}
+
+fn claude_history_key(service: &str, credentials: &Value) -> String {
+    let account = credentials
+        .pointer("/claudeAiOauth/accountUuid")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    format!("{service}:{account}")
 }
 
 fn expired_claude_login(
@@ -665,7 +709,7 @@ fn post_json(url: &str, body: &Value) -> Option<Value> {
     serde_json::from_slice(&output.stdout).ok()
 }
 
-fn fetch_codex() -> Option<Usage> {
+fn fetch_codex() -> Option<FetchedUsage> {
     let codex_home = std::env::var_os("CODEX_HOME")
         .map(PathBuf::from)
         .or_else(|| Some(home()?.join(".codex")))?;
@@ -680,7 +724,10 @@ fn fetch_codex() -> Option<Usage> {
             format!("ChatGPT-Account-Id: {account}"),
         ],
     )?;
-    Usage::parse_codex(&body)
+    Some(FetchedUsage {
+        usage: Usage::parse_codex(&body)?,
+        account_key: format!("codex:{account}"),
+    })
 }
 
 /// Headers go through stdin so tokens never show up in `ps`.
@@ -866,6 +913,19 @@ fn parse_rfc3339(text: &str) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn quota_history_identity_uses_profile_and_account_not_rotating_tokens() {
+        let mut credentials = serde_json::json!({"claudeAiOauth": {
+            "accessToken": "old", "accountUuid": "account-a"
+        }});
+        let key = claude_history_key("profile-a", &credentials);
+        credentials["claudeAiOauth"]["accessToken"] = "new".into();
+        assert_eq!(key, claude_history_key("profile-a", &credentials));
+        assert_ne!(key, claude_history_key("profile-b", &credentials));
+        credentials["claudeAiOauth"]["accountUuid"] = "account-b".into();
+        assert_ne!(key, claude_history_key("profile-a", &credentials));
+    }
 
     #[test]
     fn cleared_claude_login_has_an_actionable_warning() {

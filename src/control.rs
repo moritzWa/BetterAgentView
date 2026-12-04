@@ -547,6 +547,15 @@ impl ControlHub {
         self.fixture_demo.as_ref().map(|demo| demo.usage())
     }
 
+    pub fn fixture_usage_history(
+        &self,
+    ) -> std::collections::BTreeMap<String, crate::usage_history::History> {
+        self.fixture_demo
+            .as_ref()
+            .map(|demo| demo.usage_history.clone())
+            .unwrap_or_default()
+    }
+
     pub fn launch_targets(&self) -> Vec<LaunchTarget> {
         if let Some(demo) = &self.fixture_demo {
             return demo.launch_targets();
