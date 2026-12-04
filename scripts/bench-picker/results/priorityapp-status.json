@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "phase": "matched builds passed; authorized8caseAPP pair active in finite terminal-only native backgroundshell",
+  "status": "done",
+  "phase": "published4cba8b9; bulk path and parity proven, history/warmfinal/UI short gate FAIL",
   "baseline": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a",
   "candidate": "3390175fa947f30ec7e936fa922e48e462970f0c",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_BULK.md",
@@ -25,10 +25,37 @@
     "exit_code": 0,
     "finished": 1796396032.374492
   },
-  "live_shell": "sh_241c8755c001f9M33gGxC5f0oZ",
-  "updated_at": "2026-12-04T15:59:55.890Z",
+  "live_shell": null,
+  "updated_at": "2026-12-04T16:02:24.378Z",
   "binaries": {
     "baseline": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
     "integrated": "bde6478956397500aa678557e32414cac89fa246aee53e8777c9d9dde610e87d"
-  }
+  },
+  "published_commit": "4cba8b9",
+  "report_pending": false,
+  "APP_cases": 8,
+  "APP_crashes": 0,
+  "map_exports": 32,
+  "full_map_order_parity_pass": true,
+  "typing_keys": 168,
+  "coalesced_keys": 0,
+  "candidate_first_history_ms": [
+    152.396240234375,
+    197.020751953125
+  ],
+  "candidate_max_UI_busy_ms": 37.1,
+  "candidate_UI_intervals_ge16": 4,
+  "candidate_typed_final_p95_ms": 244.93896484375,
+  "global_provisional_12856_cases": 4,
+  "late_codex_12850_cases": 4,
+  "global_provisional_before_gate_release_cases": 3,
+  "global_provisional_before_fresh_done_cases": 4,
+  "held_current_FAST_history_cases": 2,
+  "baseline_held_FAST_history_cases": 0,
+  "false_complete_while_held": 0,
+  "EOF_after_fresh_done_all": true,
+  "authority_selection_drift_cases": 0,
+  "latency_acceptance_pass": false,
+  "full_matrix_run": false,
+  "processes_stopped": true
 }
