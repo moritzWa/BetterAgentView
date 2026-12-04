@@ -1,12 +1,12 @@
 {
-  "status": "running",
-  "phase": "12 actual APP cases active; preflight targets now support exact existing phrase/compound/separate-word-prefix history semantics",
+  "status": "done",
+  "phase": "published3053da0; exact12APP parity/actions pass, inventory history-first/full latency fail",
   "baseline": "fa8d3ae1834d530f566d274ad064da246a98acac",
   "native35": "d156897a86b22bf7ad34d14b8fb7307277a622d0",
   "native0": "c1d5f9468d46d999d0dc043174921953a8c921b1",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_NATIVE.md",
-  "updated_at": "2026-12-04T13:11:07.655298+00:00",
-  "live_shell": "sh_2412d7564001vwhUI0FAkcKOEh",
+  "updated_at": "2026-12-04T13:20:01.053Z",
+  "live_shell": null,
   "cleanup_commit": "24b63e7",
   "binaries": {
     "fa8": "4c68f9d9443bac1f8d3cc57cf8f9af308f4ce28b4dffaa3ba481ca4e70636a85",
@@ -14,5 +14,24 @@
     "native0": "686d95e7ee4d319bc88726965b294e9781101667a2786967c386cbb4493d9705"
   },
   "target_preflight_failures": 2,
-  "app_cases_before_target_fix": 0
+  "app_cases_before_target_fix": 0,
+  "report_pending": false,
+  "published_commit": "3053da0",
+  "APP_cases": 12,
+  "APP_crashes": 0,
+  "full_expected_exports": 48,
+  "all_full_map_and_choice_order_parity_pass": true,
+  "typing_keys": 252,
+  "coalesced_keys": 0,
+  "lead_preEOF_pin_pass_cases": 6,
+  "archiv_lic_preEOF_pin_unavailable_cases": 6,
+  "history_only_late_actions_pass_cases": 12,
+  "stale_Enter_pass_cases": 12,
+  "geometry_rows": 23,
+  "popup_observations": 3239,
+  "max_UI_busy_ms": 49,
+  "UI_intervals_ge16": 4,
+  "full_matrix_run": false,
+  "latency_acceptance_pass": false,
+  "next_authorized_scope": "c1native0 vs newintegrated append-only-inventory/time-budgetedUI, two arms only; exact commits/tests prerequisite"
 }
