@@ -1,0 +1,181 @@
+{
+ "label": "fix-firstkey-cold-d3",
+ "binary": "/home/cua/bin-fix/agentview",
+ "mode": "firstkey",
+ "cols": 160,
+ "rows": 50,
+ "queries": [
+  "archivlicht",
+  "archiv licht",
+  "lead",
+  "error",
+  "the"
+ ],
+ "launch_wall_ms": 1796352840696,
+ "startup_s": 0.5040158520005207,
+ "state_files_at_start": {
+  "claude-history-search-88ccc742ba945d29.db": 1171456,
+  "claude-history-search-88ccc742ba945d29.db-shm": 32768,
+  "claude-history-search-88ccc742ba945d29.db-wal": 0,
+  "claude-history-search-v2-88ccc742ba945d29.db": 57344,
+  "claude-history-search-v2-88ccc742ba945d29.db-shm": 32768,
+  "claude-history-search-v2-88ccc742ba945d29.db-wal": 0,
+  "codex-history-search-e40aabef3a78e99e.db": 599371776,
+  "codex-history-search-e40aabef3a78e99e.db-shm": 32768,
+  "codex-history-search-e40aabef3a78e99e.db-wal": 59624672,
+  "codex-history-search-v2-e40aabef3a78e99e.db": 250949632,
+  "codex-history-search-v2-e40aabef3a78e99e.db-shm": 32768,
+  "codex-history-search-v2-e40aabef3a78e99e.db-wal": 0,
+  "history-search-49ae3dbe0efe6393.db": 8201793536,
+  "history-search-v2-49ae3dbe0efe6393.db": 1421127680,
+  "history-search-v2-49ae3dbe0efe6393.db-shm": 32768,
+  "history-search-v2-49ae3dbe0efe6393.db-wal": 0
+ },
+ "picker_open_ms": 103.33923700000014,
+ "first_keys": [
+  {
+   "query": "archivlicht",
+   "step": 0,
+   "kind": "type",
+   "key": "a",
+   "state": "a",
+   "popup_rows": 23,
+   "t_ms": 1796352844716,
+   "latency_ms": 2.772801999526564
+  },
+  {
+   "query": "archivlicht",
+   "step": 1,
+   "kind": "type",
+   "key": "r",
+   "state": "ar",
+   "popup_rows": 23,
+   "t_ms": 1796352845119,
+   "latency_ms": 2.4785969999356894
+  },
+  {
+   "query": "archivlicht",
+   "step": 2,
+   "kind": "type",
+   "key": "c",
+   "state": "arc",
+   "popup_rows": 23,
+   "t_ms": 1796352845521,
+   "latency_ms": 107.58672999963892
+  },
+  {
+   "query": "archivlicht",
+   "step": 3,
+   "kind": "type",
+   "key": "h",
+   "state": "arch",
+   "popup_rows": 23,
+   "t_ms": 1796352846029,
+   "latency_ms": 95.66618600001675
+  },
+  {
+   "query": "archivlicht",
+   "step": 4,
+   "kind": "type",
+   "key": "i",
+   "state": "archi",
+   "popup_rows": 23,
+   "t_ms": 1796352846525,
+   "latency_ms": 25.581222000255366
+  },
+  {
+   "query": "archivlicht",
+   "step": 5,
+   "kind": "type",
+   "key": "v",
+   "state": "archiv",
+   "popup_rows": 23,
+   "t_ms": 1796352846951,
+   "latency_ms": 321.67970499995135
+  },
+  {
+   "query": "archivlicht",
+   "step": 6,
+   "kind": "type",
+   "key": "l",
+   "state": "archivl",
+   "popup_rows": 23,
+   "t_ms": 1796352847673,
+   "latency_ms": 66.11104400053591
+  },
+  {
+   "query": "archivlicht",
+   "step": 7,
+   "kind": "type",
+   "key": "i",
+   "state": "archivli",
+   "popup_rows": 23,
+   "t_ms": 1796352848139,
+   "latency_ms": 37.35707000032562
+  }
+ ],
+ "open_delay_s": 3.0,
+ "observed_popup_heights": {
+  "0": 8,
+  "23": 16032
+ },
+ "perf_summary": {
+  "history_search_legacy": 0,
+  "history_search_v2": 25,
+  "first_answer_ms": {
+   "n": 9,
+   "p50": 7.695812,
+   "p95": 118.8388244,
+   "max": 134.599052
+  },
+  "answered_ms": {
+   "n": 5,
+   "p50": 119.100363,
+   "p95": 269.2216516,
+   "max": 303.583496
+  },
+  "choices_ms": {
+   "n": 27,
+   "p50": 6.705973,
+   "p95": 11.0473745,
+   "max": 13.268517
+  },
+  "busy_ms": {
+   "n": 17,
+   "p50": 11.6,
+   "p95": 113.65999999999995,
+   "max": 165.9
+  },
+  "busy_phases": {
+   "draw": 17
+  },
+  "migrated": [],
+  "migration_failed": [],
+  "phases": [],
+  "primed": [
+   {
+    "t_ms": 1796352844087,
+    "took_ms": 750.993435
+   }
+  ],
+  "read_ahead": [
+   {
+    "t_ms": 1796352843335,
+    "text": "read ahead 1594 MB in 2.147290449s"
+   }
+  ],
+  "draw": {
+   "n": 24,
+   "p50": 0.595,
+   "p95": 1.1765000000000003,
+   "max": 1.86
+  },
+  "dashboard_stalls": []
+ },
+ "internal_picker_draw_ms": {
+  "n": 24,
+  "p50": 0.595,
+  "p95": 1.1765000000000003,
+  "max": 1.86
+ }
+}

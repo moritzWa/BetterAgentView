@@ -125,7 +125,9 @@ def _popup(lines):
         return None
     # Rows are compared by their first 24 characters (whitespace collapsed): the age column ticks
     # over, which shifts padding and where a long name is cut, but never the start of the row.
-    body = [re.sub(r"\s+", " ", ln[j0 + 1:right]).strip()[:24] for ln in lines[i0:bottom + 1]]
+    # The selection marker is dropped: where the cursor sits depends on typing speed (the fix keeps the
+    # selected session across async updates), and that must not make equal result lists look different.
+    body = [re.sub(r"\s+", " ", ln[j0 + 1:right].replace("›", " ")).strip()[:24] for ln in lines[i0:bottom + 1]]
     return bottom - i0 + 1, "\n".join(body)
 
 
@@ -144,8 +146,11 @@ def settle(tmux, expect=None, quiet=0.5, limit=60.0, want_popup=True):
     (a search that blocks the UI leaves the old frame up, so unchanged alone is not settled)."""
     end = time.perf_counter() + limit
     last, since = None, time.perf_counter()
+    settle.echo_seen = None
     while time.perf_counter() < end:
         p = popup(tmux.screen())
+        if settle.echo_seen is None and shows(p, expect):
+            settle.echo_seen = time.perf_counter()
         if p != last:
             last, since = p, time.perf_counter()
         elif time.perf_counter() - since >= quiet and (p or not want_popup) and shows(p, expect):
@@ -187,7 +192,7 @@ def calibrate(tmux, queries, targets=None):
             if first:
                 targets[(q, k)] = p
             rows.append(dict(query=q, step=k, kind=kind, key=key, state=state, popup_rows=p[0], t_ms=t_wall,
-                             latency_ms=(settle.first_seen - t0) * 1000.0,
+                             latency_ms=(settle.first_seen - t0) * 1000.0, echo_ms=(settle.echo_seen - t0) * 1000.0,
                              matches_first_pass=(first or p[1] == targets[(q, k)][1])))
     return targets, rows
 
@@ -509,7 +514,7 @@ def mode_firstkey(args, tmux, perf, result):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--binary", default=os.path.expanduser("~/agentview/target/release/agentview"))
+    ap.add_argument("--binary", default=os.path.expanduser("~/bin-fix/agentview"))
     ap.add_argument("--label", default="run")
     ap.add_argument("--mode", default="full", choices=["full", "migration", "firstkey"])
     ap.add_argument("--repeats", type=int, default=3, help="slow-run repeats of the whole query list")

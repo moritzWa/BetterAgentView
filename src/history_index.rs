@@ -631,10 +631,15 @@ impl Worker {
                         return;
                     }
                 }
-                let delay = next_refresh
+                let mut delay = next_refresh
                     .map(|due| due.saturating_duration_since(Instant::now()))
                     .unwrap_or(REFRESH_INTERVAL)
                     .max(Duration::from_secs(5));
+                // BENCH ONLY (never ship): with refresh disabled the index never records a refresh,
+                // so the loop would spin every 5 s. Keep the real 30 s cadence of index updates.
+                if std::env::var_os("AGENTVIEW_BENCH_NO_REFRESH").is_some() {
+                    delay = REFRESH_INTERVAL;
+                }
                 if stopped.recv_timeout(delay) != Err(std::sync::mpsc::RecvTimeoutError::Timeout) {
                     break;
                 }
