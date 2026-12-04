@@ -1,0 +1,152 @@
+{
+  "frame": {
+    "answered": null,
+    "candidates": 2467,
+    "complete": false,
+    "current": false,
+    "current_generation": 6,
+    "filter": "lead",
+    "generation": null,
+    "initial_loading": true,
+    "late_id": "codex:host:01a21de6-12c8-77e2-8a1e-101180d8f353",
+    "late_in_inventory": false,
+    "late_on_page": false,
+    "late_position": null,
+    "load_generation": 1,
+    "notice": null,
+    "page": [
+      "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+      "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+      "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+      "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+      "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+      "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+      "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+      "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+      "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+      "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+    ],
+    "page_start": 0,
+    "pending": true,
+    "search_complete": false,
+    "selected": "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+    "selection": 0,
+    "stored_answered": null,
+    "top": [
+      "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+      "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+      "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+      "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+      "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+      "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+      "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+      "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+      "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+      "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+    ],
+    "t_ms": 1796386200002
+  },
+  "rows": [
+    {
+      "id": "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+      "record": {
+        "id": "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "provider": "opencode",
+        "name": "\ud83e\uddec bio data leads research",
+        "hidden_at_ms": 1796136750865
+      },
+      "metadata_contains_lead": true
+    },
+    {
+      "id": "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+      "record": {
+        "id": "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "provider": "opencode",
+        "name": "research-institute-data-leads",
+        "hidden_at_ms": 1796078294361
+      },
+      "metadata_contains_lead": true
+    },
+    {
+      "id": "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+      "record": {
+        "id": "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "provider": "opencode",
+        "name": "lead water test kit request",
+        "hidden_at_ms": 1795990279873
+      },
+      "metadata_contains_lead": true
+    },
+    {
+      "id": "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+      "record": {
+        "id": "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "provider": "opencode",
+        "name": "eu-biotech-data-leads",
+        "hidden_at_ms": 1795387113476
+      },
+      "metadata_contains_lead": true
+    },
+    {
+      "id": "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+      "record": {
+        "id": "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "provider": "opencode",
+        "name": "lead opt ind meaning",
+        "hidden_at_ms": 1794505303084
+      },
+      "metadata_contains_lead": true
+    },
+    {
+      "id": "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+      "record": {
+        "id": "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "provider": "opencode",
+        "name": "smartlead attio sync",
+        "hidden_at_ms": 1794332359295
+      },
+      "metadata_contains_lead": true
+    },
+    {
+      "id": "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+      "record": {
+        "id": "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "provider": "opencode",
+        "name": "smartlead-attio-ledger",
+        "hidden_at_ms": 1794332019864
+      },
+      "metadata_contains_lead": true
+    },
+    {
+      "id": "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+      "record": {
+        "id": "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "provider": "opencode",
+        "name": "smartlead attio sync",
+        "hidden_at_ms": 1794259416841
+      },
+      "metadata_contains_lead": true
+    },
+    {
+      "id": "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+      "record": {
+        "id": "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "provider": "opencode",
+        "name": "clay lead search",
+        "hidden_at_ms": 1793573168229
+      },
+      "metadata_contains_lead": true
+    },
+    {
+      "id": "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC",
+      "record": {
+        "id": "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC",
+        "provider": "opencode",
+        "name": "digitalization interview leads",
+        "hidden_at_ms": 1793546860943
+      },
+      "metadata_contains_lead": true
+    }
+  ],
+  "note": "Independent hidden metadata match. Provider enum encoding is not the display label; name/ID/cwd already establish match, exact app label contains same components."
+}

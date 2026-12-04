@@ -1,0 +1,15 @@
+{
+  "status": "done",
+  "phase": "APP-only run and report complete; bounded UI passes observed sample; full matrix still gated",
+  "candidate": "fa8d3ae1834d530f566d274ad064da246a98acac",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/UI_FA8.md",
+  "updated_at": "2026-12-04T12:13:41.673908+00:00",
+  "live_shell": null,
+  "report_pending": false,
+  "label_visible_ms": 0.464111328125,
+  "current_worker_ms": 1215.464111328125,
+  "inventory_eof_and_sql_complete_ms": 1593.464111328125,
+  "max_ui_busy_ms": 14.2,
+  "ui_intervals_ge16": 0,
+  "pinned_during_early_loading_proven": false
+}
