@@ -1,6 +1,6 @@
 {
-  "status": "running",
-  "shell": "sh_24234adc1001OH8lNY5tNbk3K3",
+  "status": "resource-recovery-resuming",
+  "shell": "sh_24239527a001t7YWyEmk5MYvZn",
   "baseline": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
   "candidate": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
   "scope": "corrected matched SHORT8 only; identical source-static-reviewed pure observer; no production variant/SQL/full matrix",
@@ -9,5 +9,16 @@
   "green_receipt": "app-arc-candidate-green-receipt.json",
   "normal_failure_recovery": "closed PTY detected before latency claims; normal shutdown/dump attempted when possible; stderr/perf/dumps preserved",
   "old_failures_preserved": true,
-  "updated_at": "2026-12-04T17:58:41.634Z"
+  "updated_at": "2026-12-04T17:58:41.634Z",
+  "ENOSPC_failures_preserved": [
+    "compilefailed-app-arcpure-build-base.log",
+    "diskretryfailed-app-arcpure-build-base.log"
+  ],
+  "APP_launches_before_resource_recovery": 0,
+  "synthetic_statvfs_admission_invalid": true,
+  "verified_owned_space_recovery": "arcpure-owned-space-recovery.json",
+  "verified_guest_tar_bytes_reclaimed": 1346037760,
+  "all_archive_bytes_preserved_on_host": true,
+  "real64MiB_write_fsync_probe_pass": true,
+  "indices_bins_raw_extracted_sources_preserved": true
 }

@@ -1,0 +1,267 @@
+{
+  "verified_owned_archives_backed_up": true,
+  "files": [
+    {
+      "path": "/home/cua/app-adopt-stage.tar",
+      "bytes": 49121280,
+      "sha256": "89cecbfce60984e19dbe137ad329e5498584c8db7f94c1fc8818890e18d0fbc1",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-adopt-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-adopt-stage/app-adopt-baseline.tar",
+      "bytes": 23377920,
+      "sha256": "52d27ab8431223acd935d48c08c3241f86814d3e0fe0eac52e65b8d10cced89c",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-adopt-stage/app-adopt-baseline.tar"
+    },
+    {
+      "path": "/home/cua/app-adopt-stage/app-adopt-integrated.tar",
+      "bytes": 23377920,
+      "sha256": "c41c37a097cdd79f87cd6a52e0a5eebb26b7c797b4861dbde1541d22bb55ec2b",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-adopt-stage/app-adopt-integrated.tar"
+    },
+    {
+      "path": "/home/cua/app-arc-stage.tar",
+      "bytes": 49797120,
+      "sha256": "c0b435ef1f7926808c2ad9577f9691341a63747beb894a54b6a843c07a3ef004",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-arc-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-arc-stage/app-arc-base-source.tar",
+      "bytes": 23470080,
+      "sha256": "10cac7138803cefe519618c1cd055142258b08209fc2574c0073c2d4f2cf071c",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-arc-stage/app-arc-base-source.tar"
+    },
+    {
+      "path": "/home/cua/app-arc-stage/app-arc-candidate-source.tar",
+      "bytes": 23470080,
+      "sha256": "98d5aa63b7b3666b1e7c1d4c6a6a3cc90273c1b946cc806c3c2184f1dd5387d8",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-arc-stage/app-arc-candidate-source.tar"
+    },
+    {
+      "path": "/home/cua/app-arcpure-stage.tar",
+      "bytes": 49807360,
+      "sha256": "c20da32d7f4a4af581d17bb4a3b8b6b3d481b5c557379019e3921dc7a57715d7",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-arcpure-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-arcpure-stage/app-arcpure-base-source.tar",
+      "bytes": 23470080,
+      "sha256": "10cac7138803cefe519618c1cd055142258b08209fc2574c0073c2d4f2cf071c",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-arcpure-stage/app-arcpure-base-source.tar"
+    },
+    {
+      "path": "/home/cua/app-arcpure-stage/app-arcpure-candidate-source.tar",
+      "bytes": 23470080,
+      "sha256": "98d5aa63b7b3666b1e7c1d4c6a6a3cc90273c1b946cc806c3c2184f1dd5387d8",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-arcpure-stage/app-arcpure-candidate-source.tar"
+    },
+    {
+      "path": "/home/cua/app-arcro-stage.tar",
+      "bytes": 49807360,
+      "sha256": "71b0d5606ee9194d4760a6115b409550f631bacbfa496103a503201345c36c2c",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-arcro-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-arcro-stage/app-arcro-base-source.tar",
+      "bytes": 23470080,
+      "sha256": "10cac7138803cefe519618c1cd055142258b08209fc2574c0073c2d4f2cf071c",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-arcro-stage/app-arcro-base-source.tar"
+    },
+    {
+      "path": "/home/cua/app-arcro-stage/app-arcro-candidate-source.tar",
+      "bytes": 23470080,
+      "sha256": "98d5aa63b7b3666b1e7c1d4c6a6a3cc90273c1b946cc806c3c2184f1dd5387d8",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-arcro-stage/app-arcro-candidate-source.tar"
+    },
+    {
+      "path": "/home/cua/app-bulk-stage.tar",
+      "bytes": 49254400,
+      "sha256": "f39977e7ef285e6a1662997b88618af4f64241c1811e26e46d38cc2f3ffc9725",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-bulk-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-bulk-stage/app-bulk-baseline.tar",
+      "bytes": 23388160,
+      "sha256": "47a010eff13bb68bc2f89133a8b14bf62bad02788235d49e6f9d364d99f176fb",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-bulk-stage/app-bulk-baseline.tar"
+    },
+    {
+      "path": "/home/cua/app-bulk-stage/app-bulk-integrated.tar",
+      "bytes": 23429120,
+      "sha256": "c21fda40f46c95e23f1c491273f3e24fd9a4c61348c8b82ef82f39c3c5b2a1e8",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-bulk-stage/app-bulk-integrated.tar"
+    },
+    {
+      "path": "/home/cua/app-hit-stage.tar",
+      "bytes": 49418240,
+      "sha256": "0f6644c2631fb0b2537e173a557ed24773a12e351c6ca0bb89c96fc8eda2f2ee",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-hit-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-hit-stage/app-hit-baseline.tar",
+      "bytes": 23429120,
+      "sha256": "c21fda40f46c95e23f1c491273f3e24fd9a4c61348c8b82ef82f39c3c5b2a1e8",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-hit-stage/app-hit-baseline.tar"
+    },
+    {
+      "path": "/home/cua/app-hit-stage/app-hit-integrated.tar",
+      "bytes": 23470080,
+      "sha256": "10cac7138803cefe519618c1cd055142258b08209fc2574c0073c2d4f2cf071c",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-hit-stage/app-hit-integrated.tar"
+    },
+    {
+      "path": "/home/cua/app-integrated-stage.tar",
+      "bytes": 48977920,
+      "sha256": "31cb2b32c0d5b8671651d6f83c18fb8da3a1399b257b9c00eac5474a62c85d8f",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-integrated-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-integrated-stage/app-integrated-baseline.tar",
+      "bytes": 23326720,
+      "sha256": "00e6a7ee78c0fe8820d74be902132a41e67892d5dbc966599fb3bdd87cc1c9f8",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-integrated-stage/app-integrated-baseline.tar"
+    },
+    {
+      "path": "/home/cua/app-integrated-stage/app-integrated-integrated.tar",
+      "bytes": 23347200,
+      "sha256": "0f9f133304a67f76e0cc52625f1a5b0eacbbe2b704e33d784c76ce46ac29fb27",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-integrated-stage/app-integrated-integrated.tar"
+    },
+    {
+      "path": "/home/cua/app-late-stage.tar",
+      "bytes": 49254400,
+      "sha256": "15154cf2442f27a13a96d4b0b0be2fa70a02d1fe85183e2ca714a9e775a75256",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-late-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-late-stage/app-late-baseline.tar",
+      "bytes": 23388160,
+      "sha256": "47a010eff13bb68bc2f89133a8b14bf62bad02788235d49e6f9d364d99f176fb",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-late-stage/app-late-baseline.tar"
+    },
+    {
+      "path": "/home/cua/app-late-stage/app-late-integrated.tar",
+      "bytes": 23429120,
+      "sha256": "64b71c931cfd9be03941a59324b8873311c33a58569c9e7c0f54409d0e45ffbd",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-late-stage/app-late-integrated.tar"
+    },
+    {
+      "path": "/home/cua/app-metadata-stage.tar",
+      "bytes": 49233920,
+      "sha256": "07c084338d852815c7be36bf256022c3a800730fe507c9a7fa842d4eb1bc260a",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-metadata-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-metadata-stage/app-metadata-baseline.tar",
+      "bytes": 23388160,
+      "sha256": "47a010eff13bb68bc2f89133a8b14bf62bad02788235d49e6f9d364d99f176fb",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-metadata-stage/app-metadata-baseline.tar"
+    },
+    {
+      "path": "/home/cua/app-metadata-stage/app-metadata-integrated.tar",
+      "bytes": 23418880,
+      "sha256": "683563ad80d2b263248ba3d9466410b77062833d8eda2298b984bc0e92bede84",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-metadata-stage/app-metadata-integrated.tar"
+    },
+    {
+      "path": "/home/cua/app-native-stage.tar",
+      "bytes": 73328640,
+      "sha256": "3b90451540e7bf949931b6b3002696723ae8aacda9d2f6838c473aefa42e36c0",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-native-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-native-stage/app-native-fa8.tar",
+      "bytes": 23306240,
+      "sha256": "967865e12637143af227a63ad04758840da9f645a9d84a818315c68bcf81a366",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-native-stage/app-native-fa8.tar"
+    },
+    {
+      "path": "/home/cua/app-native-stage/app-native-native35.tar",
+      "bytes": 23326720,
+      "sha256": "49fca3c36d0dfc124e74476b659d1c40ec5db5dd2acb48cec90191dd61239c87",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-native-stage/app-native-native35.tar"
+    },
+    {
+      "path": "/home/cua/app-native-stage/app-native-native0.tar",
+      "bytes": 23326720,
+      "sha256": "00e6a7ee78c0fe8820d74be902132a41e67892d5dbc966599fb3bdd87cc1c9f8",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-native-stage/app-native-native0.tar"
+    },
+    {
+      "path": "/home/cua/app-owned-stage.tar",
+      "bytes": 49141760,
+      "sha256": "03f14b46c06f982935f3eec0a4f75a3f0e23c2a37883c95631b89e77e3975049",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-owned-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-owned-stage/app-owned-baseline.tar",
+      "bytes": 23377920,
+      "sha256": "c41c37a097cdd79f87cd6a52e0a5eebb26b7c797b4861dbde1541d22bb55ec2b",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-owned-stage/app-owned-baseline.tar"
+    },
+    {
+      "path": "/home/cua/app-owned-stage/app-owned-integrated.tar",
+      "bytes": 23388160,
+      "sha256": "47a010eff13bb68bc2f89133a8b14bf62bad02788235d49e6f9d364d99f176fb",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-owned-stage/app-owned-integrated.tar"
+    },
+    {
+      "path": "/home/cua/app-priority-stage.tar",
+      "bytes": 49059840,
+      "sha256": "85a5700c7a15e30741248a65bd99d652d8c30bdfeceb05849897d9909ea3701b",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-priority-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-priority-stage/app-priority-baseline.tar",
+      "bytes": 23347200,
+      "sha256": "0f9f133304a67f76e0cc52625f1a5b0eacbbe2b704e33d784c76ce46ac29fb27",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-priority-stage/app-priority-baseline.tar"
+    },
+    {
+      "path": "/home/cua/app-priority-stage/app-priority-integrated.tar",
+      "bytes": 23377920,
+      "sha256": "52d27ab8431223acd935d48c08c3241f86814d3e0fe0eac52e65b8d10cced89c",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-priority-stage/app-priority-integrated.tar"
+    },
+    {
+      "path": "/home/cua/app-threadcpu-stage.tar",
+      "bytes": 24719360,
+      "sha256": "4c2cbb2215d43c3ccdcb8ff5697309aaa76caf738b31588981e42894ccfc5cd1",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-threadcpu-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-threadcpu-stage/app-threadcpu-source.tar",
+      "bytes": 23429120,
+      "sha256": "c21fda40f46c95e23f1c491273f3e24fd9a4c61348c8b82ef82f39c3c5b2a1e8",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-threadcpu-stage/app-threadcpu-source.tar"
+    },
+    {
+      "path": "/home/cua/app-uiops-stage.tar",
+      "bytes": 24780800,
+      "sha256": "4484e23da789426fc8aace3dbc15fd3801e75b175bd4c65c3a1b24ac7878e1a5",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-uiops-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-uiops-stage/app-uiops-source.tar",
+      "bytes": 23470080,
+      "sha256": "10cac7138803cefe519618c1cd055142258b08209fc2574c0073c2d4f2cf071c",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-uiops-stage/app-uiops-source.tar"
+    },
+    {
+      "path": "/home/cua/app-uiops2-stage.tar",
+      "bytes": 24924160,
+      "sha256": "0611a5ef3a1c373048031375ec1b47a537daeb1675f4a23097bc858376625281",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-uiops2-stage.tar"
+    },
+    {
+      "path": "/home/cua/app-uiops2-stage/app-uiops2-source.tar",
+      "bytes": 23470080,
+      "sha256": "10cac7138803cefe519618c1cd055142258b08209fc2574c0073c2d4f2cf071c",
+      "verified_host_backup": "/Users/m/.local/state/agentview-picker-stage-archives/app-uiops2-stage/app-uiops2-source.tar"
+    }
+  ],
+  "freed_guest_bytes": 1346037760,
+  "real_write_probe_ok": true,
+  "backup_root": "/Users/m/.local/state/agentview-picker-stage-archives",
+  "finished_ms": 1796407478213.0
+}

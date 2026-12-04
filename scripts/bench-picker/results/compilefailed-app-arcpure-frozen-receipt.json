@@ -1,0 +1,66 @@
+{
+  "before": {
+    "/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db": {
+      "size": 8817995776,
+      "mtime_ns": 1796367423016069995
+    },
+    "/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db": {
+      "size": 620347392,
+      "mtime_ns": 1796367398035151399
+    },
+    "/home/cua/.local/state/agentview/claude-history-search-88ccc742ba945d29.db": {
+      "size": 1040384,
+      "mtime_ns": 1796367395998798766
+    },
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db": {
+      "size": 724992,
+      "mtime_ns": 1796377351732954619
+    },
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db": {
+      "size": 257667072,
+      "mtime_ns": 1796377379076686304
+    },
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db": {
+      "size": 1467871232,
+      "mtime_ns": 1796377561000186184
+    },
+    "/home/cua/.local/state/agentview/hidden-sessions.json": {
+      "size": 372653,
+      "mtime_ns": 1796367398231360332,
+      "sha256": "0169709d8764ad7b245deb11f7655a2b8a00bb4386a29939d6082745eda6906c"
+    }
+  },
+  "scope": "exact190/ef6 matched short8 only, native terminal, no primitive I/O observer, same full indices",
+  "after": {
+    "/home/cua/.local/state/agentview/history-search-49ae3dbe0efe6393.db": {
+      "size": 8817995776,
+      "mtime_ns": 1796367423016069995
+    },
+    "/home/cua/.local/state/agentview/codex-history-search-e40aabef3a78e99e.db": {
+      "size": 620347392,
+      "mtime_ns": 1796367398035151399
+    },
+    "/home/cua/.local/state/agentview/claude-history-search-88ccc742ba945d29.db": {
+      "size": 1040384,
+      "mtime_ns": 1796367395998798766
+    },
+    "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db": {
+      "size": 724992,
+      "mtime_ns": 1796377351732954619
+    },
+    "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db": {
+      "size": 257667072,
+      "mtime_ns": 1796377379076686304
+    },
+    "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db": {
+      "size": 1467871232,
+      "mtime_ns": 1796377561000186184
+    },
+    "/home/cua/.local/state/agentview/hidden-sessions.json": {
+      "size": 372653,
+      "mtime_ns": 1796367398231360332,
+      "sha256": "0169709d8764ad7b245deb11f7655a2b8a00bb4386a29939d6082745eda6906c"
+    }
+  },
+  "unchanged": true
+}
