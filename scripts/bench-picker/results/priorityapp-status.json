@@ -1,6 +1,6 @@
 {
   "status": "running",
-  "phase": "serial matched build active after sourcehashverification; freshgate and load observers identical",
+  "phase": "matched builds passed; eight actual APP cases active with fresh-only gate and CPU/load observers",
   "baseline": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a",
   "candidate": "923c96ce9c123257ca9abf776c83d5bece0d002c",
   "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_METADATA.md",
@@ -25,6 +25,10 @@
     "exit_code": 0,
     "finished": 1796394707.0798872
   },
-  "live_shell": "sh_2417a315e0013M2BB64ZDV1pqQ",
-  "updated_at": "2026-12-04T14:34:16.693Z"
+  "live_shell": "sh_2417c02b0001BIwIJGrg8uIMJU",
+  "updated_at": "2026-12-04T14:36:25.794Z",
+  "binaries": {
+    "baseline": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+    "integrated": "3415052a2550ffd44359e86aecf14351cc81a2dbb5ae49491c7bfa03fe81d547"
+  }
 }
