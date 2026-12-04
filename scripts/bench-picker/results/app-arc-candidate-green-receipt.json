@@ -1,0 +1,21 @@
+{
+  "status": "done",
+  "stage": "shared-opening-seed-full-suite",
+  "commit": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+  "log": "/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/picker-shared-seed-validation.log",
+  "sourcehashes": {
+    "src/app.rs": "f774b56bab4d99db1b6336929af20c24c8cce66c2b6e836cd07034577a926966",
+    "src/terminal.rs": "4a6700088ccce34970a8549f518006939f61bd992ae71e78890fd648a135359a",
+    "src/picker_search.rs": "c46e4fb3b7deb99d6366b9f44c559c30d8082434620551466c007ef3b93d4487",
+    "src/history_index.rs": "2969f27c2d753af2c6dc40571221d0f9ae5d836ca7adb3b57a885048da256782"
+  },
+  "started": 1796404867.859587,
+  "final_sourcehashes": {
+    "src/app.rs": "f774b56bab4d99db1b6336929af20c24c8cce66c2b6e836cd07034577a926966",
+    "src/terminal.rs": "4a6700088ccce34970a8549f518006939f61bd992ae71e78890fd648a135359a",
+    "src/picker_search.rs": "c46e4fb3b7deb99d6366b9f44c559c30d8082434620551466c007ef3b93d4487",
+    "src/history_index.rs": "2969f27c2d753af2c6dc40571221d0f9ae5d836ca7adb3b57a885048da256782"
+  },
+  "exit_code": 0,
+  "finished": 1796404982.1873322
+}

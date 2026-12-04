@@ -1,0 +1,10 @@
+{
+  "status": "running",
+  "source_baseline": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+  "source_candidate": "ef6abe834e1cc4f3d3eecc17f8d671b7a557d5a7",
+  "green_receipt": "app-arc-candidate-green-receipt.json",
+  "shell": "sh_24220be44001p6E036ttIohgV0",
+  "scope": "two matched release builds then exactly4held+4unheld SHORT APP cases, identical compact observer/full frozen indices; no full matrix",
+  "observer": "fixed preallocated boundary Vec and append-only numeric frames in POSIX shared memory; no perframe JSON or write/flush syscall, no primitive probes; typed proof stashes only requested diagnostic checkpoints; one postmeasurement normal-exit BufWriter dump",
+  "updated_at": "2026-12-04T17:37:46.684Z"
+}
