@@ -1,0 +1,21 @@
+{
+  "status": "done",
+  "phase": "actual concurrent native worker + cancel proof and report complete",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/NATIVEWORKER_FF4.md",
+  "updated_at": "2026-12-04T12:44:30.851698+00:00",
+  "live_shell": null,
+  "report_pending": false,
+  "all_four_immutable_signatures_pass": true,
+  "actual_cancel_after_row_pass": true,
+  "current35_complete_ms": [
+    226.58524699999998,
+    159.886753
+  ],
+  "immediate_complete_ms": [
+    103.297618,
+    85.10703699999999
+  ],
+  "full_matrix_run": false,
+  "full_matrix_plausibility_pass": false,
+  "integrated_PTY_run": false
+}

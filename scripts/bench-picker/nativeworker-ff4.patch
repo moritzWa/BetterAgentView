@@ -1,0 +1,1243 @@
+diff --git a/src/app.rs b/src/app.rs
+index bb0693b..c936744 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -501,6 +501,7 @@ pub struct App {
+     indexed_matches: RefCell<Option<(String, BTreeMap<String, crate::history_index::SearchHit>)>>,
+     /// Runs the picker's message-text search off the UI thread when set.
+     picker_search: RefCell<Option<crate::picker_search::PickerSearch>>,
++    bench_answer_complete: Cell<bool>,
+     /// Picker text ranks for the current filter, so one keystroke ranks each row once.
+     text_rank_cache: RefCell<Option<TextRankCache>>,
+     /// Bumped wherever something the picker's rows depend on changes, so
+@@ -523,6 +524,7 @@ pub struct App {
+     restorable_merges: Cell<u64>,
+     catalog_positions: BTreeMap<String, (bool, usize)>,
+     catalog_selected_id: Option<String>,
++    picker_load_generation: u64,
+     /// Typing leaves the clamp of the selection to the next draw or action,
+     /// so a burst of keys does not order thousands of rows per key.
+     hidden_selection_dirty: bool,
+@@ -674,6 +676,7 @@ impl App {
+             history_index_ready: false,
+             indexed_matches: RefCell::new(None),
+             picker_search: RefCell::new(None),
++            bench_answer_complete: Cell::new(false),
+             text_rank_cache: RefCell::new(None),
+             picker_epoch: Cell::new(0),
+             candidates_epoch: Cell::new(0),
+@@ -686,6 +689,7 @@ impl App {
+             restorable_merges: Cell::new(0),
+             catalog_positions: BTreeMap::new(),
+             catalog_selected_id: None,
++            picker_load_generation: 0,
+             hidden_selection_dirty: false,
+             choices_cache: RefCell::new(None),
+             choices_computed: Cell::new(0),
+@@ -3502,6 +3506,8 @@ impl App {
+             open.sort_by_key(|record| std::cmp::Reverse(record.hidden_at_ms));
+             self.open_candidates = open;
+         }
++        self.picker_load_generation += 1;
++        self.choices_cache.replace(None);
+         self.catalog_selected_id = None;
+         self.catalog_positions = self
+             .open_candidates
+@@ -3529,63 +3535,43 @@ impl App {
+         self.warm_picker_search();
+     }
+ 
+-    /// Merge saved provider sessions into the open picker, after the hidden
+-    /// ones and skipping rows the list already shows.
++    pub fn picker_load_generation(&self) -> u64 {
++        self.picker_load_generation
++    }
++
++    /// Synchronous convenience for callers with a complete inventory. The
++    /// terminal uses merge_initial_batch and finishes only after its queue drains.
+     pub fn add_restorable_sessions(&mut self, sessions: Vec<RestorableSession>, errors: &[String]) {
+         if self.overlay != Overlay::HiddenPicker || !self.restorable_loading {
+             return;
+         }
+-        self.restorable_merges.set(self.restorable_merges.get() + 1);
+-        self.restorable_loading = false;
+-        let listed = self
+-            .snapshot
+-            .sessions
+-            .iter()
+-            .map(|session| session.id.as_str())
+-            .collect::<BTreeSet<_>>();
+-        let mut added = Vec::new();
+-        for session in sessions {
+-            if self.restorable.contains_key(&session.id) {
+-                continue;
+-            }
+-            let open = self.is_open_choice(&session.id);
+-            if !self.hidden_ids.contains(&session.id) && !open {
+-                if listed.contains(session.id.as_str()) {
+-                    continue;
+-                }
+-                added.push(HiddenSessionRecord {
+-                    id: session.id.clone(),
+-                    provider: Some(session.provider.clone()),
+-                    name: Some(session.name.clone()),
+-                    hidden_at_ms: session.updated_at_ms,
+-                });
+-            }
+-            if !session.transcript.is_empty() {
+-                self.transcripts_lower
+-                    .insert(session.id.clone(), session.transcript.to_ascii_lowercase());
+-            }
+-            self.restorable.insert(session.id.clone(), session);
++        let mut sessions = sessions.into_iter().peekable();
++        while sessions.peek().is_some() {
++            self.merge_initial_batch(&mut sessions);
+         }
+-        self.text_rank_cache.replace(None);
+-        self.touch_candidates();
+-        let offset = self.hidden_candidates.len();
+-        for (n, record) in added.iter().enumerate() {
+-            self.catalog_positions
+-                .insert(record.id.clone(), (false, offset + n));
+-        }
+-        self.hidden_candidates.extend(added);
+-        // CLI hides can contain only an ID. Refresh their display metadata
+-        // from provider history, including titles renamed since the hide.
+-        for record in self
+-            .hidden_candidates
+-            .iter_mut()
+-            .chain(&mut self.open_candidates)
+-        {
+-            if let Some(session) = self.restorable.get(&record.id) {
+-                record.name = Some(session.name.clone());
+-                record.provider = Some(session.provider.clone());
+-            }
++        self.finish_restorable_load(errors);
++        self.settle_hidden_selection();
++    }
++
++    /// Keep initial provider order and first-wins duplicates, but do no more
++    /// than one tick's inventory work. Loading/empty/error state is finalized
++    /// separately, never at a temporarily empty intermediate batch.
++    pub fn merge_initial_batch(
++        &mut self,
++        sessions: impl Iterator<Item = RestorableSession>,
++    ) -> usize {
++        if self.overlay != Overlay::HiddenPicker || !self.restorable_loading {
++            return 0;
+         }
++        self.merge_restorable_batch(sessions, true)
++    }
++
++    pub fn finish_restorable_load(&mut self, errors: &[String]) {
++        if self.overlay != Overlay::HiddenPicker || !self.restorable_loading {
++            return;
++        }
++        self.restorable_merges.set(self.restorable_merges.get() + 1);
++        self.restorable_loading = false;
+         if !errors.is_empty() {
+             self.set_notice(format!(
+                 "could not list every saved session: {}",
+@@ -3598,9 +3584,7 @@ impl App {
+             if errors.is_empty() {
+                 self.set_notice("no hidden or older sessions to restore");
+             }
+-            return;
+         }
+-        self.reconcile_hidden_selection();
+     }
+ 
+     pub fn picker_history_indices(&self) -> Vec<crate::history_index::HistoryIndex> {
+@@ -3617,62 +3601,136 @@ impl App {
+         if self.overlay != Overlay::HiddenPicker {
+             return 0;
+         }
+-        if self.catalog_selected_id.is_none() {
+-            self.catalog_selected_id = self
+-                .choices_cache
+-                .borrow()
+-                .as_ref()
+-                .and_then(|cache| cache.order.get(self.hidden_selection))
+-                .map(|&position| self.candidate_at(position).id.clone());
+-        }
++        self.merge_restorable_batch(sessions, false)
++    }
++
++    fn merge_restorable_batch(
++        &mut self,
++        sessions: impl Iterator<Item = RestorableSession>,
++        initial: bool,
++    ) -> usize {
++        // Read the displayed order, without triggering a full rank just to
++        // remember the cursor. Only retain this ID if something actually changes.
++        let ui_all=Instant::now();let ui_before=self.open_candidates.len()+self.hidden_candidates.len();let mut ui_seen=0;
++        let selected = self
++            .choices_cache
++            .borrow()
++            .as_ref()
++            .and_then(|cache| cache.order.get(self.hidden_selection))
++            .map(|&position| self.candidate_at(position).id.clone());
++        let mut changed_positions = Vec::new();
+         let mut changed = 0;
+-        for mut session in sessions.take(64) {
++        let ui_loop=Instant::now();for mut session in sessions.take(64) {ui_seen+=1;
+             let old = self.restorable.get(&session.id);
+-            if old.is_some_and(|old| {
+-                old.name == session.name
+-                    && old.cwd == session.cwd
+-                    && old.updated_at_ms == session.updated_at_ms
+-            }) {
++            if initial && old.is_some() {
++                continue;
++            }
++            if !initial
++                && old.is_some_and(|old| {
++                    old.name == session.name
++                        && old.cwd == session.cwd
++                        && old.updated_at_ms == session.updated_at_ms
++                })
++            {
++                continue;
++            }
++            let position = self.catalog_positions.get(&session.id).copied();
++            if initial
++                && position.is_none()
++                && !self.hidden_ids.contains(&session.id)
++                && self.snapshot_contains(&session.id)
++            {
+                 continue;
+             }
+             if session.transcript.is_empty() {
+                 if let Some(old) = self.restorable.get_mut(&session.id) {
+                     session.transcript = std::mem::take(&mut old.transcript);
+                 }
+-            }
+-            if let Some(&(open, position)) = self.catalog_positions.get(&session.id) {
+-                let rows = if open {
+-                    &mut self.open_candidates
+-                } else {
+-                    &mut self.hidden_candidates
+-                };
+-                rows[position].name = Some(session.name.clone());
+-                rows[position].provider = Some(session.provider.clone());
+-                rows[position].hidden_at_ms = session.updated_at_ms;
+             } else {
+-                let position = self.hidden_candidates.len();
+-                self.hidden_candidates.push(HiddenSessionRecord {
+-                    id: session.id.clone(),
+-                    provider: Some(session.provider.clone()),
+-                    name: Some(session.name.clone()),
+-                    hidden_at_ms: session.updated_at_ms,
+-                });
+-                self.catalog_positions
+-                    .insert(session.id.clone(), (false, position));
++                self.transcripts_lower
++                    .insert(session.id.clone(), session.transcript.to_ascii_lowercase());
+             }
++            let (open, position) = match position {
++                Some((open, position)) => {
++                    let rows = if open {
++                        &mut self.open_candidates
++                    } else {
++                        &mut self.hidden_candidates
++                    };
++                    rows[position].name = Some(session.name.clone());
++                    rows[position].provider = Some(session.provider.clone());
++                    // Initial metadata used to rename hidden rows without
++                    // changing their registry order/activity timestamp.
++                    if !initial {
++                        rows[position].hidden_at_ms = session.updated_at_ms;
++                    }
++                    (open, position)
++                }
++                None => {
++                    let position = self.hidden_candidates.len();
++                    self.hidden_candidates.push(HiddenSessionRecord {
++                        id: session.id.clone(),
++                        provider: Some(session.provider.clone()),
++                        name: Some(session.name.clone()),
++                        hidden_at_ms: session.updated_at_ms,
++                    });
++                    self.catalog_positions
++                        .insert(session.id.clone(), (false, position));
++                    (false, position)
++                }
++            };
++            changed_positions.push(if open {
++                position
++            } else {
++                self.open_candidates.len() + position
++            });
+             self.restorable.insert(session.id.clone(), session);
+             changed += 1;
+         }
++        let ui_loop_ms=ui_loop.elapsed().as_secs_f64()*1000.0;let ui_labels=Instant::now();
+         if changed > 0 {
+-            // Preserve the selected ID; resolve its new position lazily during
+-            // the normal draw, not by ordering the whole inventory here.
++            if self.catalog_selected_id.is_none() {
++                self.catalog_selected_id = selected;
++            }
+             self.text_rank_cache.replace(None);
+-            self.touch_candidates();
++            self.update_candidate_labels(&changed_positions);
+             self.hidden_selection_dirty = true;
+         }
++        crate::perf!("ui-initial-batch","{}",serde_json::json!({"initial":initial,"seen":ui_seen,"changed":changed,"before":ui_before,"after":self.open_candidates.len()+self.hidden_candidates.len(),"row_loop_ms":ui_loop_ms,"update_labels_ms":ui_labels.elapsed().as_secs_f64()*1000.0,"total_ms":ui_all.elapsed().as_secs_f64()*1000.0}));
+         changed
+     }
+ 
++    /// Existing labels stay valid when a batch only appends/renames candidates.
++    /// Rebuild at most the changed 64 labels rather than all provider history.
++    fn update_candidate_labels(&self, positions: &[usize]) {
++        let ui_start=Instant::now();
++        let previous_epoch = self.candidates_epoch.get();
++        self.touch_candidates();
++        let can_update = self
++            .label_haystacks
++            .borrow()
++            .as_ref()
++            .is_some_and(|(epoch, _)| *epoch == previous_epoch);
++        if !can_update {
++            return;
++        }
++        let labels: Vec<_> = positions
++            .iter()
++            .map(|&position| (position, self.label_haystack(self.candidate_at(position))))
++            .collect();
++        if let Some((epoch, hay)) = self.label_haystacks.borrow_mut().as_mut() {
++            hay.resize_with(
++                self.open_candidates.len() + self.hidden_candidates.len(),
++                String::new,
++            );
++            for (position, label) in labels {
++                hay[position] = label;
++            }
++            *epoch = self.candidates_epoch.get();
++            crate::perf!("ui-label-incremental","{}",serde_json::json!({"changed":positions.len(),"total":hay.len(),"ms":ui_start.elapsed().as_secs_f64()*1000.0}));
++        }
++    }
++
+     /// Text/readiness/schema notifications invalidate answers, never the
+     /// candidate inventory. The restorable worker loads catalog changes and
+     /// sends bounded deltas separately. Keep the current answer on screen.
+@@ -3693,6 +3751,7 @@ impl App {
+             self.touch_picker();
+             return;
+         }
++        self.settle_hidden_selection();
+         let selected = self
+             .hidden_choice_at(self.hidden_selection)
+             .map(|r| r.id.clone());
+@@ -3809,6 +3868,7 @@ impl App {
+             return;
+         }
+         if let Some(error) = &done.error {
++            crate::perf!("bench-search-error","{}",serde_json::json!({"needle":done.needle,"error":error,"complete":done.complete}));
+             self.set_notice(error.clone());
+             return;
+         }
+@@ -3844,6 +3904,7 @@ impl App {
+             done.elapsed,
+             done.matches.len()
+         );
++        self.settle_hidden_selection();
+         let selected = self
+             .hidden_choice_at(self.hidden_selection)
+             .map(|record| record.id.clone());
+@@ -3852,6 +3913,7 @@ impl App {
+         }) {
+             self.notice = None;
+         }
++        self.bench_answer_complete.set(done.complete);
+         self.picker_answer_generation = Some(done.generation);
+         *self.indexed_matches.borrow_mut() = Some((done.needle, done.matches));
+         self.text_rank_cache.replace(None);
+@@ -3961,7 +4023,9 @@ impl App {
+ 
+     /// Whether a search the picker asked for has not come back yet.
+     pub fn picker_search_pending(&self) -> bool {
+-        self.deferred_refinement.is_some()
++        // SQL completion is not picker completion while eligible IDs still arrive.
++        self.restorable_loading
++            || self.deferred_refinement.is_some()
+             || self
+                 .picker_search
+                 .borrow()
+@@ -4026,6 +4090,22 @@ impl App {
+ 
+     /// Whether a picker row is a session the list already shows.
+     pub fn is_open_choice(&self, id: &str) -> bool {
++        if let Some(&(open, position)) = self.catalog_positions.get(id) {
++            let rows = if open {
++                &self.open_candidates
++            } else {
++                &self.hidden_candidates
++            };
++            if rows.get(position).is_some_and(|record| record.id == id) {
++                return open;
++            }
++        } else if self.catalog_positions.len()
++            == self.open_candidates.len() + self.hidden_candidates.len()
++        {
++            return false;
++        }
++        // Some direct fixtures construct candidate vectors without the normal
++        // picker setup. Preserve their lookup semantics without taxing live rows.
+         self.open_candidates.iter().any(|record| record.id == id)
+     }
+ 
+@@ -4045,6 +4125,19 @@ impl App {
+         self.with_choice_order(<[usize]>::len)
+     }
+ 
++    /// BENCH ONLY: structured actual draw state, not a replacement search path.
++    pub fn bench_picker_state(&self)->String{
++      let answered=self.indexed_matches.borrow().as_ref().map(|(q,_)|q.clone());
++      let top:Vec<String>=(0..10).filter_map(|i|self.hidden_choice_at(i)).map(|r|r.id.clone()).collect();
++      let selected=self.hidden_choice_at(self.hidden_selection).map(|r|r.id.clone());
++      let page_len=self.hidden_rows_per_page(self.hidden_picker_rows).max(1);let page_start=(self.hidden_selection/page_len)*page_len;
++      let page:Vec<String>=self.hidden_choices_window(page_start,page_len).iter().map(|r|r.id.clone()).collect();
++      let current_generation=self.picker_search.borrow().as_ref().map(|s|s.generation());
++      let current=self.picker_answer_generation==current_generation;
++      let late=std::env::var("AGENTVIEW_BENCH_LATE_ID").ok();let late_position=late.as_ref().and_then(|id|self.hidden_choice_position(id));let late_in_inventory=late.as_ref().map_or(false,|id|self.catalog_positions.contains_key(id));
++      let search_complete=self.hidden_filter.trim().chars().count()<3||(current&&self.bench_answer_complete.get()&&answered.as_deref()==Some(self.hidden_filter.to_ascii_lowercase().as_str()));
++      serde_json::json!({"filter":self.hidden_filter,"answered":if current{answered.clone()}else{None},"stored_answered":answered,"current":current,"current_generation":current_generation,"candidates":self.open_candidates.len()+self.hidden_candidates.len(),"top":top,"selected":selected,"page":page,"page_start":page_start,"pending":self.picker_search_pending(),"notice":self.notice,"initial_loading":self.restorable_loading,"load_generation":self.picker_load_generation(),"selection":self.hidden_selection,"late_id":late,"late_in_inventory":late_in_inventory,"late_position":late_position,"late_on_page":late.as_ref().map_or(false,|id|page.contains(id)),"search_complete":search_complete,"generation":self.picker_answer_generation,"complete":search_complete&&!self.restorable_loading}).to_string()
++    }
+     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {
+         self.with_choice_order(|order| {
+             order
+@@ -4158,34 +4251,37 @@ impl App {
+                 }
+             }
+         }
+-        let hay: Vec<String> = self
++        let ui_label=Instant::now();let hay: Vec<String> = self
+             .open_candidates
+             .iter()
+             .chain(&self.hidden_candidates)
+-            .map(|record| {
+-                let mut joined = String::with_capacity(128);
+-                if let Some(name) = &record.name {
+-                    joined.push_str(name);
+-                }
+-                joined.push('\0');
+-                if let Some(provider) = &record.provider {
+-                    joined.push_str(provider.label());
+-                }
+-                joined.push('\0');
+-                joined.push_str(&record.id);
+-                joined.push('\0');
+-                if let Some(cwd) = self.picker_cwd(&record.id) {
+-                    joined.push_str(&cwd.to_string_lossy());
+-                }
+-                joined.make_ascii_lowercase();
+-                joined
+-            })
++            .map(|record| self.label_haystack(record))
+             .collect();
++        crate::perf!("ui-label-build","{}",serde_json::json!({"rows":hay.len(),"bytes":hay.iter().map(|s|s.len()).sum::<usize>(),"ms":ui_label.elapsed().as_secs_f64()*1000.0}));
+         let result = read(&hay);
+         *self.label_haystacks.borrow_mut() = Some((epoch, hay));
+         result
+     }
+ 
++    fn label_haystack(&self, record: &HiddenSessionRecord) -> String {
++        let mut joined = String::with_capacity(128);
++        if let Some(name) = &record.name {
++            joined.push_str(name);
++        }
++        joined.push('\0');
++        if let Some(provider) = &record.provider {
++            joined.push_str(provider.label());
++        }
++        joined.push('\0');
++        joined.push_str(&record.id);
++        joined.push('\0');
++        if let Some(cwd) = self.picker_cwd(&record.id) {
++            joined.push_str(&cwd.to_string_lossy());
++        }
++        joined.make_ascii_lowercase();
++        joined
++    }
++
+     fn picker_record_eligible(&self, record: &HiddenSessionRecord) -> bool {
+         !self.work_only
+             || self
+@@ -4423,6 +4519,7 @@ impl App {
+             return AppAction::None;
+         };
+         let session_id = record.id.clone();
++        if std::env::var_os("AGENTVIEW_BENCH_FENCE_ACTIONS").is_some(){crate::perf!("bench-action","{}",serde_json::json!({"target":session_id,"state":self.bench_picker_state(),"fenced":true}));return AppAction::None;}
+         if let Some(search) = self.picker_search.borrow_mut().as_mut() {
+             search.cancel();
+         }
+@@ -6628,6 +6725,112 @@ mod tests {
+         assert!(app.picker_choices_computed() - computed <= 1);
+     }
+ 
++    #[test]
++    fn initial_batches_preserve_order_metadata_cursor_and_incremental_labels() {
++        let mut app = app_with(Vec::new());
++        app.open_restore_picker(vec![hidden(
++            "opencode:host:kept",
++            "Old",
++            Provider::OpenCode,
++            99,
++        )]);
++        let mut input = vec![restorable("kept", "Renamed", "/work/renamed", 1)];
++        input.extend((0..193).map(|n| restorable(&format!("new{n:03}"), "Session", "/work", n)));
++        input.push(restorable(
++            "new000",
++            "Duplicate must not rename",
++            "/wrong",
++            999,
++        ));
++        let mut input = input.into_iter();
++        app.hidden_filter = "Renamed".into();
++        app.with_label_haystacks(|_| ());
++        let mut existing_label = None;
++        let mut merged = 0;
++        while input.len() > 0 {
++            let before = input.len();
++            let computed = app.picker_choices_computed();
++            merged += app.merge_initial_batch(&mut input);
++            assert!(before - input.len() <= 64);
++            assert_eq!(
++                app.picker_choices_computed(),
++                computed,
++                "merge never ranks all rows"
++            );
++            assert!(app.restorable_loading);
++            assert_eq!(app.overlay, Overlay::HiddenPicker);
++            app.settle_hidden_selection();
++            assert_eq!(
++                app.hidden_choice_at(app.hidden_selection).unwrap().id,
++                "opencode:host:kept"
++            );
++            let cache = app.label_haystacks.borrow();
++            let (epoch, labels) = cache.as_ref().unwrap();
++            assert_eq!(*epoch, app.candidates_epoch.get());
++            assert_eq!(labels.len(), app.picker_candidate_count());
++            assert!(labels[0].contains("renamed"));
++            if let Some(pointer) = existing_label {
++                assert_eq!(
++                    labels[0].as_ptr(),
++                    pointer,
++                    "unchanged labels are not rebuilt per batch"
++                );
++            }
++            existing_label = Some(labels[0].as_ptr());
++        }
++        assert_eq!(merged, 194);
++        assert_eq!(
++            app.hidden_candidates[0].hidden_at_ms, 99,
++            "hidden registry order survives metadata updates"
++        );
++        assert_eq!(
++            app.picker_cwd("opencode:host:kept"),
++            Some(Path::new("/work/renamed"))
++        );
++        app.finish_restorable_load(&["provider unavailable".into()]);
++        assert!(!app.restorable_loading);
++        assert_eq!(
++            app.notice.as_deref(),
++            Some("could not list every saved session: provider unavailable")
++        );
++        app.hidden_filter.clear();
++        let ids: Vec<_> = app.hidden_choices().iter().map(|r| r.id.clone()).collect();
++        let mut expected = vec!["opencode:host:kept".to_owned()];
++        expected.extend((0..193).map(|n| format!("opencode:host:new{n:03}")));
++        assert_eq!(
++            ids, expected,
++            "original positions then initial input order, first duplicate wins"
++        );
++        assert_eq!(app.restorable["opencode:host:new000"].name, "Session");
++    }
++
++    #[test]
++    fn picker_cwd_uses_positions_but_keeps_unregistered_fixture_fallback() {
++        let mut listed = session("opencode:host:listed", SessionState::Working);
++        listed.cwd = "/listed".into();
++        let mut app = app_with(vec![listed]);
++        app.open_restore_picker(vec![hidden(
++            "opencode:host:hidden",
++            "Hidden",
++            Provider::OpenCode,
++            1,
++        )]);
++        assert!(app.is_open_choice("opencode:host:listed"));
++        assert!(!app.is_open_choice("opencode:host:hidden"));
++        assert_eq!(
++            app.picker_cwd("opencode:host:listed"),
++            Some(Path::new("/listed"))
++        );
++        assert_eq!(app.picker_cwd("opencode:host:hidden"), None);
++        assert_eq!(app.picker_cwd("missing"), None);
++        app.catalog_positions.clear(); // direct fixture, no authoritative position map
++        assert!(app.is_open_choice("opencode:host:listed"));
++        assert_eq!(
++            app.picker_cwd("opencode:host:listed"),
++            Some(Path::new("/listed"))
++        );
++    }
++
+     #[test]
+     fn known_index_readiness_swap_preserves_inventory_and_selected_id() {
+         let (_dir, index) = crate::history_index::tests::fixture();
+@@ -6998,7 +7201,17 @@ mod tests {
+         assert!(!app.picker_search_pending());
+         app.open_restore_picker(vec![hidden("x", "a name", Provider::Claude, 1)]);
+         assert_eq!(app.picker_needle(), "");
+-        assert!(!app.picker_search_pending());
++        assert!(app
++            .picker_search
++            .borrow()
++            .as_ref()
++            .unwrap()
++            .requested()
++            .is_none());
++        assert!(
++            app.picker_search_pending(),
++            "a new inventory load is pending even without a SQL query"
++        );
+     }
+ 
+     #[test]
+diff --git a/src/history_index.rs b/src/history_index.rs
+index c65b452..8e4e723 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -1396,15 +1396,18 @@ impl HistoryIndex {
+         prefix: Option<(Vec<CachedRow>, Continuation)>,
+     ) -> Result<Option<Fetched>> {
+         let (limit, retained_rows) = limits;
++        #[cfg(test)] let bf_on=tests::bf_enabled();#[cfg(test)] let bf_start=Instant::now();#[cfg(test)] let bf_before=if bf_on{Some(tests::bf_cache(searcher))}else{None};#[cfg(test)] let mut bf=tests::BfPhase::default();#[cfg(test)]let sc_before=tests::sc_begin();#[cfg(test)] let mut bf_visited=0;
++        macro_rules! bft {($phase:ident,$e:expr)=>{{#[cfg(test)]let t=if bf_on{Some(Instant::now())}else{None};let out=$e;#[cfg(test)]if let Some(t)=t{bf.$phase+=t.elapsed();}out}};}
++
+         let lowered = needle.trim().to_ascii_lowercase();
+         let queries = candidate_queries(searcher.v2, needle, &lowered, limit);
+         // Establish a coherent read snapshot before checking its token. The
+         // transaction ends here, never across typing-idle or another request.
+         let snapshot = ReadSnapshot {
+-            transaction: Some(searcher.db.unchecked_transaction()?),
++            transaction: Some(bft!(snapshot,searcher.db.unchecked_transaction())?),
+             searcher,
+         };
+-        let generation: Option<i64> = if searcher.v2 {
++        let generation: Option<i64> = bft!(token,if searcher.v2 {
+             snapshot
+                 .query_row(
+                     "SELECT value FROM meta WHERE key='content_generation'",
+@@ -1414,7 +1417,7 @@ impl HistoryIndex {
+                 .optional()?
+         } else {
+             None
+-        };
++        });
+         let mut initial_continuation = None;
+         let (mut rows, mut progress) = match prefix {
+             Some((rows, continuation))
+@@ -1433,7 +1436,8 @@ impl HistoryIndex {
+             if cancelled() {
+                 return Ok(None);
+             }
+-            if visit(row) {
++            #[cfg(test)]{bf_visited+=1;}
++            if bft!(rank,visit(row)) {
+                 return Ok(Some(Fetched {
+                     rows,
+                     complete: false,
+@@ -1466,14 +1470,16 @@ impl HistoryIndex {
+                 sql.insert_str(order, &format!("AND {column} < ?{} ", values.len() + 1));
+                 values.push(rusqlite::types::Value::Integer(last_id));
+             }
+-            let mut statement = snapshot.prepare_cached(&sql)?;
++            #[cfg(test)]let (sql,values,mv_patterns)=tests::mv_plan(&searcher.db,needle,sql,values,cursor.last_id);
++            let mut statement = bft!(prepare,snapshot.prepare_cached(&sql))?;
++            #[cfg(test)]if bf_on{tests::sc_stmt(&statement,true);}
+             let mut found = statement.query(rusqlite::params_from_iter(values))?;
+             let mut count = 0i64;
+             loop {
+                 if cancelled() {
+                     return Ok(None);
+                 }
+-                let row = match found.next() {
++                let row = match bft!(step,found.next()) {
+                     Err(rusqlite::Error::SqliteFailure(error, _))
+                         if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                     {
+@@ -1485,43 +1491,50 @@ impl HistoryIndex {
+                     cursor.exhausted = count < remaining;
+                     break;
+                 };
++                #[cfg(test)]if bf_on{if let rusqlite::types::ValueRef::Text(bytes)=row.get_ref(2)?{bf.sql_text_bytes+=bytes.len();bf.sql_rows+=1;}}
++                #[cfg(test)]tests::nw_hook();
++                #[cfg(test)]if mv_patterns.is_some(){cursor.last_id=Some(row.get(0)?);}
++                #[cfg(test)]if let Some(patterns)=mv_patterns.as_ref(){if !bft!(verify,tests::mv_accept(row,patterns))?{if bf_on{bf.rejected_rows+=1;}continue;}}
++                #[cfg(test)]if bf_on{bf.verified_rows+=1;}
+                 count += 1;
+                 cursor.count += 1;
+-                let id: i64 = row.get(0)?;
++                let id: i64 = bft!(meta,row.get(0))?;
+                 cursor.last_id = Some(id);
+                 if !seen.insert(id) {
++                    #[cfg(test)]if mv_patterns.is_some()&&count>=remaining{break;}
+                     continue;
+                 }
++                #[cfg(test)]{bf_visited+=1;}
+                 let stop = if rows.len() < retained_rows {
+-                    let text: String = row.get(2)?;
++                    #[cfg(test)]let text:String=bft!(copy,{let(text,_)=tests::mat_text(row)?;bf.prefix_text_bytes+=text.len();Ok::<_,rusqlite::Error>(text.to_owned())})?;
++                    #[cfg(not(test))]let text:String=bft!(copy,row.get(2))?;
+                     let cached = CachedRow {
+                         id,
+-                        root: row.get(1)?,
+-                        lower: text.to_ascii_lowercase(),
++                        root: bft!(meta,row.get(1))?,
++                        lower: bft!(lower,text.to_ascii_lowercase()),
+                         text,
+-                        created_ms: row.get(3)?,
++                        created_ms: bft!(meta,row.get(3))?,
+                     };
+-                    let stop = visit(&cached);
++                    let stop = bft!(rank,visit(&cached));
+                     rows.push(cached);
+                     stop
+                 } else {
+                     all_retained = false;
+                     scratch.id = id;
+-                    scratch.created_ms = row.get(3)?;
+-                    scratch.root.clear();
+-                    scratch.root.push_str(row.get_ref(1)?.as_str()?);
+-                    let text = row.get_ref(2)?.as_str()?;
+-                    scratch.text.clear();
+-                    scratch.text.push_str(text);
+-                    scratch.lower.clear();
+-                    scratch.lower.push_str(text);
+-                    scratch.lower.make_ascii_lowercase();
+-                    visit(&scratch)
++                    scratch.created_ms = bft!(meta,row.get(3))?;
++                    bft!(meta,{scratch.root.clear();scratch.root.push_str(row.get_ref(1)?.as_str()?);});
++                    #[cfg(test)]let text=bft!(copy,{let(text,_)=tests::mat_text(row)?;bf.prefix_text_bytes+=text.len();Ok::<_,rusqlite::Error>(text)})?;
++                    #[cfg(not(test))]let text = row.get_ref(2)?.as_str()?;
++                    bft!(copy,{scratch.text.clear();scratch.text.push_str(text);});
++                    bft!(lower,{scratch.lower.clear();scratch.lower.push_str(text);scratch.lower.make_ascii_lowercase();});
++                    bft!(rank,visit(&scratch))
+                 };
+                 if stop {
+                     break 'queries;
+                 }
++                #[cfg(test)]if mv_patterns.is_some()&&count>=remaining{break;}
+             }
++            drop(found);#[cfg(test)]if bf_on{bf.statements.push(tests::sc_stmt(&statement,false));}
+         }
+         let complete = all_retained && progress.iter().all(|p| p.exhausted);
+         // If the fast stage already entered another alternative, its rows
+@@ -1540,6 +1553,7 @@ impl HistoryIndex {
+         } else {
+             initial_continuation
+         };
++        #[cfg(test)] if bf_on{bf.boundary=sc_before.as_ref().map(tests::sc_delta);tests::bf_finish(searcher,self.path(),needle,limit,rows.len(),bf_visited,bf_start.elapsed().as_secs_f64()*1000.0,bf_before.unwrap(),&bf);}
+         Ok(Some(Fetched {
+             rows,
+             complete,
+@@ -5614,4 +5628,11 @@ pub(crate) mod tests {
+         assert!(!refresh(&index));
+         println!("unchanged refresh: {:?}", start.elapsed());
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_support.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/stepcpu_support.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_recall.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_interrupt.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/matchverify_support.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/nativeworker_barrier.rs"));
++
+ }
+diff --git a/src/picker_search.rs b/src/picker_search.rs
+index 6c97f18..9363090 100644
+--- a/src/picker_search.rs
++++ b/src/picker_search.rs
+@@ -705,6 +705,7 @@ fn run(
+ }
+ 
+ fn refinement_wait(requested_at: Instant, now: Instant) -> Duration {
++    #[cfg(test)]if tests::NW_IMMEDIATE.load(Ordering::Relaxed){return Duration::ZERO;}
+     DEEP_AFTER_IDLE.saturating_sub(now.saturating_duration_since(requested_at))
+ }
+ 
+@@ -1805,4 +1806,8 @@ mod tests {
+             0
+         );
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_worker.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/stepcpu_worker.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/nativeworker_worker.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_projected.rs"));
+ }
+diff --git a/src/terminal.rs b/src/terminal.rs
+index 8b028fd..2db8e0d 100644
+--- a/src/terminal.rs
++++ b/src/terminal.rs
+@@ -260,15 +260,82 @@ fn save_sort_keys(
+ }
+ 
+ enum RestorableJob {
+-    List(Vec<crate::history_index::HistoryIndex>),
++    List(u64, Vec<crate::history_index::HistoryIndex>),
+     Catalog(crate::history_index::HistoryIndex),
+ }
+ 
+ enum RestorableUpdate {
+-    Initial(Vec<RestorableSession>, Vec<String>),
++    Initial(u64, Vec<RestorableSession>, Vec<String>),
+     Catalog(Vec<RestorableSession>),
+ }
+ 
++/// One initial inventory belongs to one opening of the picker. Keeping the
++/// iterator here makes receiving a 15k-row result constant work on the UI thread.
++struct InitialRestorables {
++    generation: u64,
++    sessions: std::vec::IntoIter<RestorableSession>,
++    errors: Vec<String>,
++}
++
++#[derive(Default)]
++struct PendingRestorables {
++    initial: Option<InitialRestorables>,
++    catalog: VecDeque<RestorableSession>,
++}
++
++impl PendingRestorables {
++    fn receive(&mut self, app: &App, update: RestorableUpdate) {
++        match update {
++            RestorableUpdate::Initial(generation, sessions, errors) => {
++                if app.overlay == Overlay::HiddenPicker
++                    && generation == app.picker_load_generation()
++                    && app.restorable_loading
++                {
++                    // The serial worker's Initial snapshot includes preceding
++                    // catalog notifications. Do not replay older metadata over it.
++                    self.catalog.clear();
++                    crate::perf!("ui-initial-receive","generation={} rows={}",generation,sessions.len());
++                    self.initial = Some(InitialRestorables {
++                        generation,
++                        sessions: sessions.into_iter(),
++                        errors,
++                    });
++                }
++            }
++            RestorableUpdate::Catalog(sessions) => self.catalog.extend(sessions),
++        }
++    }
++
++    /// At most 64 rows TOTAL per UI tick, including the initial inventory.
++    fn tick(&mut self, app: &mut App) -> bool {
++        if app.overlay != Overlay::HiddenPicker {
++            *self = Self::default();
++            return false;
++        }
++        if let Some(initial) = self.initial.as_mut() {
++            if initial.generation != app.picker_load_generation() {
++                self.initial = None;
++                return false;
++            }
++            let ui_at=Instant::now();let ui_before=initial.sessions.len();let changed = app.merge_initial_batch(&mut initial.sessions) > 0;
++            crate::perf!("ui-initial-tick","remaining_before={} remaining_after={} ms={:.3}",ui_before,initial.sessions.len(),ui_at.elapsed().as_secs_f64()*1000.0);
++            if initial.sessions.len() == 0 {
++                let initial = self.initial.take().unwrap();
++                app.finish_restorable_load(&initial.errors);
++                crate::perf!("ui-initial-eof","generation={}",initial.generation);
++                return true;
++            }
++            return changed;
++        }
++        // A catalog notification must not overtake the initial first-wins load.
++        if app.restorable_loading {
++            return false;
++        }
++        let batch = self.catalog.len().min(64);
++        app.merge_catalog_batch(self.catalog.drain(..batch)) > 0
++    }
++}
++
+ #[derive(Default)]
+ struct CatalogCache {
+     entries: Vec<(
+@@ -325,7 +392,7 @@ impl RestorableWorker {
+             let mut catalogs = CatalogCache::default();
+             while let Ok(job) = requests.recv() {
+                 match job {
+-                    RestorableJob::List(indices) => {
++                    RestorableJob::List(generation, indices) => {
+                         let (sessions, mut errors) = control.restorable_sessions();
+                         let mut sessions: BTreeMap<_, _> =
+                             sessions.into_iter().map(|s| (s.id.clone(), s)).collect();
+@@ -333,17 +400,18 @@ impl RestorableWorker {
+                             if let Err(error) = catalogs.update(&index) {
+                                 errors.push(error.to_string());
+                             }
+-                            if let Some((_, _, catalog)) =
+-                                catalogs.entries.iter().find(|(old, _, _)| old == &index)
+-                            {
+-                                for (id, session) in catalog {
+-                                    sessions
+-                                        .entry(id.clone())
+-                                        .or_insert_with(|| session.clone());
+-                                }
++                        }
++                        // Keep catalogs already learned by this worker even if a
++                        // just-created index was absent from the UI's List request.
++                        for (_, _, catalog) in &catalogs.entries {
++                            for (id, session) in catalog {
++                                sessions
++                                    .entry(id.clone())
++                                    .or_insert_with(|| session.clone());
+                             }
+                         }
+                         let _ = results.send(RestorableUpdate::Initial(
++                            generation,
+                             sessions.into_values().collect(),
+                             errors,
+                         ));
+@@ -411,7 +479,7 @@ pub fn run_dashboard(
+     let (launch_tx, launch_rx) = mpsc::channel::<LaunchWorkerResult>();
+     let (migration_tx, migration_rx) = mpsc::channel::<MigrationWorkerResult>();
+     let restorable_worker = RestorableWorker::start(control.clone());
+-    let mut catalog_pending = VecDeque::new();
++    let mut restorable_pending = PendingRestorables::default();
+     let (history_worker, history_index_rx) = crate::history_index::Worker::start(control.clone());
+     let voice_host = control.provider_io_enabled().then(|| {
+         crate::voice::host::DashboardHost::new(
+@@ -819,19 +887,9 @@ pub fn run_dashboard(
+             }
+         }
+         while let Ok(update) = restorable_worker.updates.try_recv() {
+-            match update {
+-                RestorableUpdate::Initial(sessions, errors) => {
+-                    catalog_pending.clear();
+-                    app.add_restorable_sessions(sessions, &errors)
+-                }
+-                RestorableUpdate::Catalog(sessions) => catalog_pending.extend(sessions),
+-            }
+-            needs_draw = true;
+-        }
+-        let batch = catalog_pending.len().min(64);
+-        if batch > 0 {
+-            needs_draw |= app.merge_catalog_batch(catalog_pending.drain(..batch)) > 0;
++            restorable_pending.receive(&app, update);
+         }
++        needs_draw |= restorable_pending.tick(&mut app);
+         while let Ok(index) = history_index_rx.try_recv() {
+             if index.is_file_index() {
+                 restorable_worker.send(RestorableJob::Catalog(index.clone()));
+@@ -1258,7 +1316,8 @@ pub fn run_dashboard(
+         if needs_draw {
+             app.settle_hidden_selection();
+             watchdog::set_phase(watchdog::Phase::Draw);
+-            terminal.terminal.draw(|frame| ui::render(frame, &app))?;
++            let bench_draw_started=Instant::now();terminal.terminal.draw(|frame| ui::render(frame, &app))?;
++            if app.overlay==Overlay::HiddenPicker{crate::perf!("picker-draw","filter={:?} ms={:.2} {}",app.hidden_filter,bench_draw_started.elapsed().as_secs_f64()*1000.0,app.bench_picker_state());}
+             terminal.set_title(&ui::terminal_title(&app));
+             crate::native_session::note_dashboard_drawn();
+             needs_draw = false;
+@@ -1287,7 +1346,10 @@ pub fn run_dashboard(
+         };
+         let poll = if pending_open.is_some() {
+             DEFERRED_OPEN_POLL
+-        } else if app.picker_search_pending() {
++        } else if app.picker_search_pending()
++            || restorable_pending.initial.is_some()
++            || !restorable_pending.catalog.is_empty()
++        {
+             Duration::from_millis(4)
+         } else {
+             Duration::from_millis(50)
+@@ -1538,9 +1600,11 @@ pub fn run_dashboard(
+                             }
+                             AppAction::BrowseHidden => {
+                                 app.open_restore_picker(hidden_sessions.list());
+-                                catalog_pending.clear();
+-                                restorable_worker
+-                                    .send(RestorableJob::List(app.picker_history_indices()));
++                                restorable_pending = PendingRestorables::default();
++                                restorable_worker.send(RestorableJob::List(
++                                    app.picker_load_generation(),
++                                    app.picker_history_indices(),
++                                ));
+                                 ActionEffect::default()
+                             }
+                             AppAction::UndoHide
+@@ -4087,7 +4151,26 @@ mod watchdog {
+         epoch().elapsed().as_millis() as u64
+     }
+ 
++    // BENCH ONLY (branch bench/picker-latency-fix, never ship): every stretch of the
++    // dashboard loop that was not waiting for input and lasted 8 ms or more.
++    static BUSY_FROM_US: AtomicU64 = AtomicU64::new(0);
++
+     pub fn set_phase(phase: Phase) {
++        let us = epoch().elapsed().as_micros() as u64 + 1;
++        let previous = PHASE.load(Ordering::Relaxed);
++        if phase as u8 == Phase::Wait as u8 {
++            let from = BUSY_FROM_US.swap(0, Ordering::Relaxed);
++            if from != 0 && us - from >= 8_000 && previous != Phase::Front as u8 {
++                crate::perf!(
++                    "bench-busy",
++                    "ms={:.1} last_phase={}",
++                    (us - from) as f64 / 1000.0,
++                    NAMES[previous as usize]
++                );
++            }
++        } else if previous == Phase::Wait as u8 {
++            BUSY_FROM_US.store(us, Ordering::Relaxed);
++        }
+         PHASE.store(phase as u8, Ordering::Relaxed);
+         TICK_MS.store(now_ms(), Ordering::Relaxed);
+     }
+@@ -4176,6 +4259,245 @@ impl Drop for TerminalSession {
+ 
+ #[cfg(test)]
+ mod tests {
++    fn queued_session(n: usize) -> super::RestorableSession {
++        use super::*;
++        RestorableSession {
++            id: format!("opencode:host:s{n:04}"),
++            provider_session_id: format!("s{n:04}"),
++            provider: Provider::OpenCode,
++            name: format!("Session {n:04}"),
++            cwd: "/work".into(),
++            updated_at_ms: n as u64,
++            transcript: String::new(),
++        }
++    }
++
++    #[test]
++    fn initial_inventory_is_bounded_per_tick_and_accepts_navigation_during_load() {
++        use super::*;
++        let mut app = App::new(SessionSnapshot::default());
++        app.open_restore_picker(Vec::new());
++        let mut pending = PendingRestorables::default();
++        pending.receive(
++            &app,
++            RestorableUpdate::Initial(
++                app.picker_load_generation(),
++                (0..193).map(queued_session).collect(),
++                vec!["one provider failed".into()],
++            ),
++        );
++        for tick in 0..4 {
++            assert!(pending.tick(&mut app));
++            app.settle_hidden_selection();
++            assert_eq!(app.picker_candidate_count(), ((tick + 1) * 64).min(193));
++            if tick == 0 {
++                assert!(app.restorable_loading);
++                assert!(app.notice.is_none());
++                app.push_input('S');
++                app.move_hidden_selection(5);
++            }
++            assert_eq!(app.overlay, Overlay::HiddenPicker);
++            if tick > 0 {
++                assert_eq!(
++                    app.hidden_choice_at(app.hidden_selection).unwrap().id,
++                    "opencode:host:s0005"
++                );
++            }
++            assert_eq!(app.restorable_loading, tick < 3);
++        }
++        assert_eq!(
++            app.notice.as_deref(),
++            Some("could not list every saved session: one provider failed")
++        );
++        assert!(pending.initial.is_none());
++        assert!(!pending.tick(&mut app));
++        let ids: Vec<_> = app.hidden_choices().iter().map(|r| r.id.clone()).collect();
++        assert_eq!(
++            ids,
++            (0..193).map(|n| queued_session(n).id).collect::<Vec<_>>()
++        );
++    }
++
++    #[test]
++    fn a_late_initial_id_is_not_reported_as_a_complete_empty_search() {
++        use super::*;
++        let mut app = App::new(SessionSnapshot::default());
++        app.open_restore_picker(Vec::new());
++        app.hidden_filter = "Session 0192".into();
++        let mut pending = PendingRestorables::default();
++        pending.receive(
++            &app,
++            RestorableUpdate::Initial(
++                app.picker_load_generation(),
++                (0..193).map(queued_session).collect(),
++                Vec::new(),
++            ),
++        );
++        for _ in 0..3 {
++            pending.tick(&mut app);
++            app.settle_hidden_selection();
++            assert_eq!(app.hidden_choice_count(), 0);
++            assert!(
++                app.picker_search_pending(),
++                "inventory EOF, not SQL completion, determines readiness"
++            );
++            assert!(app.restorable_loading);
++            assert_eq!(app.overlay, Overlay::HiddenPicker);
++        }
++        pending.tick(&mut app);
++        app.settle_hidden_selection();
++        assert!(!app.picker_search_pending());
++        assert!(!app.restorable_loading);
++        assert_eq!(app.hidden_choice_count(), 1);
++        assert_eq!(app.hidden_choice_at(0).unwrap().id, "opencode:host:s0192");
++    }
++
++    #[test]
++    fn initial_results_are_generation_scoped_and_empty_state_is_final_only() {
++        use super::*;
++        let mut app = App::new(SessionSnapshot::default());
++        let mut pending = PendingRestorables::default();
++        app.open_restore_picker(Vec::new());
++        let old_generation = app.picker_load_generation();
++        pending.receive(
++            &app,
++            RestorableUpdate::Initial(
++                old_generation,
++                (0..130).map(queued_session).collect(),
++                Vec::new(),
++            ),
++        );
++        pending.tick(&mut app);
++        assert!(app.restorable_loading);
++        app.close_hidden_picker();
++        pending.tick(&mut app);
++        app.open_restore_picker(Vec::new());
++        pending.receive(
++            &app,
++            RestorableUpdate::Initial(
++                old_generation,
++                vec![queued_session(999)],
++                vec!["stale error".into()],
++            ),
++        );
++        assert!(!pending.tick(&mut app));
++        assert!(app.restorable_loading);
++        assert_eq!(app.picker_candidate_count(), 0);
++        assert_eq!(app.overlay, Overlay::HiddenPicker);
++        let current = app.picker_load_generation();
++        pending.receive(
++            &app,
++            RestorableUpdate::Initial(current, (0..130).map(queued_session).collect(), Vec::new()),
++        );
++        for _ in 0..3 {
++            pending.tick(&mut app);
++        }
++        assert_eq!(
++            app.picker_candidate_count(),
++            130,
++            "reopening reloads the whole inventory, not just a dropped suffix"
++        );
++        assert!(!app.restorable_loading);
++        assert!(app.notice.is_none());
++        app.close_hidden_picker();
++        app.open_restore_picker(Vec::new());
++        pending.receive(
++            &app,
++            RestorableUpdate::Initial(app.picker_load_generation(), Vec::new(), Vec::new()),
++        );
++        assert_eq!(app.overlay, Overlay::HiddenPicker);
++        assert!(pending.tick(&mut app));
++        assert_eq!(app.overlay, Overlay::None);
++        assert_eq!(
++            app.notice.as_deref(),
++            Some("no hidden or older sessions to restore")
++        );
++        app.open_restore_picker(Vec::new());
++        pending.receive(
++            &app,
++            RestorableUpdate::Initial(
++                app.picker_load_generation(),
++                Vec::new(),
++                vec!["provider failure".into()],
++            ),
++        );
++        pending.tick(&mut app);
++        assert_eq!(app.overlay, Overlay::None);
++        assert_eq!(
++            app.notice.as_deref(),
++            Some("could not list every saved session: provider failure")
++        );
++    }
++
++    #[test]
++    fn initial_supersedes_older_catalog_metadata_but_not_later_notifications() {
++        use super::*;
++        let mut app = App::new(SessionSnapshot::default());
++        app.open_restore_picker(Vec::new());
++        let mut pending = PendingRestorables::default();
++        let mut old = queued_session(0);
++        old.name = "Old catalog".into();
++        pending.receive(&app, RestorableUpdate::Catalog(vec![old]));
++        pending.receive(
++            &app,
++            RestorableUpdate::Initial(
++                app.picker_load_generation(),
++                vec![queued_session(0)],
++                Vec::new(),
++            ),
++        );
++        pending.tick(&mut app);
++        pending.tick(&mut app);
++        assert_eq!(
++            app.hidden_choice_at(0).unwrap().name.as_deref(),
++            Some("Session 0000")
++        );
++        let mut new = queued_session(0);
++        new.name = "Later catalog".into();
++        pending.receive(&app, RestorableUpdate::Catalog(vec![new]));
++        pending.tick(&mut app);
++        assert_eq!(
++            app.hidden_choice_at(0).unwrap().name.as_deref(),
++            Some("Later catalog")
++        );
++    }
++
++    #[test]
++    fn catalog_updates_follow_initial_and_share_its_tick_budget() {
++        use super::*;
++        let mut app = App::new(SessionSnapshot::default());
++        app.open_restore_picker(Vec::new());
++        let mut pending = PendingRestorables::default();
++        pending.receive(
++            &app,
++            RestorableUpdate::Initial(
++                app.picker_load_generation(),
++                (0..65).map(queued_session).collect(),
++                Vec::new(),
++            ),
++        );
++        let mut renamed = queued_session(0);
++        renamed.name = "Renamed after initial".into();
++        pending.receive(&app, RestorableUpdate::Catalog(vec![renamed]));
++        pending.tick(&mut app);
++        assert_eq!(app.picker_candidate_count(), 64);
++        assert_eq!(
++            app.hidden_choice_at(0).unwrap().name.as_deref(),
++            Some("Session 0000")
++        );
++        pending.tick(&mut app);
++        assert_eq!(app.picker_candidate_count(), 65);
++        assert_eq!(
++            app.hidden_choice_at(0).unwrap().name.as_deref(),
++            Some("Session 0000")
++        );
++        pending.tick(&mut app);
++        assert_eq!(
++            app.hidden_choice_at(0).unwrap().name.as_deref(),
++            Some("Renamed after initial")
++        );
++    }
++
+     #[test]
+     fn catalog_readiness_adds_new_sessions_to_the_open_picker_in_bounded_batches() {
+         use super::*;

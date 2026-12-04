@@ -1,0 +1,31 @@
+{
+  "indices": [
+    {
+      "path": "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db",
+      "file_bytes": 724992,
+      "logical_bytes": 724992,
+      "max_id": 280
+    },
+    {
+      "path": "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db",
+      "file_bytes": 257667072,
+      "logical_bytes": 257667072,
+      "max_id": 55934
+    },
+    {
+      "path": "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db",
+      "file_bytes": 1467871232,
+      "logical_bytes": 1467871232,
+      "max_id": 19081059
+    }
+  ],
+  "conservative_cache_upper_bytes": 5289704800,
+  "reserve_bytes": 1073741824,
+  "guest_statvfs_unusable": true,
+  "actual_shared_free_bytes": 3716808704,
+  "actual_shared_total_bytes": 63088406528,
+  "capacity_source": "packagedcolima ssh --profilecua df -B1 /var/lib/containerd",
+  "required_with_reserve_bytes": 6363446624,
+  "admitted": false,
+  "cache_built": false
+}

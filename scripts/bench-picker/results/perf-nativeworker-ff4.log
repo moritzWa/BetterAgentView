@@ -1,0 +1,43 @@
+1796388164975 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 1.570636ms
+1796388164989 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 15.936859ms
+1796388164993 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 19.612674ms
+1796388164993 picker-search picker-search "lead" fast answer in 21.617688ms: 72 sessions, deeper to follow
+1796388165008 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" deep in 861.381µs
+1796388165185 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" deep in 177.805916ms
+1796388165197 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" deep in 189.72133ms
+1796388165197 picker-search picker-search "lead" full answer in 190.66692ms: 2510 sessions
+1796388165208 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "archiv lic" fast in 615.338µs
+1796388165211 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "archiv lic" fast in 4.632614ms
+1796388165212 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "archiv lic" fast in 4.830532ms
+1796388165212 picker-search picker-search "archiv lic" fast answer in 6.597003ms: 33 sessions, deeper to follow
+1796388165241 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "archiv lic" deep in 382.378µs
+1796388165357 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "archiv lic" deep in 115.790036ms
+1796388165364 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "archiv lic" deep in 122.934251ms
+1796388165364 picker-search picker-search "archiv lic" full answer in 123.664424ms: 2204 sessions
+1796388165377 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 838.048µs
+1796388165380 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 3.583566ms
+1796388165383 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 6.118708ms
+1796388165383 picker-search picker-search "lead" fast answer in 7.474676ms: 72 sessions, deeper to follow
+1796388165384 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" deep in 497.087µs
+1796388165443 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" deep in 60.118367ms
+1796388165478 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" deep in 95.100187ms
+1796388165478 picker-search picker-search "lead" full answer in 95.7124ms: 2510 sessions
+1796388165487 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "archiv lic" fast in 543.587µs
+1796388165490 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "archiv lic" fast in 4.322571ms
+1796388165491 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "archiv lic" fast in 4.92845ms
+1796388165491 picker-search picker-search "archiv lic" fast answer in 6.371502ms: 33 sessions, deeper to follow
+1796388165491 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "archiv lic" deep in 328.46µs
+1796388165529 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "archiv lic" deep in 38.218635ms
+1796388165569 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "archiv lic" deep in 78.031447ms
+1796388165569 picker-search picker-search "archiv lic" full answer in 78.604451ms: 2204 sessions
+1796388165581 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "lead" fast in 331.627µs
+1796388165581 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "lead" fast in 235.252µs
+1796388165581 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "lead" fast in 292.127µs
+1796388165583 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "archiv lic" fast in 146.751µs
+1796388165586 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "archiv lic" fast in 3.733401ms
+1796388165587 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "archiv lic" fast in 3.89336ms
+1796388165587 picker-search picker-search "archiv lic" fast answer in 4.9517ms: 33 sessions, deeper to follow
+1796388165587 - picker-provider "/home/cua/.local/state/agentview/claude-history-search-v2-88ccc742ba945d29.db" "archiv lic" deep in 61.042µs
+1796388165619 - picker-provider "/home/cua/.local/state/agentview/history-search-v2-49ae3dbe0efe6393.db" "archiv lic" deep in 31.904758ms
+1796388165675 - picker-provider "/home/cua/.local/state/agentview/codex-history-search-v2-e40aabef3a78e99e.db" "archiv lic" deep in 88.560225ms
+1796388165676 picker-search picker-search "archiv lic" full answer in 89.223522ms: 2204 sessions

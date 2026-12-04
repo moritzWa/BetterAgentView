@@ -2,7 +2,7 @@
 
 ## Result
 
-Focused correctness passed: prefix/limit fixtures, all sixteen timed ordered-ID/full-metadata/snippet cases, and all eight untimed full ordered payload oracles. The candidate lowers fresh measured totals in this one pair, but it is not sufficient for final acceptance or production adoption. Native lead's Codex plus OpenCode totals already sum to 161.76 ms before Claude, worker idle or UI. Warm OpenCode lead regresses. No full matrix was triggered.
+Focused correctness passed: prefix/limit fixtures, all sixteen timed ordered-ID/full-metadata/snippet cases, and all eight untimed full ordered payload oracles. The candidate lowers fresh measured totals in this one pair, but it is not sufficient for final acceptance or production adoption. The arithmetic provider sum is NOT worker wall time: the actual worker reads providers concurrently. This diagnostic alone cannot decide the native worker gate. Warm OpenCode lead regresses. No full matrix was triggered; actual-worker proof follows.
 
 **Totals include SQL stepping, native verification, prefix selection, copying/lowercasing and actual ranking.** Full row JSON/SHA hashing no longer contaminates the timed path. Ordered IDs are recorded cheaply during the call; IDs/map signatures are computed after its timer. Full ordered payload oracle re-reads run only AFTER all sixteen timed calls, never as a warmup to a fresh sample.
 
@@ -61,7 +61,7 @@ Known default tokenizer configuration was established by the existing fixture/ma
 
 CPU is measured at provider boundaries, includes all ranking/verifying work and observer overhead, and visibly advances in 10 ms increments despite advertised finer resolution. No exact SQLite CPU claim. schedstat unavailable, fault/switch deltas zero and read_bytes zero remain unusable as proof of no paging or I/O.
 
-The runtime owner has the result. No further variant or schema job started. Existing final-matrix gate remains closed. Pre-EOF Down/Up ID stability and meaningful history-only late-hit timing remain deferred in FINAL_MATRIX_TODO.md; no acceptance bar changed.
+The runtime owner has the result. No further variant or schema job started. No native worker acceptance decision is inferred from these provider sums. The final matrix remains withheld pending actual-worker proof. Pre-EOF Down/Up ID stability and meaningful history-only late-hit timing remain deferred in FINAL_MATRIX_TODO.md; no acceptance bar changed.
 
 ## Artifacts and cleanup
 

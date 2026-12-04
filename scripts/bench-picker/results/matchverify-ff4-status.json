@@ -11,6 +11,8 @@
   "untimed_payload_cases": 8,
   "fresh_native_codex_opencode_lead_sum_ms": 161.764325,
   "full_matrix_run": false,
-  "full_matrix_plausibility_pass": false,
-  "production_adopted": false
+  "full_matrix_plausibility_pass": null,
+  "production_adopted": false,
+  "provider_sum_is_worker_wall": false,
+  "gate_correction": "Provider times are concurrent; sum does not decide native plausibility. Actual worker test authorized next."
 }
