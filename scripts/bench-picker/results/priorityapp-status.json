@@ -1,61 +1,37 @@
 {
-  "status": "done",
-  "phase": "published4cba8b9; bulk path and parity proven, history/warmfinal/UI short gate FAIL",
-  "baseline": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a",
-  "candidate": "3390175fa947f30ec7e936fa922e48e462970f0c",
-  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_BULK.md",
+  "status": "running",
+  "phase": "exact190 pushed green verified; identicalglobal/freshbarriers andpropermetadataobserver staged; finite build+8casejob",
+  "baseline": "3390175fa947f30ec7e936fa922e48e462970f0c",
+  "candidate": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+  "cases": {
+    "held": 4,
+    "unheld": 4
+  },
+  "global_gate_deadline_ms": 2000,
+  "global_release": "only observedcurrentFASTpropermetadata-render orboundeddeadline",
+  "fresh_gate_ms": 750,
   "source_validation": {
     "status": "done",
-    "stage": "metadata-first-bulk-map-full-suite",
-    "commit": "3390175fa947f30ec7e936fa922e48e462970f0c",
-    "log": "/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/picker-bulk-validation.log",
+    "stage": "priority-fast-hit-metadata-full-suite",
+    "commit": "190af1f20dd0326439e01b175e9dcec51e42ff3e",
+    "log": "/private/var/folders/n9/hr809bk55vb2tm653_tkg7m00000gn/T/opencode/picker-hit-metadata-validation.log",
     "sourcehashes": {
-      "src/app.rs": "07e864d8814f29d51a1f5e75c88845bf5d1d378b8c42d92391e9dddb23d99ba1",
-      "src/terminal.rs": "ca619322b98a00c5019148c47f28c188fb02d1009a10a242ea76d1fa5a6a4560",
-      "src/picker_search.rs": "e890767a4786fdf3de98b55a053811fc23f587c49cdfd576011ad2d7b379a18d",
-      "src/history_index.rs": "3c275be12153bcfa8f73313aa3e987dd3eff1087dbf3dbe1f6f9cba8aa2dbf44"
+      "src/app.rs": "e0ca9df2141a6efeed4eb937f3d5196d6692dde3944aaebc6ed7381cd744bc71",
+      "src/terminal.rs": "4a6700088ccce34970a8549f518006939f61bd992ae71e78890fd648a135359a",
+      "src/picker_search.rs": "c46e4fb3b7deb99d6366b9f44c559c30d8082434620551466c007ef3b93d4487",
+      "src/history_index.rs": "2969f27c2d753af2c6dc40571221d0f9ae5d836ca7adb3b57a885048da256782"
     },
-    "started": 1796395926.921247,
+    "started": 1796401573.9190478,
     "final_sourcehashes": {
-      "src/app.rs": "07e864d8814f29d51a1f5e75c88845bf5d1d378b8c42d92391e9dddb23d99ba1",
-      "src/terminal.rs": "ca619322b98a00c5019148c47f28c188fb02d1009a10a242ea76d1fa5a6a4560",
-      "src/picker_search.rs": "e890767a4786fdf3de98b55a053811fc23f587c49cdfd576011ad2d7b379a18d",
-      "src/history_index.rs": "3c275be12153bcfa8f73313aa3e987dd3eff1087dbf3dbe1f6f9cba8aa2dbf44"
+      "src/app.rs": "e0ca9df2141a6efeed4eb937f3d5196d6692dde3944aaebc6ed7381cd744bc71",
+      "src/terminal.rs": "4a6700088ccce34970a8549f518006939f61bd992ae71e78890fd648a135359a",
+      "src/picker_search.rs": "c46e4fb3b7deb99d6366b9f44c559c30d8082434620551466c007ef3b93d4487",
+      "src/history_index.rs": "2969f27c2d753af2c6dc40571221d0f9ae5d836ca7adb3b57a885048da256782"
     },
     "exit_code": 0,
-    "finished": 1796396032.374492
+    "finished": 1796401668.381323
   },
-  "live_shell": null,
-  "updated_at": "2026-12-04T16:02:24.378Z",
-  "binaries": {
-    "baseline": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
-    "integrated": "bde6478956397500aa678557e32414cac89fa246aee53e8777c9d9dde610e87d"
-  },
-  "published_commit": "4cba8b9",
-  "report_pending": false,
-  "APP_cases": 8,
-  "APP_crashes": 0,
-  "map_exports": 32,
-  "full_map_order_parity_pass": true,
-  "typing_keys": 168,
-  "coalesced_keys": 0,
-  "candidate_first_history_ms": [
-    152.396240234375,
-    197.020751953125
-  ],
-  "candidate_max_UI_busy_ms": 37.1,
-  "candidate_UI_intervals_ge16": 4,
-  "candidate_typed_final_p95_ms": 244.93896484375,
-  "global_provisional_12856_cases": 4,
-  "late_codex_12850_cases": 4,
-  "global_provisional_before_gate_release_cases": 3,
-  "global_provisional_before_fresh_done_cases": 4,
-  "held_current_FAST_history_cases": 2,
-  "baseline_held_FAST_history_cases": 0,
-  "false_complete_while_held": 0,
-  "EOF_after_fresh_done_all": true,
-  "authority_selection_drift_cases": 0,
-  "latency_acceptance_pass": false,
-  "full_matrix_run": false,
-  "processes_stopped": true
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/APP_HIT.md",
+  "updated_at": "2026-12-04T16:33:15.165Z",
+  "live_shell": "sh_241e71de2001yxXxIdajeR7rrd"
 }
