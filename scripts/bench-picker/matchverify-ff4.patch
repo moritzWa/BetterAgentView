@@ -1,0 +1,159 @@
+diff --git a/src/history_index.rs b/src/history_index.rs
+index c65b452..c40b459 100644
+--- a/src/history_index.rs
++++ b/src/history_index.rs
+@@ -1396,15 +1396,18 @@ impl HistoryIndex {
+         prefix: Option<(Vec<CachedRow>, Continuation)>,
+     ) -> Result<Option<Fetched>> {
+         let (limit, retained_rows) = limits;
++        #[cfg(test)] let bf_on=tests::bf_enabled();#[cfg(test)] let bf_start=Instant::now();#[cfg(test)] let bf_before=if bf_on{Some(tests::bf_cache(searcher))}else{None};#[cfg(test)] let mut bf=tests::BfPhase::default();#[cfg(test)]let sc_before=tests::sc_begin();#[cfg(test)] let mut bf_visited=0;
++        macro_rules! bft {($phase:ident,$e:expr)=>{{#[cfg(test)]let t=if bf_on{Some(Instant::now())}else{None};let out=$e;#[cfg(test)]if let Some(t)=t{bf.$phase+=t.elapsed();}out}};}
++
+         let lowered = needle.trim().to_ascii_lowercase();
+         let queries = candidate_queries(searcher.v2, needle, &lowered, limit);
+         // Establish a coherent read snapshot before checking its token. The
+         // transaction ends here, never across typing-idle or another request.
+         let snapshot = ReadSnapshot {
+-            transaction: Some(searcher.db.unchecked_transaction()?),
++            transaction: Some(bft!(snapshot,searcher.db.unchecked_transaction())?),
+             searcher,
+         };
+-        let generation: Option<i64> = if searcher.v2 {
++        let generation: Option<i64> = bft!(token,if searcher.v2 {
+             snapshot
+                 .query_row(
+                     "SELECT value FROM meta WHERE key='content_generation'",
+@@ -1414,7 +1417,7 @@ impl HistoryIndex {
+                 .optional()?
+         } else {
+             None
+-        };
++        });
+         let mut initial_continuation = None;
+         let (mut rows, mut progress) = match prefix {
+             Some((rows, continuation))
+@@ -1433,7 +1436,8 @@ impl HistoryIndex {
+             if cancelled() {
+                 return Ok(None);
+             }
+-            if visit(row) {
++            #[cfg(test)]{bf_visited+=1;}
++            if bft!(rank,visit(row)) {
+                 return Ok(Some(Fetched {
+                     rows,
+                     complete: false,
+@@ -1466,14 +1470,16 @@ impl HistoryIndex {
+                 sql.insert_str(order, &format!("AND {column} < ?{} ", values.len() + 1));
+                 values.push(rusqlite::types::Value::Integer(last_id));
+             }
+-            let mut statement = snapshot.prepare_cached(&sql)?;
++            #[cfg(test)]let (sql,values,mv_patterns)=tests::mv_plan(sql,values,cursor.last_id);
++            let mut statement = bft!(prepare,snapshot.prepare_cached(&sql))?;
++            #[cfg(test)]if bf_on{tests::sc_stmt(&statement,true);}
+             let mut found = statement.query(rusqlite::params_from_iter(values))?;
+             let mut count = 0i64;
+             loop {
+                 if cancelled() {
+                     return Ok(None);
+                 }
+-                let row = match found.next() {
++                let row = match bft!(step,found.next()) {
+                     Err(rusqlite::Error::SqliteFailure(error, _))
+                         if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                     {
+@@ -1485,43 +1491,48 @@ impl HistoryIndex {
+                     cursor.exhausted = count < remaining;
+                     break;
+                 };
++                #[cfg(test)]if bf_on{if let rusqlite::types::ValueRef::Text(bytes)=row.get_ref(2)?{bf.sql_text_bytes+=bytes.len();bf.sql_rows+=1;}}
++                #[cfg(test)]if let Some(patterns)=mv_patterns.as_ref(){if !bft!(verify,tests::mv_accept(row,patterns))?{if bf_on{bf.rejected_rows+=1;}continue;}}
++                #[cfg(test)]if bf_on{bf.verified_rows+=1;}
+                 count += 1;
+                 cursor.count += 1;
+-                let id: i64 = row.get(0)?;
++                let id: i64 = bft!(meta,row.get(0))?;
+                 cursor.last_id = Some(id);
+                 if !seen.insert(id) {
++                    #[cfg(test)]if mv_patterns.is_some()&&count>=remaining{break;}
+                     continue;
+                 }
++                #[cfg(test)]{bf_visited+=1;}
+                 let stop = if rows.len() < retained_rows {
+-                    let text: String = row.get(2)?;
++                    #[cfg(test)]let text:String=bft!(copy,{let(text,_)=tests::mat_text(row)?;bf.prefix_text_bytes+=text.len();Ok::<_,rusqlite::Error>(text.to_owned())})?;
++                    #[cfg(not(test))]let text:String=bft!(copy,row.get(2))?;
+                     let cached = CachedRow {
+                         id,
+-                        root: row.get(1)?,
+-                        lower: text.to_ascii_lowercase(),
++                        root: bft!(meta,row.get(1))?,
++                        lower: bft!(lower,text.to_ascii_lowercase()),
+                         text,
+-                        created_ms: row.get(3)?,
++                        created_ms: bft!(meta,row.get(3))?,
+                     };
+-                    let stop = visit(&cached);
++                    let stop = bft!(rank,visit(&cached));
+                     rows.push(cached);
+                     stop
+                 } else {
+                     all_retained = false;
+                     scratch.id = id;
+-                    scratch.created_ms = row.get(3)?;
+-                    scratch.root.clear();
+-                    scratch.root.push_str(row.get_ref(1)?.as_str()?);
+-                    let text = row.get_ref(2)?.as_str()?;
+-                    scratch.text.clear();
+-                    scratch.text.push_str(text);
+-                    scratch.lower.clear();
+-                    scratch.lower.push_str(text);
+-                    scratch.lower.make_ascii_lowercase();
+-                    visit(&scratch)
++                    scratch.created_ms = bft!(meta,row.get(3))?;
++                    bft!(meta,{scratch.root.clear();scratch.root.push_str(row.get_ref(1)?.as_str()?);});
++                    #[cfg(test)]let text=bft!(copy,{let(text,_)=tests::mat_text(row)?;bf.prefix_text_bytes+=text.len();Ok::<_,rusqlite::Error>(text)})?;
++                    #[cfg(not(test))]let text = row.get_ref(2)?.as_str()?;
++                    bft!(copy,{scratch.text.clear();scratch.text.push_str(text);});
++                    bft!(lower,{scratch.lower.clear();scratch.lower.push_str(text);scratch.lower.make_ascii_lowercase();});
++                    bft!(rank,visit(&scratch))
+                 };
+                 if stop {
+                     break 'queries;
+                 }
++                #[cfg(test)]if mv_patterns.is_some()&&count>=remaining{break;}
+             }
++            drop(found);#[cfg(test)]if bf_on{bf.statements.push(tests::sc_stmt(&statement,false));}
+         }
+         let complete = all_retained && progress.iter().all(|p| p.exhausted);
+         // If the fast stage already entered another alternative, its rows
+@@ -1540,6 +1551,7 @@ impl HistoryIndex {
+         } else {
+             initial_continuation
+         };
++        #[cfg(test)] if bf_on{bf.boundary=sc_before.as_ref().map(tests::sc_delta);tests::bf_finish(searcher,self.path(),needle,limit,rows.len(),bf_visited,bf_start.elapsed().as_secs_f64()*1000.0,bf_before.unwrap(),&bf);}
+         Ok(Some(Fetched {
+             rows,
+             complete,
+@@ -5614,4 +5626,10 @@ pub(crate) mod tests {
+         assert!(!refresh(&index));
+         println!("unchanged refresh: {:?}", start.elapsed());
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_support.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/stepcpu_support.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_recall.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_interrupt.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/matchverify_support.rs"));
++
+ }
+diff --git a/src/picker_search.rs b/src/picker_search.rs
+index 6c97f18..85e6e9a 100644
+--- a/src/picker_search.rs
++++ b/src/picker_search.rs
+@@ -1805,4 +1805,7 @@ mod tests {
+             0
+         );
+     }
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_worker.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/stepcpu_worker.rs"));
++    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/bench-picker/buffersff4_projected.rs"));
+ }

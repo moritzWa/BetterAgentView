@@ -1,0 +1,23 @@
+
+running 1 test
+test history_index::tests::matchverify_ff4_real ... MATCHVERIFY lead codex fresh raw=false wall=89.38356999999999
+MATCHVERIFY lead codex fresh raw=true wall=68.8506
+MATCHVERIFY lead codex repeat raw=false wall=46.591739
+MATCHVERIFY lead codex repeat raw=true wall=38.196499
+MATCHVERIFY lead opencode fresh raw=true wall=92.913725
+MATCHVERIFY lead opencode fresh raw=false wall=129.607004
+MATCHVERIFY lead opencode repeat raw=true wall=16.911772
+MATCHVERIFY lead opencode repeat raw=false wall=13.952872
+MATCHVERIFY archiv lic codex fresh raw=true wall=71.418538
+MATCHVERIFY archiv lic codex fresh raw=false wall=77.51917499999999
+MATCHVERIFY archiv lic codex repeat raw=true wall=46.208152000000005
+MATCHVERIFY archiv lic codex repeat raw=false wall=51.218488
+MATCHVERIFY archiv lic opencode fresh raw=false wall=31.715068
+MATCHVERIFY archiv lic opencode fresh raw=true wall=30.545474
+MATCHVERIFY archiv lic opencode repeat raw=false wall=28.123703
+MATCHVERIFY archiv lic opencode repeat raw=true wall=20.911557000000002
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1255 filtered out; finished in 1.85s
+
+

@@ -1,0 +1,16 @@
+{
+  "status": "done",
+  "phase": "one nativeverify pair plus untimed payload oracle and report complete",
+  "report": "/Users/m/Code/agentview-bench-fix4/scripts/bench-picker/MATCHVERIFY_FF4.md",
+  "candidate": "ff4d9082365476dcf3f1ed3d0f8983ecc15afee5",
+  "updated_at": "2026-12-04T12:31:16.296777+00:00",
+  "live_shell": null,
+  "report_pending": false,
+  "all_focused_parity_pass": true,
+  "timed_cases": 16,
+  "untimed_payload_cases": 8,
+  "fresh_native_codex_opencode_lead_sum_ms": 161.764325,
+  "full_matrix_run": false,
+  "full_matrix_plausibility_pass": false,
+  "production_adopted": false
+}
