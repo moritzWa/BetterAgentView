@@ -1,0 +1,3487 @@
+[
+  {
+    "label": "app-metadata-baseline-r0-lead",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-metadata-baseline/agentview",
+      "sha256": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    },
+    "gate_entered": {
+      "t_ms": 1796394977411,
+      "raw": "1796394977411 - bench-fresh-gate entered"
+    },
+    "gate_released": {
+      "t_ms": 1796394978165,
+      "raw": "1796394978165 - bench-fresh-gate released timeout=false held=754.183081ms"
+    },
+    "fresh_done": {
+      "t_ms": 1796394978249,
+      "raw": "1796394978249 - picker-inventory-fresh-done baseline rows=12856 errors=0"
+    },
+    "gate_observer": [
+      {
+        "event": "entered_observed",
+        "t_ms": 1796394977411.5269
+      },
+      {
+        "event": "release_written",
+        "t_ms": 1796394978164.4697
+      }
+    ],
+    "held_frame_count": 6,
+    "held_current_answer_count": 6,
+    "held_history_frame_count": 0,
+    "first_held_history": null,
+    "first_held_current": {
+      "answered": null,
+      "candidates": 2467,
+      "complete": false,
+      "current": false,
+      "current_generation": 6,
+      "display_needle": "lead",
+      "filter": "lead",
+      "generation": null,
+      "history_top_ids": [],
+      "indexed_count": null,
+      "initial_loading": true,
+      "label_top_ids": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "late_history_match": false,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": false,
+      "selected": "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+      "selection": 0,
+      "stored_answered": null,
+      "top": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "t_ms": 1796394977480
+    },
+    "false_complete_while_held": [],
+    "first_EOF": {
+      "answered": "lead",
+      "candidates": 15315,
+      "complete": true,
+      "current": true,
+      "current_generation": 6,
+      "display_needle": "lead",
+      "filter": "lead",
+      "generation": 6,
+      "history_top_ids": [],
+      "indexed_count": 2510,
+      "initial_loading": false,
+      "label_top_ids": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": true,
+      "late_label_match": false,
+      "late_on_page": false,
+      "late_position": 13,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+      "selection": 1,
+      "stored_answered": "lead",
+      "top": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "t_ms": 1796394978452
+    },
+    "EOF_after_fresh_done": true,
+    "phase_events": [
+      {
+        "t_ms": 1796394977411,
+        "raw": "1796394977411 main picker-inventory-seed rows=2467 took=513.175\u00b5s"
+      },
+      {
+        "t_ms": 1796394977411,
+        "raw": "1796394977411 - picker-inventory-fresh-start baseline"
+      },
+      {
+        "t_ms": 1796394977411,
+        "raw": "1796394977411 - bench-fresh-gate entered"
+      },
+      {
+        "t_ms": 1796394978165,
+        "raw": "1796394978165 - bench-fresh-gate released timeout=false held=754.183081ms"
+      },
+      {
+        "t_ms": 1796394978249,
+        "raw": "1796394978249 - picker-inventory-fresh-done baseline rows=12856 errors=0"
+      },
+      {
+        "t_ms": 1796394978253,
+        "raw": "1796394978253 - picker-inventory-list generation=1 rows=12856 control=838.651965ms catalogs=589ns union=514.983\u00b5s total=842.369157ms"
+      },
+      {
+        "t_ms": 1796394978442,
+        "raw": "1796394978442 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "t_ms": 1796394978442,
+        "raw": "1796394978442 main picker-inventory-adopt took=671ns"
+      }
+    ],
+    "space_samples": [
+      {
+        "t_ms": 1796394977325.7961,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 2.160347,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        }
+      },
+      {
+        "t_ms": 1796394977580.2432,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.007773,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.7
+      },
+      {
+        "t_ms": 1796394977831.655,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.233281,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.62
+      },
+      {
+        "t_ms": 1796394978082.616,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.357487,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.37
+      },
+      {
+        "t_ms": 1796394978333.7795,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.407761,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.43999999999999995
+      },
+      {
+        "t_ms": 1796394978584.6604,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 5.450963,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.35
+      },
+      {
+        "t_ms": 1796394978840.6406,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 2.287845,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.375
+      },
+      {
+        "t_ms": 1796394979093.3315,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.482611,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.20999999999999996
+      },
+      {
+        "t_ms": 1796394979345.922,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.391369,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.4326923076923077
+      },
+      {
+        "t_ms": 1796394979596.9893,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.87898,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.24
+      },
+      {
+        "t_ms": 1796394979849.8125,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 2.284067,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.25
+      }
+    ],
+    "scope": "250ms read-only observer begins before APP launch. /proc and cgroup availability explicit; no external-discovery causal claim without event overlap. All phase events retained, including preinput."
+  },
+  {
+    "label": "app-metadata-baseline-r0-archiv_lic",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-metadata-baseline/agentview",
+      "sha256": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    },
+    "gate_entered": {
+      "t_ms": 1796394980175,
+      "raw": "1796394980175 - bench-fresh-gate entered"
+    },
+    "gate_released": {
+      "t_ms": 1796394980936,
+      "raw": "1796394980936 - bench-fresh-gate released timeout=false held=752.566723ms"
+    },
+    "fresh_done": {
+      "t_ms": 1796394980998,
+      "raw": "1796394980998 - picker-inventory-fresh-done baseline rows=12856 errors=0"
+    },
+    "gate_observer": [
+      {
+        "event": "entered_observed",
+        "t_ms": 1796394980177.3015
+      },
+      {
+        "event": "release_written",
+        "t_ms": 1796394980936.7075
+      }
+    ],
+    "held_frame_count": 5,
+    "held_current_answer_count": 4,
+    "held_history_frame_count": 4,
+    "first_held_history": {
+      "answered": "archiv lic",
+      "candidates": 2467,
+      "complete": false,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": true,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+      "selection": 0,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796394980484
+    },
+    "first_held_current": {
+      "answered": "archiv lic",
+      "candidates": 2467,
+      "complete": false,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": true,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+      "selection": 0,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796394980484
+    },
+    "false_complete_while_held": [],
+    "first_EOF": {
+      "answered": "archiv lic",
+      "candidates": 15315,
+      "complete": true,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": false,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": true,
+      "late_label_match": false,
+      "late_on_page": false,
+      "late_position": 2082,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+      "selection": 1,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796394981197
+    },
+    "EOF_after_fresh_done": true,
+    "phase_events": [
+      {
+        "t_ms": 1796394980175,
+        "raw": "1796394980175 main picker-inventory-seed rows=2467 took=646.855\u00b5s"
+      },
+      {
+        "t_ms": 1796394980175,
+        "raw": "1796394980175 - picker-inventory-fresh-start baseline"
+      },
+      {
+        "t_ms": 1796394980175,
+        "raw": "1796394980175 - bench-fresh-gate entered"
+      },
+      {
+        "t_ms": 1796394980936,
+        "raw": "1796394980936 - bench-fresh-gate released timeout=false held=752.566723ms"
+      },
+      {
+        "t_ms": 1796394980998,
+        "raw": "1796394980998 - picker-inventory-fresh-done baseline rows=12856 errors=0"
+      },
+      {
+        "t_ms": 1796394981001,
+        "raw": "1796394981001 - picker-inventory-list generation=1 rows=12856 control=813.781127ms catalogs=294ns union=411.403\u00b5s total=816.525701ms"
+      },
+      {
+        "t_ms": 1796394981191,
+        "raw": "1796394981191 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "t_ms": 1796394981191,
+        "raw": "1796394981191 main picker-inventory-adopt took=461ns"
+      }
+    ],
+    "space_samples": [
+      {
+        "t_ms": 1796394980106.0461,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 9.657899,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        }
+      },
+      {
+        "t_ms": 1796394980366.7134,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 3.531053,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.75
+      },
+      {
+        "t_ms": 1796394980624.408,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.042649,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.45999999999999996
+      },
+      {
+        "t_ms": 1796394980881.261,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.866674,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.29807692307692313
+      },
+      {
+        "t_ms": 1796394981135.8757,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.378052,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.3173076923076923
+      },
+      {
+        "t_ms": 1796394981389.9536,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.449306,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.31999999999999995
+      },
+      {
+        "t_ms": 1796394981641.481,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.617391,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.27
+      },
+      {
+        "t_ms": 1796394981892.5293,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.307587,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.24
+      },
+      {
+        "t_ms": 1796394982143.0334,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.355938,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.21999999999999997
+      },
+      {
+        "t_ms": 1796394982393.4287,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.367243,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.43000000000000005
+      },
+      {
+        "t_ms": 1796394982643.9004,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.498102,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.42000000000000004
+      },
+      {
+        "t_ms": 1796394982894.7883,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.048758,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.27
+      },
+      {
+        "t_ms": 1796394983146.3733,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 2.984643,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.3557692307692307
+      },
+      {
+        "t_ms": 1796394983399.689,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 2.215535,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.53
+      },
+      {
+        "t_ms": 1796394983651.9438,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.269566,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.18999999999999995
+      },
+      {
+        "t_ms": 1796394983902.3174,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.562326,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.26
+      },
+      {
+        "t_ms": 1796394984153.6929,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.650008,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.14
+      },
+      {
+        "t_ms": 1796394984404.3564,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.792188,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.29000000000000004
+      },
+      {
+        "t_ms": 1796394984656.3567,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.196574,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.29807692307692313
+      },
+      {
+        "t_ms": 1796394984908.1016,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.943516,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.16000000000000003
+      },
+      {
+        "t_ms": 1796394985161.4019,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.954169,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.24
+      }
+    ],
+    "scope": "250ms read-only observer begins before APP launch. /proc and cgroup availability explicit; no external-discovery causal claim without event overlap. All phase events retained, including preinput."
+  },
+  {
+    "label": "app-metadata-integrated-r0-lead",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-metadata-integrated/agentview",
+      "sha256": "3415052a2550ffd44359e86aecf14351cc81a2dbb5ae49491c7bfa03fe81d547",
+      "commit": "923c96ce9c123257ca9abf776c83d5bece0d002c"
+    },
+    "gate_entered": {
+      "t_ms": 1796394985494,
+      "raw": "1796394985494 - bench-fresh-gate entered"
+    },
+    "gate_released": {
+      "t_ms": 1796394986247,
+      "raw": "1796394986247 - bench-fresh-gate released timeout=false held=753.822331ms"
+    },
+    "fresh_done": {
+      "t_ms": 1796394986304,
+      "raw": "1796394986304 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=810.106342ms"
+    },
+    "gate_observer": [
+      {
+        "event": "entered_observed",
+        "t_ms": 1796394985496.177
+      },
+      {
+        "event": "release_written",
+        "t_ms": 1796394986249.9043
+      }
+    ],
+    "held_frame_count": 7,
+    "held_current_answer_count": 7,
+    "held_history_frame_count": 0,
+    "first_held_history": null,
+    "first_held_current": {
+      "answered": null,
+      "candidates": 2467,
+      "complete": false,
+      "current": false,
+      "current_generation": 6,
+      "display_needle": "lead",
+      "filter": "lead",
+      "generation": null,
+      "history_top_ids": [],
+      "indexed_count": null,
+      "initial_loading": true,
+      "label_top_ids": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "late_history_match": false,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": false,
+      "selected": "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+      "selection": 0,
+      "stored_answered": null,
+      "top": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "t_ms": 1796394985561
+    },
+    "false_complete_while_held": [],
+    "first_EOF": {
+      "answered": "lead",
+      "candidates": 15315,
+      "complete": true,
+      "current": true,
+      "current_generation": 6,
+      "display_needle": "lead",
+      "filter": "lead",
+      "generation": 6,
+      "history_top_ids": [],
+      "indexed_count": 2510,
+      "initial_loading": false,
+      "label_top_ids": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": true,
+      "late_label_match": false,
+      "late_on_page": false,
+      "late_position": 13,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+      "selection": 1,
+      "stored_answered": "lead",
+      "top": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "t_ms": 1796394986459
+    },
+    "EOF_after_fresh_done": true,
+    "phase_events": [
+      {
+        "t_ms": 1796394985493,
+        "raw": "1796394985493 main picker-inventory-seed rows=2467 took=1.046716ms"
+      },
+      {
+        "t_ms": 1796394985494,
+        "raw": "1796394985494 - picker-inventory-fresh-start generation=1"
+      },
+      {
+        "t_ms": 1796394985494,
+        "raw": "1796394985494 - bench-fresh-gate entered"
+      },
+      {
+        "t_ms": 1796394986247,
+        "raw": "1796394986247 - bench-fresh-gate released timeout=false held=753.822331ms"
+      },
+      {
+        "t_ms": 1796394986304,
+        "raw": "1796394986304 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=810.106342ms"
+      },
+      {
+        "t_ms": 1796394986453,
+        "raw": "1796394986453 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "t_ms": 1796394986453,
+        "raw": "1796394986453 main picker-inventory-adopt provisional=false took=835ns"
+      }
+    ],
+    "space_samples": [
+      {
+        "t_ms": 1796394985415.712,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 15.912467,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        }
+      },
+      {
+        "t_ms": 1796394985681.6523,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.291125,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.8365384615384616
+      },
+      {
+        "t_ms": 1796394985932.0024,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 2.825716,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.39
+      },
+      {
+        "t_ms": 1796394986186.5952,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.924376,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.29807692307692313
+      },
+      {
+        "t_ms": 1796394986438.544,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.480514,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.4
+      },
+      {
+        "t_ms": 1796394986690.1594,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 6.62225,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.27
+      },
+      {
+        "t_ms": 1796394986947.5212,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.75424,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.32692307692307687
+      },
+      {
+        "t_ms": 1796394987198.983,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.422386,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.41000000000000003
+      },
+      {
+        "t_ms": 1796394987449.4207,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.360507,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.08999999999999997
+      },
+      {
+        "t_ms": 1796394987700.0347,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.872773,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.30000000000000004
+      },
+      {
+        "t_ms": 1796394987951.3445,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.214676,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.13
+      }
+    ],
+    "scope": "250ms read-only observer begins before APP launch. /proc and cgroup availability explicit; no external-discovery causal claim without event overlap. All phase events retained, including preinput."
+  },
+  {
+    "label": "app-metadata-integrated-r0-archiv_lic",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-metadata-integrated/agentview",
+      "sha256": "3415052a2550ffd44359e86aecf14351cc81a2dbb5ae49491c7bfa03fe81d547",
+      "commit": "923c96ce9c123257ca9abf776c83d5bece0d002c"
+    },
+    "gate_entered": {
+      "t_ms": 1796394988290,
+      "raw": "1796394988290 - bench-fresh-gate entered"
+    },
+    "gate_released": {
+      "t_ms": 1796394989045,
+      "raw": "1796394989045 - bench-fresh-gate released timeout=false held=754.799624ms"
+    },
+    "fresh_done": {
+      "t_ms": 1796394989101,
+      "raw": "1796394989101 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=810.779192ms"
+    },
+    "gate_observer": [
+      {
+        "event": "entered_observed",
+        "t_ms": 1796394988292.3054
+      },
+      {
+        "event": "release_written",
+        "t_ms": 1796394989043.165
+      }
+    ],
+    "held_frame_count": 5,
+    "held_current_answer_count": 4,
+    "held_history_frame_count": 4,
+    "first_held_history": {
+      "answered": "archiv lic",
+      "candidates": 2467,
+      "complete": false,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": true,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+      "selection": 0,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796394988545
+    },
+    "first_held_current": {
+      "answered": "archiv lic",
+      "candidates": 2467,
+      "complete": false,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": true,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+      "selection": 0,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796394988545
+    },
+    "false_complete_while_held": [],
+    "first_EOF": {
+      "answered": "archiv lic",
+      "candidates": 15315,
+      "complete": true,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": false,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": true,
+      "late_label_match": false,
+      "late_on_page": false,
+      "late_position": 2082,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+      "selection": 1,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796394989276
+    },
+    "EOF_after_fresh_done": true,
+    "phase_events": [
+      {
+        "t_ms": 1796394988290,
+        "raw": "1796394988290 main picker-inventory-seed rows=2467 took=582.781\u00b5s"
+      },
+      {
+        "t_ms": 1796394988290,
+        "raw": "1796394988290 - picker-inventory-fresh-start generation=1"
+      },
+      {
+        "t_ms": 1796394988290,
+        "raw": "1796394988290 - bench-fresh-gate entered"
+      },
+      {
+        "t_ms": 1796394989045,
+        "raw": "1796394989045 - bench-fresh-gate released timeout=false held=754.799624ms"
+      },
+      {
+        "t_ms": 1796394989101,
+        "raw": "1796394989101 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=810.779192ms"
+      },
+      {
+        "t_ms": 1796394989270,
+        "raw": "1796394989270 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "t_ms": 1796394989271,
+        "raw": "1796394989271 main picker-inventory-adopt provisional=false took=3.798\u00b5s"
+      }
+    ],
+    "space_samples": [
+      {
+        "t_ms": 1796394988210.919,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 22.758142,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        }
+      },
+      {
+        "t_ms": 1796394988483.8506,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.345415,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.7222222222222222
+      },
+      {
+        "t_ms": 1796394988734.5676,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.343593,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.4
+      },
+      {
+        "t_ms": 1796394988987.1228,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.306511,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.22115384615384615
+      },
+      {
+        "t_ms": 1796394989237.713,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.230124,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.35
+      },
+      {
+        "t_ms": 1796394989488.2988,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.333724,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.31999999999999995
+      },
+      {
+        "t_ms": 1796394989739.9775,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.394908,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.18000000000000005
+      },
+      {
+        "t_ms": 1796394989991.4524,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 2.169675,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.21999999999999997
+      },
+      {
+        "t_ms": 1796394990245.1184,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.63672,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.22999999999999998
+      },
+      {
+        "t_ms": 1796394990497.5535,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.290851,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.46153846153846156
+      },
+      {
+        "t_ms": 1796394990748.4329,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.241778,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.29000000000000004
+      },
+      {
+        "t_ms": 1796394990999.7502,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.893585,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.24
+      },
+      {
+        "t_ms": 1796394991250.7935,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.461516,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.27
+      },
+      {
+        "t_ms": 1796394991482.9834,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.263014,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.2934782608695652
+      },
+      {
+        "t_ms": 1796394991702.6719,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.510162,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.31818181818181823
+      },
+      {
+        "t_ms": 1796394991922.513,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 2.265736,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.13636363636363635
+      },
+      {
+        "t_ms": 1796394992144.591,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.395379,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.31818181818181823
+      },
+      {
+        "t_ms": 1796394992383.0613,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.121852,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.29166666666666663
+      },
+      {
+        "t_ms": 1796394992631.6277,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.29161,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.20999999999999996
+      },
+      {
+        "t_ms": 1796394992878.7964,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.243503,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.22999999999999998
+      }
+    ],
+    "scope": "250ms read-only observer begins before APP launch. /proc and cgroup availability explicit; no external-discovery causal claim without event overlap. All phase events retained, including preinput."
+  },
+  {
+    "label": "app-metadata-integrated-r1-archiv_lic",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-metadata-integrated/agentview",
+      "sha256": "3415052a2550ffd44359e86aecf14351cc81a2dbb5ae49491c7bfa03fe81d547",
+      "commit": "923c96ce9c123257ca9abf776c83d5bece0d002c"
+    },
+    "gate_entered": {
+      "t_ms": 1796394993200,
+      "raw": "1796394993200 - bench-fresh-gate entered"
+    },
+    "gate_released": {
+      "t_ms": 1796394993958,
+      "raw": "1796394993958 - bench-fresh-gate released timeout=false held=758.083152ms"
+    },
+    "fresh_done": {
+      "t_ms": 1796394994012,
+      "raw": "1796394994012 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=811.465305ms"
+    },
+    "gate_observer": [
+      {
+        "event": "entered_observed",
+        "t_ms": 1796394993202.4382
+      },
+      {
+        "event": "release_written",
+        "t_ms": 1796394993956.7578
+      }
+    ],
+    "held_frame_count": 5,
+    "held_current_answer_count": 4,
+    "held_history_frame_count": 4,
+    "first_held_history": {
+      "answered": "archiv lic",
+      "candidates": 2473,
+      "complete": false,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": true,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+      "selection": 0,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796394993428
+    },
+    "first_held_current": {
+      "answered": "archiv lic",
+      "candidates": 2473,
+      "complete": false,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": true,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+      "selection": 0,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796394993428
+    },
+    "false_complete_while_held": [],
+    "first_EOF": {
+      "answered": "archiv lic",
+      "candidates": 15315,
+      "complete": true,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": false,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": true,
+      "late_label_match": false,
+      "late_on_page": false,
+      "late_position": 2082,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+      "selection": 1,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796394994159
+    },
+    "EOF_after_fresh_done": true,
+    "phase_events": [
+      {
+        "t_ms": 1796394993194,
+        "raw": "1796394993194 main picker-inventory-seed rows=2467 took=679.096\u00b5s"
+      },
+      {
+        "t_ms": 1796394993200,
+        "raw": "1796394993200 - picker-inventory-provisional generation=1 rows=6 took=6.551803ms"
+      },
+      {
+        "t_ms": 1796394993200,
+        "raw": "1796394993200 - picker-inventory-fresh-start generation=1"
+      },
+      {
+        "t_ms": 1796394993200,
+        "raw": "1796394993200 - bench-fresh-gate entered"
+      },
+      {
+        "t_ms": 1796394993201,
+        "raw": "1796394993201 main picker-inventory-adopt provisional=true took=338ns"
+      },
+      {
+        "t_ms": 1796394993958,
+        "raw": "1796394993958 - bench-fresh-gate released timeout=false held=758.083152ms"
+      },
+      {
+        "t_ms": 1796394994012,
+        "raw": "1796394994012 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=811.465305ms"
+      },
+      {
+        "t_ms": 1796394994155,
+        "raw": "1796394994155 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "t_ms": 1796394994155,
+        "raw": "1796394994155 main picker-inventory-adopt provisional=false took=931ns"
+      }
+    ],
+    "space_samples": [
+      {
+        "t_ms": 1796394993127.729,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 10.500389,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        }
+      },
+      {
+        "t_ms": 1796394993387.8623,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.334852,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.5384615384615384
+      },
+      {
+        "t_ms": 1796394993638.911,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.230383,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.35
+      },
+      {
+        "t_ms": 1796394993890.112,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.687932,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.36
+      },
+      {
+        "t_ms": 1796394994141.7283,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.360018,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.39
+      },
+      {
+        "t_ms": 1796394994395.2705,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.495912,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.18000000000000005
+      },
+      {
+        "t_ms": 1796394994646.3972,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.572118,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.22115384615384615
+      },
+      {
+        "t_ms": 1796394994899.468,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.331228,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.22999999999999998
+      },
+      {
+        "t_ms": 1796394995152.0583,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.902825,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.15000000000000002
+      },
+      {
+        "t_ms": 1796394995403.5938,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.234036,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.43999999999999995
+      },
+      {
+        "t_ms": 1796394995654.9404,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.354811,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.3173076923076923
+      },
+      {
+        "t_ms": 1796394995908.2485,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.77693,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.15000000000000002
+      },
+      {
+        "t_ms": 1796394996160.144,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.208744,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.22999999999999998
+      },
+      {
+        "t_ms": 1796394996411.346,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.282545,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.24
+      },
+      {
+        "t_ms": 1796394996663.457,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.713183,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.27
+      },
+      {
+        "t_ms": 1796394996915.5808,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.999053,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.23076923076923073
+      },
+      {
+        "t_ms": 1796394997169.1582,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.116836,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.20999999999999996
+      },
+      {
+        "t_ms": 1796394997422.4648,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.722411,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.31000000000000005
+      },
+      {
+        "t_ms": 1796394997677.5894,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 4.785896,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.24038461538461542
+      },
+      {
+        "t_ms": 1796394997934.0627,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.292294,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.24
+      }
+    ],
+    "scope": "250ms read-only observer begins before APP launch. /proc and cgroup availability explicit; no external-discovery causal claim without event overlap. All phase events retained, including preinput."
+  },
+  {
+    "label": "app-metadata-integrated-r1-lead",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-metadata-integrated/agentview",
+      "sha256": "3415052a2550ffd44359e86aecf14351cc81a2dbb5ae49491c7bfa03fe81d547",
+      "commit": "923c96ce9c123257ca9abf776c83d5bece0d002c"
+    },
+    "gate_entered": {
+      "t_ms": 1796394998254,
+      "raw": "1796394998254 - bench-fresh-gate entered"
+    },
+    "gate_released": {
+      "t_ms": 1796394999008,
+      "raw": "1796394999008 - bench-fresh-gate released timeout=false held=753.972857ms"
+    },
+    "fresh_done": {
+      "t_ms": 1796394999066,
+      "raw": "1796394999066 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=812.140043ms"
+    },
+    "gate_observer": [
+      {
+        "event": "entered_observed",
+        "t_ms": 1796394998255.843
+      },
+      {
+        "event": "release_written",
+        "t_ms": 1796394999007.578
+      }
+    ],
+    "held_frame_count": 6,
+    "held_current_answer_count": 6,
+    "held_history_frame_count": 0,
+    "first_held_history": null,
+    "first_held_current": {
+      "answered": null,
+      "candidates": 2467,
+      "complete": false,
+      "current": false,
+      "current_generation": 6,
+      "display_needle": "lead",
+      "filter": "lead",
+      "generation": null,
+      "history_top_ids": [],
+      "indexed_count": null,
+      "initial_loading": true,
+      "label_top_ids": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "late_history_match": false,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": false,
+      "selected": "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+      "selection": 0,
+      "stored_answered": null,
+      "top": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "t_ms": 1796394998321
+    },
+    "false_complete_while_held": [],
+    "first_EOF": {
+      "answered": "lead",
+      "candidates": 15315,
+      "complete": true,
+      "current": true,
+      "current_generation": 6,
+      "display_needle": "lead",
+      "filter": "lead",
+      "generation": 6,
+      "history_top_ids": [],
+      "indexed_count": 2510,
+      "initial_loading": false,
+      "label_top_ids": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": true,
+      "late_label_match": false,
+      "late_on_page": false,
+      "late_position": 13,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+      "selection": 1,
+      "stored_answered": "lead",
+      "top": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "t_ms": 1796394999234
+    },
+    "EOF_after_fresh_done": true,
+    "phase_events": [
+      {
+        "t_ms": 1796394998254,
+        "raw": "1796394998254 main picker-inventory-seed rows=2467 took=454.778\u00b5s"
+      },
+      {
+        "t_ms": 1796394998254,
+        "raw": "1796394998254 - picker-inventory-fresh-start generation=1"
+      },
+      {
+        "t_ms": 1796394998254,
+        "raw": "1796394998254 - bench-fresh-gate entered"
+      },
+      {
+        "t_ms": 1796394999008,
+        "raw": "1796394999008 - bench-fresh-gate released timeout=false held=753.972857ms"
+      },
+      {
+        "t_ms": 1796394999066,
+        "raw": "1796394999066 - picker-inventory-fresh-done generation=1 rows=12856 errors=0 fresh=812.140043ms"
+      },
+      {
+        "t_ms": 1796394999228,
+        "raw": "1796394999228 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "t_ms": 1796394999228,
+        "raw": "1796394999228 main picker-inventory-adopt provisional=false took=1.007\u00b5s"
+      }
+    ],
+    "space_samples": [
+      {
+        "t_ms": 1796394998187.2854,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 12.608884,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        }
+      },
+      {
+        "t_ms": 1796394998450.5645,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.336211,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.7596153846153846
+      },
+      {
+        "t_ms": 1796394998702.1294,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.291817,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.42000000000000004
+      },
+      {
+        "t_ms": 1796394998955.435,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.348769,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.31000000000000005
+      },
+      {
+        "t_ms": 1796394999206.397,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.217981,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.4326923076923077
+      },
+      {
+        "t_ms": 1796394999457.5417,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.379371,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.18999999999999995
+      },
+      {
+        "t_ms": 1796394999708.5637,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.786438,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.32999999999999996
+      },
+      {
+        "t_ms": 1796394999961.0017,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.282651,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.28
+      },
+      {
+        "t_ms": 1796395000212.5942,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.379413,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.09999999999999998
+      },
+      {
+        "t_ms": 1796395000467.1543,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.314726,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.3076923076923077
+      },
+      {
+        "t_ms": 1796395000722.3708,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.815296,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.16000000000000003
+      }
+    ],
+    "scope": "250ms read-only observer begins before APP launch. /proc and cgroup availability explicit; no external-discovery causal claim without event overlap. All phase events retained, including preinput."
+  },
+  {
+    "label": "app-metadata-baseline-r1-archiv_lic",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-metadata-baseline/agentview",
+      "sha256": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    },
+    "gate_entered": {
+      "t_ms": 1796395001051,
+      "raw": "1796395001051 - bench-fresh-gate entered"
+    },
+    "gate_released": {
+      "t_ms": 1796395001806,
+      "raw": "1796395001806 - bench-fresh-gate released timeout=false held=753.191062ms"
+    },
+    "fresh_done": {
+      "t_ms": 1796395001870,
+      "raw": "1796395001870 - picker-inventory-fresh-done baseline rows=12856 errors=0"
+    },
+    "gate_observer": [
+      {
+        "event": "entered_observed",
+        "t_ms": 1796395001052.2332
+      },
+      {
+        "event": "release_written",
+        "t_ms": 1796395001805.5972
+      }
+    ],
+    "held_frame_count": 5,
+    "held_current_answer_count": 4,
+    "held_history_frame_count": 4,
+    "first_held_history": {
+      "answered": "archiv lic",
+      "candidates": 2467,
+      "complete": false,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": true,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+      "selection": 0,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796395001296
+    },
+    "first_held_current": {
+      "answered": "archiv lic",
+      "candidates": 2467,
+      "complete": false,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": true,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+      "selection": 0,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796395001296
+    },
+    "false_complete_while_held": [],
+    "first_EOF": {
+      "answered": "archiv lic",
+      "candidates": 15315,
+      "complete": true,
+      "current": true,
+      "current_generation": 12,
+      "display_needle": "archiv lic",
+      "filter": "archiv lic",
+      "generation": 12,
+      "history_top_ids": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "indexed_count": 2204,
+      "initial_loading": false,
+      "label_top_ids": [],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": true,
+      "late_label_match": false,
+      "late_on_page": false,
+      "late_position": 2082,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+      "selection": 1,
+      "stored_answered": "archiv lic",
+      "top": [
+        "opencode:host:ses_dc1040babffeMgRiZ9669GH6Vi",
+        "opencode:host:ses_dcc513d4dffeKfwPfiwiJXxyjN",
+        "opencode:host:ses_dc227899dffeTr8V4rRU8Mh7sB",
+        "opencode:host:ses_dd20096e1ffesBaorHz2VqAFi9",
+        "opencode:host:ses_e0a8c1830ffezqtNQ0mySI1TYG",
+        "opencode:host:ses_dc3d07077ffes0uiT7PX2p8aeb",
+        "opencode:host:ses_dc359065effe6iBoa3OZGDb7Oq",
+        "opencode:host:ses_dc3b62c62ffen9LiuVWTGKjz3n",
+        "opencode:host:ses_de194d2d2ffejKxrKP7eglqn1H",
+        "opencode:host:ses_dd22a0b1effeldJGCrhunedXiA"
+      ],
+      "t_ms": 1796395002030
+    },
+    "EOF_after_fresh_done": true,
+    "phase_events": [
+      {
+        "t_ms": 1796395001051,
+        "raw": "1796395001051 main picker-inventory-seed rows=2467 took=687.168\u00b5s"
+      },
+      {
+        "t_ms": 1796395001051,
+        "raw": "1796395001051 - picker-inventory-fresh-start baseline"
+      },
+      {
+        "t_ms": 1796395001051,
+        "raw": "1796395001051 - bench-fresh-gate entered"
+      },
+      {
+        "t_ms": 1796395001806,
+        "raw": "1796395001806 - bench-fresh-gate released timeout=false held=753.191062ms"
+      },
+      {
+        "t_ms": 1796395001870,
+        "raw": "1796395001870 - picker-inventory-fresh-done baseline rows=12856 errors=0"
+      },
+      {
+        "t_ms": 1796395001874,
+        "raw": "1796395001874 - picker-inventory-list generation=1 rows=12856 control=817.588208ms catalogs=481.264\u00b5s union=351.839\u00b5s total=820.517539ms"
+      },
+      {
+        "t_ms": 1796395002024,
+        "raw": "1796395002024 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "t_ms": 1796395002024,
+        "raw": "1796395002024 main picker-inventory-adopt took=795ns"
+      }
+    ],
+    "space_samples": [
+      {
+        "t_ms": 1796395000979.6978,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 12.055625,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        }
+      },
+      {
+        "t_ms": 1796395001245.4734,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.270394,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.5576923076923077
+      },
+      {
+        "t_ms": 1796395001496.667,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.248057,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.3173076923076923
+      },
+      {
+        "t_ms": 1796395001750.4077,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.899782,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.25
+      },
+      {
+        "t_ms": 1796395002001.2896,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.536063,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.36
+      },
+      {
+        "t_ms": 1796395002252.3325,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.264089,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.35
+      },
+      {
+        "t_ms": 1796395002502.7422,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.007518,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.22999999999999998
+      },
+      {
+        "t_ms": 1796395002755.5913,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.363854,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.25
+      },
+      {
+        "t_ms": 1796395003006.371,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.47173,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.15384615384615385
+      },
+      {
+        "t_ms": 1796395003256.894,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.538422,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.36
+      },
+      {
+        "t_ms": 1796395003509.363,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.377385,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.31000000000000005
+      },
+      {
+        "t_ms": 1796395003759.9946,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.577635,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.14
+      },
+      {
+        "t_ms": 1796395004010.7258,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.855584,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.38
+      },
+      {
+        "t_ms": 1796395004262.4155,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.934275,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.28
+      },
+      {
+        "t_ms": 1796395004514.1455,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.597668,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.26
+      },
+      {
+        "t_ms": 1796395004764.8154,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.688464,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.08999999999999997
+      },
+      {
+        "t_ms": 1796395005015.6035,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 1.837128,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.21999999999999997
+      },
+      {
+        "t_ms": 1796395005268.7986,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.993448,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.40384615384615385
+      },
+      {
+        "t_ms": 1796395005521.9138,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.204178,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.18000000000000005
+      },
+      {
+        "t_ms": 1796395005772.5,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 3.664222,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.31999999999999995
+      }
+    ],
+    "scope": "250ms read-only observer begins before APP launch. /proc and cgroup availability explicit; no external-discovery causal claim without event overlap. All phase events retained, including preinput."
+  },
+  {
+    "label": "app-metadata-baseline-r1-lead",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-metadata-baseline/agentview",
+      "sha256": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    },
+    "gate_entered": {
+      "t_ms": 1796395006403,
+      "raw": "1796395006403 - bench-fresh-gate entered"
+    },
+    "gate_released": {
+      "t_ms": 1796395007158,
+      "raw": "1796395007158 - bench-fresh-gate released timeout=false held=754.82164ms"
+    },
+    "fresh_done": {
+      "t_ms": 1796395007204,
+      "raw": "1796395007204 - picker-inventory-fresh-done baseline rows=12856 errors=0"
+    },
+    "gate_observer": [
+      {
+        "event": "entered_observed",
+        "t_ms": 1796395006405.624
+      },
+      {
+        "event": "release_written",
+        "t_ms": 1796395007158.0352
+      }
+    ],
+    "held_frame_count": 1,
+    "held_current_answer_count": 1,
+    "held_history_frame_count": 0,
+    "first_held_history": null,
+    "first_held_current": {
+      "answered": "lead",
+      "candidates": 2467,
+      "complete": false,
+      "current": true,
+      "current_generation": 6,
+      "display_needle": "lead",
+      "filter": "lead",
+      "generation": 6,
+      "history_top_ids": [],
+      "indexed_count": 2510,
+      "initial_loading": true,
+      "label_top_ids": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": false,
+      "late_label_match": null,
+      "late_on_page": false,
+      "late_position": null,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "page_start": 0,
+      "pending": true,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+      "selection": 1,
+      "stored_answered": "lead",
+      "top": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "t_ms": 1796395006525
+    },
+    "false_complete_while_held": [],
+    "first_EOF": {
+      "answered": "lead",
+      "candidates": 15315,
+      "complete": true,
+      "current": true,
+      "current_generation": 6,
+      "display_needle": "lead",
+      "filter": "lead",
+      "generation": 6,
+      "history_top_ids": [],
+      "indexed_count": 2510,
+      "initial_loading": false,
+      "label_top_ids": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "late_history_match": true,
+      "late_id": "codex:host:01a23fd5-0b34-7690-9318-f75303ff66d2",
+      "late_in_inventory": true,
+      "late_label_match": false,
+      "late_on_page": false,
+      "late_position": 13,
+      "load_generation": 1,
+      "notice": null,
+      "page": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "page_start": 0,
+      "pending": false,
+      "search_complete": true,
+      "selected": "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+      "selection": 1,
+      "stored_answered": "lead",
+      "top": [
+        "opencode:host:ses_e033279f3ffecLZM7VFyGHLPJy",
+        "opencode:host:ses_dd77290a0ffeTOi8e4ZO8q2RAe",
+        "opencode:host:ses_dd71f9bdeffe09g9tGydxbqjtO",
+        "opencode:host:ses_e2d969719ffewqblBmP3QAf3hG",
+        "opencode:host:ses_e3349be2bffe1fDp7x3WOqlDMB",
+        "opencode:host:ses_e3e376af1ffedG8Y28PVc6NN63",
+        "opencode:host:ses_e3e1ce2c9ffeer7nRV9EnnMq3b",
+        "opencode:host:ses_e3df1c8dcffeEGzh4s2oxXaCGF",
+        "opencode:host:ses_e6ce67551ffe1f69NmD8QZRRMC",
+        "opencode:host:ses_e6848cb0affeE1ZhWZ5q529dbC"
+      ],
+      "t_ms": 1796395007325
+    },
+    "EOF_after_fresh_done": true,
+    "phase_events": [
+      {
+        "t_ms": 1796395006216,
+        "raw": "1796395006216 main picker-inventory-seed rows=2467 took=28.669581ms"
+      },
+      {
+        "t_ms": 1796395006403,
+        "raw": "1796395006403 - picker-inventory-fresh-start baseline"
+      },
+      {
+        "t_ms": 1796395006403,
+        "raw": "1796395006403 - bench-fresh-gate entered"
+      },
+      {
+        "t_ms": 1796395007158,
+        "raw": "1796395007158 - bench-fresh-gate released timeout=false held=754.82164ms"
+      },
+      {
+        "t_ms": 1796395007204,
+        "raw": "1796395007204 - picker-inventory-fresh-done baseline rows=12856 errors=0"
+      },
+      {
+        "t_ms": 1796395007210,
+        "raw": "1796395007210 - picker-inventory-list generation=1 rows=12856 control=800.906449ms catalogs=2.268211ms union=1.253667ms total=806.494165ms"
+      },
+      {
+        "t_ms": 1796395007320,
+        "raw": "1796395007320 main picker-inventory-received generation=1 rows=12856"
+      },
+      {
+        "t_ms": 1796395007321,
+        "raw": "1796395007321 main picker-inventory-adopt took=960ns"
+      }
+    ],
+    "space_samples": [
+      {
+        "t_ms": 1796395006028.34,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 11.09083,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        }
+      },
+      {
+        "t_ms": 1796395006290.4333,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.9803,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.75
+      },
+      {
+        "t_ms": 1796395006541.858,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.232066,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.69
+      },
+      {
+        "t_ms": 1796395006793.2354,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.180407,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.27
+      },
+      {
+        "t_ms": 1796395007043.7642,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.641367,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.25
+      },
+      {
+        "t_ms": 1796395007295.7715,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.404573,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.43000000000000005
+      },
+      {
+        "t_ms": 1796395007546.3315,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.226795,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.1923076923076923
+      },
+      {
+        "t_ms": 1796395007796.5745,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.750736,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.29000000000000004
+      },
+      {
+        "t_ms": 1796395008047.7341,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.935446,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.38
+      },
+      {
+        "t_ms": 1796395008299.8455,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 2.1058,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.16000000000000003
+      },
+      {
+        "t_ms": 1796395008552.887,
+        "load": "0.00 0.00 0.00 0/0 0\n",
+        "observer_read_ms": 0.206923,
+        "throttle": null,
+        "resolved_throttle": null,
+        "availability": {
+          "pressure_unavailable": "[Errno 2] No such file or directory: '/proc/pressure/cpu'",
+          "cpu_stat_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.stat'",
+          "cpu_max_unavailable": "[Errno 2] No such file or directory: '/sys/fs/cgroup/cpu.max'"
+        },
+        "cpu_busy_fraction_delta": 0.31000000000000005
+      }
+    ],
+    "scope": "250ms read-only observer begins before APP launch. /proc and cgroup availability explicit; no external-discovery causal claim without event overlap. All phase events retained, including preinput."
+  }
+]
