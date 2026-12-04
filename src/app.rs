@@ -4102,11 +4102,11 @@ impl App {
             by_label.extend((0..total).filter(|&position| wanted(position)));
         } else {
             self.with_label_haystacks(|hay| {
-                for position in 0..total {
+                for (position, label) in hay.iter().enumerate().take(total) {
                     if !wanted(position) {
                         continue;
                     }
-                    if hay[position].contains(needle) {
+                    if label.contains(needle) {
                         by_label.push(position);
                     } else {
                         let record = self.candidate_at(position);
@@ -4192,7 +4192,7 @@ impl App {
             let mut cache = self.text_rank_cache.borrow_mut();
             let stale = cache
                 .as_ref()
-                .is_none_or(|cache| cache.needle != needle || cache.shape != shape);
+                .map_or(true, |cache| cache.needle != needle || cache.shape != shape);
             if stale {
                 *cache = Some(TextRankCache {
                     needle: needle.to_owned(),

@@ -60,7 +60,7 @@ struct Request {
     needle: String,
     indices: Vec<HistoryIndex>,
     /// The index text changed since the last request: earlier rows are stale.
-    invalidate: bool,
+    cache_epoch: u64,
 }
 
 enum Message {
@@ -100,7 +100,7 @@ pub struct PickerSearch {
     requested: Option<String>,
     /// The needle whose complete answer has arrived.
     finished: Option<String>,
-    invalidate: bool,
+    cache_epoch: u64,
     worker: Option<JoinHandle<()>>,
 }
 
@@ -131,7 +131,7 @@ impl PickerSearch {
             last_warm: None,
             requested: None,
             finished: None,
-            invalidate: false,
+            cache_epoch: 0,
             worker,
         }
     }
@@ -152,7 +152,7 @@ impl PickerSearch {
                 generation,
                 needle: needle.to_owned(),
                 indices: indices.to_vec(),
-                invalidate: std::mem::take(&mut self.invalidate),
+                cache_epoch: self.cache_epoch,
             }));
         }
     }
@@ -172,7 +172,7 @@ impl PickerSearch {
     /// (after the index changed).
     pub fn forget(&mut self) {
         self.cancel();
-        self.invalidate = true;
+        self.cache_epoch += 1;
     }
 
     /// Supersede queued and running answers, including a same-text request.
@@ -505,6 +505,7 @@ fn run(
     interrupts: Interrupts,
 ) {
     let mut states: States = HashMap::new();
+    let mut applied_epoch = 0;
     // A request whose fast answer was sent and whose full depth waits for
     // the typing to pause.
     let mut deferred: Option<Request> = None;
@@ -571,21 +572,19 @@ fn run(
                     &interrupts,
                 ),
                 Message::Search(mut request) => {
-                    let mut invalidate = request.invalidate;
                     let mut other = None;
                     while let Ok(newer) = requests.try_recv() {
                         match newer {
                             Message::Search(newer) => {
-                                invalidate |= newer.invalidate;
                                 request = newer;
                             }
                             prime => other = Some(prime),
                         }
                     }
-                    request.invalidate = invalidate;
                     deferred = fast(
                         &mut states,
                         request,
+                        &mut applied_epoch,
                         &done,
                         &latest,
                         &interrupted,
@@ -663,6 +662,7 @@ fn prime(
 fn fast(
     states: &mut States,
     request: Request,
+    applied_epoch: &mut u64,
     done: &Sender<Done>,
     latest: &AtomicU64,
     interrupted: &Arc<AtomicBool>,
@@ -686,10 +686,11 @@ fn fast(
         .map(|index| index.path().to_path_buf())
         .collect();
     states.retain(|path, _| current.contains(path));
-    if request.invalidate {
+    if request.cache_epoch > *applied_epoch {
         for state in states.values_mut() {
             state.caches.clear();
         }
+        *applied_epoch = request.cache_epoch;
     }
     let mut merged = Matches::new();
     let mut exact = true;
@@ -925,6 +926,68 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn cancelling_the_request_after_forget_does_not_lose_invalidation() {
+        let (_dir, index) = index_with_documents(50);
+        let mut search = PickerSearch::start();
+        let (tx, rx) = channel();
+        search.requests = Some(tx);
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let mut states = States::new();
+        let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
+        assert_eq!(
+            fast_answer(&index, state, "common", &|| false)
+                .unwrap()
+                .unwrap()
+                .matches
+                .len(),
+            50
+        );
+        rusqlite::Connection::open(index.path())
+            .unwrap()
+            .execute("DELETE FROM documents WHERE text='common marker text'", [])
+            .unwrap();
+        search.forget();
+        search.request("common", std::slice::from_ref(&index));
+        let a = match rx.recv().unwrap() {
+            Message::Search(request) => request,
+            _ => unreachable!(),
+        };
+        search.cancel();
+        search.request("common marker", std::slice::from_ref(&index));
+        let b = match rx.recv().unwrap() {
+            Message::Search(request) => request,
+            _ => unreachable!(),
+        };
+        let (done, answers) = channel();
+        let mut epoch = 0;
+        assert!(fast(
+            &mut states,
+            a,
+            &mut epoch,
+            &done,
+            &search.latest,
+            &interrupted,
+            &interrupts
+        )
+        .is_none());
+        fast(
+            &mut states,
+            b,
+            &mut epoch,
+            &done,
+            &search.latest,
+            &interrupted,
+            &interrupts,
+        );
+        let answer = answers.recv_timeout(Duration::from_secs(1)).unwrap();
+        assert!(
+            answer.matches.is_empty(),
+            "pre-refresh rows must not survive a superseded invalidation request"
+        );
     }
 
     #[test]

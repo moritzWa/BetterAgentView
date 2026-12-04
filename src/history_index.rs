@@ -531,6 +531,7 @@ pub struct IndexFingerprint {
     ready: bool,
     newest_document: i64,
     sessions: i64,
+    content_generation: i64,
 }
 
 /// A reusable read-only connection to one index file.
@@ -788,6 +789,18 @@ const TRIGGERS: &str = "
     END;
     CREATE TRIGGER IF NOT EXISTS documents_ad AFTER DELETE ON documents BEGIN
       INSERT INTO messages_fts(messages_fts, rowid, text) VALUES ('delete', old.id, old.text);
+    END;
+    CREATE TRIGGER IF NOT EXISTS documents_generation_ai AFTER INSERT ON documents BEGIN
+      INSERT INTO meta(key,value) VALUES('content_generation',1)
+        ON CONFLICT(key) DO UPDATE SET value=value+1;
+    END;
+    CREATE TRIGGER IF NOT EXISTS documents_generation_ad AFTER DELETE ON documents BEGIN
+      INSERT INTO meta(key,value) VALUES('content_generation',1)
+        ON CONFLICT(key) DO UPDATE SET value=value+1;
+    END;
+    CREATE TRIGGER IF NOT EXISTS documents_generation_au AFTER UPDATE ON documents BEGIN
+      INSERT INTO meta(key,value) VALUES('content_generation',1)
+        ON CONFLICT(key) DO UPDATE SET value=value+1;
     END;";
 
 const INDEXES: &str = "
@@ -948,7 +961,7 @@ impl HistoryIndex {
     /// it is ready, and its newest document and session count. A refresh
     /// that changed nothing leaves it as it was.
     pub fn fingerprint(&self) -> IndexFingerprint {
-        let (ready, newest_document, sessions) = read_only(self.path())
+        let (ready, newest_document, sessions, content_generation) = read_only(self.path())
             .ok()
             .map(|db| {
                 let ready = db
@@ -964,14 +977,22 @@ impl HistoryIndex {
                 let sessions: i64 = db
                     .query_row("SELECT count(*) FROM sessions", [], |r| r.get(0))
                     .unwrap_or(0);
-                (ready, newest, sessions)
+                let generation: i64 = db
+                    .query_row(
+                        "SELECT value FROM meta WHERE key='content_generation'",
+                        [],
+                        |r| r.get(0),
+                    )
+                    .unwrap_or(0);
+                (ready, newest, sessions, generation)
             })
-            .unwrap_or((false, 0, 0));
+            .unwrap_or((false, 0, 0, 0));
         IndexFingerprint {
             path: self.path().to_path_buf(),
             ready,
             newest_document,
             sessions,
+            content_generation,
         }
     }
 
@@ -1337,91 +1358,67 @@ impl HistoryIndex {
         let v2 = is_v2_schema(&db);
         let tx = db.transaction()?;
         let root = session.strip_prefix("opencode:host:").unwrap_or(session);
-        // The v2 index has no word positions or sizes, so no phrase match
-        // and no bm25. One session's documents are few: filter them by
-        // substring and put the whole phrase first, newest next.
-        let order = if recent {
-            "d.created_ms DESC, d.id DESC"
-        } else if v2 {
-            "CASE WHEN instr(lower(d.text),?3)>0 THEN 0 ELSE 1 END,
-             d.created_ms DESC,d.id DESC"
+        type Row = MessageLookupRow;
+        let rows: Vec<Row> = if v2 {
+            unicode_session_messages(
+                &tx,
+                root,
+                &kept,
+                &words.join(" ").to_lowercase(),
+                recent,
+                limit,
+            )?
         } else {
-            "CASE WHEN instr(lower(d.text),?3)>0 THEN 0 ELSE 1 END,
-             bm25(messages_fts),d.created_ms DESC,d.id DESC"
-        };
-        // Pass one: every word. Pass two: any word.
-        let queries: Vec<(String, Vec<rusqlite::types::Value>)> = [" AND ", " OR "]
-            .iter()
-            .map(|joiner| {
-                use rusqlite::types::Value;
-                let (condition, extra): (String, Vec<Value>) = if v2 {
-                    let condition = (0..kept.len())
-                        .map(|n| format!("d.text LIKE ?{} ESCAPE '\\'", n + 5))
-                        .collect::<Vec<_>>()
-                        .join(joiner);
-                    let patterns = kept
-                        .iter()
-                        .map(|word| Value::Text(format!("%{}%", escape_like(word))))
-                        .collect();
-                    (format!("({condition})"), patterns)
-                } else {
-                    let quoted: Vec<String> = kept
-                        .iter()
-                        .map(|word| format!("\"{}\"", word.replace('"', "\"\"")))
-                        .collect();
-                    (
-                        "messages_fts MATCH ?5".to_owned(),
-                        vec![Value::Text(quoted.join(joiner))],
-                    )
-                };
-                let from = if v2 {
-                    "documents d"
-                } else {
-                    "messages_fts JOIN documents d ON d.id=messages_fts.rowid"
-                };
-                let sql = format!(
-                    "SELECT d.id,d.source,d.message_id,d.role,d.created_ms,d.text
-                     FROM {from}
-                     WHERE {condition} AND d.root=?2 AND d.message_id IS NOT NULL
-                     ORDER BY {order} LIMIT ?4"
-                );
-                (sql, extra)
-            })
-            .collect();
-        type Row = (i64, String, String, String, Option<u64>, String);
-        let phrase = words.join(" ");
-        let mut rows: Vec<Row> = Vec::new();
-        // Messages with every word first; the looser match only fills the rest.
-        for (pass, (sql, extra)) in queries.iter().enumerate() {
-            if rows.len() >= limit || (pass == 1 && kept.len() == 1) {
-                break;
-            }
-            let mut statement = tx.prepare(sql)?;
-            let mut values: Vec<rusqlite::types::Value> = vec![
-                rusqlite::types::Value::Null,
-                root.to_owned().into(),
-                phrase.clone().into(),
-                ((limit * 4 + 8) as i64).into(),
-            ];
-            values.extend(extra.iter().cloned());
-            let found = statement.query_map(rusqlite::params_from_iter(values), |row| {
-                Ok((
-                    row.get::<_, i64>(0)?,
-                    row.get::<_, String>(1)?,
-                    row.get::<_, String>(2)?,
-                    row.get::<_, String>(3)?,
-                    row.get::<_, Option<u64>>(4)?,
-                    row.get::<_, String>(5)?,
-                ))
-            })?;
-            for row in found {
-                let row = row?;
-                if rows.iter().all(|seen| seen.2 != row.2) {
-                    rows.push(row);
+            // Keep legacy MATCH/bm25 behavior while a v2 file is building.
+            let order = if recent {
+                "d.created_ms DESC, d.id DESC"
+            } else {
+                "CASE WHEN instr(lower(d.text),?3)>0 THEN 0 ELSE 1 END,
+                 bm25(messages_fts),d.created_ms DESC,d.id DESC"
+            };
+            let quoted: Vec<String> = kept.iter().map(|word| quote_fts(word)).collect();
+            let sql = format!(
+                "SELECT d.id,d.source,d.message_id,d.role,d.created_ms,d.text
+                FROM messages_fts JOIN documents d ON d.id=messages_fts.rowid
+                WHERE messages_fts MATCH ?5 AND d.root=?2 AND d.message_id IS NOT NULL
+                ORDER BY {order} LIMIT ?4"
+            );
+            let queries = [quoted.join(" AND "), quoted.join(" OR ")];
+            let phrase = words.join(" ");
+            let mut rows: Vec<Row> = Vec::new();
+            // Messages with every word first; the looser match only fills the rest.
+            for (pass, query) in queries.iter().enumerate() {
+                if rows.len() >= limit || (pass == 1 && kept.len() == 1) {
+                    break;
+                }
+                let mut statement = tx.prepare(&sql)?;
+                let mut values: Vec<rusqlite::types::Value> = vec![
+                    rusqlite::types::Value::Null,
+                    root.to_owned().into(),
+                    phrase.clone().into(),
+                    ((limit * 4 + 8) as i64).into(),
+                ];
+                values.push(query.clone().into());
+                let found = statement.query_map(rusqlite::params_from_iter(values), |row| {
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, String>(2)?,
+                        row.get::<_, String>(3)?,
+                        row.get::<_, Option<u64>>(4)?,
+                        row.get::<_, String>(5)?,
+                    ))
+                })?;
+                for row in found {
+                    let row = row?;
+                    if rows.iter().all(|seen| seen.2 != row.2) {
+                        rows.push(row);
+                    }
                 }
             }
-        }
-        rows.truncate(limit);
+            rows.truncate(limit);
+            rows
+        };
         let around = |source: &str,
                       message: &str,
                       anchor: i64,
@@ -1588,6 +1585,10 @@ impl HistoryIndex {
             .optional()?
             .unwrap_or(0);
         if now >= last && now - last < REFRESH_INTERVAL.as_secs() as i64 {
+            // Persist schema upgrades (including generation triggers) even if
+            // another instance refreshed recently. Older writers to this v2
+            // file then participate in the same generation protocol.
+            tx.commit()?;
             return Ok(false);
         }
         let stop = cancelled.clone();
@@ -2050,6 +2051,11 @@ impl HistoryIndex {
             db.execute_batch(sql)?;
         }
         db.execute_batch(TRIGGERS)?;
+        db.execute(
+            "INSERT INTO meta(key,value) VALUES('content_generation',1)
+            ON CONFLICT(key) DO UPDATE SET value=value+1",
+            [],
+        )?;
         // Merge in groups while building (not each tiny segment into the
         // entire existing index). Only consolidate the remaining levels now.
         db.execute(
@@ -2300,11 +2306,68 @@ fn searchable_part_text(part: &serde_json::Value) -> String {
     }
 }
 
+type MessageLookupRow = (i64, String, String, String, Option<u64>, String);
+
+/// FTS trigram MATCH folds Unicode; SQLite LIKE folds only ASCII. For v2,
+/// scan just this root's indexed documents and Unicode-fold in Rust. The root
+/// index bounds the scan to one conversation, and only the best limit distinct
+/// messages are retained. Picker ranking deliberately keeps its ASCII semantics.
+fn unicode_session_messages(
+    db: &Connection,
+    root: &str,
+    words: &[&String],
+    phrase: &str,
+    recent: bool,
+    limit: usize,
+) -> Result<Vec<MessageLookupRow>> {
+    let words: Vec<String> = words.iter().map(|word| word.to_lowercase()).collect();
+    let mut statement = db.prepare(
+        "SELECT id,source,message_id,role,created_ms,text
+        FROM documents INDEXED BY documents_root WHERE root=?1 AND message_id IS NOT NULL",
+    )?;
+    let mut rows = statement.query([root])?;
+    type Rank = (bool, bool, std::cmp::Reverse<u64>, std::cmp::Reverse<i64>);
+    let mut best: Vec<(Rank, MessageLookupRow)> = Vec::new();
+    while let Some(row) = rows.next()? {
+        let text: String = row.get(5)?;
+        let lower = text.to_lowercase();
+        let found = words
+            .iter()
+            .filter(|word| lower.contains(word.as_str()))
+            .count();
+        if found == 0 {
+            continue;
+        }
+        let id: i64 = row.get(0)?;
+        let created: Option<u64> = row.get(4)?;
+        let rank = (
+            found != words.len(),
+            !recent && !lower.contains(phrase),
+            std::cmp::Reverse(created.unwrap_or(0)),
+            std::cmp::Reverse(id),
+        );
+        let message: String = row.get(2)?;
+        if let Some(position) = best.iter().position(|(_, old)| old.2 == message) {
+            if best[position].0 <= rank {
+                continue;
+            }
+            best.remove(position);
+        }
+        if best.len() == limit && best.last().is_some_and(|(worst, _)| *worst <= rank) {
+            continue;
+        }
+        best.push((rank, (id, row.get(1)?, message, row.get(3)?, created, text)));
+        best.sort_by_key(|(rank, _)| *rank);
+        best.truncate(limit);
+    }
+    Ok(best.into_iter().map(|(_, row)| row).collect())
+}
+
 fn match_excerpt(text: &str, words: &[String]) -> String {
     let lower = text.to_lowercase();
     let at = words
         .iter()
-        .filter_map(|word| lower.find(word))
+        .filter_map(|word| lower.find(&word.to_lowercase()))
         .min()
         .unwrap_or(0);
     let start = lower[..at].chars().count().saturating_sub(250);
@@ -2319,18 +2382,6 @@ fn match_excerpt(text: &str, words: &[String]) -> String {
             ""
         }
     )
-}
-
-/// `text` as the literal of a `LIKE ... ESCAPE '\\'` pattern.
-fn escape_like(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for ch in text.chars() {
-        if matches!(ch, '%' | '_' | '\\') {
-            out.push('\\');
-        }
-        out.push(ch);
-    }
-    out
 }
 
 fn read_only(path: &Path) -> Result<Connection> {
@@ -3884,6 +3935,133 @@ pub(crate) mod tests {
             1200 + 2,
             "plus two older sessions with the word"
         );
+    }
+
+    #[test]
+    fn fingerprint_detects_reused_ids_and_only_committed_changes() {
+        let (_dir, index) = fixture();
+        let source = Connection::open(&index.source).unwrap();
+        source
+            .execute("DELETE FROM session WHERE id='child'", [])
+            .unwrap();
+        refresh(&index);
+        let before = index.fingerprint();
+        let ids = |db: &Connection| {
+            db.query_row("SELECT count(*), max(id) FROM documents", [], |r| {
+                Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?))
+            })
+            .unwrap()
+        };
+        let mut db = Connection::open(index.path()).unwrap();
+        let original_ids = ids(&db);
+        source
+            .execute(
+                "UPDATE part SET data=?1 WHERE id='p1'",
+                [r#"{"type":"text","text":"replacement text"}"#],
+            )
+            .unwrap();
+        source
+            .execute(
+                "UPDATE event_sequence SET seq=2 WHERE aggregate_id='ses_chat'",
+                [],
+            )
+            .unwrap();
+        make_due(&index);
+        assert!(refresh(&index));
+        assert_eq!(ids(&db), original_ids, "SQLite reused the IDs");
+        let committed = index.fingerprint();
+        assert_ne!(
+            committed, before,
+            "changed text must notify the worker's readers"
+        );
+        let tx = db.transaction().unwrap();
+        tx.execute("UPDATE documents SET text='uncommitted'", [])
+            .unwrap();
+        assert_eq!(
+            index.fingerprint(),
+            committed,
+            "uncommitted changes stay invisible"
+        );
+        tx.rollback().unwrap();
+        assert_eq!(index.fingerprint(), committed);
+    }
+
+    #[test]
+    fn unicode_message_lookup_matches_both_schemas_without_global_scanning() {
+        for legacy in [true, false] {
+            let (dir, mut index) = fixture();
+            if legacy {
+                index.path = dir.path().join("legacy.db");
+                Connection::open(index.path())
+                    .unwrap()
+                    .execute_batch(LEGACY_SCHEMA)
+                    .unwrap();
+            } else {
+                refresh(&index);
+            }
+            let db = Connection::open(index.path()).unwrap();
+            db.execute_batch(
+                "CREATE INDEX IF NOT EXISTS documents_root ON documents(root);
+                INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES
+                ('unicode','unicode','Öffentliches pricing','exact',1,'user'),
+                ('unicode','unicode','pricing with öffentliches notes','recent',2,'assistant'),
+                ('elsewhere','elsewhere','öffentliches pricing','other-session',3,'user');",
+            )
+            .unwrap();
+            for words in [vec!["öffentliches".into()], vec!["ÖFFENTLICHES".into()]] {
+                let found = index
+                    .matching_messages("opencode:host:unicode", &words, false, 8)
+                    .unwrap();
+                assert_eq!(found.len(), 2, "legacy={legacy}");
+                assert!(found.iter().all(|m| m.source_session_id == "unicode"));
+            }
+            let phrase = vec!["öffentliches".into(), "pricing".into()];
+            let best = index
+                .matching_messages("unicode", &phrase, false, 8)
+                .unwrap();
+            assert_eq!(best[0].matched.id, "exact", "phrase first; legacy={legacy}");
+            let newest = index
+                .matching_messages("unicode", &phrase, true, 8)
+                .unwrap();
+            assert_eq!(
+                newest[0].matched.id, "recent",
+                "recent first; legacy={legacy}"
+            );
+        }
+    }
+
+    #[test]
+    fn generation_protocol_upgrades_a_recent_index_and_migrates_the_counter() {
+        let (dir, index) = fixture();
+        refresh(&index);
+        let db = Connection::open(index.path()).unwrap();
+        db.execute_batch(
+            "DROP TRIGGER documents_generation_ai; DROP TRIGGER documents_generation_ad;
+            DROP TRIGGER documents_generation_au; DELETE FROM meta WHERE key='content_generation';",
+        )
+        .unwrap();
+        assert!(
+            !refresh(&index),
+            "a recent timestamp still avoids parsing provider history"
+        );
+        add_documents(&index, &[("upgrade", "new text", 9)]);
+        assert!(
+            index.fingerprint().content_generation > 0,
+            "upgrade committed even though no refresh was due"
+        );
+        let legacy = dir.path().join("old-counter.db");
+        legacy_file(&legacy, &[]);
+        Connection::open(&legacy)
+            .unwrap()
+            .execute("INSERT INTO meta VALUES('content_generation',999)", [])
+            .unwrap();
+        let migrated = HistoryIndex {
+            path: dir.path().join("new-counter.db"),
+            legacy: Some(legacy),
+            ..index
+        };
+        assert!(refresh(&migrated));
+        assert_eq!(migrated.fingerprint().content_generation, 1000);
     }
 
     #[test]
