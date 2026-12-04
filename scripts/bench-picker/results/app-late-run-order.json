@@ -1,0 +1,106 @@
+[
+  {
+    "label": "app-late-baseline-r0-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-late-baseline/agentview",
+      "sha256": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    }
+  },
+  {
+    "label": "app-late-baseline-r0-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-late-baseline/agentview",
+      "sha256": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    }
+  },
+  {
+    "label": "app-late-integrated-r0-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-late-integrated/agentview",
+      "sha256": "4a2987b9a06a514b1d64de7a5685ee889f09bfc62fc5fc8ea96b1d7259f47218",
+      "commit": "35326bb3ac455e280170b1f87c79647b46160b1a"
+    }
+  },
+  {
+    "label": "app-late-integrated-r0-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 0,
+      "binary": "/home/cua/bin-app-late-integrated/agentview",
+      "sha256": "4a2987b9a06a514b1d64de7a5685ee889f09bfc62fc5fc8ea96b1d7259f47218",
+      "commit": "35326bb3ac455e280170b1f87c79647b46160b1a"
+    }
+  },
+  {
+    "label": "app-late-integrated-r1-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-late-integrated/agentview",
+      "sha256": "4a2987b9a06a514b1d64de7a5685ee889f09bfc62fc5fc8ea96b1d7259f47218",
+      "commit": "35326bb3ac455e280170b1f87c79647b46160b1a"
+    }
+  },
+  {
+    "label": "app-late-integrated-r1-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "arm": "integrated",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-late-integrated/agentview",
+      "sha256": "4a2987b9a06a514b1d64de7a5685ee889f09bfc62fc5fc8ea96b1d7259f47218",
+      "commit": "35326bb3ac455e280170b1f87c79647b46160b1a"
+    }
+  },
+  {
+    "label": "app-late-baseline-r1-archiv_lic",
+    "failure": null,
+    "checks_pass": false,
+    "query": "archiv lic",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-late-baseline/agentview",
+      "sha256": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    }
+  },
+  {
+    "label": "app-late-baseline-r1-lead",
+    "failure": null,
+    "checks_pass": true,
+    "query": "lead",
+    "identity": {
+      "arm": "baseline",
+      "repeat": 1,
+      "binary": "/home/cua/bin-app-late-baseline/agentview",
+      "sha256": "f0f4e89a638279611b1ecaed4e6bbfb000b417db0b0761236c3aa522fb9b049a",
+      "commit": "8efa3ba0a4fd8abb5773cedc7eae03f84d90d77a"
+    }
+  }
+]
