@@ -23,6 +23,7 @@ const SEARCH_CANDIDATES: i64 = 3000;
 struct SearchActivity(
     std::sync::Mutex<Option<Instant>>,
     std::sync::atomic::AtomicUsize,
+    #[cfg(test)] std::sync::Mutex<Option<std::sync::mpsc::Sender<()>>>,
 );
 
 impl SearchActivity {
@@ -43,6 +44,12 @@ impl SearchActivity {
                 .unwrap_or_default();
             if delay.is_zero() && self.1.load(Ordering::SeqCst) == 0 {
                 return true;
+            }
+            // Tests observe an actual paused wait iteration, not an assumed
+            // scheduling interval. This hook does not exist in app builds.
+            #[cfg(test)]
+            if let Some(paused) = self.2.lock().unwrap().as_ref() {
+                let _ = paused.send(());
             }
             std::thread::sleep(if delay.is_zero() {
                 Duration::from_millis(10)
@@ -3821,47 +3828,72 @@ pub(crate) mod tests {
     fn interrupting_the_connection_ends_a_running_statement_at_once() {
         let (_dir, index) = fixture();
         assert!(refresh(&index));
-        let flag = Arc::new(AtomicBool::new(false));
-        let searcher = index.open_searcher(flag.clone()).unwrap();
-        let handle = searcher.interrupt_handle();
-        let (sender, receiver) = std::sync::mpsc::channel();
-        let worker = std::thread::spawn(move || {
-            let outcome = searcher.db.query_row(
-                "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c WHERE x < 2000000000) SELECT count(*) FROM c",
-                [],
-                |row| row.get::<_, i64>(0),
+        for via_progress_flag in [false, true] {
+            let flag = Arc::new(AtomicBool::new(false));
+            let searcher = index.open_searcher(flag.clone()).unwrap();
+            let handle = searcher.interrupt_handle();
+            let (running_tx, running_rx) = std::sync::mpsc::channel();
+            let (release_tx, release_rx) = std::sync::mpsc::channel();
+            let fallback = Arc::new(AtomicBool::new(false));
+            let worker = {
+                let stop = flag.clone();
+                let fallback = fallback.clone();
+                std::thread::spawn(move || {
+                    let mut announced = false;
+                    let mut polls = 0usize;
+                    searcher.db.progress_handler(
+                        500,
+                        Some(move || {
+                            if !announced {
+                                announced = true;
+                                running_tx.send(()).unwrap();
+                                release_rx.recv_timeout(Duration::from_secs(30)).unwrap();
+                            }
+                            // A work-count backstop bounds a broken cancellation
+                            // implementation, without turning a slow CI host into
+                            // a failed latency benchmark.
+                            polls += 1;
+                            if polls > 10_000 {
+                                fallback.store(true, Ordering::SeqCst);
+                                return true;
+                            }
+                            stop.load(Ordering::SeqCst)
+                        }),
+                    );
+                    let outcome = searcher.db.query_row(
+                        "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c WHERE x < 2000000000) SELECT count(*) FROM c",
+                        [], |row| row.get::<_, i64>(0),
+                    );
+                    searcher.db.progress_handler(0, None::<fn() -> bool>);
+                    let reused: i64 = searcher
+                        .db
+                        .query_row("SELECT 42", [], |r| r.get(0))
+                        .unwrap();
+                    (outcome, reused)
+                })
+            };
+            // The callback runs inside sqlite3_step. Cancellation cannot race
+            // ahead of the statement starting, regardless of host scheduling.
+            running_rx.recv_timeout(Duration::from_secs(30)).unwrap();
+            if via_progress_flag {
+                flag.store(true, Ordering::SeqCst);
+            } else {
+                handle.interrupt();
+            }
+            release_tx.send(()).unwrap();
+            let (outcome, reused) = worker.join().unwrap();
+            assert_eq!(
+                outcome.unwrap_err().sqlite_error_code(),
+                Some(rusqlite::ErrorCode::OperationInterrupted)
             );
-            let _ = sender.send((Instant::now(), outcome.is_err()));
-        });
-        std::thread::sleep(Duration::from_millis(80));
-        let asked = Instant::now();
-        handle.interrupt();
-        let (ended, failed) = receiver.recv_timeout(Duration::from_secs(5)).unwrap();
-        worker.join().unwrap();
-        let took = ended.saturating_duration_since(asked);
-        assert!(failed);
-        let limit = if cfg!(debug_assertions) {
-            Duration::from_millis(60)
-        } else {
-            Duration::from_millis(20)
-        };
-        assert!(took < limit, "{took:?}");
-        // The progress handler path (the flag) ends it too.
-        let searcher = index.open_searcher(flag.clone()).unwrap();
-        let flag2 = flag.clone();
-        let stopper = std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_millis(80));
-            flag2.store(true, Ordering::SeqCst);
-        });
-        let started = Instant::now();
-        let outcome = searcher.db.query_row(
-            "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c WHERE x < 2000000000) SELECT count(*) FROM c",
-            [],
-            |row| row.get::<_, i64>(0),
-        );
-        stopper.join().unwrap();
-        assert!(outcome.is_err());
-        assert!(started.elapsed() < Duration::from_millis(80) + limit * 2);
+            assert!(
+                !fallback.load(Ordering::SeqCst),
+                "the requested cancellation, not the safety backstop, ended the statement"
+            );
+            assert_eq!(reused, 42, "the connection remains usable");
+        }
+        // Real interrupt latency is measured in the ignored real-data worker
+        // benchmark and Cua. This unit test verifies the cancellation sequence.
     }
 
     #[test]
@@ -4105,47 +4137,45 @@ pub(crate) mod tests {
 
     #[test]
     fn migration_yields_to_search_and_resumes_after_quiet() {
-        let gate = Arc::new(SearchActivity::default());
-        let cancelled = Arc::new(AtomicBool::new(false));
-        let batches = Arc::new(std::sync::atomic::AtomicU64::new(0));
-        let (tx, rx) = std::sync::mpsc::channel();
-        let worker = {
-            let (gate, cancelled, batches) = (gate.clone(), cancelled.clone(), batches.clone());
-            std::thread::spawn(move || {
-                for _ in 0..100 {
-                    if !gate.wait(&cancelled, Duration::from_millis(100)) {
-                        break;
-                    }
-                    batches.fetch_add(1, Ordering::SeqCst);
-                    // A deliberately slow fake migration batch.
-                    std::thread::sleep(Duration::from_millis(5));
-                }
-                tx.send(()).unwrap();
-            })
-        };
-        while batches.load(Ordering::SeqCst) == 0 {
-            std::thread::yield_now();
-        }
-        gate.note();
-        let before = batches.load(Ordering::SeqCst);
+        // Build the fixture before starting the activity interval. Slow disk
+        // or fixture setup on Windows must not consume an assumed pause TTL.
         let (_dir, index) = fixture();
         refresh(&index);
-        let started = Instant::now();
-        assert!(!index.search("upload").unwrap().is_empty());
-        assert!(started.elapsed() < Duration::from_millis(100));
+        let gate = Arc::new(SearchActivity::default());
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let (paused_tx, paused_rx) = std::sync::mpsc::channel();
+        let (finished_tx, finished_rx) = std::sync::mpsc::channel();
+        *gate.2.lock().unwrap() = Some(paused_tx);
+        // Model an in-flight search, which must keep migration paused even
+        // after the most recent key's quiet interval would have expired.
+        gate.1.store(1, Ordering::SeqCst);
         gate.note();
-        std::thread::sleep(Duration::from_millis(30));
-        assert!(
-            batches.load(Ordering::SeqCst) <= before + 1,
-            "migration paused"
+        let worker = {
+            let (gate, cancelled) = (gate.clone(), cancelled.clone());
+            std::thread::spawn(move || {
+                let admitted = gate.wait(&cancelled, Duration::from_secs(2));
+                finished_tx.send(admitted).unwrap();
+            })
+        };
+        paused_rx.recv_timeout(Duration::from_secs(30)).unwrap();
+        assert_eq!(
+            finished_rx.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Empty)
         );
-        std::thread::sleep(Duration::from_millis(130));
-        assert!(
-            batches.load(Ordering::SeqCst) > before + 1,
-            "migration resumed"
+        assert!(!index.search("upload").unwrap().is_empty());
+        assert_eq!(
+            finished_rx.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Empty),
+            "migration stays paused throughout the search"
         );
-        cancelled.store(true, Ordering::Relaxed);
-        rx.recv_timeout(Duration::from_secs(1)).unwrap();
+        // Explicitly advance the test's last-key timestamp past quiet, then
+        // release the in-flight search. No sleep assumes the worker ran.
+        *gate.0.lock().unwrap() = Some(Instant::now() - Duration::from_secs(3));
+        gate.1.store(0, Ordering::SeqCst);
+        assert!(
+            finished_rx.recv_timeout(Duration::from_secs(30)).unwrap(),
+            "migration resumes after quiet"
+        );
         worker.join().unwrap();
         assert_eq!(migration_batch_size(64, Duration::from_millis(80)), 32);
         assert_eq!(migration_batch_size(64, Duration::from_millis(5)), 128);
