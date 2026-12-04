@@ -1360,6 +1360,42 @@ impl HistoryIndex {
         visit: &mut dyn FnMut(&CachedRow) -> bool,
         prefix: Option<(Vec<CachedRow>, Continuation)>,
     ) -> Result<Option<Fetched>> {
+        self.fetch_rows_mode(
+            searcher,
+            needle,
+            (limit, usize::MAX),
+            cancelled,
+            visit,
+            prefix,
+        )
+    }
+
+    /// Visit the same full candidate depth while retaining only the already
+    /// owned fast prefix. Remaining rows reuse scratch buffers rather than
+    /// allocating/storing two 20k-character Strings for every deep candidate.
+    pub fn scan_rows_resuming(
+        &self,
+        searcher: &Searcher,
+        needle: &str,
+        limit: i64,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        visit: &mut dyn FnMut(&CachedRow) -> bool,
+        prefix: Option<(Vec<CachedRow>, Continuation)>,
+    ) -> Result<Option<Fetched>> {
+        let keep = prefix.as_ref().map_or(0, |(rows, _)| rows.len());
+        self.fetch_rows_mode(searcher, needle, (limit, keep), cancelled, visit, prefix)
+    }
+
+    fn fetch_rows_mode(
+        &self,
+        searcher: &Searcher,
+        needle: &str,
+        limits: (i64, usize),
+        cancelled: &(dyn Fn() -> bool + Sync),
+        visit: &mut dyn FnMut(&CachedRow) -> bool,
+        prefix: Option<(Vec<CachedRow>, Continuation)>,
+    ) -> Result<Option<Fetched>> {
+        let (limit, retained_rows) = limits;
         let lowered = needle.trim().to_ascii_lowercase();
         let queries = candidate_queries(searcher.v2, needle, &lowered, limit);
         // Establish a coherent read snapshot before checking its token. The
@@ -1379,6 +1415,7 @@ impl HistoryIndex {
         } else {
             None
         };
+        let mut initial_continuation = None;
         let (mut rows, mut progress) = match prefix {
             Some((rows, continuation))
                 if generation == Some(continuation.generation)
@@ -1386,6 +1423,7 @@ impl HistoryIndex {
                     && continuation.queries.len() == queries.len()
                     && continuation.queries.iter().all(|p| p.count <= limit) =>
             {
+                initial_continuation = Some(continuation.clone());
                 (rows, continuation.queries)
             }
             _ => (Vec::new(), vec![QueryProgress::default(); queries.len()]),
@@ -1403,6 +1441,14 @@ impl HistoryIndex {
                 }));
             }
         }
+        let mut all_retained = true;
+        let mut scratch = CachedRow {
+            id: 0,
+            root: String::new(),
+            text: String::new(),
+            lower: String::new(),
+            created_ms: 0,
+        };
         'queries: for (position, (mut sql, mut values)) in queries.into_iter().enumerate() {
             let cursor = &mut progress[position];
             if cursor.exhausted || cursor.count >= limit {
@@ -1446,22 +1492,38 @@ impl HistoryIndex {
                 if !seen.insert(id) {
                     continue;
                 }
-                let text: String = row.get(2)?;
-                let cached = CachedRow {
-                    id,
-                    root: row.get(1)?,
-                    lower: text.to_ascii_lowercase(),
-                    text,
-                    created_ms: row.get(3)?,
+                let stop = if rows.len() < retained_rows {
+                    let text: String = row.get(2)?;
+                    let cached = CachedRow {
+                        id,
+                        root: row.get(1)?,
+                        lower: text.to_ascii_lowercase(),
+                        text,
+                        created_ms: row.get(3)?,
+                    };
+                    let stop = visit(&cached);
+                    rows.push(cached);
+                    stop
+                } else {
+                    all_retained = false;
+                    scratch.id = id;
+                    scratch.created_ms = row.get(3)?;
+                    scratch.root.clear();
+                    scratch.root.push_str(row.get_ref(1)?.as_str()?);
+                    let text = row.get_ref(2)?.as_str()?;
+                    scratch.text.clear();
+                    scratch.text.push_str(text);
+                    scratch.lower.clear();
+                    scratch.lower.push_str(text);
+                    scratch.lower.make_ascii_lowercase();
+                    visit(&scratch)
                 };
-                let stop = visit(&cached);
-                rows.push(cached);
                 if stop {
                     break 'queries;
                 }
             }
         }
-        let complete = progress.iter().all(|p| p.exhausted);
+        let complete = all_retained && progress.iter().all(|p| p.exhausted);
         // If the fast stage already entered another alternative, its rows
         // would precede newly read rows of the first alternative. Reordering
         // those ties can change snippets, so restart unless all alternatives
@@ -1473,6 +1535,11 @@ impl HistoryIndex {
                 needle: lowered,
                 queries: progress,
             });
+        let continuation = if all_retained {
+            continuation
+        } else {
+            initial_continuation
+        };
         Ok(Some(Fetched {
             rows,
             complete,
@@ -3704,6 +3771,184 @@ pub(crate) mod tests {
                 Some(rusqlite::ErrorCode::ReadOnly)
             );
         }
+    }
+
+    #[test]
+    fn deep_stream_reuses_buffers_and_preserves_all_rows_and_snippets() {
+        let (_dir, index) = fixture();
+        refresh(&index);
+        let db = Connection::open(index.path()).unwrap();
+        db.execute("DELETE FROM documents", []).unwrap();
+        let payload = format!("LEAD {} Ö mixedCASE tail", "word ".repeat(1000));
+        for n in 0..400 {
+            db.execute(
+                "INSERT INTO documents(source,root,text,created_ms) VALUES(?1,?1,?2,?3)",
+                params![format!("r{n}"), payload, n],
+            )
+            .unwrap();
+        }
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let owned = index
+            .fetch_rows(&searcher, "lead", 3000, &|| false, &mut |_| false)
+            .unwrap()
+            .unwrap();
+        let mut visited = Vec::new();
+        let mut allocations = BTreeSet::new();
+        let mut best = BTreeMap::new();
+        let streamed = index
+            .scan_rows_resuming(
+                &searcher,
+                "lead",
+                3000,
+                &|| false,
+                &mut |row| {
+                    visited.push((
+                        row.id,
+                        row.root.clone(),
+                        row.text.clone(),
+                        row.lower.clone(),
+                        row.created_ms,
+                    ));
+                    allocations.insert((row.text.as_ptr() as usize, row.lower.as_ptr() as usize));
+                    index.rank_row(&mut best, row, "lead");
+                    false
+                },
+                None,
+            )
+            .unwrap()
+            .unwrap();
+        assert!(
+            streamed.rows.is_empty(),
+            "an unseeded deep scan retains no document payloads"
+        );
+        assert_eq!(
+            allocations.len(),
+            1,
+            "equal-size rows reuse one original/lower buffer pair"
+        );
+        assert_eq!(
+            visited,
+            owned
+                .rows
+                .iter()
+                .map(|row| (
+                    row.id,
+                    row.root.clone(),
+                    row.text.clone(),
+                    row.lower.clone(),
+                    row.created_ms
+                ))
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(
+            format!("{best:?}"),
+            format!("{:?}", rank_all(&index, &owned.rows, "lead"))
+        );
+        assert_eq!(
+            best.len(),
+            400,
+            "every candidate, not only a cached prefix, was ranked"
+        );
+    }
+
+    #[test]
+    fn bounded_streaming_prefix_keeps_exact_resume_token_and_generation_safety() {
+        let (_dir, index) = fixture();
+        refresh(&index);
+        let db = Connection::open(index.path()).unwrap();
+        db.execute("DELETE FROM documents", []).unwrap();
+        for n in 0..400 {
+            db.execute(
+                "INSERT INTO documents(source,root,text) VALUES(?1,?1,'lead before')",
+                [format!("r{n}")],
+            )
+            .unwrap();
+        }
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let mut count = 0;
+        let prefix = index
+            .fetch_rows(&searcher, "lead", 300, &|| false, &mut |_| {
+                count += 1;
+                count == 75
+            })
+            .unwrap()
+            .unwrap();
+        let original: Vec<_> = prefix.rows.iter().map(|r| r.id).collect();
+        let mut ranked = BTreeMap::new();
+        let fetched = index
+            .scan_rows_resuming(
+                &searcher,
+                "lead",
+                3000,
+                &|| false,
+                &mut |r| {
+                    index.rank_row(&mut ranked, r, "lead");
+                    false
+                },
+                Some((prefix.rows, prefix.continuation.unwrap())),
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            fetched.rows.iter().map(|r| r.id).collect::<Vec<_>>(),
+            original
+        );
+        assert_eq!(ranked.len(), 400);
+        assert!(
+            !fetched.complete,
+            "retained rows alone must never claim complete coverage"
+        );
+        assert!(
+            fetched.continuation.is_some(),
+            "the original fast-prefix cursor, not the scanned 3000 cursor, stays reusable"
+        );
+        let mut reranked = BTreeMap::new();
+        let fetched = index
+            .scan_rows_resuming(
+                &searcher,
+                "lead",
+                3000,
+                &|| false,
+                &mut |r| {
+                    index.rank_row(&mut reranked, r, "lead");
+                    false
+                },
+                Some((fetched.rows, fetched.continuation.unwrap())),
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(format!("{ranked:?}"), format!("{reranked:?}"));
+        db.execute(
+            "UPDATE documents SET text='lead after' WHERE source LIKE 'r%'",
+            [],
+        )
+        .unwrap();
+        let mut seen = 0;
+        let fetched = index
+            .scan_rows_resuming(
+                &searcher,
+                "lead",
+                3000,
+                &|| false,
+                &mut |r| {
+                    seen += 1;
+                    assert_eq!(r.text, "lead after");
+                    false
+                },
+                Some((fetched.rows, fetched.continuation.unwrap())),
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(seen, 400);
+        assert_eq!(fetched.rows.len(), 75);
+        assert!(
+            fetched.continuation.is_none(),
+            "an invalidated prefix cannot supply the new snapshot's cursor"
+        );
     }
 
     #[test]

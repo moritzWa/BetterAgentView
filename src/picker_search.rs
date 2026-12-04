@@ -380,6 +380,23 @@ struct IndexAnswer {
     exact: bool,
 }
 
+/// Registry ownership follows live states, never historical connections. Only
+/// the coordinator mutates States; rebuilding under this mutex cannot remove a
+/// replacement reader because some stale handle is later dropped.
+fn sync_interrupts(states: &States, interrupts: &Interrupts) {
+    if let Ok(mut handles) = interrupts.lock() {
+        *handles = states
+            .values()
+            .map(|state| state.searcher.interrupt_handle())
+            .collect();
+    }
+}
+
+fn clear_states(states: &mut States, interrupts: &Interrupts) {
+    states.clear();
+    sync_interrupts(states, interrupts);
+}
+
 /// The connection to an index's current file, opened on first use.
 fn state_for<'a>(
     states: &'a mut States,
@@ -393,13 +410,11 @@ fn state_for<'a>(
         .is_some_and(|state| !state.searcher.is_usable())
     {
         states.remove(&key);
+        sync_interrupts(states, interrupts);
     }
     if !states.contains_key(&key) {
         match index.open_searcher(interrupted.clone()) {
             Ok(searcher) => {
-                if let Ok(mut handles) = interrupts.lock() {
-                    handles.push(searcher.interrupt_handle());
-                }
                 states.insert(
                     key.clone(),
                     IndexState {
@@ -409,6 +424,7 @@ fn state_for<'a>(
                         before_answer: None,
                     },
                 );
+                sync_interrupts(states, interrupts);
             }
             Err(error) => {
                 crate::perf!("history-search", "open failed: {error:#}");
@@ -547,7 +563,7 @@ fn deep_answer(
             (rows, entry.continuation.unwrap())
         });
     let mut best = Matches::new();
-    let fetched = index.fetch_rows_resuming(
+    let fetched = index.scan_rows_resuming(
         &state.searcher,
         needle,
         DEEP_ROWS,
@@ -561,7 +577,7 @@ fn deep_answer(
     let Some(fetched) = fetched else {
         return Ok(None);
     };
-    if state.searcher.is_v2() {
+    if state.searcher.is_v2() && !fetched.rows.is_empty() {
         remember(
             state,
             CacheEntry {
@@ -619,7 +635,7 @@ fn run(
                     &interrupted,
                     &interrupts,
                 ) {
-                    states.clear();
+                    clear_states(&mut states, &interrupts);
                     deferred = retry_or_fail(request, error, &done, &latest);
                     continue;
                 }
@@ -718,6 +734,12 @@ fn prime(
         return;
     }
     interrupted.store(false, Ordering::SeqCst);
+    let current: Vec<_> = indices
+        .iter()
+        .map(|index| index.path().to_path_buf())
+        .collect();
+    states.retain(|path, _| current.contains(path));
+    sync_interrupts(states, interrupts);
     for index in indices.iter().filter(|index| index.uses_v2()) {
         let Ok(state) = state_for(states, index, interrupted, interrupts) else {
             continue;
@@ -839,6 +861,10 @@ fn index_answers(
     if request.generation != latest.load(Ordering::SeqCst) {
         return Ok(None);
     }
+    anyhow::ensure!(
+        ordered.len() == request.indices.len(),
+        "history index changed before every provider was read"
+    );
     ordered.sort_by_key(|(position, _)| *position);
     Ok(Some(
         ordered.into_iter().map(|(_, answer)| answer).collect(),
@@ -904,6 +930,7 @@ fn fast(
         .map(|index| index.path().to_path_buf())
         .collect();
     states.retain(|path, _| current.contains(path));
+    sync_interrupts(states, interrupts);
     if request.cache_epoch > *applied_epoch {
         for state in states.values_mut() {
             state.caches.clear();
@@ -935,7 +962,7 @@ fn fast(
     ) {
         Ok(Some(answers)) => answers,
         outcome => {
-            states.clear();
+            clear_states(states, interrupts);
             let error = outcome
                 .err()
                 .unwrap_or_else(|| anyhow::anyhow!("provider search interrupted"));
@@ -1086,6 +1113,53 @@ mod tests {
 
     fn ids(matches: &Matches) -> Vec<String> {
         matches.keys().cloned().collect()
+    }
+
+    #[test]
+    fn interrupt_registry_stays_bounded_across_cancel_discard_and_replacement() {
+        let (_a, first) = index_with_documents(50);
+        let (_b, second) = index_with_documents(75);
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let mut states = States::new();
+        for _ in 0..100 {
+            let old = state_for(&mut states, &first, &interrupted, &interrupts)
+                .unwrap()
+                .searcher
+                .interrupt_handle();
+            state_for(&mut states, &second, &interrupted, &interrupts).unwrap();
+            assert_eq!(interrupts.lock().unwrap().len(), 2);
+            interrupted.store(true, Ordering::SeqCst);
+            for handle in interrupts.lock().unwrap().iter() {
+                handle.interrupt();
+            }
+            clear_states(&mut states, &interrupts);
+            assert!(interrupts.lock().unwrap().is_empty());
+            interrupted.store(false, Ordering::SeqCst);
+            let replacement = state_for(&mut states, &first, &interrupted, &interrupts)
+                .unwrap()
+                .searcher
+                .interrupt_handle();
+            assert!(!Arc::ptr_eq(&old, &replacement));
+            drop(old); // a late stale registration/handle cannot remove its replacement
+            assert!(Arc::ptr_eq(&interrupts.lock().unwrap()[0], &replacement));
+            state_for(&mut states, &second, &interrupted, &interrupts).unwrap();
+            state_for(&mut states, &first, &interrupted, &interrupts)
+                .unwrap()
+                .searcher
+                .test_leave_read_transaction_open();
+            let next = state_for(&mut states, &first, &interrupted, &interrupts)
+                .unwrap()
+                .searcher
+                .interrupt_handle();
+            let handles = interrupts.lock().unwrap();
+            assert_eq!(handles.len(), states.len());
+            assert_eq!(handles.len(), 2);
+            assert!(handles.iter().any(|handle| Arc::ptr_eq(handle, &next)));
+            assert!(!handles
+                .iter()
+                .any(|handle| Arc::ptr_eq(handle, &replacement)));
+        }
     }
 
     #[test]
