@@ -561,6 +561,13 @@ fn publish_cached_inventory(
             cached.entry(id.clone()).or_insert_with(|| row.clone());
         }
     }
+    crate::perf!(
+        "picker-inventory-cached-ready",
+        "generation={} indices={} cached_rows={}",
+        generation,
+        catalogs.entries.len(),
+        cached.len()
+    );
     if !cached.is_empty() {
         let rows = cached.len();
         let prepared = Box::new(seed.clone().prepare(cached.into_values().collect()));
@@ -583,6 +590,12 @@ fn publish_cached_inventory(
         seed,
         errors,
     })
+}
+
+struct ActiveCachedOpening {
+    generation: u64,
+    seed: crate::app::PickerInventorySeed,
+    late_errors: Vec<String>,
 }
 
 struct FreshInventoryRequest {
@@ -697,12 +710,25 @@ impl RestorableWorker {
         let inventory_fresh_queue = fresh_queue.clone();
         let inventory_latest = latest.clone();
         let worker = thread::spawn(move || {
+            let mut active: Option<ActiveCachedOpening> = None;
             while let Ok(job) = requests.recv() {
                 match job {
                     RestorableJob::List(generation, indices, seed) => {
                         if generation != inventory_latest.load(Ordering::SeqCst) {
                             continue;
                         }
+                        crate::perf!(
+                            "picker-inventory-list-start",
+                            "generation={} indices={} cached_indices={}",
+                            generation,
+                            indices.len(),
+                            catalogs.entries.len()
+                        );
+                        active = Some(ActiveCachedOpening {
+                            generation,
+                            seed: (*seed).clone(),
+                            late_errors: Vec::new(),
+                        });
                         if let Some(request) = publish_cached_inventory(
                             &mut catalogs,
                             generation,
@@ -717,8 +743,14 @@ impl RestorableWorker {
                             }
                         }
                     }
-                    RestorableJob::Fresh(request, sessions, errors) => {
+                    RestorableJob::Fresh(mut request, sessions, errors) => {
                         if request.generation == inventory_latest.load(Ordering::SeqCst) {
+                            if let Some(opening) = active
+                                .take()
+                                .filter(|opening| opening.generation == request.generation)
+                            {
+                                request.errors.extend(opening.late_errors);
+                            }
                             publish_final_inventory(
                                 &catalogs, *request, sessions, errors, &results,
                             );
@@ -735,13 +767,61 @@ impl RestorableWorker {
                         let _ =
                             results.send(RestorableUpdate::Fallback(generation, sessions, errors));
                     }
-                    RestorableJob::Catalog(index) => match catalogs.update(&index) {
-                        Ok(changed) if !changed.is_empty() => {
-                            let _ = results.send(RestorableUpdate::Catalog(changed));
+                    RestorableJob::Catalog(index) => {
+                        if let Some(opening) = active.as_mut().filter(|opening| {
+                            opening.generation == inventory_latest.load(Ordering::SeqCst)
+                        }) {
+                            let known = |catalogs: &CatalogCache| {
+                                catalogs
+                                    .entries
+                                    .iter()
+                                    .find(|(old, _, _)| old == &index)
+                                    .map(|(_, generation, rows)| (*generation, rows.len()))
+                            };
+                            let before = known(&catalogs);
+                            match catalogs.refresh(&index, false) {
+                                Ok(_) => {
+                                    let after = known(&catalogs);
+                                    crate::perf!(
+                                        "picker-inventory-late-catalog",
+                                        "generation={} ready={} before={:?} after={:?} path={}",
+                                        opening.generation,
+                                        index.is_ready(),
+                                        before,
+                                        after,
+                                        index.path().display()
+                                    );
+                                    if before != after {
+                                        // The index may first become available AFTER List
+                                        // captured its indices. Publish it while fresh
+                                        // providers are still pending, not as a blocked
+                                        // Catalog delta. Do not enqueue another fresh job.
+                                        let _ = publish_cached_inventory(
+                                            &mut catalogs,
+                                            opening.generation,
+                                            Vec::new(),
+                                            opening.seed.clone(),
+                                            &results,
+                                        );
+                                    }
+                                }
+                                Err(error) => {
+                                    opening.late_errors.push(error.to_string());
+                                    crate::perf!("restorable-catalog", "failed: {error:#}");
+                                }
+                            }
+                        } else {
+                            match catalogs.update(&index) {
+                                Ok(changed) if !changed.is_empty() => {
+                                    let _ = results.send(RestorableUpdate::Catalog(changed));
+                                }
+                                Ok(_) => {}
+                                Err(error) => {
+                                    crate::perf!("restorable-catalog", "failed: {error:#}")
+                                }
+                            }
                         }
-                        Ok(_) => {}
-                        Err(error) => crate::perf!("restorable-catalog", "failed: {error:#}"),
-                    },
+                    }
                 }
             }
         });
@@ -4727,6 +4807,85 @@ mod tests {
             "old fresh response was discarded off-UI"
         );
         assert!(app.restorable.contains_key("opencode:host:s0101"));
+        drop(worker);
+    }
+
+    #[test]
+    fn metadata_first_late_file_catalogs_publish_while_initial_list_had_no_indices() {
+        use super::*;
+        use crate::file_history::FileProvider;
+        let (_claude_dir, claude) = crate::history_index::tests::file_fixture(FileProvider::Claude);
+        let (_codex_dir, codex) = crate::history_index::tests::file_fixture(FileProvider::Codex);
+        for (index, count) in [(&claude, 6), (&codex, 130)] {
+            index
+                .refresh(Arc::new(std::sync::atomic::AtomicBool::new(false)))
+                .unwrap();
+            let db = rusqlite::Connection::open(index.path()).unwrap();
+            for n in 0..count {
+                db.execute(
+                    "INSERT INTO file_catalog VALUES(?1,?1,?2,'/work',99)",
+                    rusqlite::params![format!("new{n:03}"), format!("Cached title {n}")],
+                )
+                .unwrap();
+            }
+        }
+        let mut app = App::new(SessionSnapshot::default());
+        app.open_restore_picker(Vec::new());
+        let generation = app.picker_load_generation();
+        let (entered, started) = mpsc::channel();
+        let (release, held) = mpsc::channel();
+        let worker = RestorableWorker::start_with_fresh(
+            move || {
+                entered.send(()).unwrap();
+                held.recv().unwrap();
+                (
+                    vec![queued_session(999)],
+                    vec!["fresh provider error".into()],
+                )
+            },
+            CatalogCache::default(),
+        );
+        worker.send(RestorableJob::List(
+            generation,
+            Vec::new(),
+            Box::new(app.picker_inventory_seed()),
+        ));
+        started.recv().unwrap();
+        assert!(matches!(
+            worker.updates.try_recv(),
+            Err(TryRecvError::Empty)
+        ));
+        let mut pending = PendingRestorables::default();
+        for (index, total) in [(claude, 6), (codex, 136)] {
+            worker.send(RestorableJob::Catalog(index));
+            let update = worker
+                .updates
+                .recv_timeout(Duration::from_secs(5))
+                .expect("late catalog must publish while fresh provider is held");
+            assert!(
+                matches!(&update, RestorableUpdate::Provisional(generation_, _) if *generation_ == generation)
+            );
+            pending.receive(&app, update);
+            assert!(pending.tick(&mut app));
+            assert!(app.restorable_loading);
+            assert_eq!(app.restorable.len(), total);
+            assert!(app.notice.is_none());
+        }
+        assert!(app.restorable.contains_key("codex:host:new129"));
+        assert!(
+            matches!(started.try_recv(), Err(TryRecvError::Empty)),
+            "late catalogs must not start duplicate fresh listings"
+        );
+        release.send(()).unwrap();
+        pending.receive(&app, worker.updates.recv().unwrap());
+        assert!(pending.tick(&mut app));
+        assert!(!app.restorable_loading);
+        assert_eq!(app.restorable.len(), 137);
+        assert!(app
+            .notice
+            .as_deref()
+            .unwrap()
+            .contains("fresh provider error"));
         drop(worker);
     }
 
