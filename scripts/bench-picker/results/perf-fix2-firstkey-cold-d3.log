@@ -1,0 +1,203 @@
+1796358949733 - opencode-db path took=0.2ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796358949738 - discover-source source=session-migrate imports took=0.1ms
+1796358949739 main picker-choices "": 0 of 0 rows in 834ns
+1796358949740 - span partial-callback took=0.2ms
+1796358949740 - discover-source source=Terminal (agentview-owned) took=0.1ms
+1796358949740 - discover-source source=SSH hosts took=0.0ms
+1796358949740 - span partial-callback took=0.1ms
+1796358949741 - span partial-callback took=0.3ms
+1796358949741 - span opencode-shells-lookup took=0.3ms
+1796358949747 main bench-set-index add_restorable_ms=0.0
+1796358949747 main picker-choices "": 0 of 0 rows in 459ns
+1796358949747 main bench-set-index total_ms=8.6
+1796358949749 main startup first-draw since_start=16.4ms
+1796358949749 main bridge-dashboard-generated captured_at=1796358949749 session_count=0
+1796358949749 main bridge-dashboard-publish captured_at=1796358949749 session_count=0 result=ok
+1796358949749 main bench-busy ms=10.7 last_phase=draw
+1796358949800 main startup snapshot sessions=0 complete=false since_start=67.5ms
+1796358949801 main startup snapshot sessions=0 complete=false since_start=68.5ms
+1796358949801 main startup snapshot sessions=0 complete=false since_start=68.6ms
+1796358949805 picker-warm picker-search read ahead 0 MB in 823.06µs
+1796358949822 picker-search history-search "the" 6.774903ms: 0 candidates, 0 sessions
+1796358949825 picker-search history-search "ing" 2.346511ms: 0 candidates, 0 sessions
+1796358949827 picker-search history-search "error" 1.658537ms: 0 candidates, 0 sessions
+1796358949827 picker-search picker-search primed in 21.758531ms
+1796358949844 - span opencode-holder-probe took=103.5ms
+1796358949846 - span opencode-live-server-pid took=1.6ms
+1796358949847 - opencode-db path took=0.8ms path=Some("/Users/m/.local/share/opencode-v2/data/opencode/history-v1.db")
+1796358949851 - opencode-db direct took=5.1ms bytes=0
+1796358949851 - span opencode-history-incremental took=5.2ms
+1796358949906 - opencode-db cli took=54.2ms reason=no such table: session
+1796358949911 main bench-set-index add_restorable_ms=0.0
+1796358949911 main picker-choices "": 0 of 0 rows in 876ns
+1796358949911 main bench-set-index total_ms=5.3
+1796358949917 main bench-set-index add_restorable_ms=0.0
+1796358949917 main picker-choices "": 0 of 0 rows in 916ns
+1796358949917 main bench-set-index total_ms=6.2
+1796358949918 main bench-busy ms=12.3 last_phase=draw
+1796358949922 - discover-source source=Claude (host) took=184.0ms
+1796358949922 - span opencode-history-query took=75.8ms
+1796358949922 - discover-source source=OpenCode (host) took=182.7ms
+1796358949922 - span partial-callback took=0.1ms
+1796358949922 - span partial-callback took=0.0ms
+1796358949941 - discover-source source=Codex (managed host) took=201.9ms
+1796358949941 - enrich provider=Claude took=0.0ms
+1796358949943 - enrich provider=Codex took=1.7ms
+1796358949943 - enrich provider=OpenCode took=0.0ms
+1796358949943 - enrich provider=Terminal took=0.0ms
+1796358949943 - refresh discover=204.3ms enrich=1.8ms sessions=0
+1796358949969 main startup snapshot sessions=0 complete=false since_start=236.7ms
+1796358949969 main startup snapshot sessions=0 complete=false since_start=236.9ms
+1796358949969 main startup snapshot sessions=0 complete=true since_start=237.1ms
+1796358951800 main bridge-dashboard-generated captured_at=1796358951800 session_count=0
+1796358951807 main bridge-dashboard-publish captured_at=1796358951800 session_count=0 result=ok
+1796358952941 main picker-choices "": 2400 of 2400 rows in 246.172µs
+1796358952944 main picker-draw filter="" ms=4.50
+1796358953352 main picker-choices "": 15016 of 15016 rows in 4.604354ms
+1796358953356 main picker-draw filter="" ms=3.22
+1796358953357 main bench-busy ms=312.1 last_phase=draw
+1796358953375 main picker-choices "a": 14501 of 15016 rows in 15.823647ms
+1796358953378 main picker-draw filter="a" ms=2.92
+1796358953379 main bench-busy ms=21.5 last_phase=draw
+1796358953784 main picker-choices "ar": 12955 of 15016 rows in 591.764µs
+1796358953786 main picker-draw filter="ar" ms=1.74
+1796358953837 main bridge-dashboard-generated captured_at=1796358953837 session_count=0
+1796358953839 main bridge-dashboard-publish captured_at=1796358953837 session_count=0 result=ok
+1796358954189 picker-search history-search "arc" 203.379µs: 0 candidates, 0 sessions
+1796358954190 main picker-choices "arc": 1691 of 15016 rows in 626.639µs
+1796358954191 main picker-draw filter="arc" ms=1.22
+1796358954217 main picker-search "arc" first answer in 27.050149ms: 68 sessions
+1796358954219 main picker-choices "arc": 1759 of 15016 rows in 1.314029ms
+1796358954220 main picker-draw filter="arc" ms=1.04
+1796358954303 picker-search history-search "arc" 108.842236ms: 800 candidates, 581 sessions
+1796358954356 main picker-search "arc" first answer in 163.801387ms: 583 sessions
+1796358954358 main picker-choices "arc": 2271 of 15016 rows in 1.784873ms
+1796358954359 main picker-draw filter="arc" ms=1.07
+1796358954459 picker-search history-search "arc" 145.727315ms: 920 candidates, 10 sessions
+1796358954460 main picker-search "arc" answered in 269.986813ms: 591 sessions
+1796358954462 main picker-choices "arc": 2271 of 15016 rows in 1.803499ms
+1796358954463 main picker-draw filter="arc" ms=0.67
+1796358954766 main picker-draw filter="arch" ms=0.68
+1796358954766 picker-search history-search "arch" 1.217194ms: 0 candidates, 0 sessions
+1796358954774 main picker-search "arch" first answer in 7.269205ms: 69 sessions
+1796358954775 main picker-choices "arch": 1734 of 15016 rows in 914.479µs
+1796358954777 main picker-draw filter="arch" ms=1.11
+1796358954783 picker-search history-search "arch" 16.974255ms: 800 candidates, 585 sessions
+1796358954791 main picker-search "arch" first answer in 25.003936ms: 595 sessions
+1796358954793 main picker-choices "arch": 2250 of 15016 rows in 2.064797ms
+1796358954794 main picker-draw filter="arch" ms=1.22
+1796358954841 picker-search history-search "arch" 56.99957ms: 800 candidates, 16 sessions
+1796358954842 main picker-search "arch" answered in 76.515841ms: 601 sessions
+1796358954844 main picker-choices "arch": 2250 of 15016 rows in 1.878001ms
+1796358954845 main picker-draw filter="arch" ms=0.82
+1796358955197 picker-search history-search "archi" 513.637µs: 0 candidates, 0 sessions
+1796358955198 main picker-draw filter="archi" ms=1.12
+1796358955229 main picker-search "archi" first answer in 31.123739ms: 46 sessions
+1796358955231 main picker-choices "archi": 80 of 15016 rows in 1.63562ms
+1796358955233 main picker-draw filter="archi" ms=1.30
+1796358955352 main picker-search "archi" first answer in 151.967365ms: 162 sessions
+1796358955354 main picker-choices "archi": 196 of 15016 rows in 2.11809ms
+1796358955356 main picker-draw filter="archi" ms=1.36
+1796358955470 main picker-search "archi" first answer in 272.700946ms: 315 sessions
+1796358955472 main picker-choices "archi": 349 of 15016 rows in 1.317488ms
+1796358955473 main picker-draw filter="archi" ms=0.68
+1796358955594 main picker-search "archi" first answer in 394.400179ms: 469 sessions
+1796358955597 main picker-choices "archi": 503 of 15016 rows in 2.123215ms
+1796358955598 main picker-draw filter="archi" ms=0.89
+1796358955716 main picker-search "archi" first answer in 515.343187ms: 541 sessions
+1796358955720 main picker-choices "archi": 575 of 15016 rows in 3.3077ms
+1796358955722 main picker-draw filter="archi" ms=1.59
+1796358955835 main picker-search "archi" first answer in 635.230421ms: 633 sessions
+1796358955837 main picker-choices "archi": 667 of 15016 rows in 1.77254ms
+1796358955839 main picker-draw filter="archi" ms=1.47
+1796358955840 main bridge-dashboard-generated captured_at=1796358955840 session_count=0
+1796358955840 main bridge-dashboard-publish captured_at=1796358955840 session_count=0 result=ok
+1796358955954 main picker-search "archi" first answer in 755.639959ms: 787 sessions
+1796358955957 main picker-choices "archi": 821 of 15016 rows in 2.60285ms
+1796358955958 main picker-draw filter="archi" ms=0.86
+1796358956077 main picker-search "archi" first answer in 877.56803ms: 1104 sessions
+1796358956079 main picker-choices "archi": 1138 of 15016 rows in 1.498701ms
+1796358956080 main picker-draw filter="archi" ms=0.76
+1796358956203 main picker-search "archi" first answer in 1.003899909s: 1327 sessions
+1796358956205 main picker-choices "archi": 1361 of 15016 rows in 1.925251ms
+1796358956206 main picker-draw filter="archi" ms=0.87
+1796358956323 main picker-search "archi" first answer in 1.124562994s: 1497 sessions
+1796358956327 main picker-choices "archi": 1531 of 15016 rows in 2.852105ms
+1796358956328 main picker-draw filter="archi" ms=0.78
+1796358956446 main picker-search "archi" first answer in 1.246585151s: 1672 sessions
+1796358956450 main picker-choices "archi": 1706 of 15016 rows in 3.058569ms
+1796358956452 main picker-draw filter="archi" ms=1.52
+1796358956569 main picker-search "archi" first answer in 1.369842169s: 1803 sessions
+1796358956573 main picker-choices "archi": 1837 of 15016 rows in 3.263865ms
+1796358956575 main picker-draw filter="archi" ms=0.97
+1796358956689 main picker-search "archi" first answer in 1.489632609s: 1977 sessions
+1796358956693 main picker-choices "archi": 2011 of 15016 rows in 2.834897ms
+1796358956694 main picker-draw filter="archi" ms=1.01
+1796358956811 main picker-search "archi" first answer in 1.611814311s: 2103 sessions
+1796358956815 main picker-choices "archi": 2137 of 15016 rows in 2.681352ms
+1796358956816 main picker-draw filter="archi" ms=0.71
+1796358956933 main picker-search "archi" first answer in 1.736002267s: 2270 sessions
+1796358956936 main picker-choices "archi": 2304 of 15016 rows in 2.741228ms
+1796358956938 main picker-draw filter="archi" ms=1.15
+1796358956989 picker-search history-search "archi" 1.792082735s: 3000 candidates, 2386 sessions
+1796358957031 main picker-search "archi" first answer in 1.830059879s: 2396 sessions
+1796358957036 main picker-choices "archi": 2420 of 15016 rows in 5.137157ms
+1796358957037 main picker-draw filter="archi" ms=0.59
+1796358957137 main picker-search "archi" first answer in 1.936838819s: 2409 sessions
+1796358957140 main picker-choices "archi": 2420 of 15016 rows in 2.284635ms
+1796358957141 main picker-draw filter="archi" ms=0.81
+1796358957213 picker-search history-search "archi" 215.159832ms: 3000 candidates, 23 sessions
+1796358957216 main picker-search "archi" answered in 2.016736822s: 2409 sessions
+1796358957219 main picker-choices "archi": 2420 of 15016 rows in 2.302385ms
+1796358957221 main picker-draw filter="archi" ms=1.29
+1796358957442 picker-search history-search "archiv" 763.309µs: 0 candidates, 0 sessions
+1796358957443 main picker-draw filter="archiv" ms=1.62
+1796358957456 main picker-search "archiv" first answer in 14.468492ms: 87 sessions
+1796358957459 main picker-choices "archiv": 89 of 15016 rows in 1.379989ms
+1796358957462 main picker-draw filter="archiv" ms=1.81
+1796358957577 main picker-search "archiv" first answer in 135.487075ms: 2174 sessions
+1796358957580 main picker-choices "archiv": 2176 of 15016 rows in 2.494139ms
+1796358957581 main picker-draw filter="archiv" ms=1.07
+1796358957622 picker-search history-search "archiv" 179.81415ms: 3000 candidates, 2428 sessions
+1796358957656 main picker-search "archiv" first answer in 211.327855ms: 2440 sessions
+1796358957659 main picker-choices "archiv": 2430 of 15016 rows in 2.654976ms
+1796358957661 main picker-draw filter="archiv" ms=2.18
+1796358957759 main picker-search "archiv" first answer in 317.084013ms: 2478 sessions
+1796358957762 main picker-choices "archiv": 2444 of 15016 rows in 2.399512ms
+1796358957763 main picker-draw filter="archiv" ms=1.17
+1796358957840 main bridge-dashboard-generated captured_at=1796358957840 session_count=0
+1796358957842 main bridge-dashboard-publish captured_at=1796358957840 session_count=0 result=ok
+1796358957903 main picker-search "archiv" first answer in 459.153525ms: 2506 sessions
+1796358957907 main picker-choices "archiv": 2465 of 15016 rows in 2.575766ms
+1796358957909 main picker-draw filter="archiv" ms=1.03
+1796358958002 main picker-search "archiv" first answer in 559.362934ms: 2518 sessions
+1796358958005 main picker-choices "archiv": 2473 of 15016 rows in 2.638559ms
+1796358958007 main picker-draw filter="archiv" ms=1.18
+1796358958019 picker-search history-search "archiv" 388.071225ms: 3000 candidates, 108 sessions
+1796358958025 main picker-search "archiv" answered in 579.749015ms: 2536 sessions
+1796358958028 main picker-choices "archiv": 2491 of 15016 rows in 2.783354ms
+1796358958031 main picker-draw filter="archiv" ms=2.26
+1796358958442 picker-search history-search "archivl" 1.580036ms: 0 candidates, 0 sessions
+1796358958446 main picker-draw filter="archivl" ms=5.19
+1796358958469 main bench-busy ms=8.5 last_phase=preview
+1796358958505 picker-search history-search "archivl" 60.183388ms: 2 candidates, 2 sessions
+1796358958533 main picker-search "archivl" first answer in 88.738319ms: 24 sessions
+1796358958538 main picker-choices "archivl": 4 of 15016 rows in 3.170696ms
+1796358958541 main picker-draw filter="archivl" ms=2.10
+1796358958541 main bench-busy ms=8.8 last_phase=draw
+1796358958638 picker-search history-search "archivl" 131.953077ms: 810 candidates, 158 sessions
+1796358958639 main picker-search "archivl" answered in 197.82176ms: 160 sessions
+1796358958641 main picker-choices "archivl": 129 of 15016 rows in 1.334696ms
+1796358958643 main picker-draw filter="archivl" ms=1.18
+1796358959047 picker-search history-search "archivli" 822.894µs: 0 candidates, 0 sessions
+1796358959047 main picker-draw filter="archivli" ms=0.99
+1796358959055 picker-search history-search "archivli" 7.833801ms: 0 candidates, 0 sessions
+1796358959065 main picker-search "archivli" first answer in 15.161465ms: 22 sessions
+1796358959069 main picker-choices "archivli": 2 of 15016 rows in 1.757165ms
+1796358959070 main picker-draw filter="archivli" ms=1.05
+1796358959100 picker-search history-search "archivli" 44.281908ms: 795 candidates, 158 sessions
+1796358959103 main picker-search "archivli" answered in 53.741161ms: 158 sessions
+1796358959105 main picker-choices "archivli": 127 of 15016 rows in 1.698329ms
+1796358959107 main picker-draw filter="archivli" ms=1.74
+1796358959515 main picker-choices "": 15016 of 15016 rows in 4.069591ms
+1796358959517 main picker-draw filter="" ms=1.06

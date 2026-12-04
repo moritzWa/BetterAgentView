@@ -3624,10 +3624,16 @@ impl App {
         self.touch_picker();
         self.restorable_text_loading =
             !self.history_indices.is_empty() && !self.history_index_ready;
+        let bench_restorable_started = std::time::Instant::now();
         if self.overlay == Overlay::HiddenPicker && !self.restorable_loading {
             self.restorable_loading = true;
             self.add_restorable_sessions(Vec::new(), &[]);
         }
+        crate::perf!(
+            "bench-set-index",
+            "add_restorable_ms={:.1}",
+            bench_restorable_started.elapsed().as_secs_f64() * 1000.0
+        );
         // Keep the selected session when an asynchronous refresh adds matches
         // ahead of it, rather than letting Enter act on a different row.
         self.reconcile_hidden_selection();
