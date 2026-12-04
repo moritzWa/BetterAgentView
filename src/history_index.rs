@@ -832,6 +832,188 @@ fn candidate_queries(
         .collect()
 }
 
+/// Only our exact default tokenizer/content layout has a proven MATCH
+/// superset. Unknown schemas retain the original SQL LIKE query.
+fn native_like_schema(db: &Connection) -> rusqlite::Result<bool> {
+    let schema: Option<String> = db
+        .query_row(
+            "SELECT sql FROM sqlite_master WHERE name='messages_fts'",
+            [],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let normalize = |sql: &str| {
+        let mut quoted = false;
+        let compact: String = sql
+            .chars()
+            .filter_map(|c| {
+                if c == '\'' {
+                    quoted = !quoted;
+                }
+                if !quoted && c.is_ascii_whitespace() {
+                    None
+                } else {
+                    Some(if quoted { c } else { c.to_ascii_lowercase() })
+                }
+            })
+            .collect();
+        compact
+            .replacen("createvirtualtableifnotexists", "createvirtualtable", 1)
+            .trim_end_matches(';')
+            .to_owned()
+    };
+    Ok(
+        schema.is_some_and(|sql| normalize(&sql) == normalize(FTS_TABLE))
+            && db.query_row("SELECT 'a' LIKE 'A'", [], |r| r.get::<_, bool>(0))?,
+    )
+}
+
+struct NativeLikeQuery {
+    sql: String,
+    values: Vec<rusqlite::types::Value>,
+    patterns: Vec<std::ffi::CString>,
+}
+
+/// Postings are only a superset. Verify full TEXT before the per-predicate
+/// accepted-row cap and global deduplication. Other predicates keep old SQL.
+fn native_like_query(
+    db: &Connection,
+    needle: &str,
+    sql: &str,
+    values: &[rusqlite::types::Value],
+    last_id: Option<i64>,
+) -> Option<NativeLikeQuery> {
+    if needle.contains('\0') || !sql.contains("FROM messages_fts f") {
+        return None;
+    }
+    // SAFETY: -1 reads this live connection's setting, with no column borrow.
+    let max_pattern = unsafe {
+        rusqlite::ffi::sqlite3_limit(
+            db.handle(),
+            rusqlite::ffi::SQLITE_LIMIT_LIKE_PATTERN_LENGTH,
+            -1,
+        )
+    } as usize;
+    let mut patterns = Vec::new();
+    let mut grams = BTreeSet::new();
+    for value in values.iter().take(values.len().checked_sub(1)?) {
+        let rusqlite::types::Value::Text(pattern) = value else {
+            return None;
+        };
+        if pattern.len() > max_pattern || pattern.contains('\0') {
+            return None;
+        }
+        let term = pattern.strip_prefix('%')?.strip_suffix('%')?;
+        // No byte windows across Unicode or tokenizer punctuation assumptions.
+        if term.len() < 3 || !term.bytes().all(|b| b.is_ascii_alphanumeric()) {
+            return None;
+        }
+        for gram in term.as_bytes().windows(3) {
+            grams.insert(quote_fts(std::str::from_utf8(gram).ok()?));
+            // Bound MATCH expression complexity, not recall: larger predicates
+            // retain the original SQL query and its complete candidate budget.
+            if grams.len() > 64 {
+                return None;
+            }
+        }
+        patterns.push(std::ffi::CString::new(pattern.as_bytes()).ok()?);
+    }
+    if grams.is_empty() {
+        return None;
+    }
+    let mut sql = "SELECT d.id,d.root,d.text,COALESCE(d.created_ms,0)
+        FROM messages_fts JOIN documents d ON d.id=messages_fts.rowid
+        WHERE messages_fts MATCH ?1 "
+        .to_owned();
+    let mut values = vec![rusqlite::types::Value::Text(
+        grams.into_iter().collect::<Vec<_>>().join(" AND "),
+    )];
+    if let Some(id) = last_id {
+        sql.push_str("AND messages_fts.rowid < ?2 ");
+        values.push(id.into());
+    }
+    sql.push_str("ORDER BY messages_fts.rowid DESC");
+    Some(NativeLikeQuery {
+        sql,
+        values,
+        patterns,
+    })
+}
+
+fn native_like_accept(
+    db: &Connection,
+    row: &rusqlite::Row<'_>,
+    patterns: &[std::ffi::CString],
+) -> rusqlite::Result<bool> {
+    let value = row.get_ref(2)?;
+    let rusqlite::types::ValueRef::Text(bytes) = value else {
+        // A TEXT-affinity column can still hold BLOBs. Let SQLite apply its
+        // compile-time LIKE/BLOB policy without ever passing a blob to C as a
+        // NUL-terminated string. Accepted BLOBs retain the projection type error.
+        let value = rusqlite::types::Value::from(value);
+        for pattern in patterns {
+            let accepted: bool = db.query_row(
+                "SELECT COALESCE(?1 LIKE ?2,0)",
+                params![value, pattern.to_str().expect("UTF-8 pattern")],
+                |r| r.get(0),
+            )?;
+            if !accepted {
+                return Ok(false);
+            }
+        }
+        return Ok(true);
+    };
+    // SAFETY: rusqlite 0.31 get_ref(TEXT) borrows sqlite3_column_text, whose
+    // allocation includes a NUL even for empty TEXT. The slice excludes it.
+    // No step/reset or column conversion occurs during these synchronous
+    // reads; strlike retains neither pointer. CString owns each pattern's
+    // terminator. Escape 0 preserves SQL LIKE's default literal backslash.
+    Ok(patterns.iter().all(|pattern| unsafe {
+        rusqlite::ffi::sqlite3_strlike(pattern.as_ptr(), bytes.as_ptr().cast(), 0) == 0
+    }))
+}
+
+/// SQLite substr(TEXT,1,20000): count characters, stop at NUL, and mirror
+/// SQLITE_SKIP_UTF8 even for malformed input. Validate only the output prefix.
+fn sqlite_prefix(bytes: &[u8]) -> &[u8] {
+    if bytes.len() <= 20_000 && std::str::from_utf8(bytes).is_ok() {
+        return &bytes[..bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len())];
+    }
+    let first = &bytes[..bytes.len().min(20_000)];
+    if first.is_ascii() {
+        return &first[..first.iter().position(|&b| b == 0).unwrap_or(first.len())];
+    }
+    let (mut position, mut count) = (0, 0);
+    while position < bytes.len() && bytes[position] != 0 && count < 20_000 {
+        let lead = bytes[position];
+        position += 1;
+        if lead >= 0xc0 {
+            while position < bytes.len() && bytes[position] & 0xc0 == 0x80 {
+                position += 1;
+            }
+        }
+        count += 1;
+    }
+    &bytes[..position]
+}
+
+fn candidate_text<'a>(row: &'a rusqlite::Row<'_>, native: bool) -> rusqlite::Result<&'a str> {
+    if !native {
+        return Ok(row.get_ref(2)?.as_str()?);
+    }
+    let value = row.get_ref(2)?;
+    let rusqlite::types::ValueRef::Text(bytes) = value else {
+        return Err(rusqlite::Error::InvalidColumnType(
+            2,
+            "text".into(),
+            value.data_type(),
+        ));
+    };
+    std::str::from_utf8(sqlite_prefix(bytes)).map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(2, rusqlite::types::Type::Text, Box::new(error))
+    })
+}
+
 fn inflection_stem(token: &str) -> Option<&str> {
     for suffix in ["tion", "ing", "ion", "es", "ed", "se", "s", "e", "d"] {
         if let Some(stem) = token.strip_suffix(suffix) {
@@ -1441,6 +1623,7 @@ impl HistoryIndex {
                 }));
             }
         }
+        let native_schema = searcher.v2 && native_like_schema(&snapshot)?;
         let mut all_retained = true;
         let mut scratch = CachedRow {
             id: 0,
@@ -1456,7 +1639,13 @@ impl HistoryIndex {
             }
             let remaining = limit - cursor.count;
             *values.last_mut().unwrap() = rusqlite::types::Value::Integer(remaining);
-            if let Some(last_id) = cursor.last_id {
+            let native = native_schema
+                .then(|| native_like_query(&snapshot, needle, &sql, &values, cursor.last_id))
+                .flatten();
+            if let Some(plan) = &native {
+                sql.clone_from(&plan.sql);
+                values.clone_from(&plan.values);
+            } else if let Some(last_id) = cursor.last_id {
                 let order = sql.find("ORDER BY").expect("candidate row order");
                 let column = if sql.contains("FROM messages_fts f") {
                     "f.rowid"
@@ -1473,6 +1662,9 @@ impl HistoryIndex {
                 if cancelled() {
                     return Ok(None);
                 }
+                if count >= remaining {
+                    break;
+                }
                 let row = match found.next() {
                     Err(rusqlite::Error::SqliteFailure(error, _))
                         if error.code == rusqlite::ErrorCode::OperationInterrupted =>
@@ -1485,15 +1677,20 @@ impl HistoryIndex {
                     cursor.exhausted = count < remaining;
                     break;
                 };
-                count += 1;
-                cursor.count += 1;
                 let id: i64 = row.get(0)?;
                 cursor.last_id = Some(id);
+                if let Some(plan) = &native {
+                    if !native_like_accept(&snapshot, row, &plan.patterns)? {
+                        continue;
+                    }
+                }
+                count += 1;
+                cursor.count += 1;
                 if !seen.insert(id) {
                     continue;
                 }
                 let stop = if rows.len() < retained_rows {
-                    let text: String = row.get(2)?;
+                    let text = candidate_text(row, native.is_some())?.to_owned();
                     let cached = CachedRow {
                         id,
                         root: row.get(1)?,
@@ -1510,7 +1707,7 @@ impl HistoryIndex {
                     scratch.created_ms = row.get(3)?;
                     scratch.root.clear();
                     scratch.root.push_str(row.get_ref(1)?.as_str()?);
-                    let text = row.get_ref(2)?.as_str()?;
+                    let text = candidate_text(row, native.is_some())?;
                     scratch.text.clear();
                     scratch.text.push_str(text);
                     scratch.lower.clear();
@@ -4376,6 +4573,292 @@ pub(crate) mod tests {
         );
         assert_eq!(roots("very-long-identifier-name-with-parts"), ["s_long"]);
         assert_eq!(roots("very long identifier name with parts"), ["s_long"]);
+    }
+
+    #[test]
+    fn native_prefix_matches_sqlite_text_substr_bytes_and_errors() {
+        let db = Connection::open_in_memory().unwrap();
+        let examples = vec![
+            vec![],
+            b"lead hello".to_vec(),
+            b"lead\0after".to_vec(),
+            "é汉🙂".repeat(10001).into_bytes(),
+            [vec![b'a'; 19999], "🙂tail".as_bytes().to_vec()].concat(),
+            ["é".repeat(20000).into_bytes(), vec![0xff, 0x80]].concat(),
+            [vec![b'a'; 20000], vec![0xff]].concat(),
+            vec![0xff, b'a'],
+            vec![b'a', 0, 0xff],
+            vec![0xc0, 0x80, 0x80, b'x'],
+            vec![0x80, 0x80, b'a'],
+        ];
+        for bytes in examples {
+            let expected: Vec<u8> = db
+                .query_row(
+                    "SELECT CAST(substr(CAST(?1 AS TEXT),1,20000) AS BLOB)",
+                    [&bytes],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert_eq!(sqlite_prefix(&bytes), expected);
+            let result = db.query_row("SELECT 0,'root',CAST(?1 AS TEXT),0", [&bytes], |row| {
+                candidate_text(row, true).map(str::to_owned)
+            });
+            assert_eq!(result.is_ok(), std::str::from_utf8(&expected).is_ok());
+            if let Ok(text) = result {
+                assert_eq!(text.as_bytes(), expected);
+            }
+        }
+        assert!(db
+            .query_row("SELECT 0,'r',x'616263',0", [], |r| candidate_text(r, true)
+                .map(str::to_owned))
+            .is_err());
+    }
+
+    #[test]
+    fn native_nontext_like_matches_sqlites_blob_policy() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(TABLES).unwrap();
+        db.execute_batch(FTS_TABLE).unwrap();
+        let patterns = vec![std::ffi::CString::new("%lead%").unwrap()];
+        for bytes in [
+            b"lead".as_slice(),
+            b"lea x ead".as_slice(),
+            b"LEAD\0tail".as_slice(),
+        ] {
+            let expected: bool = db
+                .query_row("SELECT ?1 LIKE '%lead%'", [bytes], |r| r.get(0))
+                .unwrap();
+            let actual = db
+                .query_row("SELECT 1,'r',?1,0", [bytes], |r| {
+                    native_like_accept(&db, r, &patterns)
+                })
+                .unwrap();
+            assert_eq!(actual, expected);
+            db.execute("DELETE FROM documents", []).unwrap();
+            db.execute(
+                "INSERT INTO documents(source,root,text) VALUES('r','r',?1)",
+                [bytes],
+            )
+            .unwrap();
+            db.execute(
+                "INSERT INTO messages_fts(messages_fts) VALUES('rebuild')",
+                [],
+            )
+            .unwrap();
+            let (sql, args) = candidate_queries(true, "lead", "lead", 3000).remove(0);
+            let oracle = db
+                .prepare(&sql)
+                .unwrap()
+                .query_map(rusqlite::params_from_iter(args), |r| r.get::<_, String>(2))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>();
+            if expected {
+                assert!(oracle.is_err());
+                assert!(db
+                    .query_row("SELECT 1,'r',?1,0", [bytes], |r| candidate_text(r, true)
+                        .map(str::to_owned))
+                    .is_err());
+            } else {
+                assert!(oracle.unwrap().is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn native_like_guards_preserve_sql_fallbacks_and_pattern_limit_errors() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(TABLES).unwrap();
+        db.execute_batch(FTS_TABLE).unwrap();
+        assert!(native_like_schema(&db).unwrap());
+        for needle in ["lead", "archiv lic"] {
+            let (sql, args) = candidate_queries(true, needle, needle, 3000).remove(0);
+            assert!(native_like_query(&db, needle, &sql, &args, None).is_some());
+        }
+        for needle in [
+            "错误测试",
+            "über",
+            "ab",
+            "foo-bar",
+            "foo\\bar",
+            "a\0lead",
+            "lea\0d",
+        ] {
+            for (sql, args) in candidate_queries(true, needle, needle, 3000) {
+                assert!(
+                    native_like_query(&db, needle, &sql, &args, None).is_none(),
+                    "{needle:?}"
+                );
+            }
+        }
+        let (sql, args) = candidate_queries(true, "lead", "lead", 3000).remove(0);
+        // SAFETY: isolated connection; limit is restored before another operation.
+        let old = unsafe {
+            rusqlite::ffi::sqlite3_limit(
+                db.handle(),
+                rusqlite::ffi::SQLITE_LIMIT_LIKE_PATTERN_LENGTH,
+                5,
+            )
+        };
+        assert!(native_like_query(&db, "lead", &sql, &args, None).is_none());
+        db.execute(
+            "INSERT INTO documents(source,root,text) VALUES('r','r','lead')",
+            [],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO messages_fts(messages_fts) VALUES('rebuild')",
+            [],
+        )
+        .unwrap();
+        let error = db
+            .prepare(&sql)
+            .unwrap()
+            .query_map(rusqlite::params_from_iter(args), |r| r.get::<_, i64>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>();
+        assert!(
+            error.is_err(),
+            "fallback must retain SQL LIKE's pattern-length error"
+        );
+        unsafe {
+            rusqlite::ffi::sqlite3_limit(
+                db.handle(),
+                rusqlite::ffi::SQLITE_LIMIT_LIKE_PATTERN_LENGTH,
+                old,
+            );
+        }
+        db.execute_batch("PRAGMA case_sensitive_like=ON").unwrap();
+        assert!(!native_like_schema(&db).unwrap());
+        db.execute_batch("PRAGMA case_sensitive_like=OFF; DROP TABLE messages_fts;
+            CREATE VIRTUAL TABLE messages_fts USING fts5(text,content='documents',content_rowid='id',tokenize='trigram case_sensitive 1',detail='none',columnsize=0);").unwrap();
+        assert!(!native_like_schema(&db).unwrap());
+    }
+
+    /// Compare the runtime with the immutable old SQL, including every row's
+    /// metadata/prefix/order. Each OR predicate counts duplicates independently.
+    #[test]
+    fn native_runtime_preserves_full_text_caps_or_order_resume_and_cleanup() {
+        let (_dir, index) = fixture();
+        refresh(&index);
+        let db = Connection::open(index.path()).unwrap();
+        db.execute("DELETE FROM documents", []).unwrap();
+        let tx = db.unchecked_transaction().unwrap();
+        for id in 1..=3011 {
+            let text = match id {
+                3011 => "Key lea x ead".to_owned(), // Unicode-folded postings only
+                3010 => "lea x ead".to_owned(),     // postings match, LIKE rejects
+                3009 => "LEAD\0suffix".to_owned(),
+                3008 => "🙂".repeat(20001) + " lead archiv lic",
+                _ => "lead archiv licht archive light key é汉🙂".to_owned(),
+            };
+            tx.execute(
+                "INSERT INTO documents(id,source,root,text,created_ms) VALUES(?1,?2,?2,?3,?1)",
+                params![id, format!("r{id}"), text],
+            )
+            .unwrap();
+        }
+        tx.commit().unwrap();
+        assert_eq!(db.query_row("SELECT count(*) FROM messages_fts WHERE messages_fts MATCH '\"key\"' AND rowid=3011",[],|r|r.get::<_,i64>(0)).unwrap(),1,
+            "fixture must exercise a Unicode-folded posting rejected by ASCII LIKE");
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        assert!(native_like_schema(&searcher.db).unwrap());
+        for needle in [
+            "key",
+            "lead",
+            "archiv lic",
+            "archivlicht",
+            "é汉🙂",
+            "lea%",
+            "lead\0tail",
+            "a lead",
+        ] {
+            let mut expected = Vec::new();
+            let mut seen = BTreeSet::new();
+            for (sql, args) in candidate_queries(true, needle, &needle.to_ascii_lowercase(), 3000) {
+                let mut statement = db.prepare(&sql).unwrap();
+                let mut rows = statement.query(rusqlite::params_from_iter(args)).unwrap();
+                while let Some(row) = rows.next().unwrap() {
+                    let id: i64 = row.get(0).unwrap();
+                    if seen.insert(id) {
+                        expected.push((
+                            id,
+                            row.get::<_, String>(1).unwrap(),
+                            row.get::<_, String>(2).unwrap(),
+                            row.get::<_, i64>(3).unwrap(),
+                        ));
+                    }
+                }
+            }
+            let actual = index
+                .fetch_rows(&searcher, needle, 3000, &|| false, &mut |_| false)
+                .unwrap()
+                .unwrap();
+            let tuples = |rows: &[CachedRow]| {
+                rows.iter()
+                    .map(|r| (r.id, r.root.clone(), r.text.clone(), r.created_ms))
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(tuples(&actual.rows), expected, "{needle:?}");
+            let mut visits = 0;
+            let prefix = index
+                .fetch_rows(&searcher, needle, 300, &|| false, &mut |_| {
+                    visits += 1;
+                    visits == 75
+                })
+                .unwrap()
+                .unwrap();
+            if let Some(token) = prefix.continuation {
+                let resumed = index
+                    .fetch_rows_resuming(
+                        &searcher,
+                        needle,
+                        3000,
+                        &|| false,
+                        &mut |_| false,
+                        Some((prefix.rows, token)),
+                    )
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(tuples(&resumed.rows), expected, "resume {needle:?}");
+            }
+        }
+        // Deterministic cancellation between posting steps, including the top
+        // rejected posting. No sleep or scheduler-sensitive latency assertion.
+        let checks = std::sync::atomic::AtomicUsize::new(0);
+        let cancelled = index
+            .fetch_rows(
+                &searcher,
+                "lead",
+                3000,
+                &|| checks.fetch_add(1, Ordering::Relaxed) >= 2,
+                &mut |_| false,
+            )
+            .unwrap();
+        assert!(cancelled.is_none());
+        assert!(searcher.is_usable());
+        assert_eq!(
+            index
+                .fetch_rows(&searcher, "lead", 3000, &|| false, &mut |_| false)
+                .unwrap()
+                .unwrap()
+                .rows
+                .len(),
+            3000
+        );
+        // Invalid selected TEXT must error and still release the snapshot.
+        db.execute("INSERT INTO documents(source,root,text) VALUES('bad','bad',CAST(x'6c656164ff' AS TEXT))",[]).unwrap();
+        assert!(index
+            .fetch_rows(&searcher, "lead", 3000, &|| false, &mut |_| false)
+            .is_err());
+        assert!(searcher.is_usable());
+        db.execute("DELETE FROM documents WHERE source='bad'", [])
+            .unwrap();
+        assert!(index
+            .fetch_rows(&searcher, "lead", 3000, &|| false, &mut |_| false)
+            .unwrap()
+            .is_some());
     }
 
     #[test]
