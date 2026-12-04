@@ -149,6 +149,62 @@ pub struct OpenCodeController {
     /// Background shells the server reported recently, so one failed or slow
     /// poll does not flip a waiting session to "Needs input".
     shells_seen: Mutex<BTreeMap<String, (Instant, String)>>,
+    shell_probe: Mutex<ShellProbe>,
+}
+
+/// Which folders are asked for background shells. Every ask boots that
+/// folder's Location on the server, so a refresh asks only folders that can
+/// have gained a shell: those with a session active lately, and those where
+/// a shell was found before. A full sweep every [`SHELL_FULL_SWEEP`] catches
+/// the rest, and the first refresh is one.
+#[derive(Default)]
+struct ShellProbe {
+    last_full: Option<Instant>,
+    holding: BTreeSet<PathBuf>,
+}
+
+const SHELL_FULL_SWEEP: Duration = Duration::from_secs(120);
+/// A shell starts during a turn, so a folder whose sessions have been quiet
+/// for longer than this has none that was not seen when the turn ended.
+const SHELL_RECENT_ACTIVITY: Duration = Duration::from_secs(1800);
+
+impl ShellProbe {
+    fn select(
+        &mut self,
+        idle: &[(PathBuf, Option<SystemTime>)],
+        now: Instant,
+        clock: SystemTime,
+    ) -> (BTreeSet<PathBuf>, bool) {
+        let full = self
+            .last_full
+            .map_or(true, |at| now.duration_since(at) >= SHELL_FULL_SWEEP);
+        let directories = idle
+            .iter()
+            .filter(|(directory, updated)| {
+                full
+                    || self.holding.contains(directory)
+                    || updated.map_or(true, |at| {
+                        clock.duration_since(at).map_or(true, |age| age < SHELL_RECENT_ACTIVITY)
+                    })
+            })
+            .map(|(directory, _)| directory.clone())
+            .collect();
+        (directories, full)
+    }
+
+    fn record(
+        &mut self,
+        asked: &BTreeSet<PathBuf>,
+        holding: &BTreeSet<PathBuf>,
+        full: bool,
+        now: Instant,
+    ) {
+        self.holding.retain(|directory| !asked.contains(directory));
+        self.holding.extend(holding.iter().cloned());
+        if full {
+            self.last_full = Some(now);
+        }
+    }
 }
 
 /// How long a shell the server listed earlier still counts when the server
@@ -188,6 +244,7 @@ impl OpenCodeController {
             supervisor: None,
             ownership: None,
             shells_seen: Mutex::default(),
+            shell_probe: Mutex::default(),
         }
     }
 
@@ -199,6 +256,7 @@ impl OpenCodeController {
             supervisor: Some(supervisor),
             ownership: None,
             shells_seen: Mutex::default(),
+            shell_probe: Mutex::default(),
         }
     }
 
@@ -337,14 +395,25 @@ impl ProviderController for OpenCodeController {
                 && session.runtime == Runtime::Host
                 && session.state != SessionState::Working
         };
-        let directories = snapshot
+        let idle_directories = snapshot
             .sessions
             .iter()
             .filter(|session| idle(session))
-            .map(|session| session.cwd.clone())
-            .collect::<BTreeSet<_>>();
-        if !directories.is_empty() {
-            let listed = supervisor.running_shells(&directories);
+            .map(|session| (session.cwd.clone(), session.updated_at))
+            .collect::<Vec<_>>();
+        if !idle_directories.is_empty() {
+            let (directories, full) = self
+                .shell_probe
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .select(&idle_directories, Instant::now(), SystemTime::now());
+            let listed = supervisor.running_shells_in(&directories).map(|(shells, holding)| {
+                self.shell_probe
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .record(&directories, &holding, full, Instant::now());
+                shells
+            });
             if let Err(error) = &listed {
                 snapshot
                     .warnings
@@ -2797,6 +2866,43 @@ mod tests {
     }
 
     #[test]
+    fn shell_probes_skip_quiet_folders_between_full_sweeps_but_keep_known_shells() {
+        let start = Instant::now();
+        let clock = SystemTime::now();
+        let quiet = clock - Duration::from_secs(7200);
+        let recent = clock - Duration::from_secs(60);
+        let dir = |name: &str| PathBuf::from(name);
+        let idle = vec![
+            (dir("/quiet"), Some(quiet)),
+            (dir("/recent"), Some(recent)),
+            (dir("/holds"), Some(quiet)),
+            (dir("/unknown"), None),
+        ];
+        let mut probe = ShellProbe::default();
+        let (first, full) = probe.select(&idle, start, clock);
+        assert!(full, "the first refresh sweeps every folder");
+        assert_eq!(first.len(), 4);
+        probe.record(&first, &BTreeSet::from([dir("/holds")]), full, start);
+
+        let later = start + Duration::from_secs(30);
+        let (asked, full) = probe.select(&idle, later, clock);
+        assert!(!full);
+        assert_eq!(
+            asked,
+            BTreeSet::from([dir("/recent"), dir("/holds"), dir("/unknown")])
+        );
+        // The shell ended: the folder is no longer asked once the answer says so.
+        probe.record(&asked, &BTreeSet::new(), full, later);
+        let (asked, _) = probe.select(&idle, later, clock);
+        assert_eq!(asked, BTreeSet::from([dir("/recent"), dir("/unknown")]));
+
+        let sweep = start + SHELL_FULL_SWEEP + Duration::from_secs(1);
+        let (asked, full) = probe.select(&idle, sweep, clock);
+        assert!(full);
+        assert_eq!(asked.len(), 4);
+    }
+
+    #[test]
     fn a_failed_shell_poll_keeps_a_recently_seen_shell_for_a_while() {
         let start = Instant::now();
         let mut seen = BTreeMap::new();
@@ -3275,6 +3381,7 @@ mod tests {
             supervisor: None,
             ownership: None,
             shells_seen: Mutex::default(),
+            shell_probe: Mutex::default(),
         };
 
         assert_eq!(

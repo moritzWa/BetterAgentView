@@ -623,6 +623,51 @@ pub(crate) fn subagent_root_by_id(
     root_by_id(&db, ids)
 }
 
+/// The V2 server's session rows for `ids`, read from the database the server
+/// writes, shaped like `GET /api/session` rows (id, title, time.updated,
+/// time.archived, outcome, location). The server lists its whole history in pages of
+/// fifty, so asking it for a thousand owned sessions costs a hundred requests
+/// on its single thread; the same rows are one indexed query here. `None`
+/// when the database or its V2 columns cannot be read, and under unit tests:
+/// callers fall back to the server.
+pub(crate) fn session_rows(executable: &str, ids: &BTreeSet<&str>) -> Option<serde_json::Value> {
+    if cfg!(test) || ids.is_empty() {
+        return None;
+    }
+    let db = open_history(executable)?;
+    if !has_table(&db, "session_v2").ok()? {
+        return None;
+    }
+    let wanted = serde_json::to_string(&ids.iter().collect::<Vec<_>>()).ok()?;
+    let mut statement = db
+        .prepare(
+            "SELECT id, COALESCE(title, ''), time_updated, time_archived, idle_outcome, directory \
+             FROM session_v2 WHERE id IN (SELECT value FROM json_each(?1))",
+        )
+        .ok()?;
+    let rows = statement
+        .query_map([wanted], |row| {
+            let mut time = serde_json::json!({"updated": row.get::<_, i64>(2)?});
+            if let Some(archived) = row.get::<_, Option<i64>>(3)? {
+                time["archived"] = archived.into();
+            }
+            let mut session = serde_json::json!({
+                "id": row.get::<_, String>(0)?,
+                "title": row.get::<_, String>(1)?,
+                "time": time,
+                "location": {"directory": row.get::<_, String>(5)?},
+            });
+            if let Some(outcome) = row.get::<_, Option<String>>(4)? {
+                session["outcome"] = outcome.into();
+            }
+            Ok(session)
+        })
+        .ok()?
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .ok()?;
+    Some(serde_json::Value::Array(rows))
+}
+
 fn open_history(executable: &str) -> Option<Connection> {
     let path = cached_database_path(executable)?;
     let db = Connection::open_with_flags(
