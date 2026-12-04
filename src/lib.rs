@@ -39,6 +39,7 @@ pub mod turn_classifier;
 pub mod ui;
 pub mod update_check;
 pub mod usage;
+pub mod usage_history;
 pub mod voice;
 pub mod work_view;
 

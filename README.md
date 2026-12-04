@@ -73,7 +73,9 @@ own interface.
 - **Sessions grouped by status**, with the harness on every row. [Completion labels](docs/cli.md#completion-labels)
   distinguish a finished task from a finished project; uncertain sessions stay Idle.
 - **Subscription usage at a glance:** Claude and Codex limits, resets, and pace
-  in the header. `/usage` shows the full breakdown, including a second Claude subscription on macOS.
+  in the header. `/usage` shows each subscription's limits and seven-day quota history.
+  Samples are recorded locally about every five minutes while the dashboard is open,
+  retained for 30 days, and never reconstructed from token counts.
 - **Builds and tests in line:** an optional [agent-bouncer](https://github.com/moritzWa/agent-bouncer)
   panel shows running jobs, waits, and when the queue should clear.
 - **Light and dark themes** follow your terminal and OS, or choose with `--theme`.

@@ -453,6 +453,7 @@ pub fn run_dashboard(
     };
     if let Some(usage) = fixture_usage {
         app.usage = usage;
+        app.usage_history = control.fixture_usage_history();
     }
     // The queue is local files, so it is read in every mode except a fixture
     // that has not asked for a queue directory of its own.
@@ -1033,11 +1034,15 @@ pub fn run_dashboard(
                 needs_draw = true;
             }
         }
-        for usage in usage_watcher
+        for update in usage_watcher
             .as_ref()
             .map(crate::usage::UsageWatcher::take_updates)
             .unwrap_or_default()
         {
+            let usage = update.usage;
+            app.usage_history
+                .insert(usage.provider.to_owned(), update.history);
+            needs_draw = true;
             match app
                 .usage
                 .binary_search_by(|known| known.provider.cmp(usage.provider))

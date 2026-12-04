@@ -539,6 +539,7 @@ pub struct App {
     pub color_scheme: ColorScheme,
     /// Latest subscription usage, sorted by provider.
     pub usage: Vec<crate::usage::Usage>,
+    pub usage_history: BTreeMap<String, crate::usage_history::History>,
     /// The agent-bouncer queue, when that tool is installed.
     pub queue: Option<crate::queue::Queue>,
     /// The Voice Mode call, for the status bar.
@@ -678,6 +679,7 @@ impl App {
             should_quit: false,
             color_scheme: ColorScheme::Dark,
             usage: Vec::new(),
+            usage_history: BTreeMap::new(),
             queue: None,
             voice: crate::voice::PanelStatus::idle(),
             voice_hint: false,
