@@ -6227,10 +6227,10 @@ pub(crate) mod tests {
     fn the_fingerprint_changes_only_when_searches_would_see_something_new() {
         let (_dir, index) = fixture();
         let empty = index.fingerprint();
-        assert!(!empty.ready);
+        assert!(!empty.state.ready);
         assert!(refresh(&index));
         let first = index.fingerprint();
-        assert!(first.ready && first != empty);
+        assert!(first.state.ready && first != empty);
         // A refresh that finds nothing new announces nothing.
         make_due(&index);
         assert!(refresh(&index));
