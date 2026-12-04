@@ -499,6 +499,7 @@ pub struct App {
     history_indices: Vec<crate::history_index::HistoryIndex>,
     history_index_ready: bool,
     indexed_matches: RefCell<Option<(String, BTreeMap<String, crate::history_index::SearchHit>)>>,
+    bench_answer_complete: Cell<bool>,
     /// Runs the picker's message-text search off the UI thread when set.
     picker_search: RefCell<Option<crate::picker_search::PickerSearch>>,
     /// Picker text ranks for the current filter, so one keystroke ranks each row once.
@@ -669,6 +670,7 @@ impl App {
             history_indices: Vec::new(),
             history_index_ready: false,
             indexed_matches: RefCell::new(None),
+            bench_answer_complete: Cell::new(false),
             picker_search: RefCell::new(None),
             text_rank_cache: RefCell::new(None),
             picker_epoch: Cell::new(0),
@@ -3729,6 +3731,7 @@ impl App {
     }
 
     fn apply_picker_answer(&mut self, done: crate::picker_search::Done) {
+        self.bench_answer_complete.set(done.complete);
         crate::perf!(
             "picker-search",
             "{:?} {} in {:?}: {} sessions",
@@ -3898,17 +3901,15 @@ impl App {
     /// BENCH ONLY (branch bench/picker-latency-fix3, never ship): which search answer the
     /// rows on screen come from, and their top ten, for the benchmark's reorder count.
     pub fn bench_picker_state(&self) -> String {
-        let answers = self
-            .indexed_matches
-            .borrow()
-            .as_ref()
-            .map(|(needle, _)| needle.clone())
-            .unwrap_or_default();
-        let top: Vec<String> = (0..10)
-            .filter_map(|index| self.hidden_choice_at(index))
-            .map(|record| record.id.chars().rev().take(6).collect::<String>())
-            .collect();
-        format!("answers={answers:?} top={}", top.join(","))
+        let answered = self.indexed_matches.borrow().as_ref()
+            .map(|(needle, _)| needle.clone());
+        let top: Vec<String> = (0..10).filter_map(|i| self.hidden_choice_at(i))
+            .map(|r| r.id.clone()).collect();
+        let selected = self.hidden_choice_at(self.hidden_selection).map(|r| r.id.clone());
+        serde_json::json!({"filter": self.hidden_filter, "answered": answered,
+            "top": top, "selected": selected,
+            "pending": self.picker_search_pending(),
+            "complete": self.hidden_filter.trim().chars().count() < 3 || (self.bench_answer_complete.get() && answered.as_deref() == Some(self.hidden_filter.to_ascii_lowercase().as_str()))}).to_string()
     }
 
     pub fn hidden_choice_at(&self, index: usize) -> Option<&HiddenSessionRecord> {

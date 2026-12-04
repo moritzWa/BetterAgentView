@@ -517,7 +517,7 @@ def launch(args):
         if os.path.exists(p):
             os.remove(p)
     open(perf, "w").close()
-    env = dict(AGENTVIEW_PERF_LOG=perf, AGENTVIEW_BENCH_NO_REFRESH="1", AGENTVIEW_BENCH_FORCE_OPENCODE_INDEX="1", CODEX_HOME="/Users/m/.codex",
+    env = dict(AGENTVIEW_PERF_LOG=perf, AGENTVIEW_BENCH_FENCE_ACTIONS="1", AGENTVIEW_BENCH_NO_REFRESH="1", AGENTVIEW_BENCH_FORCE_OPENCODE_INDEX="1", CODEX_HOME="/Users/m/.codex",
                CLAUDE_CONFIG_DIR="/Users/m/.claude", PATH=f"{bench}/bin:" + os.environ["PATH"], HOME=home)
     flags = ["--opencode-bin", f"{bench}/bin/opencode", "--claude-bin", f"{bench}/bin/claude",
              "--codex-bin", f"{bench}/bin/codex", "--include-external", "--include-interactive",
@@ -528,7 +528,9 @@ def launch(args):
     command = " ".join([args.binary] + flags) + f" 2>>{bench}/stderr-{args.label}.txt"
     t_launch = time.perf_counter()
     t_launch_wall = int(time.time() * 1000)
-    tmux = (Tmux if args.tmux else PtyTerm)(args.cols, args.rows, command, env)
+    if args.tmux:
+        raise RuntimeError("tmux is forbidden for this benchmark; use PTY+pyte")
+    tmux = PtyTerm(args.cols, args.rows, command, env)
     return tmux, perf, t_launch, t_launch_wall
 
 

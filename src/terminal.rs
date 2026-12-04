@@ -1250,6 +1250,20 @@ pub fn run_dashboard(
                             );
                             action = AppAction::None;
                         }
+                        // BENCH ONLY: fence BEFORE unhide/restore/open side effects, including stale-query actions.
+                        if std::env::var_os("AGENTVIEW_BENCH_FENCE_ACTIONS").is_some() {
+                            let target = match &action {
+                                AppAction::Open { session_id } => Some(session_id.clone()),
+                                AppAction::Restore { session, .. } => Some(session.id.clone()),
+                                _ => None,
+                            };
+                            if let Some(target) = target {
+                                crate::perf!("bench-action", "{}", serde_json::json!({
+                                    "target": target, "state": app.bench_picker_state(), "fenced": true
+                                }));
+                                action = AppAction::None;
+                            }
+                        }
                         // A key release (the kitty protocol reports them) is
                         // not a new keypress and leaves a waiting open alone.
                         let waiting = if key.kind == KeyEventKind::Release {
