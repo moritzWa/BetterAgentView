@@ -2970,7 +2970,7 @@ fn save_pending_turns(path: &Path, turns: &[InterruptedTurn]) -> Result<()> {
     }
     let result = (|| -> Result<()> {
         let mut file = options.open(&temporary)?;
-        serde_json::to_writer_pretty(&mut file, turns)?;
+        file.write_all(&serde_json::to_vec_pretty(turns)?)?;
         file.sync_all()?;
         crate::fs_util::replace_file(&temporary, path)?;
         Ok(())
@@ -3973,8 +3973,12 @@ fn save_record(path: &Path, record: &ServerRecord) -> Result<()> {
     }
     let result = (|| -> Result<()> {
         let mut file = options.open(&temporary)?;
-        serde_json::to_writer_pretty(&mut file, record)?;
-        file.write_all(b"\n")?;
+        // One write: serde_json on a bare File issues a syscall per token,
+        // which took 200+ ms for a record with 1,000 sessions, all under
+        // the shared state lock.
+        let mut bytes = serde_json::to_vec_pretty(record)?;
+        bytes.push(b'\n');
+        file.write_all(&bytes)?;
         file.sync_all()?;
         crate::fs_util::replace_file(&temporary, path)?;
         Ok(())

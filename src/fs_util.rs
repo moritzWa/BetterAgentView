@@ -19,8 +19,9 @@ pub(crate) fn xdg_home(name: &str) -> Option<std::ffi::OsString> {
 /// crash never leaves it truncated. A missing parent is created owner-only.
 pub(crate) fn write_private_json(path: &Path, value: &impl Serialize) -> Result<()> {
     write_private(path, |file| {
-        serde_json::to_writer_pretty(&mut *file, value)?;
-        file.write_all(b"\n")?;
+        let mut bytes = serde_json::to_vec_pretty(value)?;
+        bytes.push(b'\n');
+        file.write_all(&bytes)?;
         Ok(())
     })
 }
