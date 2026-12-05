@@ -33,32 +33,23 @@ export class WakeGate {
       const seen=await s.get(`last_seen:${p.source}`)??0;
       const historyAge=p.history_ms??5000,runtimeAge=p.runtime_ms??20_000,checks=p.kind==='both'?[['checked',historyAge],['runtime_checked',runtimeAge]]:[[p.kind==='runtime'?'runtime_checked':'checked',p.kind==='runtime'?runtimeAge:historyAge]];
       const fresh=async()=>{for(const [key,age] of checks)if((await s.get(`${key}:${p.source}`)??0)<now-age)return false;return true;};
-      if(p.wait && seen>now-60_000 && !await fresh()) {
-        // Only the visible list has a last-observed dashboard to fall back to.
-        // Keep the old bootstrap budget when there is no dashboard at all.
-        const meta=p.visible_list&&p.kind==='runtime'?await s.get(`runtime_meta:${p.source}`):null;
-        const dashboard=meta?.dashboard;
-        const wait=dashboard?1500:8000;
-        const deadline=Date.now()+Math.min(wait,p.max_wait??8000);
+      // A cached dashboard is usable immediately. Only bootstrap waits for its first upload.
+      const hasDashboard=p.visible_list&&p.kind==='runtime'&&(await s.get(`runtime_meta:${p.source}`))?.dashboard;
+      if(p.wait && !hasDashboard && seen>now-60_000 && !await fresh()) {
+        const deadline=Date.now()+Math.min(8000,p.max_wait??8000);
         while(Date.now()<deadline && !await fresh()) {
           await new Promise(resolve=>{let timer;const wake=()=>{clearTimeout(timer);this.waiters.delete(wake);resolve();};this.waiters.add(wake);timer=setTimeout(wake,Math.max(1,deadline-Date.now()));});
         }
       }
       const checkedAt=await s.get(`checked:${p.source}`)??null,macSeen=seen>now-60_000,result={source_checked_at:checkedAt,mac_seen_recently:macSeen};
       if(p.kind!=='runtime') {
-        // Say it outright when the page may lack the newest messages, so a caller
-        // retries instead of presenting a stale tail as the latest.
         const history_fresh=checkedAt!==null&&checkedAt>=now-historyAge;
         const behind=await s.get(`behind:${p.source}`)??0,behindSince=await s.get(`behind_since:${p.source}`)??null;
         result.sessions_behind=behind;
         result.behind_for_ms=behind&&behindSince?Math.max(0,now-behindSince):null;
         result.history_fresh=history_fresh;
         result.history_age_ms=checkedAt===null?null:Math.max(0,Date.now()-checkedAt);
-        if(!history_fresh)result.history_note=macSeen
-          ?'The Mac is syncing: this may be missing the newest messages. Repeat the same call in about 5 seconds before relying on the latest messages.'
-          :'The Mac has not been seen recently: history is only as current as source_checked_at.';
-        if(!history_fresh&&macSeen)result.retry_after_ms=5000;
-        if(behind)result.history_note=[result.history_note,`${behind} session${behind===1?' has':'s have'} not reached the cloud.`].filter(Boolean).join(' ');
+
       }
       return Response.json(result);
     }

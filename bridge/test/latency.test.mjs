@@ -89,7 +89,8 @@ test('the Worker reports phase durations in Server-Timing without any text',asyn
  assert.equal(response.status,200);
  const header=response.headers.get('server-timing');assert(header,'Server-Timing is present');
  const phases=Object.fromEntries(header.split(', ').filter(p=>p.includes(';dur=')).map(p=>{const [name,dur,desc]=p.split(';');return [name,{ms:Number(dur.slice(4)),n:Number(desc.match(/n=(\d+)/)[1])}];}));
- for(const name of ['connect','auth','touch','tool','fresh_wait','db'])assert(phases[name],`${name} phase: ${header}`);
+ for(const name of ['connect','auth','touch','tool','gate','db'])assert(phases[name],`${name} phase: ${header}`);
+ assert.equal(phases.fresh_wait,undefined);
  assert(phases.db.n>=2,'query count is visible: the search plus the grant recheck');
  assert.match(header,/^[A-Za-z_;=0-9." ,]+$/,'only names, durations and counts');
   const body=await response.json();assert(!body.result.isError);assert(!header.includes('pagetoken'));
@@ -197,35 +198,30 @@ test('a probe reaches the open poll, the answer returns to the waiting caller, a
  assert.equal((await again).probe.session_id,'ses_y');
 });
 
-test('session_brief uses the probed status instead of waiting for a whole snapshot, and falls back when the Mac does not answer',async()=>{
- await seed('probe-brief',[{id:'u1',role:'user',order:1,created_at:10,updated_at:10,text:'Please decide.'},{id:'a1',role:'assistant',order:2,created_at:11,updated_at:11,text:'Which option should I take?'}]);
- const kinds=[];
- const snapshot={available:true,partial:true,truncated:true,checked_at:Date.now()-600_000,statuses:[{session_id:'probe-brief',status:'done',completion:'unconfirmed',reason:null,updated_at:1,can_message:true,last_user_message_id:'u1',last_user_ms:1,top_level:true,attention_assessed:true,directory:'/work/x',health:'idle'}]};
- const make=probe=>({...gate,activity:async(source,wait,kind)=>{kinds.push(kind);return {source_checked_at:Date.now(),mac_seen_recently:true,history_fresh:true};},runtime:async()=>snapshot,...(probe?{probe}:{})});
- const brief=async g=>{const r=await (await privateMcp(new Request('https://test.invalid/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'session_brief',arguments:{session_id:'probe-brief'}}})}),{db,store,principal:reader,outbox,gate:g})).json();assert(!r.result.isError,r.result.content[0].text);return JSON.parse(r.result.content[0].text);};
- const probed=await brief(make(async()=>({answered:true,status:probeStatus('probe-brief'),observed_at:Date.now(),waited_ms:40})));
- assert.equal(probed.session.status,'needs_you');assert.equal(probed.session.needs_you_because.includes('question'),true);
- assert.equal(probed.data_age.status_fresh,true);assert.equal(probed.timing_ms.probed,true);
- assert.deepEqual(kinds,['history'],'only history is waited for; no whole-snapshot wait');
- assert.notEqual(probed.send_params,null,'send anchors are still returned');
- kinds.length=0;
- const fallback=await brief(make(async()=>({answered:false,reason:'timeout'})));
- assert.equal(fallback.session.status,'done','without an answer the old snapshot path applies');
- assert.deepEqual(kinds,['history','both']);assert.equal(fallback.timing_ms.probed,false);assert.equal(fallback.data_age.status_fresh,false);
- kinds.length=0;
- const thrown=await brief(make(async()=>{throw new Error('boom');}));
- assert.equal(thrown.session.status,'done');
-});
-
-test('a snapshot under 20 seconds old is used as before, without asking the Mac',async()=>{
- await seed('probe-skip',[{id:'u1',role:'user',order:1,created_at:10,updated_at:10,text:'Hello.'},{id:'a1',role:'assistant',order:2,created_at:11,updated_at:11,text:'Done.'}]);
- const kinds=[];let asked=0;
- const g={...gate,activity:async(source,wait,kind)=>{kinds.push(kind);return {source_checked_at:Date.now(),mac_seen_recently:true,history_fresh:true};},
-  runtime:async()=>({available:true,partial:false,checked_at:Date.now()-5_000,statuses:[{session_id:'probe-skip',status:'done',completion:'unconfirmed',reason:null,updated_at:1,can_message:true,last_user_message_id:'u1',last_user_ms:1,top_level:true,attention_assessed:true,directory:'/work/x',health:'idle'}]}),
-  probe:async()=>{asked++;return {answered:false};}};
- const r=await (await privateMcp(new Request('https://test.invalid/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'session_brief',arguments:{session_id:'probe-skip'}}})}),{db,store,principal:reader,outbox,gate:g})).json();
- assert(!r.result.isError);const brief=JSON.parse(r.result.content[0].text);
- assert.equal(asked,0);assert.deepEqual(kinds,['both']);assert.equal(brief.timing_ms.probed,false);assert.equal(brief.data_age.status_fresh,true);
+test('routine MCP reads use the stored content without a freshness wait or probe',async()=>{
+ await seed('quiet-read',[{id:'u1',role:'user',order:1,created_at:10,updated_at:10,text:'Please decide.'},{id:'a1',role:'assistant',order:2,created_at:11,updated_at:11,text:'Which option should I take?'}]);
+ const snapshot={available:true,partial:false,checked_at:Date.now()-600_000,statuses:[{session_id:'quiet-read',status:'done',completion:'unconfirmed',reason:null,updated_at:1,can_message:true,last_user_message_id:'u1',last_user_ms:1,top_level:true,attention_assessed:true,directory:'/work/x',health:'idle'}]};
+ const stored={source_checked_at:snapshot.checked_at,mac_seen_recently:true,history_fresh:false,history_age_ms:600_000};
+ const activity=[];
+ const g={...gate,activity:async(source,wait=false,kind='history')=>{assert.equal(wait,false);activity.push(kind);return stored;},runtime:async()=>snapshot,
+  probe:async()=>assert.fail('a cached read must not request a fresh observation')};
+ const call=async(name,args)=>{
+  const r=await (await privateMcp(new Request('https://test.invalid/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})}),{db,store,principal:reader,outbox,gate:g})).json();
+  assert(!r.result.isError,r.result.content[0].text);return JSON.parse(r.result.content[0].text);
+ };
+ const args={session_id:'quiet-read'},brief=await call('session_brief',args);
+ assert.equal(brief.transcript.at(-1).text,'Which option should I take?');assert.equal(brief.data_age.status_fresh,false);assert.equal(brief.data_age.caveat,null);
+ assert.notEqual(brief.send_params,null,'send anchors are still returned');
+ assert((await call('list_sessions',{query:'Latency fixture'})).sessions.some(row=>row.session_id==='quiet-read'));
+ assert((await call('search_history',{query:'Which option'})).matches.some(row=>row.session_id==='quiet-read'));
+ assert.equal((await call('read_session',args)).messages.at(-1).text,'Which option should I take?');
+ assert.equal((await call('read_message',{...args,message_id:'a1'})).text,'Which option should I take?');
+ assert.deepEqual(activity,['both','runtime','history','history','history']);
+ g.runtime=async()=>({available:false,checked_at:null,statuses:[]});
+ const historyOnly=await call('session_brief',args);
+ assert.equal(historyOnly.history_state,'available');assert.equal(historyOnly.session.status,'unknown');assert.equal(historyOnly.send_params,null);
+ assert.equal(historyOnly.transcript.at(-1).text,'Which option should I take?');
+ assert.equal((await call('session_brief',{session_id:'missing-read'})).found,false);
 });
 
 test('the call log is bucketed by hour, keeps no text, and drops hours past retention',async()=>{

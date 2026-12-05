@@ -69,7 +69,7 @@ test('a partial connector check does not stamp history fresh, and presence ignor
   assert.notEqual(token,'');
 });
 
-test('history reads say outright when the page may be stale, and clear the flag once the Mac has checked in',async()=>{
+test('history reads keep freshness and backlog metadata without a warning or retry hint',async()=>{
   const map=new Map();
   const put=(k,v)=>{if(typeof k==='object')for(const [a,b] of Object.entries(k))map.set(a,b);else map.set(k,v);};
   const storage={get:async k=>Array.isArray(k)?new Map():map.get(k),put:async(k,v)=>put(k,v),delete:async()=>{},transaction:async f=>f({get:async k=>map.get(k),put:async(k,v)=>put(k,v)})};
@@ -77,10 +77,14 @@ test('history reads say outright when the page may be stale, and clear the flag 
   const gate=gateClient({idFromName:x=>x,get:()=>({fetch:(url,init)=>object.fetch(new Request(url,init))})},'owner');
   const source='device|epoch',t=Date.now();
   map.set(`last_seen:${source}`,t-1000);map.set(`checked:${source}`,t-600_000);
+  map.set(`behind:${source}`,2);map.set(`behind_since:${source}`,t-5000);
   const stale=await gate.activity(source,false,'history');
   assert.equal(stale.history_fresh,false);
-  assert.equal(stale.retry_after_ms,5000);
-  assert.match(stale.history_note,/Repeat the same call/);
+  assert.equal(stale.source_checked_at,t-600_000);
+  assert(stale.history_age_ms>=600_000);
+  assert.equal(stale.sessions_behind,2);assert(stale.behind_for_ms>=5000);
+  assert.equal(stale.retry_after_ms,undefined);
+  assert.equal(stale.history_note,undefined);
   map.set(`last_seen:${source}`,t-600_000);
   const offline=await gate.activity(source,false,'history');
   assert.equal(offline.history_fresh,false);

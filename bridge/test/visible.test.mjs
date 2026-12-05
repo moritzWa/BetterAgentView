@@ -68,7 +68,9 @@ test('native-only writes retain the last dashboard for that source and mark it s
   for(const [args,total] of [[{},5],[{directory:'/work'},4]]) {
     const value=await list(args);
     assert.equal(value.counts.total,total);
-    assert.match(value.warning,/last observed [(][0-9]+ seconds ago[)]/);
+    assert.equal(value.snapshot_state,'stale');
+    assert.match(value.warning,/message context is unavailable/);
+    assert.doesNotMatch(value.warning,/snapshot|last observed|lag/);
     assert(!JSON.stringify(value).includes('history-only'));
   }
   // A real empty list replaces the old one and restores fresh results.
@@ -84,7 +86,7 @@ test('only fresh stalled/decision Working rows join the review queue, after comp
   }
   assert.match(REVIEW_RULES,/Never ask whether to close/);
 });
-test('cached visible list has a short wait, but first snapshot and other callers keep the bootstrap budget',async t=>{
+test('cached visible lists return without waiting, but first snapshot and explicit waiters keep the bootstrap budget',async t=>{
   const now=Date.now();
   t.mock.timers.enable({apis:['Date','setTimeout'],now});
   const principal={owner_id:'owner',device_id:'d',database_epoch:'e'},source='d|e';
@@ -110,12 +112,16 @@ test('cached visible list has a short wait, but first snapshot and other callers
   assert.doesNotMatch(fresh.warning??'',/last observed/);
 
   t.mock.timers.tick(40_000);
-  const cached=list();
+  let fallback;
+  const pending=list().then(result=>{fallback=result;});
   await flush();
-  t.mock.timers.tick(1500);
-  const fallback=await cached;
+  assert(fallback,'cached rows return without advancing the clock');
+  await pending;
   assert.deepEqual(fallback.counts,fresh.counts);
-  assert.match(fallback.warning,/last observed [(]42 seconds ago[)]/);
+  assert.equal(fallback.snapshot_state,'stale');
+  assert.equal(fallback.snapshot_age_ms,40_000);
+  assert.match(fallback.warning,/message context is unavailable/);
+  assert.doesNotMatch(fallback.warning,/snapshot|last observed|lag/);
   assert.equal(map.get(metaKey).dashboard.captured_at,now+1500);
 
   let otherDone=false;
@@ -213,7 +219,9 @@ test('voice response keeps UI membership and ordering without duplicate IDs, zer
  const missing=voiceView(visibleView({...runtime,dashboard:undefined},{},100001));
  assert.equal(missing.counts,null);assert.deepEqual(missing.directories,[]);assert.match(missing.warning,/unavailable/);
  const stale=voiceView(visibleView(runtime,{mac_seen_recently:true},140001));
- assert.match(stale.warning,/stale or partial/);
+ assert.equal(stale.snapshot_state,'stale');assert.equal(stale.warning,undefined);
+ const partial=voiceView(visibleView({...runtime,dashboard:{...dashboard,partial:true}},{mac_seen_recently:true},100001));
+ assert.equal(partial.snapshot_state,'partial');assert.equal(partial.warning,undefined);
 });
 
 test('long excerpts preserve complete opening and concluding units, never chopped fragments',()=>{

@@ -1,5 +1,4 @@
 import {reviewHold} from './outbox.mjs';
-import {ageText} from './attention.mjs';
 import {fullMessageReference} from './excerpt.mjs';
 
 /** The voice response is a review list, not a copy of the dashboard debugger. */
@@ -7,17 +6,11 @@ export function voiceView(view) {
  const nonzero=counts=>counts?Object.fromEntries(Object.entries(counts).filter(([key,n])=>key==='total'||n>0)):null;
  const warnings=[];
  if(!view.available)warnings.push('Current Agent View snapshot unavailable. Do not substitute historical session counts.');
- else if(!view.exact) {
-  const age=ageText(view.dashboard_age_ms);
-  warnings.push(`UI snapshot is stale or partial; counts are last observed${age?` (${age} ago)`:''}.`);
- }
- if(view.available&&!view.exact)warnings.push('Live order and absence cannot be verified. Review can continue from the last observed rows.');
- else if(view.directory_found===false)warnings.push('No visible directory matches that path in the current dashboard scope.');
+ else if(view.exact&&view.directory_found===false)warnings.push('No visible directory matches that path in the current dashboard scope.');
  const review=new Set(view.review_ids??[]);
  const rows=view.directories.flatMap(d=>[...d.sessions,...d.working]);
  if(rows.some(s=>s.context_state==='budget_limited'))warnings.push('Some previews did not fit. Select a directory or use session_brief for one session.');
  if(rows.some(s=>s.context_state&&!['available','budget_limited'].includes(s.context_state)))warnings.push('Some message context is unavailable; use session_brief for the selected session.');
- else if(rows.some(s=>s.context_fresh===false))warnings.push('Recent messages may lag the Mac; check session_brief before acting.');
  const session=s=>{
   const actions=view.actions?.get(s.id);
   const user=s.recent_messages?.find(m=>m.role==='user');

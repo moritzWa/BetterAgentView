@@ -94,7 +94,7 @@ test('session_brief by name finds a Paused session and marks it as outside the l
  assert.equal(brief.session.session_id,PAUSED);
  assert.equal(brief.session.listing,'paused');
  assert.equal(brief.send_params,null);
- assert(brief.data_age.caveat.includes('paused'));
+ assert.equal(brief.data_age.caveat,null);
  assert(brief.transcript.some(m=>m.text.includes('Alexis')));
 });
 

@@ -136,9 +136,9 @@ test('receipt polling refreshes both history and native state even before admiss
  previous=activity.length;const accepted=await rpc('message_status',{operation_id:input.operation_id});
  assert.equal(activity.length,previous+1);assert.equal(activity.at(-1).kind,'both');assert.equal(accepted.status_fresh,false);assert.equal(accepted.completion_confirmed,false);
 });
-test('read_message refreshes mobile activity and reports source freshness',async()=>{
+test('read_message wakes mobile activity without waiting for freshness',async()=>{
  const previous=activity.length,result=await rpc('read_message',{session_id:'late-search',message_id:'msg_1'});
- assert.equal(activity.length,previous+1);assert.equal(activity.at(-1).wait,true);assert.equal(result.mac_seen_recently,true);assert(result.source_checked_at);assert(result.synced_at);
+ assert.equal(activity.length,previous+1);assert.equal(activity.at(-1).wait,false);assert.equal(result.mac_seen_recently,true);assert(result.source_checked_at);assert(result.synced_at);
 });
 test('combined freshness waits for native runtime as well as history; polling renews the active window',async()=>{
  const values=new Map();const storage={get:async k=>values.get(k),put:async(k,v)=>{if(typeof k==='object')for(const [key,value]of Object.entries(k))values.set(key,value);else values.set(k,v);},transaction:async fn=>fn(storage)};

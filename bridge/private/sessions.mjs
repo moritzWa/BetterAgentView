@@ -13,13 +13,11 @@ const busy=s=>s.status==='working'||s.status==='needs_you';
 export async function listSessions({db,gate,principal},{status='all',view='recent',query='',after='',limit=14,detail=false}) {
  const source=`${principal.device_id}|${principal.database_epoch}`;
  const started=Date.now();
- // Native status decides what needs the owner, so wait for that (briefly) and only
- // report how old the synced text is. Waiting for both made every call sit through a sync cycle.
- const freshness=await gate.activity(source,true,'runtime',{max_wait:8000}),runtime=await gate.runtime(source),waited=Date.now()-started;
+ const freshness=await gate.activity(source,false,'runtime'),runtime=await gate.runtime(source),waited=Date.now()-started;
  const status_fresh=Boolean(runtime.available&&!runtime.partial&&freshness.mac_seen_recently&&runtime.checked_at>Date.now()-30_000);
  const sourceInfo={kind:'paired_opencode_sessions',device_id:principal.device_id};
  if(!runtime.available)return {sessions:[],next_after:null,total_matching:null,counts:null,source:sourceInfo,...freshness,status_observed_at:runtime.checked_at,status_fresh:false,partial:true,
-  note:'Native session states are unavailable, not zero. Retry once if reconnecting. Stored history remains searchable.'};
+  note:'Native session states are unavailable, not zero. Stored history remains searchable.'};
  return db.transaction(async tx=>{
   await tx.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
   const all=await loadInventory(tx,principal,runtime);
@@ -126,7 +124,7 @@ export async function loadInventory(tx,principal,runtime) {
    const row=mirrored.get(native.session_id);if(row?.archived==='true'||row?.deleted==='true')return [];
    const {archived,deleted,...committed}=row??{};
     const directory=native.directory??null,project_name=directory?.split(/[\\/]/).filter(Boolean).at(-1)??directory;
-    return [{...(row?.cursor!==null&&row?.cursor!==undefined?committed:{session_id:native.session_id,title:'Session history is still syncing',cursor:null,synced_at:null}),...native,directory,project_name,mirrored:row?.cursor!==null&&row?.cursor!==undefined}];
+    return [{...(row?.cursor!==null&&row?.cursor!==undefined?committed:{session_id:native.session_id,title:row?.title??'Untitled session',cursor:null,synced_at:null}),...native,directory,project_name,mirrored:row?.cursor!==null&&row?.cursor!==undefined}];
   });
   return all;
 }

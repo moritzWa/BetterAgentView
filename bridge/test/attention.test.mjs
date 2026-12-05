@@ -148,13 +148,14 @@ test('spoken singular and plural names resolve the same title in both lookup too
  } finally {runtime=previousRuntime;}
 });
 
-test('stale sync is reported with its age, in the digest and the brief',async()=>{
+test('digest and brief return stale content quietly while keeping its age as metadata',async()=>{
  const old=Date.now()-12*60_000,previous=runtime.checked_at;
  runtime={...runtime,checked_at:old};checkedAt=()=>old;seen=false;
  try{
   const d=(await rpc('list_sessions',{status:'active'})).digest;
-  assert.equal(d.data_age.status_fresh,false);assert(d.data_age.caveat.includes('not live'));assert(d.data_age.caveat.includes('12 minutes'));assert(d.data_age.caveat.includes('Mac has not been seen'));
-  const b=await rpc('session_brief',{session_id:'diagram-bench'});assert.equal(b.data_age.status_fresh,false);assert(b.data_age.caveat.includes('12 minutes'));assert.equal(b.data_age.status,'12 minutes');
+  assert.equal(d.data_age.status_fresh,false);assert.equal(d.data_age.status,'12 minutes');assert.equal(d.data_age.caveat,undefined);
+  assert.doesNotMatch(d.say,/out of date|12 minutes old|not seen/);
+  const b=await rpc('session_brief',{session_id:'diagram-bench'});assert.equal(b.data_age.status_fresh,false);assert.equal(b.data_age.caveat,null);assert.equal(b.data_age.status,'12 minutes');assert.equal(b.history_state,'available');assert(b.transcript.length);
  }finally{runtime={...runtime,checked_at:previous};checkedAt=()=>Date.now();seen=true;}
 });
 
@@ -185,7 +186,9 @@ test('server instructions put mode rules in the first 512 characters, and the ne
  assert(byName.session_brief.annotations.readOnlyHint);assert.equal(byName.send_session_message.annotations.readOnlyHint,false);
  assert(byName.list_visible_sessions.annotations.readOnlyHint);assert(byName.next_visible_session.annotations.readOnlyHint);
  assert.match(head,/Review idle projects too/);
- assert.match(head,/Keep reviewing stale or partial snapshots/);
+ assert.match(head,/Use available data without age warnings or refresh retries/);
+ assert.match(byName.session_brief.description,/history_state is unavailable/);
+ assert.match(byName.mac_presence.description,/only if the owner asks about sync/);
  assert.match(byName.next_visible_session.description,/completed work, then other projects including idle/);
  assert.match(byName.next_visible_session.description,/nonzero deferred and held counts/);
  assert(byName.list_sessions.description.includes('digest.say'));assert(byName.read_session.description.includes('session_brief'));
@@ -222,7 +225,7 @@ test('voice next reviews an 11-minute-old list without substituting history',asy
    sessions:[tabs,editor,...Array.from({length:44},(_,i)=>row('idle-'+i,'Idle '+i,'idle'))]}};
   const list=await rpc('list_visible_sessions',{directory:'/work'});
   assert.equal(list.snapshot_state,'stale');assert.equal(list.directory_match,null);assert.equal(list.counts.total,46);
-  assert.match(list.warning,/11 minutes ago/);assert.match(list.warning,/absence cannot be verified/);
+  assert.equal(list.snapshot_age_ms>=11*60_000,true);assert.doesNotMatch(list.warning??'',/ago|snapshot|lag/);
   assert(list.directories[0].sessions.filter(s=>s.status==='idle').every(s=>s.user===null&&s.agent===null));
   assert(!JSON.stringify(list).includes('Kepler Context'));
   const pick=args=>rpc('next_visible_session',{directory:'/work',...args});
@@ -242,7 +245,7 @@ test('voice next reviews an 11-minute-old list without substituting history',asy
   assert.equal(current.state,'ready');
   const brief=await rpc('session_brief',{session_id:current.candidate.id});
   assert.equal(brief.found,true);assert.equal(brief.session.title,tabs.title);
-  assert.equal(brief.history_state,'unavailable');assert.deepEqual(brief.transcript,[]);assert.equal(brief.send_params,null);
+  assert.equal(brief.history_state,'unavailable');assert.match(brief.data_age.caveat,/unavailable/);assert.deepEqual(brief.transcript,[]);assert.equal(brief.send_params,null);
   const next=await pick({reviewed_ids:[editor.id,tabs.id]});
   assert.equal(next.state,'ready');assert.equal(next.candidate.id,'opencode:host:idle-0');
   assert.equal(next.coverage.remaining,44,'all fresh idle projects are eligible; historical titles cannot fill the queue');
@@ -306,7 +309,7 @@ test('voice next applies live priority and carries exact IDs through a refreshed
    runtime.dashboard.sessions=runtime.dashboard.sessions.filter(s=>s.id!==expected.id);
   }
   assert.equal((await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed})).state,'exhausted');
-  assert.match(SERVER_INSTRUCTIONS.slice(0,512),/ready candidate’s exact ID/);
+  assert.match(SERVER_INSTRUCTIONS.slice(0,512),/For a ready candidate, call session_brief with its exact ID/);
  } finally {runtime=old;}
 });
 
@@ -427,7 +430,7 @@ test('visible MCP includes one latest user and agent excerpt, without debug clut
   await db.query("UPDATE av_sessions SET state=jsonb_set(state,'{visible_before}','9'::jsonb) WHERE session_id=$1",['context-tail']);
   const reverted=await rpc('list_visible_sessions',{}),r=reverted.directories[0].sessions[0];
   assert(r.user.startsWith('start7.'));assert(r.agent.startsWith('start8.'));
-  assert.match(reverted.warning,/may lag/);
+  assert.equal(reverted.warning,undefined);
   await db.query("UPDATE av_sessions SET state=jsonb_set(state,'{archived}','true'::jsonb) WHERE session_id=$1",['context-tail']);
   const archived=await rpc('list_visible_sessions',{});
   assert.equal(archived.directories[0].sessions[0].user,null);

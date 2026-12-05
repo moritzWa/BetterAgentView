@@ -168,21 +168,16 @@ export function buildDigest({rows,followRows=[],tails,now,counts,statusFresh,fre
   const top=topRaw.map(({_activity,_source,...i})=>i);
   const maybe=uncertain.slice(0,LESS_CERTAIN_MAX).map(({session_id,title})=>({session_id,title}));
   const statusAge=statusObservedAt?now-statusObservedAt:null,historyAge=freshness?.source_checked_at?now-Number(freshness.source_checked_at):null;
-  const caveats=[];
-  if(!statusFresh)caveats.push(`Session status is not live${statusAge!==null?` (last observed ${ageText(statusAge)} ago)`:''}; say so before presenting it as current.`);
-  if(freshness&&freshness.mac_seen_recently===false)caveats.push('The Mac has not been seen recently, so this may be out of date.');
-  const caveat=caveats.join(' ')||null;
   const sentence=t=>/[.?!…]$/.test(t)?t:t+'.';
   const lines=topRaw.map(i=>sentence(`${i.title}: ${spoken[i.kind]??(i._source==='end_of_last_reply'?headCut(i.decision,90):shorten(i.decision,90))}`));
   const hidden=confirmedItems.length-top.length;
   const followBit=followNamed.length?` ${followNamed.length===1?'One done session may need a follow-up':`${followNamed.length} done sessions may need a follow-up`}: ${followNamed.map(f=>`${shortTitle(f.title)} (${shortSignal(f)})`).join(', ')}.${followUps.length>followNamed.length?` ${followUps.length-followNamed.length} more.`:''}`:'';
   let say=!items.length&&!followNamed.length?'Nothing needs you right now.'
     :`${confirmedItems.length?`${confirmedItems.length===1?'One session needs':`${confirmedItems.length} sessions need`} you. ${lines.join(' ')}`:'Nothing is confirmed waiting on you.'}${hidden>0?` ${hidden} more.`:''}${maybe.length?` ${maybe.map(m=>m.title).join(' and ')} may also be waiting.`:''}${followBit}`;
-  if(caveat&&!statusFresh)say+=` My view of your sessions is ${statusAge!==null?ageText(statusAge)+' old':'out of date'}.`;
   return {say,confirmed:confirmedItems.length,top,may_also_need_you:maybe,more_confirmed:Math.max(0,hidden),
     ...(followNamed.length?{follow_ups:followNamed,more_follow_ups:Math.max(0,followUps.length-followNamed.length),follow_up_note:'A follow-up is a next step stated at the end of a finished turn. It is not a session waiting on you, and it is read from the last synced reply, not a live review of the project.'}:{}),
     working:counts?.working??0,
-    data_age:{status:statusAge===null?null:ageText(statusAge),history_checked:historyAge===null?null:ageText(historyAge),status_fresh:Boolean(statusFresh),mac_seen_recently:freshness?.mac_seen_recently??null,caveat},
+    data_age:{status:statusAge===null?null:ageText(statusAge),history_checked:historyAge===null?null:ageText(historyAge),status_fresh:Boolean(statusFresh),mac_seen_recently:freshness?.mac_seen_recently??null},
     ...(timing?{timing_ms:timing}:{}),
     presentation:'Answer with `say`, in your own words if you must, and nothing else: no "I\'ll check", no list, no written copy of what you said aloud. Add detail only when asked. When the owner names a session, call session_brief. If follow_ups is set, name those titles and the short reason. Do not call a follow-up blocked.'};
 }

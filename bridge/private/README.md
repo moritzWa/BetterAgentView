@@ -163,16 +163,9 @@ them has not been observed here; do not rely on text alone.
   without conversation text. It is read-only.
 - **Send.** Call `send_session_message` as soon as the owner gives the instruction.
   Pass `session_brief.send_params` if already available.
-- **Staleness.** Digest and brief say how old native status and history are, and
-  warn when the Mac has not been seen recently.
-- **Session probe.** `session_brief(session_id)` asks the Mac for that one session's
-  status through the poll that is already open (`probe` in the poll response, answer
-  to `/v1/connector/probe`) instead of waiting for a whole-inventory publication.
-  The Mac classifies it with the same pipeline as the snapshot (verified identical on
-  every working and waiting session) in about 0.5 s instead of 1.4 s, while history
-  catches up in parallel. If the Mac does not answer within 2.5 s, or is an older
-  build, the brief falls back to waiting for the next snapshot as before.
-  `timing_ms.probed` says which path ran.
+- **Freshness.** Reads use the latest available data without waiting for a
+  refresh or asking the owner to retry. Age and sync state stay in metadata
+  for diagnostics. Missing data is reported separately.
 - **Call log.** Every authenticated MCP call appends `{time, method, tool, duration,
   phase durations, result size, error code}` to a per-hour bucket in the Durable
   Object, kept 14 days (at most 1,500 calls per hour). No arguments or results are
@@ -244,9 +237,9 @@ minutes of faster checks. Neon can suspend between idle syncs. `mac_presence`
 reports the connector heartbeat separately from history freshness. Accepting a
 queued message does not mean the Mac is online.
 
-Reads wake the connector at once, but the Worker waits at most 8 seconds. If the
-Mac has not finished a pass by then, the response carries `history_fresh: false`,
-`history_note` and `retry_after_ms`, and the caller should repeat the call.
+Reads wake the connector at once, but available content returns immediately.
+The dashboard may wait up to eight seconds for its first usable snapshot.
+Sync age is diagnostic metadata, not a warning or a retry instruction.
 Each session fails alone: a bad session is retried with backoff (5, 15, 30, 60,
 120, then 300 seconds) while the rest keep syncing. A batch the cloud refused
 inside its transaction (HTTP 400, 409, 413, 422) is dropped. A batch with an

@@ -194,13 +194,11 @@ expire rather than silently claiming exactness.
    synced history even if the top-level runtime inventory omits it. If history
    has not synced, the brief returns the last-observed identity without a
    transcript or safe reply context.
-6. Keep reviewing when the snapshot is stale or partial. Say how old it is and
-   do not describe its counts, status or scope as live. If no usable snapshot
-   exists, or the tool errors, retry once and then pause. Never substitute
-   historical inventory. On exhaustion, report scope and nonzero deferred or
-   held counts. For stale or partial results, say there are no more known items
-   in that snapshot. Only a fresh result can confirm a directory is absent. A
-   scoped result says nothing about another project.
+6. Review the latest available rows without announcing their age or retrying
+   just to refresh them. If no usable snapshot exists or the tool errors, say
+   so. Never substitute historical inventory. On exhaustion, report the scope
+   and nonzero deferred or held counts. Only a fresh result can confirm a
+   directory is absent. A scoped result says nothing about another project.
 7. Review one item and stop. Ask its actual decision, if any. Do not ask whether
    to close after each item. No completion or deferral grants permission to hide,
    archive, close or send.

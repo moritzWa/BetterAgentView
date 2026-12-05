@@ -53,10 +53,13 @@ try{
  const recent=await rpc('list_sessions',{});assert(!ids(recent).includes(PAUSED[0]));assert.equal(recent.off_list.paused,1);
  clearInterval(timer);timer=null;await refreshChain;
  await publish(Date.now()-11*60_000);
+ const retained=await rpc('list_visible_sessions',{});
+ assert.equal(retained.snapshot_state,'stale');assert.equal(retained.counts.total,1);assert.equal(retained.warning,undefined);
  const next=await rpc('next_visible_session',{});
  assert.equal(next.snapshot_state,'stale');assert.equal(next.candidate.id,'opencode:host:'+LIVE[0]);
  const stale=await rpc('session_brief',{session_id:next.candidate.id});
- assert.equal(stale.data_age.snapshot_state,'stale');assert(stale.send_params);
+ assert.equal(stale.data_age.snapshot_state,'stale');assert.equal(stale.data_age.caveat,null);
+ assert.equal(stale.history_state,'available');assert.equal(stale.transcript.at(-1).text,'Coaching notes.');assert(stale.send_params);
  const reply={...stale.send_params,operation_id:'stale_review_fixture',text:'Synthetic review reply. Do not run a model.'};
  const saved=await rpc('send_session_message',reply);
  assert.equal(saved.enqueued,true);assert.equal((await rpc('send_session_message',reply)).message_id,saved.message_id);
