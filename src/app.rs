@@ -696,6 +696,16 @@ impl PickerInventorySeed {
     }
 }
 
+/// Whether `needle` (lowercase) occurs in `name` at the start of a word.
+fn name_has_word_start(name: &str, needle: &str) -> bool {
+    name.match_indices(needle).any(|(at, _)| {
+        name[..at]
+            .chars()
+            .next_back()
+            .map_or(true, |before| !before.is_alphanumeric())
+    })
+}
+
 fn picker_label_haystack(record: &HiddenSessionRecord, cwd: Option<&Path>) -> String {
     let cwd = cwd.map(Path::to_string_lossy);
     let capacity = record.name.as_ref().map_or(0, String::len)
@@ -852,6 +862,8 @@ pub struct App {
     /// Typing leaves the clamp of the selection to the next draw or action,
     /// so a burst of keys does not order thousands of rows per key.
     hidden_selection_dirty: bool,
+    /// The user moved the picker cursor since the query last changed.
+    hidden_selection_moved: bool,
     choices_cache: RefCell<Option<ChoicesCache>>,
     choices_computed: Cell<u64>,
     pub models_loading: bool,
@@ -1022,6 +1034,7 @@ impl App {
             priority_view: None,
             opening_catalog_mutations: BTreeMap::new(),
             hidden_selection_dirty: false,
+            hidden_selection_moved: false,
             choices_cache: RefCell::new(None),
             choices_computed: Cell::new(0),
             hidden_filter: String::new(),
@@ -3167,6 +3180,9 @@ impl App {
                 // for the draw.
                 self.note_picker_input();
                 let _ = self.picker_needle();
+                self.hidden_selection = 0;
+                self.hidden_selection_moved = false;
+                self.catalog_selected_id = None;
                 self.hidden_selection_dirty = true;
             }
             Overlay::DirectoryPicker => self.directory_selection = 0,
@@ -3874,6 +3890,7 @@ impl App {
             !self.history_indices.is_empty() && !self.history_index_ready;
         self.hidden_filter.clear();
         self.hidden_selection = 0;
+        self.hidden_selection_moved = false;
         self.picker_now_ms = now_ms();
         self.notice = None;
         self.hidden_picker_from_composer =
@@ -4650,6 +4667,14 @@ impl App {
         *self.indexed_matches.borrow_mut() = Some((done.needle, done.matches));
         self.text_rank_cache.replace(None);
         self.touch_picker();
+        // A cursor the user has not moved stays on the best match; only one
+        // they moved follows its row through a reorder.
+        let selected = if self.hidden_selection_moved {
+            selected
+        } else {
+            self.hidden_selection = 0;
+            None
+        };
         if defer_order {
             // Rank the latest answer and this tick's hydrated rows together.
             self.catalog_selected_id = selected;
@@ -5009,6 +5034,8 @@ impl App {
     fn compute_choice_order(&self, needle: &str) -> Vec<usize> {
         let total = self.open_candidates.len() + self.hidden_candidates.len();
         let mut by_label: Vec<usize> = Vec::with_capacity(total);
+        let mut by_title_word: Vec<usize> = Vec::new();
+        let mut by_title: Vec<usize> = Vec::new();
         let mut by_text: Vec<(crate::history_index::TextRank, u64, usize)> = Vec::new();
         let wanted = |position: usize| {
             !self.work_only
@@ -5025,7 +5052,15 @@ impl App {
                         continue;
                     }
                     if label.contains(needle) {
-                        by_label.push(position);
+                        // The name leads the haystack, up to the first NUL.
+                        let name = label.split('\0').next().unwrap_or_default();
+                        if name_has_word_start(name, needle) {
+                            by_title_word.push(position);
+                        } else if name.contains(needle) {
+                            by_title.push(position);
+                        } else {
+                            by_label.push(position);
+                        }
                     } else {
                         let record = self.candidate_at(position);
                         if let Some(rank) = self.text_rank(&record.id, needle) {
@@ -5058,8 +5093,13 @@ impl App {
                 by_label = scored.into_iter().map(|(_, position)| position).collect();
             }
         }
-        by_label.extend(by_text.into_iter().map(|(_, _, position)| position));
-        by_label
+        // A session named for the query outranks one that only has the query
+        // in its folder or ID, and both outrank a mention in the chat text.
+        let mut order = by_title_word;
+        order.extend(by_title);
+        order.extend(by_label);
+        order.extend(by_text.into_iter().map(|(_, _, position)| position));
+        order
     }
 
     pub fn set_search_opens(&mut self, opens: crate::search_opens::SearchOpens) {
@@ -5166,6 +5206,7 @@ impl App {
 
     pub fn move_hidden_selection(&mut self, delta: isize) {
         self.note_picker_input();
+        self.hidden_selection_moved = true;
         self.settle_hidden_selection();
         let len = self.hidden_choice_count();
         if len == 0 {
@@ -5184,6 +5225,7 @@ impl App {
 
     pub fn move_hidden_page(&mut self, delta: isize) {
         self.note_picker_input();
+        self.hidden_selection_moved = true;
         self.settle_hidden_selection();
         let len = self.hidden_choice_count();
         if len == 0 {
@@ -5200,7 +5242,9 @@ impl App {
         if std::mem::take(&mut self.hidden_selection_dirty) {
             self.reconcile_hidden_selection();
             if let Some(id) = self.catalog_selected_id.take() {
-                if let Some(position) = self.hidden_choice_position(&id) {
+                if !self.hidden_selection_moved {
+                    self.hidden_selection = 0;
+                } else if let Some(position) = self.hidden_choice_position(&id) {
                     self.hidden_selection = position;
                 }
             }
@@ -7583,6 +7627,7 @@ mod tests {
         app.hidden_filter.clear();
         app.touch_picker();
         app.hidden_selection = 7;
+        app.hidden_selection_moved = true;
         let selected = app.hidden_choice_at(7).unwrap().id.clone();
         // Use a new empty seed to exercise preserving the displayed ID.
         app.restorable_loading = true;
@@ -7790,6 +7835,7 @@ mod tests {
             .0
             .contains("needle"));
         let selected = row.id.clone();
+        app.hidden_selection_moved = true;
         assert!(
             matches!(
                 prepared_rx.try_recv(),
@@ -7957,6 +8003,7 @@ mod tests {
         assert!(app.adopt_provisional_inventory(&mut provisional));
         assert!(app.restorable_loading);
         app.hidden_selection = 1;
+        app.hidden_selection_moved = true;
         let selected = app.hidden_choice_at(1).unwrap().id.clone();
         let final_rows = vec![
             restorable("a", "New provider ID", "/fresh", 3),
@@ -8312,6 +8359,7 @@ mod tests {
         let mut app = app_with_saved_sessions(2000);
         app.set_history_index(Some(index.clone()));
         app.hidden_selection = 17;
+        app.hidden_selection_moved = true;
         let selected = app.hidden_choice_at(17).unwrap().id.clone();
         let merges = app.picker_row_merges();
         let epoch = app.candidates_epoch.get();
@@ -8466,6 +8514,7 @@ mod tests {
             "opencode:host:ses_000001"
         );
         app.restorable_loading = true;
+        app.hidden_selection_moved = true;
         app.merge_initial_batch(vec![restorable("future", "Unrelated", "/work", 9)].into_iter());
         app.settle_hidden_selection();
         assert_eq!(app.hidden_choice_at(0).unwrap().id, "opencode:host:future");
@@ -8958,6 +9007,7 @@ mod tests {
         let borrowed: Vec<(&str, u32)> = initial.iter().map(|(id, d)| (id.as_str(), *d)).collect();
         answer_with(&mut app, "zzqx", &borrowed, false);
         app.hidden_selection = 15;
+        app.hidden_selection_moved = true;
         let selected = app.hidden_choice_at(15).unwrap().id.clone();
         let mut deeper = borrowed.clone();
         deeper.push(("ses_000035", 400));
@@ -9365,6 +9415,54 @@ mod tests {
     }
 
     #[test]
+    fn restore_picker_ranks_name_matches_above_folder_and_chat_matches() {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(Vec::new());
+        let mut chat = restorable("ses_chat", "Inbox reply", "/work/a", 99);
+        chat.transcript = "we were updating the memory".into();
+        let folder = restorable("ses_folder", "Tracker", "/work/dating-tracker", 90);
+        let inside = restorable("ses_inside", "Validating agents", "/work/b", 80);
+        let word = restorable("ses_word", "Draft dating texts", "/work/c", 10);
+        app.add_restorable_sessions(vec![chat, folder, inside, word], &[]);
+        for character in "dating".chars() {
+            app.push_input(character);
+        }
+        let ids: Vec<_> = app
+            .hidden_choices()
+            .iter()
+            .map(|record| record.id.clone())
+            .collect();
+        assert_eq!(
+            ids,
+            [
+                "opencode:host:ses_word",
+                "opencode:host:ses_inside",
+                "opencode:host:ses_folder",
+                "opencode:host:ses_chat"
+            ],
+            "name at a word start, name elsewhere, folder, then chat text"
+        );
+    }
+
+    #[test]
+    fn restore_picker_cursor_returns_to_the_top_when_the_query_changes() {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(Vec::new());
+        let rows = (0..30)
+            .map(|n| restorable(&format!("ses_{n:02}"), &format!("Plan {n}"), "/work", 100 - n))
+            .collect();
+        app.add_restorable_sessions(rows, &[]);
+        app.move_hidden_selection(15);
+        assert_eq!(app.hidden_selection, 15);
+        app.push_input('p');
+        let _ = app.hidden_choice_count();
+        app.settle_hidden_selection();
+        assert_eq!(app.hidden_selection, 0, "typing puts the cursor on the best match");
+        app.move_hidden_selection(3);
+        assert_eq!(app.hidden_selection, 3);
+    }
+
+    #[test]
     fn restore_picker_finds_open_sessions_and_opens_them() {
         let mut listed = session("opencode:host:ses_open", SessionState::Completed);
         listed.provider = Provider::OpenCode;
@@ -9474,6 +9572,8 @@ mod tests {
         );
 
         app.hidden_selection = 3;
+
+        app.hidden_selection_moved = true;
         assert_eq!(
             app.activate(),
             AppAction::Unhide {
