@@ -18,7 +18,8 @@ async function post(path,token,body){
  if(!response.ok)throw new Error(`Fixture HTTP ${response.status} at ${path}`);return response.json();
 }
 const publish=captured_at=>post('/v1/connector/runtime',writer,{available:true,partial:false,truncated:false,statuses,
- dashboard:{dashboard_id:'dashboard:'+device,captured_at,terminal_title:'discovery fixture',filter:'',view:'status',partial:false,groups:[{key:'state:Idle',label:'Idle',total:1,listed:1},{key:'state:paused',label:'Paused',total:1,listed:1}],sessions:[row(LIVE,'idle','/fixtures/live'),row(PAUSED,'paused','/Users/m')]}});
+ owner_view:{scope:'paired_owner',version:1,capture_id:'owner:'+device,captured_at,partial:false,
+  sessions:[row(LIVE,'idle','/fixtures/live'),row(PAUSED,'paused','/Users/m')].map(({group_key,listed,...rest})=>rest)}});
 const refresh=()=>refreshChain=refreshChain.then(async()=>{await post('/v1/connector/checked',writer,{});await publish(Date.now());});
 async function rpc(name,args){
  if(failedRefresh)throw failedRefresh;
