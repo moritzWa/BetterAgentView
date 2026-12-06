@@ -55,7 +55,35 @@ command globally. No BetterAgentView companion app or Hammerspoon is needed.
 This example uses **F8** (Fn+F8 on keyboards whose top row controls media).
 Choose another binding if you already use it. Press it while a browser or another
 app has focus: BetterAgentView switches in the background without typing into that app.
-Press it again to switch back. It doesn't hide the other app or its windows.
+Press it again to switch back. It leaves other apps and unmanaged browser tabs alone.
 
 If your dashboard uses a custom `XDG_STATE_HOME`, set the same value in the
 shortcut's shell command so both use the same saved mode.
+
+## Private HTML artifacts and local apps on macOS
+
+An OpenCode shell wrapper can pass local HTML or SVG paths or loopback web URLs to
+
+    betteragentview open-artifact -- /path/to/artifact.html
+    betteragentview open-artifact -- http://127.0.0.1:8765/
+
+Use the existing session environment, including `OPENCODE_SESSION_ID`. The command
+looks up the originating project, not the artifact's output folder. If the
+command prints `work`, continue with the usual open behavior. If it prints
+`private`, BetterAgentView handled the open. If it fails, report the error rather
+than opening the file in an unmanaged tab. Add `--background` before `--` to avoid
+explicitly activating Chrome.
+
+Private artifacts open in their own Chrome windows. Work-only closes only the
+tabs BetterAgentView created, and restores them from disk when you return to All
+Sessions. An artifact requested during Work-only opens when you switch back. The
+page reloads; live page state is not preserved. Starting an app server alone
+does not register a tab. When sharing a local preview, run the normal shell
+open command on its URL. Work-only only affects the tab, never the server.
+It covers navigation within the original scheme, host, and port and restores
+the original URL. A different origin is treated as unrelated.
+
+macOS may ask for permission to automate Google Chrome. Tabs opened outside the
+wrapper, moved to other windows, navigated to unrelated content, or restored by Chrome after a
+restart are not tracked. Existing tabs at the same URL are untouched. This is
+a screen presentation feature, not a way to hide browser history or erase files.

@@ -84,6 +84,13 @@ enum Commands {
         #[arg(value_enum)]
         mode: ScopeMode,
     },
+    /// Route a local OpenCode artifact or loopback web app from a shell open wrapper.
+    #[cfg(target_os = "macos")]
+    OpenArtifact {
+        #[arg(long)]
+        background: bool,
+        path: PathBuf,
+    },
     /// Private mobile history sync and queued replies. Disabled until explicitly paired.
     Bridge {
         #[arg(long, value_name = "PATH")]
@@ -654,6 +661,16 @@ fn main() -> Result<()> {
         match command {
             Commands::View { mode } => {
                 let store = agentview::work_view::WorkViewStore::load_default()?;
+                #[cfg(target_os = "macos")]
+                let enabled = agentview::private_artifacts::set_mode(
+                    &store,
+                    match mode {
+                        ScopeMode::Toggle => None,
+                        ScopeMode::Work => Some(true),
+                        ScopeMode::All => Some(false),
+                    },
+                )?;
+                #[cfg(not(target_os = "macos"))]
                 let enabled = match mode {
                     ScopeMode::Toggle => store.toggle()?,
                     ScopeMode::Work => {
@@ -666,6 +683,18 @@ fn main() -> Result<()> {
                     }
                 };
                 println!("{}", if enabled { "Work only" } else { "All sessions" });
+            }
+            #[cfg(target_os = "macos")]
+            Commands::OpenArtifact { background, path } => {
+                let session = std::env::var("OPENCODE_SESSION_ID")
+                    .context("open-artifact needs the originating OPENCODE_SESSION_ID")?;
+                let handled = agentview::private_artifacts::open(
+                    &cli.opencode_bin,
+                    &session,
+                    path,
+                    !background,
+                )?;
+                println!("{}", if handled { "private" } else { "work" });
             }
             Commands::Bridge { state_dir, command } => {
                 let dir = state_dir
