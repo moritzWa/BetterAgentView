@@ -8,6 +8,11 @@ and released versions are intended to follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- `Ctrl+T`, `Ctrl+P` and `Cmd+G` on a directory header in the directory view pause
+  every session in that directory, to put a deprioritized project away.
+
 ### Changed
 
 - The session list scrolls as a pane instead of jumping a page at a time, with

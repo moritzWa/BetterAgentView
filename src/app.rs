@@ -312,6 +312,11 @@ pub enum AppAction {
         session_id: String,
         paused: bool,
     },
+    /// Remember local pauses for every session of a directory. The rows are
+    /// already moved.
+    SetPausedMany {
+        session_ids: Vec<String>,
+    },
     /// Schedule an explicit defer, reuse an existing wake, or keep visible.
     ScheduleVisibility {
         session_id: String,
@@ -3344,6 +3349,9 @@ impl App {
     /// Pause or unpause the selected session and move it into or out of the
     /// leading Paused group. Persistence is the caller's job.
     pub fn toggle_pause(&mut self) -> AppAction {
+        if let Some(group) = self.selected_group() {
+            return self.pause_directory(&group);
+        }
         let Some(session) = self.selected_session() else {
             self.set_notice("select a session to pause");
             return AppAction::None;
@@ -3378,6 +3386,40 @@ impl App {
             format!("unpaused {name}")
         });
         AppAction::SetPaused { session_id, paused }
+    }
+
+    /// Pause every session of the selected directory header. Unpausing is per
+    /// session, from the Paused group.
+    fn pause_directory(&mut self, group: &Group) -> AppAction {
+        if !group.key.starts_with("cwd:") {
+            self.set_notice("select a session or a directory to pause");
+            return AppAction::None;
+        }
+        let session_ids: Vec<String> = group
+            .sessions
+            .iter()
+            .map(|index| self.snapshot.sessions[*index].id.clone())
+            .collect();
+        if session_ids.is_empty() {
+            return AppAction::None;
+        }
+        let previous_keys = self.ordered_keys();
+        let paused_at = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis() as u64;
+        for session_id in &session_ids {
+            self.paused.insert(session_id.clone(), paused_at);
+        }
+        self.rebuild_group_cache();
+        self.reconcile_selection_near(&previous_keys);
+        let count = session_ids.len();
+        self.set_notice(format!(
+            "paused {} ({count} session{})",
+            group.label,
+            if count == 1 { "" } else { "s" }
+        ));
+        AppAction::SetPausedMany { session_ids }
     }
 
     pub fn set_notice(&mut self, notice: impl Into<String>) {
@@ -10657,6 +10699,47 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec!["Paused", "Needs input", "Idle"]
         );
+    }
+
+    #[test]
+    fn pausing_a_directory_header_parks_all_its_sessions() {
+        let mut other = session("elsewhere", SessionState::NeedsInput);
+        other.cwd = PathBuf::from("/other");
+        let mut app = app_with(vec![
+            session("one", SessionState::NeedsInput),
+            session("two", SessionState::Working),
+            session("three", SessionState::Completed),
+            other,
+        ]);
+        app.set_view_mode(ViewMode::Directory);
+        app.selection = Some(SelectionKey::Group("cwd:/work".into()));
+
+        let AppAction::SetPausedMany { mut session_ids } = app.toggle_pause() else {
+            panic!("expected a directory pause");
+        };
+        session_ids.sort();
+
+        assert_eq!(session_ids, vec!["one", "three", "two"]);
+        assert_eq!(app.groups()[0].label, "Paused");
+        assert_eq!(app.groups()[0].sessions.len(), 3);
+        assert!(app
+            .groups()
+            .iter()
+            .all(|group| group.key != "cwd:/work"));
+        assert_eq!(
+            app.selection,
+            Some(SelectionKey::Session("elsewhere".into()))
+        );
+    }
+
+    #[test]
+    fn pausing_a_status_header_explains_what_to_select() {
+        let mut app = app_with(vec![session("one", SessionState::NeedsInput)]);
+        app.selection = Some(SelectionKey::Group("state:NeedsInput".into()));
+
+        assert_eq!(app.toggle_pause(), AppAction::None);
+        assert_eq!(app.groups().len(), 1);
+        assert!(app.paused.is_empty());
     }
 
     #[test]

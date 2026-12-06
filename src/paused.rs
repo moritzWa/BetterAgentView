@@ -72,18 +72,27 @@ impl PausedSessions {
 
     /// Pause or unpause one id. `paused_at_ms` is stored when pausing.
     pub fn set(&self, session_id: &str, paused: bool) -> Result<()> {
-        validate_session_id(session_id)?;
-        let session_id = session_id.to_owned();
+        self.set_many(&[session_id.to_owned()], paused)
+    }
+
+    /// Pause or unpause several ids in one write.
+    pub fn set_many(&self, session_ids: &[String], paused: bool) -> Result<()> {
+        for session_id in session_ids {
+            validate_session_id(session_id)?;
+        }
         let parent = self
             .path
             .parent()
             .context("paused-session registry path has no parent")?;
         let _lock = RegistryLock::acquire(&parent.join("pinned-sessions.lock"))?;
         let mut records = read_registry(&self.path)?;
-        if paused {
-            records.insert(session_id, now_millis());
-        } else {
-            records.remove(&session_id);
+        let paused_at = now_millis();
+        for session_id in session_ids {
+            if paused {
+                records.insert(session_id.clone(), paused_at);
+            } else {
+                records.remove(session_id);
+            }
         }
         write_registry(&self.path, &records)?;
         *self
@@ -344,5 +353,18 @@ mod tests {
         let paused = reloaded.paused();
         assert!(!paused.contains_key("cursor:host:abc"));
         assert!(paused.contains_key("claude:host:def"));
+    }
+
+    #[test]
+    fn several_ids_pause_in_one_write() {
+        let directory = private_tempdir();
+        let path = directory.path().join("pinned-sessions.json");
+        let registry = PausedSessions::load(path.clone()).unwrap();
+        let ids = vec!["a".to_owned(), "b".to_owned(), "c".to_owned()];
+        registry.set_many(&ids, true).unwrap();
+        assert_eq!(PausedSessions::load(path.clone()).unwrap().paused().len(), 3);
+        registry.set_many(&ids[..2], false).unwrap();
+        let paused = PausedSessions::load(path).unwrap().paused();
+        assert_eq!(paused.keys().collect::<Vec<_>>(), vec!["c"]);
     }
 }

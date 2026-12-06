@@ -89,7 +89,7 @@ own interface.
   and text results, including Slack messages sent without repeating them in chat.
 - **Keep work and personal chats separate.** [Work-only browsing](#work-only-browsing)
   hides personal sessions without stopping their agents. Toggle back to your previous chat or draft.
-- **Pause or schedule:** `Ctrl+T` parks a session in Paused; `/defer` puts it in Scheduled.
+- **Pause or schedule:** `Ctrl+T` parks a session in Paused (on a directory header in the directory view, every session in that directory); `/defer` puts it in Scheduled.
   Reminders on active work stay beside its normal status. `/keep` brings a deferred session back.
 - **Reorder, hide, undo:** reorder with `Option+↑` / `↓`, stop and hide or delete
   with `Ctrl+X` twice, and undo a hide with `Ctrl+Z` (map `Cmd+Z` in Ghostty).

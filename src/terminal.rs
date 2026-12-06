@@ -235,6 +235,25 @@ fn save_pause(
     }
 }
 
+/// Persist a directory pause the screen already shows. A failed save puts
+/// the rows back.
+fn save_pause_many(
+    app: &mut App,
+    paused_sessions: &crate::paused::PausedSessions,
+    session_ids: &[String],
+) {
+    let saved = paused_sessions.set_many(session_ids, true);
+    if let Err(error) = &saved {
+        app.set_notice(format!("failed to save pause: {error:#}"));
+    }
+    app.set_paused(paused_sessions.paused());
+    if saved.is_err() {
+        if let Some(first) = session_ids.first() {
+            app.select_and_reveal_session(first);
+        }
+    }
+}
+
 /// Persist a manual move the screen already shows, then reload what the
 /// registry holds, so a failed save puts the rows back.
 fn save_sort_keys(
@@ -1932,6 +1951,10 @@ pub fn run_dashboard(
                             }
                             AppAction::SetPaused { session_id, paused } => {
                                 save_pause(&mut app, &paused_sessions, &session_id, paused);
+                                ActionEffect::default()
+                            }
+                            AppAction::SetPausedMany { session_ids } => {
+                                save_pause_many(&mut app, &paused_sessions, &session_ids);
                                 ActionEffect::default()
                             }
                             AppAction::SetSortKeys { paused, keys } => {
@@ -4054,6 +4077,7 @@ fn dispatch_action<T: DashboardTerminal, C: DashboardControl>(
             }
         }
         AppAction::SetPaused { .. }
+        | AppAction::SetPausedMany { .. }
         | AppAction::ScheduleVisibility { .. }
         | AppAction::SetSortKeys { .. }
         | AppAction::ToggleVoice
@@ -4176,6 +4200,7 @@ fn handle_action_legacy<T: DashboardTerminal, C: DashboardControl>(
         | AppAction::Migrate { .. }
         | AppAction::Hide { .. }
         | AppAction::SetPaused { .. }
+        | AppAction::SetPausedMany { .. }
         | AppAction::ScheduleVisibility { .. }
         | AppAction::SetSortKeys { .. }
         | AppAction::BrowseHidden
