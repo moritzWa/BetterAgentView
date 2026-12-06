@@ -4,11 +4,12 @@ import {readFile} from 'node:fs/promises';
 import {visibleView,listVisibleSessions,REVIEW_RULES,snapshotDiagnostics} from '../private/visible.mjs';
 import {addVisibleContext,CONTEXT_CHARACTERS} from '../private/visible-context.mjs';
 import {voiceView,readableExcerpt} from '../private/voice-view.mjs';
+import {observedOwner,ownerCapture} from './fixtures/owner-view.mjs';
 import {WakeGate,gateClient} from '../private/gate.mjs';
 const dashboard=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
 const directoryDashboard=JSON.parse(await readFile(new URL('./fixtures/dashboard-directories.json',import.meta.url)));
-const runtime={available:true,partial:false,checked_at:100000,dashboard,statuses:Array.from({length:381},(_,i)=>({session_id:`old-${i}`,status:'done'}))};
-test('MCP counts match the real rendered UI fixture, not 381 old done turns',()=>{
+const runtime={available:true,partial:false,checked_at:100000,...observedOwner(dashboard),statuses:Array.from({length:381},(_,i)=>({session_id:`old-${i}`,status:'done'}))};
+test('MCP counts use only owner view membership, not 381 old done turns',()=>{
   const result=visibleView(runtime,{mac_seen_recently:true},100001);
   assert.equal(result.exact,true);
   assert.equal(result.counts.total,5);
@@ -16,23 +17,21 @@ test('MCP counts match the real rendered UI fixture, not 381 old done turns',()=
   assert.equal(result.counts.task_done,1);
   assert.equal(result.counts.project_done,1);
   assert.equal(result.counts.idle,1);
-  assert.deepEqual(result.dashboard,dashboard);
+  assert.deepEqual(result.owner_view,ownerCapture(dashboard));
   assert.deepEqual(result.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project','opencode:host:idle']);
 });
-test('collapsed and paged rows retain group totals but not displayed counts',()=>{
-  const copy=structuredClone(runtime);copy.dashboard.sessions[2].listed=false;copy.dashboard.groups[2].listed=0;
-  const result=visibleView(copy,{mac_seen_recently:true},100001);
-  assert.equal(result.counts.task_done,1);assert.equal(result.displayed_counts.task_done,0);
-});
-test('no UI, stale UI, partial UI and old connector never fall back to history',()=>{
-  const missing=visibleView({...runtime,dashboard:undefined},{mac_seen_recently:true},100001);
-  assert.equal(missing.available,false);assert.equal(missing.counts,null);
-  for(const r of [{...runtime,dashboard:{...dashboard,partial:true}},runtime]) {
+test('missing or invalid owner scope/version never falls back to desktop or history',()=>{
+  for(const owner_view of [undefined,{...runtime.owner_view,scope:'desktop'},{...runtime.owner_view,version:2},dashboard]) {
+    const result=visibleView({...runtime,owner_view,dashboard},{mac_seen_recently:true},100001);
+    assert.equal(result.available,false);assert.equal(result.counts,null);
+  }
+  for(const r of [{...runtime,owner_view:{...runtime.owner_view,partial:true}},runtime]) {
     const result=visibleView(r,{mac_seen_recently:true},140001);
     assert.equal(result.exact,false);assert.equal(result.review_ids.length,4);
   }
 });
-test('native-only writes retain the last dashboard for that source and mark it stale',async()=>{
+test('persisted and late legacy writes cannot feed or refresh the paired-owner view',async t=>{
+  t.mock.timers.enable({apis:['Date','setTimeout'],now:Date.now()});
   const map=new Map();
   const storage={get:async k=>Array.isArray(k)?new Map(k.filter(key=>map.has(key)).map(key=>[key,map.get(key)])):map.get(k),
     put:async (entries,value)=>{for(const [key,item] of typeof entries==='string'?[[entries,value]]:Object.entries(entries))map.set(key,structuredClone(item));},transaction:async fn=>fn(storage)};
@@ -42,31 +41,43 @@ test('native-only writes retain the last dashboard for that source and mark it s
   await gate.enroll({...principal,token_hash:'hash',expires_at:Date.now()+60_000});
   const native={available:true,partial:false,statuses:[{session_id:'history-only',status:'done'}]};
   const list=args=>listVisibleSessions({db,gate,principal},args);
-  await gate.setRuntime('hash',native);
-  assert.equal((await list({})).counts,null);
+  const legacy={...dashboard,captured_at:Date.now()};
+  const legacyTrace={read_at:Date.now(),read_source:'desktop',read_result:'accepted'};
+  map.set('runtime_meta:'+source,{available:true,partial:false,checked_at:Date.now(),dashboard:legacy,snapshot_trace:legacyTrace});
+  const persisted=await gate.runtime(source);
+  assert(!('dashboard' in persisted));assert(!('snapshot_trace' in persisted));
+  assert.equal(visibleView(persisted,{mac_seen_recently:true}).counts,null);
   assert.equal((await snapshotDiagnostics(gate,principal)).state,'unavailable');
   const observed={...dashboard,captured_at:Date.now()-2_000};
-  await gate.setRuntime('hash',{...native,dashboard:observed});
+  await gate.setRuntime('hash',{...native,owner_view:ownerCapture(observed)});
   const original=await snapshotDiagnostics(gate,principal);
   assert.equal(original.state,'fresh');
   assert.equal(visibleView(await gate.runtime(source),{mac_seen_recently:true}).exact,true);
   const trace={read_at:Date.now(),read_source:'desktop',read_result:'expired',previous_upload_at:original.runtime_stored_at,previous_upload_result:'ok'};
-  for(let i=0;i<2;i++)await gate.setRuntime('hash',{...native,snapshot_trace:trace,statuses:[{session_id:'history-only',status:'working'}]});
+  for(let i=0;i<2;i++){
+    t.mock.timers.tick(2);
+    await gate.setRuntime('hash',{...native,dashboard:{...legacy,captured_at:Date.now()},snapshot_trace:trace,statuses:[{session_id:'history-only',status:'working'}]});
+  }
   const diagnostic=await snapshotDiagnostics(gate,principal);
   assert.equal(diagnostic.state,'stale');
-  assert.deepEqual(diagnostic.reasons,['latest_upload_omitted_snapshot']);
+  assert.deepEqual(diagnostic.reasons,['latest_upload_omitted_owner_snapshot']);
   assert.equal(diagnostic.snapshot_stored_at,original.snapshot_stored_at);
   assert.equal(diagnostic.snapshot_captured_at,observed.captured_at);
   assert.equal(diagnostic.session_count,5);
-  assert.deepEqual(diagnostic.connector,trace);
+  assert(!('connector' in diagnostic));
+  assert(diagnostic.runtime_stored_at>original.runtime_stored_at);
   assert(!JSON.stringify(diagnostic).includes('Needs test'));
   const saved=await gate.runtime(source);
-  assert.deepEqual(saved.dashboard,observed);
+  assert.deepEqual(saved.owner_view,ownerCapture(observed));
+  assert(!JSON.stringify(map.get('runtime_meta:'+source)).includes(legacy.sessions[0].title));
   assert.equal(saved.statuses[0].status,'working');
-  assert.equal((await gate.runtime('d|other-epoch')).dashboard,undefined);
-  assert.equal(visibleView(saved,{mac_seen_recently:true}).review_ids.length,4);
+  assert.equal((await gate.runtime('d|other-epoch')).owner_view,undefined);
+  assert.equal(visibleView(saved,{mac_seen_recently:true}).review_ids.length,4,'a retained owner view stays reviewable, marked stale');
   for(const [args,total] of [[{},5],[{directory:'/work'},4]]) {
-    const value=await list(args);
+    const pending=list(args);
+    await new Promise(resolve=>setImmediate(resolve));
+    t.mock.timers.tick(1500);
+    const value=await pending;
     assert.equal(value.counts.total,total);
     assert.equal(value.snapshot_state,'stale');
     assert.match(value.warning,/message context is unavailable/);
@@ -74,7 +85,7 @@ test('native-only writes retain the last dashboard for that source and mark it s
     assert(!JSON.stringify(value).includes('history-only'));
   }
   // A real empty list replaces the old one and restores fresh results.
-  await gate.setRuntime('hash',{...native,dashboard:{...observed,captured_at:Date.now(),sessions:[],groups:[]}});
+  await gate.setRuntime('hash',{...native,owner_view:ownerCapture({...observed,captured_at:Date.now(),sessions:[]})});
   const empty=await list({});
   assert.equal(empty.snapshot_state,'fresh');assert.deepEqual(empty.counts,{total:0});assert.deepEqual(empty.directories,[]);
 });
@@ -86,13 +97,13 @@ test('only fresh stalled/decision Working rows join the review queue, after comp
   }
   assert.match(REVIEW_RULES,/Never ask whether to close/);
 });
-test('cached visible lists return without waiting, but first snapshot and explicit waiters keep the bootstrap budget',async t=>{
+test('cached owner lists return without waiting, but first owner snapshot and explicit waiters keep the bootstrap budget',async t=>{
   const now=Date.now();
   t.mock.timers.enable({apis:['Date','setTimeout'],now});
   const principal={owner_id:'owner',device_id:'d',database_epoch:'e'},source='d|e';
   const metaKey='runtime_meta:'+source;
-  const map=new Map([['last_seen:'+source,now],['runtime_checked:'+source,now-40_000]]);
-  const storage={get:async key=>Array.isArray(key)?new Map():map.get(key),put:async values=>{for(const [k,v] of Object.entries(values))map.set(k,v);},transaction:async fn=>fn(storage)};
+  const map=new Map([['last_seen:'+source,now],['runtime_checked:'+source,now],[metaKey,{...runtime,owner_view:undefined,dashboard:{...dashboard,captured_at:now}}]]);
+  const storage={get:async key=>Array.isArray(key)?new Map(key.filter(k=>map.has(k)).map(k=>[k,map.get(k)])):map.get(key),put:async values=>{for(const [k,v] of Object.entries(values))map.set(k,v);},transaction:async fn=>fn(storage)};
   const object=new WakeGate({storage}),gate=gateClient({idFromName:()=>0,get:()=>({fetch:(url,init)=>object.fetch(new Request(url,init))})},'owner');
   const db={query:async()=>({rows:[]})};
   const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -104,7 +115,9 @@ test('cached visible lists return without waiting, but first snapshot and explic
   t.mock.timers.tick(1500);
   await flush();
   assert.equal(firstDone,false,'the wait for the first snapshot is not shortened');
-  map.set(metaKey,{...runtime,checked_at:Date.now(),dashboard:{...dashboard,captured_at:Date.now()}});
+  map.set(metaKey,{available:true,partial:false,checked_at:Date.now()});
+  map.set('owner_view_v1:'+source,{snapshot:ownerCapture({...dashboard,captured_at:Date.now()}),stored_at:Date.now()});
+  map.set('owner_view_current_v1:'+source,Date.now());
   map.set('runtime_checked:'+source,Date.now());
   await gate.activity(source); // Wakes the pending read as a production upload does.
   const fresh=await first;
@@ -122,7 +135,7 @@ test('cached visible lists return without waiting, but first snapshot and explic
   assert.equal(fallback.snapshot_age_ms,40_000);
   assert.match(fallback.warning,/message context is unavailable/);
   assert.doesNotMatch(fallback.warning,/snapshot|last observed|lag/);
-  assert.equal(map.get(metaKey).dashboard.captured_at,now+1500);
+  assert.equal(map.get('owner_view_v1:'+source).snapshot.captured_at,now+1500);
 
   let otherDone=false;
   const other=gate.activity(source,true,'runtime').then(()=>{otherDone=true;});
@@ -135,7 +148,7 @@ test('cached visible lists return without waiting, but first snapshot and explic
 });
 
 test('inventory stays UI-owned; history enrichment only queries the selected directory IDs',async()=>{
-  const fresh={...runtime,checked_at:Date.now(),dashboard:{...dashboard,captured_at:Date.now()}};
+  const fresh={...runtime,checked_at:Date.now(),...observedOwner({...dashboard,captured_at:Date.now()})};
   const queries=[];
   const db={query:async(sql,args)=>{assert.match(sql,/^(SELECT |WITH scoped AS)/);queries.push(args);return {rows:[]};}};
   const result=await listVisibleSessions({db,principal:{owner_id:'owner',device_id:'d',database_epoch:'e'},gate:{activity:async()=>({mac_seen_recently:true}),runtime:async()=>fresh}},{directory:'/work'});
@@ -147,11 +160,11 @@ test('inventory stays UI-owned; history enrichment only queries the selected dir
   }
   assert(result.directories[0].sessions.every(s=>s.user===null&&s.agent===null));
   assert.match(result.warning,/context is unavailable/);
-  assert(fresh.dashboard.sessions.every(s=>!('recent_messages' in s)));
+  assert(fresh.owner_view.sessions.every(s=>!('recent_messages' in s)));
 });
 
 test('directory grouping matches actual UI directory headers, counts, membership and worktree folding',()=>{
-  const result=visibleView({...runtime,dashboard:directoryDashboard},{mac_seen_recently:true},100001);
+  const result=visibleView({...runtime,...observedOwner(directoryDashboard)},{mac_seen_recently:true},100001);
   assert.deepEqual(result.directories.map(d=>[d.directory_id,d.label,d.counts.total]),directoryDashboard.groups.map(g=>[g.key,g.label,g.total]));
   for(const d of result.directories) {
     const ui=directoryDashboard.sessions.filter(s=>s.group_key===d.directory_id);
@@ -164,15 +177,15 @@ test('directory grouping matches actual UI directory headers, counts, membership
   assert.deepEqual(work.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:idle']);
   assert.equal(work.sessions.find(s=>s.session_id==='task').directory,'/work/.claude/worktrees/feature');
 });
-test('directory selection accepts exact ID or project path, does not broaden UI filters or change IDs',()=>{
+test('directory selection intersects the owner view without broadening its membership',()=>{
   for(const directory of ['cwd:/work','/work']) {
-    const r=visibleView({...runtime,dashboard:directoryDashboard},{mac_seen_recently:true},100001,{directory});
-    assert.equal(r.directories.length,1);assert.equal(r.counts.total,4);assert.equal(r.dashboard_counts.total,5);
+    const r=visibleView({...runtime,...observedOwner(directoryDashboard)},{mac_seen_recently:true},100001,{directory});
+    assert.equal(r.directories.length,1);assert.equal(r.counts.total,4);
     assert.deepEqual(r.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:idle']);
     assert.deepEqual(r.directories[0].working.map(s=>s.id),['opencode:host:working']);
   }
-  const filtered={...directoryDashboard,filter:'Needs test',sessions:directoryDashboard.sessions.filter(s=>s.session_id==='needs')};
-  assert.equal(visibleView({...runtime,dashboard:filtered},{mac_seen_recently:true},100001,{directory:'/work'}).counts.total,1);
+  const filtered={...directoryDashboard,sessions:directoryDashboard.sessions.filter(s=>s.session_id==='needs')};
+  assert.equal(visibleView({...runtime,...observedOwner(filtered)},{mac_seen_recently:true},100001,{directory:'/work'}).counts.total,1);
   const missing=visibleView(runtime,{mac_seen_recently:true},100001,{directory:'/not-visible'});
   assert.deepEqual(missing.directories,[]);assert.equal(missing.counts.total,0);assert.equal(missing.directory_found,false);
 });
@@ -185,7 +198,7 @@ test('a fresh stalled Working row is reviewed only in its selected directory',()
 test('overview context has a shared Unicode budget and never leaks a matching ID from another provider',async()=>{
  const rows=Array.from({length:400},(_,i)=>({...dashboard.sessions[0],id:`opencode:host:s${i}`,session_id:`s${i}`}));
  rows.push({...rows[0],id:'codex:host:s0',provider:'Codex'});
- const view=visibleView({...runtime,dashboard:{...dashboard,sessions:rows}},{mac_seen_recently:true},100001);
+ const view=visibleView({...runtime,...observedOwner({...dashboard,sessions:rows})},{mac_seen_recently:true},100001);
  const db={query:async(sql,args)=>({rows:args?args[3].map(session_id=>({session_id,synced_at:new Date(100000),recent_messages:Array.from({length:2},(_,i)=>({message_id:`m${i}`,message_order:i,role:i%2?'assistant':'user',total_characters:10000,text_head:'🧪'.repeat(args[4])}))})):[]})};
  const result=await addVisibleContext({db,principal:{owner_id:'o',device_id:'d',database_epoch:'e'},runtime,freshness:{}},view);
  const sessions=result.directories.flatMap(d=>[...d.sessions,...d.working]);
@@ -195,7 +208,7 @@ test('overview context has a shared Unicode budget and never leaks a matching ID
  assert(sessions.some(s=>s.context_synced_at===new Date(100000).toISOString()));
  const other=sessions.find(s=>s.provider==='Codex');
  assert.equal(other.context_state,'unsupported_provider');assert.deepEqual(other.recent_messages,[]);
- assert(result.dashboard.sessions.every(s=>!('recent_messages' in s)));
+ assert(result.owner_view.sessions.every(s=>!('recent_messages' in s)));
 });
 
 test('voice response keeps UI membership and ordering without duplicate IDs, zero counts or debugger fields',()=>{
@@ -216,11 +229,11 @@ test('voice response keeps UI membership and ordering without duplicate IDs, zer
  assert(!JSON.stringify(result).includes('review_ids'));
  const stalled=voiceView(visibleView({...runtime,statuses:[{session_id:'working',health:'potentially_stalled'}]},{mac_seen_recently:true},100001));
  assert.equal(stalled.directories.find(d=>d.path==='/work').working[0].review,true);
- const missing=voiceView(visibleView({...runtime,dashboard:undefined},{},100001));
+ const missing=voiceView(visibleView({...runtime,owner_view:undefined},{},100001));
  assert.equal(missing.counts,null);assert.deepEqual(missing.directories,[]);assert.match(missing.warning,/unavailable/);
  const stale=voiceView(visibleView(runtime,{mac_seen_recently:true},140001));
  assert.equal(stale.snapshot_state,'stale');assert.equal(stale.warning,undefined);
- const partial=voiceView(visibleView({...runtime,dashboard:{...dashboard,partial:true}},{mac_seen_recently:true},100001));
+ const partial=voiceView(visibleView({...runtime,...observedOwner({...dashboard,partial:true})},{mac_seen_recently:true},100001));
  assert.equal(partial.snapshot_state,'partial');assert.equal(partial.warning,undefined);
 });
 
@@ -242,7 +255,7 @@ test('long excerpts preserve complete opening and concluding units, never choppe
 
 test('Scheduled and Paused are excluded by default; opt-in still cannot reveal hidden history',()=>{
  const shelved=[{...dashboard.sessions[0],id:'opencode:host:scheduled',session_id:'scheduled',category:'scheduled'},{...dashboard.sessions[0],id:'opencode:host:paused',session_id:'paused',category:'paused'}];
- const r={...runtime,dashboard:{...dashboard,sessions:[...dashboard.sessions,...shelved]},statuses:[...runtime.statuses,{session_id:'hidden-history',status:'done'}]};
+ const r={...runtime,...observedOwner({...dashboard,sessions:[...dashboard.sessions,...shelved]}),statuses:[...runtime.statuses,{session_id:'hidden-history',status:'done'}]};
  const main=voiceView(visibleView(r,{mac_seen_recently:true},100001));
  assert.equal(main.counts.total,5);assert(!('scheduled' in main.counts));assert(!('paused' in main.counts));
  const all=voiceView(visibleView(r,{mac_seen_recently:true},100001,{include_scheduled_and_paused:true}));

@@ -6,6 +6,7 @@ import {privateMcp} from '../private/mcp.mjs';
 import {SyncStore} from '../sync/store.mjs';
 import {Outbox} from '../private/outbox.mjs';
 import {digest} from '../sync/projection.mjs';
+import {observedOwner} from './fixtures/owner-view.mjs';
 
 // The Voice incident: a Paused session ("Draft dating texts and schedule dates") was found by
 // search_history and list_visible_sessions(include_scheduled_and_paused) but not by
@@ -36,9 +37,7 @@ before(async()=>{
  runtime={available:true,partial:false,checked_at:now,
   statuses:[...Array.from({length:38},(_,i)=>({session_id:'live-'+(i+1),status:'done',reason:null,updated_at:now-i,attention_assessed:true,last_user_ms:now-i,top_level:true,directory:'/work'})),
    {session_id:LIVE_DATING,status:'done',reason:null,updated_at:now,attention_assessed:true,last_user_ms:now,top_level:true,directory:'/work',can_message:true}],
-  dashboard:{dashboard_id:'dashboard:test',captured_at:now,terminal_title:'t',filter:'',view:'status',partial:false,
-   groups:[{key:'state:Paused',label:'Paused',total:1,listed:1}],
-   sessions:[row(PAUSED,'Draft dating texts and schedule dates','paused'),row('live-1','Live fixture 1','idle','/work')]}};
+  ...observedOwner({captured_at:now,sessions:[row(PAUSED,'Draft dating texts and schedule dates','paused'),row('live-1','Live fixture 1','idle','/work')]})};
 });
 after(async()=>db?.close());
 const ids=r=>r.sessions.map(s=>s.session_id);

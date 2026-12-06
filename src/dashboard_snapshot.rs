@@ -1,8 +1,8 @@
 //! The actual dashboard model, not a second discovery of provider history.
 use crate::app::{App, SelectionKey, ViewMode};
 use crate::bridge::contract::{
-    DashboardCategory as Category, DashboardGroup, DashboardSession, DashboardSnapshot,
-    DesktopPublishResult, ReadResult, View,
+    DashboardCategory as Category, DashboardGroup, DashboardSession, DashboardSnapshot, ReadResult,
+    View,
 };
 use crate::domain::SessionState;
 use std::path::PathBuf;
@@ -32,37 +32,6 @@ pub fn remember_discovery_args() -> anyhow::Result<()> {
 pub fn last_list_preferences() -> Option<(String, bool)> {
     let bytes = std::fs::read(directory()?.join("list-preferences")).ok()?;
     serde_json::from_slice(&bytes).ok()
-}
-
-pub(crate) fn last_desktop_publish() -> Option<(i64, i64, DesktopPublishResult)> {
-    let bytes = std::fs::read(directory()?.join("publish-trace")).ok()?;
-    serde_json::from_slice(&bytes).ok()
-}
-
-pub(crate) fn refresh_in_background() -> Result<DashboardSnapshot, ReadResult> {
-    use crate::process::{CommandRequest, CommandRunner, ProcessRunner};
-    let root = directory().ok_or(ReadResult::Missing)?;
-    let settings: DiscoverySettings = match std::fs::read(root.join("discovery-settings")) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|_| ReadResult::Invalid)?,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Err(ReadResult::Missing),
-        Err(_) => return Err(ReadResult::ReadError),
-    };
-    let program = std::env::current_exe().map_err(|_| ReadResult::ReadError)?;
-    let mut args = vec!["--bridge-dashboard-json".to_owned(), "--json".to_owned()];
-    args.extend(settings.args);
-    let mut request = CommandRequest::new(program.to_string_lossy(), args);
-    request.current_dir = Some(settings.cwd);
-    request.timeout = Duration::from_secs(12);
-    let output = ProcessRunner
-        .run(&request)
-        .map_err(|_| ReadResult::RefreshFailed)?;
-    if output.status != 0 {
-        return Err(ReadResult::RefreshFailed);
-    }
-    if output.stdout.len() > MAX_BYTES {
-        return Err(ReadResult::Oversized);
-    }
-    serde_json::from_slice(&output.stdout).map_err(|_| ReadResult::Invalid)
 }
 
 pub(crate) fn now_ms() -> i64 {

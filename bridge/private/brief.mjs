@@ -5,8 +5,7 @@ import {readContext} from './context.mjs';
 import {loadInventory,loadOffListInventory} from './sessions.mjs';
 import {ageText,attentionReason,finalAsk,matchesQuery,normalise} from './attention.mjs';
 import {liveHealth} from './health.mjs';
-import {dashboardRecentlyObserved} from './visible.mjs';
-import {DashboardSnapshot} from '../contracts/contract.mjs';
+import {ownerRecentlyObserved,ownerSnapshot} from './visible.mjs';
 import {reviewActions} from './outbox.mjs';
 
 const scope=p=>[p.owner_id,p.device_id,p.database_epoch];
@@ -44,8 +43,8 @@ export async function sessionBrief({db,gate,principal},input) {
   const now=Date.now();
   // A positively observed ID can be briefed even if current membership,
   // native status, or history are unavailable.
-  const dashboard=DashboardSnapshot.safeParse(runtime.dashboard).data??null;
-  const dashboardFresh=dashboardRecentlyObserved(runtime,freshness,now);
+  const dashboard=ownerSnapshot(runtime);
+  const dashboardFresh=ownerRecentlyObserved(runtime,freshness,now);
   const dashboardRows=(dashboard?.sessions??[]).filter(s=>s.id==='opencode:host:'+s.session_id);
   const exactDashboardRow=session_id?dashboardRows.find(s=>s.session_id===session_id):null;
   const live=runtime.available?(runtime.statuses??[]):[];
@@ -67,10 +66,10 @@ export async function sessionBrief({db,gate,principal},input) {
     if(!dashboardFresh)for(const row of inventory)row.title=dashboardById.get(row.session_id)?.title??row.title;
     if(session_id&&!dashboard&&!runtime.available) {
       const stored=await loadOffListInventory(tx,principal,{known,ids:[session_id]});
-      if(!stored.some(row=>row.mirrored))return {found:false,note:'No dashboard, native status or stored conversation is available for this ID.',...freshness};
+      if(!stored.some(row=>row.mirrored))return {found:false,note:'No owner snapshot, native status or stored conversation is available for this ID.',...freshness};
       inventory.push(...stored);
     }
-    const picked=await resolve({inventory,session_id,query,offList:o=>loadOffListInventory(tx,principal,{known,dashboard,...o})});
+    const picked=await resolve({inventory,session_id,query,offList:o=>loadOffListInventory(tx,principal,{known,owner:dashboard,...o})});
     if(picked.none)return {found:false,note:'No live, paused, scheduled, hidden or older session title or folder matches that name. Ask the owner to rephrase, or use search_history to find it by what was said.'};
     if(picked.ambiguous)return {found:false,ambiguous:true,candidates:picked.ambiguous.map(s=>({session_id:s.session_id,title:s.title,project:s.project_name??null,status:s.status,...(s.listing?{listing:s.listing}:{})})),
       note:'Several sessions match. Ask the owner which one in a single short question, naming at most these candidates, then call session_brief with its session_id.'};

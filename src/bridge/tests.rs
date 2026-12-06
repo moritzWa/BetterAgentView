@@ -1324,3 +1324,141 @@ fn probe_status_matches_the_snapshot_row_on_the_real_store() {
         "probe and snapshot disagree on a stable session"
     );
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn owner_runtime_ignores_repeated_fresh_desktop_snapshots() {
+    use std::os::unix::fs::PermissionsExt;
+    // Isolate HOME and XDG for every registry and for the synthetic supervisor.
+    const CHILD: &str = "AGENTVIEW_TEST_OWNER_RUNTIME_CHILD";
+    if std::env::var_os(CHILD).is_none() {
+        let home = tempdir().unwrap();
+        let child = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "bridge::tests::owner_runtime_ignores_repeated_fresh_desktop_snapshots",
+                "--nocapture",
+            ])
+            .env(CHILD, "1")
+            .env("HOME", home.path())
+            .env("XDG_STATE_HOME", home.path().join("state"))
+            .env("XDG_CONFIG_HOME", home.path().join("config"))
+            .output()
+            .unwrap();
+        assert!(
+            child.status.success(),
+            "{}{}",
+            String::from_utf8_lossy(&child.stdout),
+            String::from_utf8_lossy(&child.stderr)
+        );
+        assert!(String::from_utf8_lossy(&child.stdout).contains("1 passed"));
+        return;
+    }
+    let home = PathBuf::from(std::env::var_os("HOME").unwrap());
+    let state = home.join("state/agentview");
+    let desktop = state.join("dashboard-snapshots");
+    let supervisor = state.join("opencode");
+    std::fs::create_dir_all(&desktop).unwrap();
+    std::fs::create_dir(&supervisor).unwrap();
+    std::fs::set_permissions(&state, std::fs::Permissions::from_mode(0o700)).unwrap();
+    std::fs::set_permissions(&supervisor, std::fs::Permissions::from_mode(0o700)).unwrap();
+    std::fs::write(state.join("work-view.json"), r#"{"work_only":true}"#).unwrap();
+    std::fs::write(
+        desktop.join("list-preferences"),
+        r#"["never-match-private",false]"#,
+    )
+    .unwrap();
+    let registry = crate::hidden::HiddenSessions::load_default().unwrap();
+    registry.hide_id("opencode:host:ses_hidden_canary").unwrap();
+    let db = home.join("source.sqlite");
+    fixture()
+        .execute("VACUUM INTO ?1", [db.to_str().unwrap()])
+        .unwrap();
+    let executable = home.join("fake-opencode");
+    let private = PathBuf::from("/Users/fixture/private-project");
+    let paired_db = Connection::open(&db).unwrap();
+    for (id, archived) in [
+        ("ses_private", None),
+        ("ses_hidden_canary", None),
+        ("ses_archived_canary", Some(1)),
+    ] {
+        paired_db
+            .execute(
+                "INSERT INTO session_v2 VALUES(?1,?1,?2,?3,NULL)",
+                rusqlite::params![id, private.to_str(), archived],
+            )
+            .unwrap();
+    }
+    drop(paired_db);
+    let rows = ["ses_private", "ses_hidden_canary", "ses_archived_canary", "ses_unpaired_canary"].map(|id| {
+        json!({"id":id,"title":id,"updated":123,"created":1,"projectId":"global","directory":private}).to_string()
+    });
+    std::fs::write(
+        &executable,
+        format!(
+            "#!/bin/sh\n[ \"$1\" = db ] || exit 1\ncat <<'ROWS'\nrecord\n{}\nROWS\n",
+            rows.join("\n")
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let config = Config {
+        version: 1,
+        endpoint: "https://unused.invalid".into(),
+        device_id: "test".into(),
+        database_epoch: "test".into(),
+        database: db,
+        opencode_bin: executable.to_string_lossy().into_owned(),
+        keychain_service: "unused".into(),
+        inode: 0,
+        supervisor_state: None,
+    };
+    let mut legacy: Value =
+        serde_json::from_str(include_str!("../../bridge/test/fixtures/dashboard.json")).unwrap();
+    for n in 0..3 {
+        legacy["captured_at"] = json!(crate::dashboard_snapshot::now_ms());
+        legacy["terminal_title"] = json!(format!("desktop-only-canary-{n}"));
+        std::fs::write(desktop.join("12345.json"), legacy.to_string()).unwrap();
+        assert_eq!(
+            crate::dashboard_snapshot::latest().unwrap().terminal_title,
+            format!("desktop-only-canary-{n}")
+        );
+        let snapshot = runtime::snapshot(&config).unwrap();
+        assert!(snapshot.dashboard.is_none());
+        assert!(snapshot.snapshot_trace.is_none());
+        if n == 0 {
+            assert!(
+                snapshot.owner_view.is_none(),
+                "no desktop fallback before native source is available"
+            );
+            crate::opencode_supervisor::start_test_server(&supervisor, &[], |path| {
+                if path.starts_with("/global/health") {
+                    json!({"healthy":true})
+                } else {
+                    json!([])
+                }
+            })
+            .unwrap();
+            continue;
+        }
+        let view = snapshot.owner_view.unwrap();
+        assert_eq!(view.scope, contract::OwnerScope::PairedOwner);
+        assert_eq!(view.version, 1);
+        assert_eq!(
+            view.sessions.len(),
+            1,
+            "hidden, archived, and unpaired rows stay out"
+        );
+        assert_eq!(view.sessions[0].session_id, "ses_private");
+        assert_eq!(view.sessions[0].directory, private.to_string_lossy());
+        let encoded = serde_json::to_string(&view).unwrap();
+        for desktop_field in [
+            "terminal_title",
+            "dashboard_id",
+            "never-match-private",
+            "desktop-only-canary",
+        ] {
+            assert!(!encoded.contains(desktop_field));
+        }
+    }
+}

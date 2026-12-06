@@ -9,6 +9,14 @@ work chat. If none is available, it shows an empty work-only overview. From the
 overview, it stays on the overview. Toggling back restores your previous chat or
 draft. Arrow navigation stays unchanged.
 
+Work-only browsing is a desktop filter, not an access control. A paired MCP or
+voice client can still discover and act on eligible personal sessions. Existing
+client permissions and session visibility rules still apply. The paired-owner
+snapshot behind `list_visible_sessions` is built from native OpenCode state and
+never reads the desktop cache, so Work-only does not change what it lists or
+counts. Starting a session in a directory outside the work roots does not depend
+on list membership or on this filter.
+
 `betteragentview view work` always enables work-only browsing; `betteragentview view all`
 always shows every session. The mode persists across dashboard restarts. No repos
 count as work until you configure them. Use absolute paths, not `~` or `$HOME`
