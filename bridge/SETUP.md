@@ -84,6 +84,24 @@ This is an operator gate for the private bridge. Public GitHub release jobs do n
 have the owner's Mac or account credentials; their synthetic tests are not a live
 private-bridge pass.
 
+## Investigating a missing MCP write
+
+In Cloudflare Workers Logs for `agentvoice-private`, filter to the reported time and
+the events `bridge_mcp_write_received` and `bridge_mcp_write_outcome`. Pair them by
+the Worker-generated `request_id`. These events cover recognized write-tool calls:
+arrival is recorded after identifying the tool in the JSON-RPC envelope, before
+authorization or argument validation. The outcome has a bounded reason code
+and, when available, the HTTP status. `saved` means a durable save, not delivery
+or execution. HTTP 200 alone does not imply success.
+
+The audit goes to short-retention Workers Logs, not the MCP response or the
+authenticated timing endpoint. Invocation logs are disabled. The audit does not
+include tool arguments, prompts, client IDs, URLs, headers or credentials. A
+missing arrival cannot prove a ChatGPT safety decision: a request might never
+have reached the Worker, might not have been recognizable, or its log might no
+longer be available. Give OpenAI Support the client conversation and timestamp
+if the client reports a block and no arrival can be correlated.
+
 ## MCP client smoke test
 
 Use [the OpenCode MCP smoke skill](../.agents/skills/bav-mcp-smoke/SKILL.md)

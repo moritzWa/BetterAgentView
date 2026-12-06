@@ -10,7 +10,7 @@ import { privateHandler } from '../sync/http.mjs';
 import { digest, SyncError } from '../sync/projection.mjs';
 import { RuntimeSnapshot } from './runtime.mjs';
 import {publishArtifact} from './artifacts.mjs';
-import {CheckedRequest,EmptyRequest,ProbeResult,AckRequest,StartAckRequest,routes} from '../contracts/contract.mjs';
+import {CheckedRequest,EmptyRequest,ProbeResult,AckRequest,StartAckRequest,routes,toolInputs} from '../contracts/contract.mjs';
 import {responseByRoute} from '../contracts/responses.mjs';
 export { WakeGate } from './gate.mjs';
 
@@ -30,7 +30,34 @@ async function bounded(request,limit) {
   const bytes=new Uint8Array(n);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
   return new Request(request.url,{method:request.method,headers:request.headers,body:bytes});
 }
-export function application({database=openDatabase}={}) {
+// Never copy client-supplied names, IDs, arguments, headers, or response bodies into the audit.
+const writeTools=new Set(['send_session_message','start_session','hide_session','unhide_session','cancel_message','cancel_start']);
+const writeErrors=new Set([
+  'unauthorized','write_permission_required','device_disconnected','session_not_found','start_not_found',
+  'invalid_message','invalid_start','invalid_directory','invalid_read_context','invalid_visibility_request',
+  'directory_not_allowed','operation_id_conflict','context_changed_re_read_and_confirm',
+  'history_changed_re_read_and_confirm','cannot_cancel_admitted_or_inflight_message','operation_failed',
+]);
+const rpcMethods=new Set(['initialize','notifications/initialized','ping','tools/list','tools/call']);
+function timingNote(response,name) {
+  return response.headers.get('server-timing')?.match(new RegExp('(?:^|, )'+name+';desc="([^"]*)"'))?.[1]??null;
+}
+async function writeOutcome(response,tool,args) {
+  if(response.status===401)return 'unauthorized';
+  if(response.status===403)return 'forbidden';
+  if(response.status===413)return 'request_too_large';
+  if(response.status>=500)return 'server_error';
+  if(!response.ok)return 'http_rejected';
+  const error=timingNote(response,'error');
+  if(error)return writeErrors.has(error)?error:'operation_failed';
+  if(timingNote(response,'tool_name')===tool)return isEnqueueTool(tool)?'saved':'ok';
+  // The SDK can reject arguments before the handler sets a timing note.
+  // Classify locally; SDK error text can contain input values.
+  const rpc=await response.clone().json().catch(()=>null);
+  if(rpc?.result?.isError&&!toolInputs[tool].safeParse(args).success)return 'invalid_arguments';
+  return 'mcp_rejected_before_handler';
+}
+export function application({database=openDatabase,writeLog=record=>console.info(record)}={}) {
   const app={async fetch(request,env,envelope,defer) {
     const url=new URL(request.url),path=url.pathname;
     if(path==='/health')return json({ok:true,private:true});
@@ -142,13 +169,25 @@ export function application({database=openDatabase}={}) {
     // Which tool a call named, from the JSON-RPC envelope only; never its arguments.
     const envelope=url.pathname==='/mcp'&&request.method==='POST'&&Number(request.headers.get('content-length')??0)<=1_000_000
       ?await request.clone().json().catch(()=>null):null;
-    const response=await app.fetch(request,env,envelope,ctx?.waitUntil?.bind(ctx)),schema=responseByRoute[url.pathname];
+    const tool=envelope?.method==='tools/call'&&writeTools.has(envelope.params?.name)?envelope.params.name:null;
+    const audit=tool?{request_id:crypto.randomUUID(),tool}:null;
+    if(audit)writeLog({event:'bridge_mcp_write_received',...audit,at_ms:started});
+    let response;
+    try { response=await app.fetch(request,env,envelope,ctx?.waitUntil?.bind(ctx)); }
+    catch(error) {
+      if(audit)writeLog({event:'bridge_mcp_write_outcome',...audit,at_ms:Date.now(),reason:'worker_exception'});
+      throw error;
+    }
+    if(audit)writeLog({event:'bridge_mcp_write_outcome',...audit,at_ms:Date.now(),http_status:response.status,
+      reason:await writeOutcome(response,tool,envelope.params.arguments)});
+    const schema=responseByRoute[url.pathname];
     // Authenticated MCP calls only: they are the ones that carry Server-Timing.
     if(envelope&&env.GATE&&ctx?.waitUntil&&response.headers.has('server-timing')) {
       const header=response.headers.get('server-timing')??'',note=name=>header.match(new RegExp(`${name};desc="([^"]*)"`))?.[1]??null;
-      const tool=note('tool_name')??(typeof envelope.params?.name==='string'?envelope.params.name.slice(0,40):null);
+      const name=envelope.params?.name;
+      const tool=typeof name==='string'&&Object.hasOwn(toolInputs,name)?name:null;
       const snapshotState=note('visible_snapshot_state'),snapshotAge=note('visible_snapshot_age_ms'),reviewState=note('review_state');
-      ctx.waitUntil(gateClient(env.GATE,OWNER).logCall({t:started,ms:Date.now()-started,method:String(envelope.method??'').slice(0,40),
+      ctx.waitUntil(gateClient(env.GATE,OWNER).logCall({t:started,ms:Date.now()-started,method:rpcMethods.has(envelope.method)?envelope.method:null,
         tool,status:response.status,
         result_chars:Number(note('result_chars'))||null,error:note('error'),
         ...(snapshotState?{snapshot_state:snapshotState,snapshot_age_ms:snapshotAge===null?null:Number(snapshotAge)}:{}),

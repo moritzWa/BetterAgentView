@@ -159,6 +159,48 @@ test('authenticated MCP calls log timings and review state, never arguments or r
  assert.notEqual(stranger.status,200);
 });
 
+test('MCP write audit correlates pre-auth arrival with a redacted outcome',async()=>{
+ const records=[];
+ const namespace={idFromName:x=>x,get:()=>({fetch:async()=>Response.json({})})};
+ const env={ISSUER:'https://bridge.invalid',GATE:namespace,DATABASE_URL:'synthetic'};
+ const app=application({writeLog:record=>records.push(record),database:async()=>{
+  assert.equal(records.at(-1)?.event,'bridge_mcp_write_received','arrival is logged before DB or auth');
+  return {query:(...a)=>db.query(...a),transaction:fn=>db.transaction(fn),close:async()=>{}};
+ }});
+ const readToken='a'.repeat(43);
+ await db.query('INSERT INTO av_credentials(token_hash,owner_id,device_id,database_epoch,audience,expires_at,scopes) VALUES($1,$2,$3,$4,$5,$6,$7)',[await digest(readToken),OWNER,'device','epoch','read',Date.now()+3600_000,'history:read']);
+ const request=(bearer,args,otherHeaders={})=>new Request('https://bridge.invalid/mcp?hidden=SECRET_URL',{method:'POST',
+  headers:{...(bearer?{authorization:'Bearer '+bearer}:{}),'Content-Type':'application/json',Accept:'application/json, text/event-stream',...otherHeaders},
+  body:JSON.stringify({jsonrpc:'2.0',id:'SECRET_RPC_ID',method:'tools/call',params:{name:'send_session_message',arguments:args}})});
+ const args={operation_id:'secret-operation-123',session_id:'private-test-session',text:'SECRET_PROMPT'};
+ await seed(args.session_id,[]);
+ const cases=[
+  [null,args,{},401,'unauthorized'],
+  ['z'.repeat(43),args,{},401,'unauthorized'],
+  [readToken,args,{},200,'write_permission_required'],
+  ['r'.repeat(43),{...args,text:17},{},200,'invalid_arguments'],
+  ['r'.repeat(43),{...args,session_id:'missing-target'}, {},200,'session_not_found'],
+  ['r'.repeat(43),args,{Accept:'text/plain'},406,'http_rejected'],
+  ['r'.repeat(43),args,{},200,'saved'],
+ ];
+ for(const [token,input,headers,status,reason] of cases) {
+  const response=await app.fetch(request(token,input,headers),env);
+  assert.equal(response.status,status);
+  const [arrival,outcome]=records.slice(-2);
+  assert.equal(arrival.event,'bridge_mcp_write_received');
+  assert.equal(outcome.event,'bridge_mcp_write_outcome');
+  assert.match(arrival.request_id,/^[a-f0-9-]{36}$/);
+  assert.equal(outcome.request_id,arrival.request_id);
+  assert.equal(outcome.reason,reason);
+  assert.equal(outcome.http_status,status);
+  assert.equal(outcome.tool,'send_session_message');
+  assert(outcome.at_ms>=arrival.at_ms);
+ }
+ assert.equal(records.length,2*cases.length);
+ assert.equal(new Set(records.map(x=>x.request_id)).size,cases.length);
+ assert.doesNotMatch(JSON.stringify(records),/SECRET|private-test-session|secret-operation|a{43}|r{43}|z{43}/);
+});
+
 test('send and start descriptions tell the voice client not to announce or poll successful writes',async()=>{
  const {SERVER_INSTRUCTIONS}=await import('../private/mcp.mjs');
  const response=await privateMcp(new Request('https://test.invalid/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list',params:{}})}),{db,store,principal:reader,outbox,gate});
