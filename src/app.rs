@@ -10722,10 +10722,7 @@ mod tests {
         assert_eq!(session_ids, vec!["one", "three", "two"]);
         assert_eq!(app.groups()[0].label, "Paused");
         assert_eq!(app.groups()[0].sessions.len(), 3);
-        assert!(app
-            .groups()
-            .iter()
-            .all(|group| group.key != "cwd:/work"));
+        assert!(app.groups().iter().all(|group| group.key != "cwd:/work"));
         assert_eq!(
             app.selection,
             Some(SelectionKey::Session("elsewhere".into()))

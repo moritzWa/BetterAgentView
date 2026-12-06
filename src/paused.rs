@@ -362,7 +362,10 @@ mod tests {
         let registry = PausedSessions::load(path.clone()).unwrap();
         let ids = vec!["a".to_owned(), "b".to_owned(), "c".to_owned()];
         registry.set_many(&ids, true).unwrap();
-        assert_eq!(PausedSessions::load(path.clone()).unwrap().paused().len(), 3);
+        assert_eq!(
+            PausedSessions::load(path.clone()).unwrap().paused().len(),
+            3
+        );
         registry.set_many(&ids[..2], false).unwrap();
         let paused = PausedSessions::load(path).unwrap().paused();
         assert_eq!(paused.keys().collect::<Vec<_>>(), vec!["c"]);
