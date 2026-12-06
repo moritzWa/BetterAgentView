@@ -9449,7 +9449,14 @@ mod tests {
         let mut app = app_with(Vec::new());
         app.open_restore_picker(Vec::new());
         let rows = (0..30)
-            .map(|n| restorable(&format!("ses_{n:02}"), &format!("Plan {n}"), "/work", 100 - n))
+            .map(|n| {
+                restorable(
+                    &format!("ses_{n:02}"),
+                    &format!("Plan {n}"),
+                    "/work",
+                    100 - n,
+                )
+            })
             .collect();
         app.add_restorable_sessions(rows, &[]);
         app.move_hidden_selection(15);
@@ -9457,7 +9464,10 @@ mod tests {
         app.push_input('p');
         let _ = app.hidden_choice_count();
         app.settle_hidden_selection();
-        assert_eq!(app.hidden_selection, 0, "typing puts the cursor on the best match");
+        assert_eq!(
+            app.hidden_selection, 0,
+            "typing puts the cursor on the best match"
+        );
         app.move_hidden_selection(3);
         assert_eq!(app.hidden_selection, 3);
     }
