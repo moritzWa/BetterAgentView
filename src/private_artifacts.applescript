@@ -9,6 +9,30 @@ on launchIdentity()
     return (browserApp's processIdentifier() as text) & ":" & ((browserApp's launchDate()'s timeIntervalSince1970()) as text)
 end launchIdentity
 
+-- The window currently holding the tab. A tab dragged into another window
+-- keeps its id, so look in every window instead of trusting the recorded one.
+on windowOfTab(tabKey)
+    tell application id "com.google.Chrome"
+        repeat with candidateWindow in windows
+            try
+                if exists (tab id tabKey of candidateWindow) then return id of candidateWindow
+            on error messageText number errorCode
+                if errorCode is not -1728 and errorCode is not -1719 then error messageText number errorCode
+            end try
+        end repeat
+    end tell
+    return ""
+end windowOfTab
+
+on tabIndex(ownedWindow, tabKey)
+    tell application id "com.google.Chrome"
+        repeat with tabPosition from 1 to (count of tabs of ownedWindow)
+            if (id of tab tabPosition of ownedWindow) is (tabKey as integer) then return tabPosition
+        end repeat
+    end tell
+    return 0
+end tabIndex
+
 on run argv
     set operation to item 1 of argv
     set epoch to my launchIdentity()
@@ -18,17 +42,33 @@ on run argv
             set epoch to my launchIdentity()
             if epoch is "" then error "Chrome did not start"
         end if
+        set bringForward to (item 2 of argv) is "yes"
         tell application id "com.google.Chrome"
-            set ownedWindow to make new window
-            return epoch & " " & (id of ownedWindow) & " " & (id of active tab of ownedWindow)
+            -- Join the Chrome window already open, in front. A new window is only the last resort.
+            set hostWindow to missing value
+            repeat with candidateWindow in windows
+                if (mode of candidateWindow) is "normal" then
+                    set hostWindow to candidateWindow
+                    exit repeat
+                end if
+            end repeat
+            if hostWindow is missing value then
+                set hostWindow to make new window
+                return epoch & " " & (id of hostWindow) & " " & (id of active tab of hostWindow)
+            end if
+            set previousTab to active tab index of hostWindow
+            tell hostWindow to set ownedTab to make new tab at end of tabs
+            if not bringForward then set active tab index of hostWindow to previousTab
+            return epoch & " " & (id of hostWindow) & " " & (id of ownedTab)
         end tell
     end if
     if epoch is "" or epoch is not (item 2 of argv) then return "gone"
-    set windowKey to item 3 of argv
     set tabKey to item 4 of argv
     set expectedURL to item 5 of argv
     set bringForward to (item 6 of argv) is "yes"
     set ownedOriginPrefix to item 7 of argv
+    set windowKey to my windowOfTab(tabKey)
+    if windowKey is "" then return "gone"
     tell application id "com.google.Chrome"
         try
             set ownedWindow to window id windowKey
@@ -54,13 +94,15 @@ on run argv
                 return "gone"
             end if
             if bringForward then
-                if (count of tabs of ownedWindow) is 1 then set index of ownedWindow to 1
+                set shownIndex to my tabIndex(ownedWindow, tabKey)
+                if shownIndex is not 0 then set active tab index of ownedWindow to shownIndex
+                if (id of front window) is not windowKey then set index of ownedWindow to 1
                 activate
             end if
         else if operation is "close" then
             if not sameURL and not sameApp then return "gone"
             close ownedTab
-            if exists (tab id tabKey of window id windowKey) then error "Chrome did not close the private tab"
+            if my windowOfTab(tabKey) is not "" then error "Chrome did not close the private tab"
         else
             error "Unknown artifact operation"
         end if

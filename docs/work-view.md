@@ -82,9 +82,11 @@ command prints `work`, continue with the usual open behavior. If it prints
 than opening the file in an unmanaged tab. Add `--background` before `--` to avoid
 explicitly activating Chrome.
 
-Private artifacts open in their own Chrome windows. Work-only closes only the
-tabs BetterAgentView created, and restores them from disk when you return to All
-Sessions. An artifact requested during Work-only opens when you switch back. The
+Private artifacts open as new tabs in your existing Chrome window, never in a new
+window (a new window only if Chrome has no normal window open). Work-only closes
+only the tabs BetterAgentView created, wherever they are now, and restores them
+as new tabs from disk when you return to All Sessions. A tab you dragged into
+another window is still found by its id. An artifact requested during Work-only opens when you switch back. The
 page reloads; live page state is not preserved. Starting an app server alone
 does not register a tab. When sharing a local preview, run the normal shell
 open command on its URL. Work-only only affects the tab, never the server.
@@ -92,6 +94,6 @@ It covers navigation within the original scheme, host, and port and restores
 the original URL. A different origin is treated as unrelated.
 
 macOS may ask for permission to automate Google Chrome. Tabs opened outside the
-wrapper, moved to other windows, navigated to unrelated content, or restored by Chrome after a
+wrapper, navigated to unrelated content, or restored by Chrome after a
 restart are not tracked. Existing tabs at the same URL are untouched. This is
 a screen presentation feature, not a way to hide browser history or erase files.
