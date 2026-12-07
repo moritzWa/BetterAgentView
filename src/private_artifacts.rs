@@ -27,7 +27,7 @@ struct Registry {
 }
 
 trait Browser {
-    fn create(&self) -> Result<Tab>;
+    fn create(&self, foreground: bool) -> Result<Tab>;
     fn open(&self, tab: &Tab, url: &Url, foreground: bool, new_tab: bool) -> Result<bool>;
     fn close(&self, tab: &Tab, url: &Url) -> Result<bool>;
 }
@@ -90,8 +90,8 @@ impl Chrome {
 }
 
 impl Browser for Chrome {
-    fn create(&self) -> Result<Tab> {
-        let reply = self.run("create", &[])?;
+    fn create(&self, foreground: bool) -> Result<Tab> {
+        let reply = self.run("create", &[if foreground { "yes" } else { "no" }])?;
         let fields: Vec<_> = reply.split_whitespace().collect();
         let [launch, window, id] = fields.as_slice() else {
             bail!("Chrome did not return the managed tab identity");
@@ -179,7 +179,7 @@ impl Registry {
         }
         // Persist ownership before exposing the file in Chrome. If the write
         // fails, the new tab stays blank and no private page can escape tracking.
-        let tab = browser.create()?;
+        let tab = browser.create(foreground)?;
         self.entries[index].tab = Some(tab.clone());
         self.save()?;
         if !browser.open(&tab, &self.entries[index].url, foreground, true)? {
@@ -320,7 +320,7 @@ mod tests {
     }
 
     impl Browser for FakeChrome {
-        fn create(&self) -> Result<Tab> {
+        fn create(&self, _foreground: bool) -> Result<Tab> {
             self.sequence.set(self.sequence.get() + 1);
             let id = self.sequence.get().to_string();
             self.tabs.borrow_mut().insert(id.clone(), None);
