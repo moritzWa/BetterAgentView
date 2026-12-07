@@ -388,10 +388,23 @@ fn recent_turns_from_db(
     session_id: &str,
     turns: usize,
 ) -> Result<Vec<SessionTurn>> {
+    read_turns(db, session_id, turns, false)
+}
+
+fn read_turns(
+    db: &Connection,
+    session_id: &str,
+    turns: usize,
+    completion: bool,
+) -> Result<Vec<SessionTurn>> {
     let mut limit = 240_i64;
     loop {
-        let (rows, raw) = text_rows(db, session_id, limit)?;
-        let found = turns_from_rows(&rows);
+        let (rows, raw) = text_rows_for(db, session_id, limit, completion)?;
+        let found = if completion {
+            completion_turns(&rows)
+        } else {
+            turns_from_rows(&rows)
+        };
         let exhausted = raw < limit || limit >= 4_000;
         // One more than asked for: the oldest may have lost its question.
         if found.len() > turns || exhausted {
@@ -442,7 +455,7 @@ fn completion_context_from_db(db: &Connection, session_id: &str) -> Result<Strin
         .optional()?
         .flatten()
     };
-    let turns = recent_turns_from_db(db, session_id, 2)?;
+    let turns = read_turns(db, session_id, 2, true)?;
     // A tool-only/attachment-only turn still exists even without visible text.
     if turns.is_empty() && text_rows(db, session_id, 1)?.1 == 0 {
         return Err(crate::completion::NoConversation.into());
@@ -461,6 +474,15 @@ fn completion_context_from_db(db: &Connection, session_id: &str) -> Result<Strin
 /// and how many messages that was. Reads the tables themselves: the
 /// compatibility views are too slow to plan for a lookup in one session.
 fn text_rows(db: &Connection, session_id: &str, limit: i64) -> Result<(Vec<TextRow>, i64)> {
+    text_rows_for(db, session_id, limit, false)
+}
+
+fn text_rows_for(
+    db: &Connection,
+    session_id: &str,
+    limit: i64,
+    completion: bool,
+) -> Result<(Vec<TextRow>, i64)> {
     let in_v2 = has_table(db, "session_v2")?
         && db.query_row(
             "SELECT EXISTS(SELECT 1 FROM main.session_v2 WHERE id = ?1)",
@@ -494,16 +516,28 @@ fn text_rows(db: &Connection, session_id: &str, limit: i64) -> Result<(Vec<TextR
         } else {
             ""
         };
+        // Marker only: never read the synthetic notification payload. A stop
+        // before it is the actual answer to the human, not tool narration.
+        let roles = if completion {
+            "'user','assistant','synthetic'"
+        } else {
+            "'user','assistant'"
+        };
+        let role = if completion {
+            "CASE WHEN type='assistant' AND json_extract(data,'$.finish')='stop' THEN 'final' ELSE type END"
+        } else {
+            "type"
+        };
         let mut statement = db.prepare(&format!(
-            "SELECT type,
-                    CASE type WHEN 'user' THEN json_extract(data, '$.text')
+            "SELECT {role},
+                    CASE type WHEN 'synthetic' THEN '' WHEN 'user' THEN json_extract(data, '$.text')
                     ELSE COALESCE((SELECT group_concat(json_extract(c.value, '$.text'), char(10))
                           FROM json_each(data, '$.content') c
                            WHERE json_extract(c.value, '$.type') = 'text'
                              AND COALESCE(json_extract(c.value, '$.synthetic'), 0) = 0
                              AND COALESCE(json_extract(c.value, '$.state.phase'), '') != 'commentary'){split_text}, '') END
              FROM main.session_message m
-              WHERE session_id = ?1 AND type IN ('user', 'assistant')
+              WHERE session_id = ?1 AND type IN ({roles})
                 {visible}
               ORDER BY seq DESC LIMIT ?2"
         ))?;
@@ -547,6 +581,39 @@ fn text_rows(db: &Connection, session_id: &str, limit: i64) -> Result<(Vec<TextR
     Ok((rows, raw))
 }
 
+/// Join a human-facing final answer with its latest notification follow-up.
+/// Both can contain a real blocker. Reset at every user boundary.
+fn completion_turns(rows: &[TextRow]) -> Vec<SessionTurn> {
+    let mut turns = turns_from_rows(rows);
+    let Some(turn) = turns.last_mut() else {
+        return turns;
+    };
+    let start = rows
+        .iter()
+        .rposition(|r| r.role == "user")
+        .map_or(0, |i| i + 1);
+    let exchange = &rows[start..];
+    if let Some(wake) = exchange.iter().position(|r| r.role == "synthetic") {
+        if let Some(answer) = exchange[..wake]
+            .last()
+            .filter(|r| r.role == "final" && !r.text.trim().is_empty())
+        {
+            if exchange[wake + 1..]
+                .iter()
+                .any(|r| r.role == "final" && !r.text.trim().is_empty())
+            {
+                turn.it = format!(
+                    "Answer to the user: {}
+Later assistant follow-up: {}",
+                    crate::completion::excerpt(&answer.text, 950),
+                    crate::completion::excerpt(&turn.it, 780)
+                );
+            }
+        }
+    }
+    turns
+}
+
 fn turns_from_rows(rows: &[TextRow]) -> Vec<SessionTurn> {
     let mut turns: Vec<SessionTurn> = Vec::new();
     for row in rows {
@@ -559,7 +626,7 @@ fn turns_from_rows(rows: &[TextRow]) -> Vec<SessionTurn> {
                 you: text.to_owned(),
                 ..SessionTurn::default()
             }),
-            "assistant" => {
+            "assistant" | "final" => {
                 // A bounded read (or imported history) may start after the
                 // question. Never discard a reply just because it is missing.
                 if turns.is_empty() {

@@ -53,7 +53,7 @@ pub fn evidence(scope: &str, turns: &[SessionTurn]) -> String {
     .to_string()
 }
 
-fn excerpt(text: &str, budget: usize) -> String {
+pub(crate) fn excerpt(text: &str, budget: usize) -> String {
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     if text.chars().count() <= budget {
         return text;
