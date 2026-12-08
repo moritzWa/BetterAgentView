@@ -110,16 +110,30 @@ struct RootsConfig {
 impl WorkRoots {
     pub fn load_default() -> Result<Self> {
         let home = PathBuf::from(std::env::var_os("HOME").context("HOME is not set")?);
-        let config = crate::fs_util::xdg_home("XDG_CONFIG_HOME")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| home.join(".config"))
-            .join("agentview/work-roots.json");
-        let roots = match fs::read(config) {
-            Ok(bytes) => serde_json::from_slice::<RootsConfig>(&bytes)?.roots,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Vec::new(),
-            Err(error) => return Err(error.into()),
-        };
-        Ok(Self::new(roots))
+        // OpenCode V2 shells point XDG_CONFIG_HOME at their own config
+        // directory, so the file is also looked up in ~/.config. An empty
+        // list would classify every session, work ones included, as private.
+        let mut candidates = Vec::new();
+        if let Some(xdg) = crate::fs_util::xdg_home("XDG_CONFIG_HOME") {
+            candidates.push(PathBuf::from(xdg).join("agentview/work-roots.json"));
+        }
+        candidates.push(home.join(".config/agentview/work-roots.json"));
+        Self::load_first(&candidates)
+    }
+
+    fn load_first(candidates: &[PathBuf]) -> Result<Self> {
+        for config in candidates {
+            match fs::read(config) {
+                Ok(bytes) => {
+                    return Ok(Self::new(
+                        serde_json::from_slice::<RootsConfig>(&bytes)?.roots,
+                    ))
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => return Err(error.into()),
+            }
+        }
+        Ok(Self::new(Vec::new()))
     }
 
     pub fn new(roots: Vec<PathBuf>) -> Self {
@@ -189,6 +203,22 @@ mod tests {
         fs::write(&store.0, "broken").unwrap();
         assert!(store.read().is_err());
         assert!(store.toggle().is_err());
+    }
+
+    #[test]
+    fn roots_fall_back_past_a_config_directory_without_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let work = dir.path().join("work");
+        fs::create_dir_all(&work).unwrap();
+        let real = dir.path().join("home-config/work-roots.json");
+        fs::create_dir_all(real.parent().unwrap()).unwrap();
+        fs::write(&real, format!(r#"{{"roots":["{}"]}}"#, work.display())).unwrap();
+        let missing = dir.path().join("v2-config/work-roots.json");
+        let roots = WorkRoots::load_first(&[missing, real]).unwrap();
+        assert!(roots.contains(&work));
+        assert!(!WorkRoots::load_first(&[dir.path().join("none.json")])
+            .unwrap()
+            .contains(&work));
     }
 
     #[test]
