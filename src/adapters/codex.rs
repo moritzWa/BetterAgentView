@@ -367,10 +367,24 @@ pub fn parse_codex_thread_list(input: &Value, runtime: Runtime) -> Result<CodexT
         sessions: response
             .data
             .into_iter()
+            .filter(|thread| !is_desktop_voice_thread(&thread.cwd))
             .map(|thread| normalize_thread(thread, runtime.clone()))
             .collect(),
         next_cursor: response.next_cursor,
     })
+}
+
+/// The Codex desktop app's voice mode records each call as a thread in
+/// `Documents/Codex/<date>/realtime-voice-chat`. The app owns it, so it can
+/// never be opened or continued from here, and it is not a task.
+fn is_desktop_voice_thread(cwd: &std::path::Path) -> bool {
+    cwd.file_name()
+        .is_some_and(|name| name == "realtime-voice-chat")
+        && cwd
+            .ancestors()
+            .nth(2)
+            .and_then(|dir| dir.file_name())
+            .is_some_and(|name| name == "Codex")
 }
 
 fn parse_loaded_thread_ids(input: &Value) -> Result<Vec<String>> {
@@ -641,6 +655,31 @@ for line in sys.stdin:
         assert_eq!(page.sessions[0].state, SessionState::NeedsInput);
         assert_eq!(page.sessions[0].kind, SessionKind::Background);
         assert_eq!(page.sessions[0].summary, "Implement the dashboard");
+    }
+
+    #[test]
+    fn codex_desktop_voice_threads_are_not_listed() {
+        let thread = |id: &str, cwd: &str| {
+            json!({
+                "id": id, "cwd": cwd, "createdAt": 1, "updatedAt": 2,
+                "preview": "p", "status": {"type": "notLoaded"}, "source": "vscode"
+            })
+        };
+        let page = parse_codex_thread_list(
+            &json!({"data": [
+                thread("voice", "/Users/m/Documents/Codex/2026-12-07/realtime-voice-chat"),
+                thread("task", "/Users/m/Code/repo"),
+                thread("lookalike", "/Users/m/Code/realtime-voice-chat"),
+            ]}),
+            Runtime::Host,
+        )
+        .unwrap();
+        let ids: Vec<_> = page
+            .sessions
+            .iter()
+            .map(|s| s.provider_session_id.as_str())
+            .collect();
+        assert_eq!(ids, ["task", "lookalike"]);
     }
 
     #[test]
