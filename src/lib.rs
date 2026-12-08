@@ -38,6 +38,7 @@ pub mod session_focus;
 pub mod session_tree;
 pub mod terminal;
 pub mod theme;
+pub mod tour;
 pub mod turn_classifier;
 pub mod ui;
 pub mod update_check;

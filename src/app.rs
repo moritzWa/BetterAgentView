@@ -72,6 +72,7 @@ const DASHBOARD_COMMANDS: &[&str] = &[
     "/login",
     "/setup",
     "/onboarding",
+    "/tour",
     "/cd",
     "/completed",
     "/scheduled",
@@ -88,6 +89,7 @@ const DASHBOARD_COMMANDS: &[&str] = &[
 pub enum Overlay {
     None,
     Help,
+    Tour { slide: usize },
     Usage,
     Peek,
     HarnessPicker,
@@ -920,6 +922,8 @@ pub struct App {
     pub voice: crate::voice::PanelStatus,
     /// Show the Voice Mode shortcut in the footer: nobody has used it yet.
     pub voice_hint: bool,
+    /// Where closing the tour returns to.
+    pub tour_return: Overlay,
     /// Watched SSH hosts, shared with the discovery source so `/remote` takes
     /// effect on the next refresh. Empty and frozen until the dashboard
     /// installs the real list.
@@ -1081,6 +1085,7 @@ impl App {
             queue: None,
             voice: crate::voice::PanelStatus::idle(),
             voice_hint: false,
+            tour_return: Overlay::None,
             ssh_targets: crate::adapters::SshTargetList::disabled(),
         };
         app.rebuild_snapshot_cache();
@@ -1540,6 +1545,10 @@ impl App {
                 self.overlay = Overlay::None;
                 AppAction::None
             }
+            Overlay::Tour { .. } => {
+                self.tour_step(true);
+                AppAction::None
+            }
             Overlay::Peek if self.input.trim().is_empty() => self.request_open(),
             Overlay::Peek => {
                 let Some(session) = self.selected_session() else {
@@ -1612,6 +1621,10 @@ impl App {
 
     pub fn escape(&mut self) -> AppAction {
         match self.overlay.clone() {
+            Overlay::Tour { .. } => {
+                self.close_tour();
+                AppAction::None
+            }
             Overlay::None => {
                 self.should_quit = true;
                 AppAction::Quit
@@ -1691,6 +1704,44 @@ impl App {
         self.restorable_text_loading = false;
         self.notice = None;
         AppAction::None
+    }
+
+    /// Open the slide tour from the dashboard.
+    pub fn open_tour(&mut self) {
+        self.notice = None;
+        self.tour_return = Overlay::None;
+        self.overlay = Overlay::Tour { slide: 0 };
+    }
+
+    /// Move to another slide; stepping past the last one closes the tour.
+    pub fn tour_step(&mut self, forward: bool) {
+        let Overlay::Tour { slide } = self.overlay else {
+            return;
+        };
+        let last = crate::tour::SLIDES.len() - 1;
+        if forward && slide >= last {
+            self.close_tour();
+        } else {
+            self.overlay = Overlay::Tour {
+                slide: if forward {
+                    slide + 1
+                } else {
+                    slide.saturating_sub(1)
+                },
+            };
+        }
+    }
+
+    pub fn tour_goto(&mut self, slide: usize) {
+        if matches!(self.overlay, Overlay::Tour { .. }) && slide < crate::tour::SLIDES.len() {
+            self.overlay = Overlay::Tour { slide };
+        }
+    }
+
+    pub fn close_tour(&mut self) {
+        if matches!(self.overlay, Overlay::Tour { .. }) {
+            self.overlay = std::mem::replace(&mut self.tour_return, Overlay::None);
+        }
     }
 
     pub fn toggle_help(&mut self) {
@@ -3044,6 +3095,9 @@ impl App {
     }
 
     fn paste_input_as(&mut self, text: &str, kind: DraftEditKind) {
+        if matches!(self.overlay, Overlay::Tour { .. }) {
+            return;
+        }
         let text = normalize_pasted_text(text);
         if text.is_empty() {
             return;
@@ -5586,6 +5640,7 @@ impl App {
         match command.to_ascii_lowercase().as_str() {
             "/help" => self.toggle_help(),
             "/onboarding" => return AppAction::CopyOnboarding,
+            "/tour" => self.open_tour(),
             "/scheduled" => self.toggle_scheduled(),
             "/keep" if argument.is_empty() => return self.schedule_visibility(None),
             "/defer" => return self.schedule_visibility(Some(argument.to_owned())),

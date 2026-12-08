@@ -679,7 +679,8 @@ and mount details.
 
 ## TUI keys and mode behavior
 
-`/onboarding` copies a setup prompt for your coding agent. The same prompt is
+`/tour` replays the four-slide intro (`←`/`→` or `Enter` step, `1`–`4` jump,
+`esc` closes); it opens once by itself after guided setup. `/onboarding` copies a setup prompt for your coding agent. The same prompt is
 available from `betteragentview onboarding` (print) or
 `betteragentview onboarding --copy` (clipboard). See [Getting started](onboarding.md)
 for harness login, optional desktop voice keys, shortcut configuration and

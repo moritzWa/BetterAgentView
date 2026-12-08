@@ -1073,6 +1073,9 @@ fn bridge_session(
     REMOVAL_REQUESTED.store(false, std::sync::atomic::Ordering::SeqCst);
     let mut parser = DetachParser::for_session(session_key);
     let mut return_gesture = ReturnGesture::for_session(session_key);
+    if crate::onboarding::take_entry_hint().unwrap_or(false) {
+        return_gesture.show_entry_hint();
+    }
     let mut redraw_restore_at = None;
     let mut voice_line_until: Option<Instant> = None;
     let mut voice_badge: Option<VoiceBadge> = None;
@@ -2564,10 +2567,23 @@ struct ArmedReturn {
     last_bucket: Option<u64>,
 }
 
+/// The first few times a session opens, a line says how to get back.
+struct EntryHint {
+    shows_at: Instant,
+    until: Instant,
+    last_write: Option<Instant>,
+    message: &'static str,
+}
+
+const ENTRY_HINT_DELAY: Duration = Duration::from_millis(900);
+const ENTRY_HINT_HOLD: Duration = Duration::from_secs(8);
+const ENTRY_HINT_REFRESH: Duration = Duration::from_millis(500);
+
 #[derive(Default)]
 struct ReturnGesture {
     probe: Option<ArrowProbe>,
     armed: Option<ArmedReturn>,
+    entry_hint: Option<EntryHint>,
     hint_visible: bool,
     immediate_left: bool,
     replaces_agents_view: bool,
@@ -2589,6 +2605,21 @@ impl ReturnGesture {
             replaces_agents_view: session_key.starts_with("claude:"),
             ..Self::default()
         }
+    }
+
+    /// Say how to get back to BetterAgentView until a key is pressed.
+    fn show_entry_hint(&mut self) {
+        let now = Instant::now();
+        self.entry_hint = Some(EntryHint {
+            shows_at: now + ENTRY_HINT_DELAY,
+            until: now + ENTRY_HINT_HOLD,
+            last_write: None,
+            message: if self.immediate_left || self.replaces_agents_view {
+                " F7 or ← on an empty prompt returns to BetterAgentView "
+            } else {
+                " F7 or ← ← returns to BetterAgentView "
+            },
+        });
     }
 
     fn takes_left_over(&self, direction: ArrowDirection, screen: &vt100::Parser) -> bool {
@@ -2673,6 +2704,9 @@ impl ReturnGesture {
             }
         }
 
+        if self.armed.is_none() && self.probe.is_none() {
+            self.update_entry_hint(output, screen, now)?;
+        }
         let Some(armed) = self.armed.as_mut() else {
             return Ok(false);
         };
@@ -2694,9 +2728,48 @@ impl ReturnGesture {
         Ok(false)
     }
 
+    fn update_entry_hint(
+        &mut self,
+        output: &mut impl Write,
+        screen: &vt100::Parser,
+        now: Instant,
+    ) -> Result<()> {
+        let Some(hint) = self.entry_hint.as_mut() else {
+            return Ok(());
+        };
+        if now >= hint.until {
+            self.entry_hint = None;
+            if self.hint_visible {
+                restore_bottom_row(output, screen)?;
+                self.hint_visible = false;
+            }
+            return Ok(());
+        }
+        if now < hint.shows_at
+            || hint
+                .last_write
+                .is_some_and(|at| now.duration_since(at) < ENTRY_HINT_REFRESH)
+        {
+            return Ok(());
+        }
+        let (rows, cols) = screen.screen().size();
+        let message = truncate_to_columns(hint.message, usize::from(cols));
+        write!(
+            output,
+            "\x1b7\x1b[{};1H\x1b[2K\x1b[34m{}\x1b[0m\x1b8",
+            rows.max(1),
+            message
+        )?;
+        output.flush()?;
+        hint.last_write = Some(now);
+        self.hint_visible = true;
+        Ok(())
+    }
+
     fn clear(&mut self, output: &mut impl Write, screen: &vt100::Parser) -> Result<()> {
         self.probe = None;
         self.armed = None;
+        self.entry_hint = None;
         if self.hint_visible {
             restore_bottom_row(output, screen)?;
             self.hint_visible = false;
@@ -4106,6 +4179,50 @@ mod tests {
         }
         assert!(take_detached(key).unwrap().is_none());
         assert!(!detached_session_keys().iter().any(|item| item == key));
+    }
+
+    #[test]
+    fn entry_hint_names_the_way_back_then_restores_the_provider_row() {
+        let mut screen = vt100::Parser::new(6, 80, 0);
+        screen.process(b"\x1b[6;1Hprovider footer");
+        let mut gesture = ReturnGesture::for_session("codex:host:abc");
+        gesture.show_entry_hint();
+        let mut early = Vec::new();
+        gesture.update(&mut early, &screen).unwrap();
+        assert!(early.is_empty(), "the provider draws first");
+
+        let now = Instant::now() + ENTRY_HINT_DELAY + Duration::from_millis(1);
+        let mut shown = Vec::new();
+        gesture.update_entry_hint(&mut shown, &screen, now).unwrap();
+        let shown = String::from_utf8_lossy(&shown);
+        assert!(
+            shown.contains("F7 or ← ← returns to BetterAgentView"),
+            "{shown}"
+        );
+
+        let mut restored = Vec::new();
+        gesture.clear(&mut restored, &screen).unwrap();
+        assert!(String::from_utf8_lossy(&restored).contains("provider footer"));
+        let mut after = Vec::new();
+        gesture
+            .update_entry_hint(&mut after, &screen, now + ENTRY_HINT_REFRESH * 2)
+            .unwrap();
+        assert!(after.is_empty(), "a key ends the hint for good");
+    }
+
+    #[test]
+    fn entry_hint_for_opencode_and_claude_says_one_left() {
+        let mut screen = vt100::Parser::new(6, 80, 0);
+        for key in ["opencode:host:a", "claude:host:b"] {
+            let mut gesture = ReturnGesture::for_session(key);
+            gesture.show_entry_hint();
+            let mut out = Vec::new();
+            gesture
+                .update_entry_hint(&mut out, &screen, Instant::now() + ENTRY_HINT_DELAY * 2)
+                .unwrap();
+            assert!(String::from_utf8_lossy(&out).contains("← on an empty prompt"));
+        }
+        screen.process(b"");
     }
 
     #[test]

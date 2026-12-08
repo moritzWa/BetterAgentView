@@ -70,8 +70,13 @@ first call. See [Voice Mode](voice.md) for settings, costs and troubleshooting.
 
 ## 3. Navigation and shortcuts
 
-Arrow keys select sessions and directory headings. `Enter` opens a session;
-`F7` returns to the dashboard. `?` shows the full shortcut list.
+After setup, a four-slide tour explains the dashboard, opening a session, and how
+to get back. `/tour` replays it. Opening a session shows the way back at the
+bottom of the screen for its first three uses.
+
+Arrow keys select sessions and directory headings. `Enter` opens a session, which
+shows the agent's own screen; `F7` (or `←` twice at the edge of its input box)
+returns to the dashboard. `?` shows the full shortcut list.
 Mouse movement does not change selection. Clicking a row opens it, and the wheel
 moves through the list. Run `bav --mouse-hover` to restore hover-to-select, or set
 `AGENTVIEW_MOUSE_HOVER=true` in your shell profile.

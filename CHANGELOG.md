@@ -10,6 +10,10 @@ and released versions are intended to follow Semantic Versioning.
 
 ### Added
 
+- A four-slide tour opens once after guided setup and any time with `/tour`. Its
+  third slide explains how to get back from an agent's own screen (`F7`, or `←`
+  twice). The first three times a session opens, a line at the bottom says the
+  same.
 - `Ctrl+T`, `Ctrl+P` and `Cmd+G` on a directory header in the directory view pause
   every session in that directory, to put a deprioritized project away.
 

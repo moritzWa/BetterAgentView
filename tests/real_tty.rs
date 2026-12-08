@@ -55,13 +55,28 @@ fn a_fresh_launch_guides_setup_before_showing_an_empty_dashboard() {
     assert!(screen.contains("bav setup"));
     assert!(!screen.contains("Describe a task"));
     app.send(b"s\r");
-    app.wait_for("skipped setup reaches dashboard", |s| {
-        s.contains("BetterAgentView v")
+    let screen = app.wait_for("first launch shows the tour", |s| {
+        s.contains("Welcome to BetterAgentView") && s.contains("tour 1/4")
+    });
+    assert!(screen.contains("One list for every coding agent"));
+    app.send(b"\x1b[C");
+    app.send(b"\x1b[C");
+    let screen = app.wait_for("the getting-back slide", |s| s.contains("Getting back"));
+    assert!(screen.contains("F7"));
+    assert!(screen.contains("twice"));
+    assert!(screen.contains("not part of Codex or Claude"));
+    app.send(ESC);
+    app.wait_for("skipping the tour reaches the dashboard", |s| {
+        s.contains("BetterAgentView v") && !s.contains("tour 3/4")
     });
     assert!(app
         .home_path()
         .join("state/agentview/onboarding.json")
         .is_file());
+    app.send(b"/tour\r");
+    app.wait_for("/tour replays it", |s| s.contains("tour 1/4"));
+    app.send(ESC);
+    app.wait_for("closing /tour", |s| !s.contains("tour 1/4"));
     app.exit_cleanly();
 }
 

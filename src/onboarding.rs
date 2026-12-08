@@ -37,21 +37,61 @@ pub fn begin() -> anyhow::Result<()> {
 pub fn finish(first_task_pending: bool) -> anyhow::Result<()> {
     crate::fs_util::write_private_json(
         &state_path()?,
-        &serde_json::json!({"version": 1, "guided_setup_seen": true, "first_task_pending": first_task_pending}),
+        &serde_json::json!({
+            "version": 1,
+            "guided_setup_seen": true,
+            "first_task_pending": first_task_pending,
+            "tour_pending": true,
+        }),
     )
 }
 
 pub fn take_first_task() -> anyhow::Result<bool> {
-    let path = state_path()?;
-    let Ok(bytes) = std::fs::read(&path) else {
+    take_flag(&state_path()?, "first_task_pending")
+}
+
+/// True once after guided setup: the dashboard then opens its slide tour.
+pub fn take_tour() -> anyhow::Result<bool> {
+    take_flag(&state_path()?, "tour_pending")
+}
+
+/// How many times opening a session shows the "how to get back" line.
+pub const ENTRY_HINT_LIMIT: u64 = 3;
+
+/// True for the first few session opens, counting each one.
+pub fn take_entry_hint() -> anyhow::Result<bool> {
+    take_entry_hint_at(&state_path()?)
+}
+
+fn take_entry_hint_at(path: &std::path::Path) -> anyhow::Result<bool> {
+    let mut state = read_state(path);
+    let shown = state["entry_hints_shown"].as_u64().unwrap_or(0);
+    if shown >= ENTRY_HINT_LIMIT {
+        return Ok(false);
+    }
+    state["entry_hints_shown"] = serde_json::json!(shown + 1);
+    crate::fs_util::write_private_json(path, &state)?;
+    Ok(true)
+}
+
+fn read_state(path: &std::path::Path) -> serde_json::Value {
+    std::fs::read(path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .filter(serde_json::Value::is_object)
+        .unwrap_or_else(|| serde_json::json!({"version": 1}))
+}
+
+fn take_flag(path: &std::path::Path, key: &str) -> anyhow::Result<bool> {
+    let Ok(bytes) = std::fs::read(path) else {
         return Ok(false);
     };
     let mut state: serde_json::Value = serde_json::from_slice(&bytes)?;
-    if state["first_task_pending"] != true {
+    if state[key] != true {
         return Ok(false);
     }
-    state["first_task_pending"] = serde_json::json!(false);
-    crate::fs_util::write_private_json(&path, &state)?;
+    state[key] = serde_json::json!(false);
+    crate::fs_util::write_private_json(path, &state)?;
     Ok(true)
 }
 
@@ -75,6 +115,35 @@ mod tests {
             needs_setup(&path),
             "an interrupted setup must resume even after choosing a harness"
         );
+    }
+
+    #[test]
+    fn tour_and_first_task_are_taken_once_and_entry_hints_stop_after_three() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("onboarding.json");
+        assert!(!take_flag(&path, "tour_pending").unwrap());
+        std::fs::write(
+            &path,
+            r#"{"version":1,"guided_setup_seen":true,"first_task_pending":true,"tour_pending":true}"#,
+        )
+        .unwrap();
+        assert!(take_flag(&path, "tour_pending").unwrap());
+        assert!(!take_flag(&path, "tour_pending").unwrap());
+        assert!(take_flag(&path, "first_task_pending").unwrap());
+        for _ in 0..ENTRY_HINT_LIMIT {
+            assert!(take_entry_hint_at(&path).unwrap());
+        }
+        assert!(!take_entry_hint_at(&path).unwrap());
+        assert!(!needs_setup(&path), "hint counters must not restart setup");
+    }
+
+    #[test]
+    fn entry_hint_counter_works_without_a_state_file_and_keeps_existing_users_out_of_setup() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("onboarding.json");
+        std::fs::write(dir.path().join("last-harness.json"), "{}").unwrap();
+        assert!(take_entry_hint_at(&path).unwrap());
+        assert!(!needs_setup(&path));
     }
 
     #[test]

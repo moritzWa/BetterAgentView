@@ -70,7 +70,94 @@ pub fn render(frame: &mut Frame<'_>, app: &App) {
         render_migration_target_picker(frame, app, area);
     } else if app.overlay == Overlay::Usage {
         render_usage_popup(frame, app, area);
+    } else if let Overlay::Tour { slide } = app.overlay {
+        fade_background(frame, area);
+        render_tour(frame, slide, area);
     }
+}
+
+/// One slide of the intro tour: a fixed-size popup so the box never jumps.
+fn render_tour(frame: &mut Frame<'_>, slide: usize, area: Rect) {
+    let slides = crate::tour::SLIDES;
+    let slide = slide.min(slides.len() - 1);
+    let current = &slides[slide];
+    let popup_width = area.width.saturating_sub(4).clamp(30, 66);
+    let popup_height = area.height.saturating_sub(2).clamp(6, 17);
+    let popup = Rect::new(
+        area.x + area.width.saturating_sub(popup_width) / 2,
+        area.y + area.height.saturating_sub(popup_height) / 2,
+        popup_width,
+        popup_height,
+    );
+    let inner_width = usize::from(popup_width.saturating_sub(4));
+    let text = Style::default().fg(palette().fg);
+    let key = Style::default()
+        .fg(palette().accent)
+        .add_modifier(Modifier::BOLD);
+    let mut lines = vec![
+        Line::from(Span::styled(
+            current.title,
+            Style::default()
+                .fg(palette().fg)
+                .add_modifier(Modifier::BOLD),
+        )),
+        Line::default(),
+    ];
+    for row in current.body {
+        lines.push(Line::from(tour_spans(row, text, key)));
+    }
+    if !current.diagram.is_empty() && inner_width >= crate::tour::DIAGRAM_WIDTH {
+        lines.push(Line::default());
+        for row in current.diagram {
+            lines.push(Line::from(Span::styled(
+                *row,
+                Style::default().fg(palette().attention),
+            )));
+        }
+    }
+    let dots = (0..slides.len())
+        .map(|index| if index == slide { "●" } else { "○" })
+        .collect::<Vec<_>>()
+        .join(" ");
+    let footer = if slide + 1 == slides.len() {
+        format!(" {dots} · ← back · enter to finish ")
+    } else {
+        format!(" {dots} · ← back · → next · esc skip ")
+    };
+    frame.render_widget(Clear, popup);
+    frame.render_widget(
+        Paragraph::new(lines)
+            .block(
+                Block::default()
+                    .borders(Borders::ALL)
+                    .border_style(Style::default().fg(palette().accent))
+                    .title(Span::styled(
+                        format!(" BetterAgentView tour {}/{} ", slide + 1, slides.len()),
+                        Style::default().fg(palette().dim),
+                    ))
+                    .title_bottom(Span::styled(footer, Style::default().fg(palette().dim)))
+                    .padding(Padding::new(1, 1, 0, 0))
+                    .style(Style::default().bg(palette().bg)),
+            )
+            .wrap(Wrap { trim: false })
+            .style(text),
+        popup,
+    );
+}
+
+/// Text between backticks is a key name.
+fn tour_spans(row: &str, text: Style, key: Style) -> Vec<Span<'static>> {
+    row.split('`')
+        .enumerate()
+        .filter(|(_, part)| !part.is_empty())
+        .map(|(index, part)| {
+            if index % 2 == 1 {
+                Span::styled(part.to_owned(), key)
+            } else {
+                Span::styled(part.to_owned(), text)
+            }
+        })
+        .collect()
 }
 
 fn dashboard_layout(app: &App, area: Rect) -> std::rc::Rc<[Rect]> {
@@ -814,7 +901,7 @@ fn empty_state_lines(includes_completed: bool) -> Vec<Line<'static>> {
             Style::default().fg(palette().dim),
         )),
         Line::from(Span::styled(
-            "/onboarding copies a setup prompt for your agent. /setup installs a harness.",
+            "/tour replays the intro. /onboarding copies a setup prompt for your agent. /setup installs a harness.",
             Style::default().fg(palette().dim),
         )),
     ]
@@ -2183,6 +2270,7 @@ fn contextual_footer(app: &App, width: u16) -> String {
         Overlay::Peek => "enter to send · esc to close".into(),
         Overlay::Help => "? to close help · esc also closes".into(),
         Overlay::Usage => "any key to close".into(),
+        Overlay::Tour { .. } => "←/→ slides · esc to skip".into(),
         Overlay::None if matches!(app.selection, Some(SelectionKey::ShowMore(_))) => {
             if width >= 55 {
                 "enter to show more · ↑/↓ to select · ? for shortcuts".into()
@@ -3674,6 +3762,59 @@ mod tests {
         assert_eq!(
             bottom.visible_range(MAX_DRAFT_ROWS).start,
             30 + 1 - MAX_DRAFT_ROWS
+        );
+    }
+
+    fn tour_text(slide: usize, width: u16, height: u16) -> String {
+        let mut app = App::new(SessionSnapshot {
+            sessions: vec![],
+            warnings: vec![],
+        });
+        app.open_tour();
+        app.tour_goto(slide);
+        let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let buffer = terminal.backend().buffer();
+        (0..height)
+            .map(|y| {
+                (0..width)
+                    .map(|x| buffer.get(x, y).symbol().to_owned())
+                    .collect::<String>()
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    #[test]
+    fn tour_slides_draw_inside_normal_and_tiny_terminals() {
+        for slide in 0..crate::tour::SLIDES.len() {
+            for (width, height) in [(120, 40), (80, 24), (40, 12), (32, 8)] {
+                let text = tour_text(slide, width, height);
+                assert!(
+                    text.contains(&format!("{}/{}", slide + 1, crate::tour::SLIDES.len())),
+                    "slide {slide} at {width}x{height}:\n{text}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_getting_back_slide_names_f7_and_both_arrows_and_draws_the_diagram_when_wide() {
+        let wide = tour_text(2, 100, 30);
+        for expected in [
+            "Getting back",
+            "F7",
+            "twice",
+            "not part of Codex or Claude",
+            "Enter ──",
+        ] {
+            assert!(wide.contains(expected), "missing {expected}:\n{wide}");
+        }
+        let narrow = tour_text(2, 50, 30);
+        assert!(narrow.contains("F7"));
+        assert!(
+            !narrow.contains("Enter ──"),
+            "the diagram never wraps into noise"
         );
     }
 

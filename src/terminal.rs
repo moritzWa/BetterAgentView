@@ -1028,6 +1028,11 @@ pub fn run_dashboard(
         app.start_new_session(None);
         app.paste_input("Describe this folder without changing any files");
     }
+    if control.provider_io_enabled() && crate::onboarding::take_tour().unwrap_or(false) {
+        let after_tour = app.overlay.clone();
+        app.open_tour();
+        app.tour_return = after_tour;
+    }
     app.set_yolo(control.yolo_enabled(), control.yolo_supported_providers());
     app.set_paused(paused_sessions.paused());
     app.set_sort_keys(session_order.sort_keys());
@@ -2614,6 +2619,9 @@ enum MouseEffect {
 /// the dashboard with the pointer cannot steal keyboard focus.
 fn dashboard_mouse(app: &mut App, mouse: crossterm::event::MouseEvent, hover: bool) -> MouseEffect {
     const WHEEL_ROWS: isize = 3;
+    if matches!(app.overlay, Overlay::Tour { .. }) {
+        return MouseEffect::None;
+    }
     let before = app.selection.clone();
     let moved = |app: &App| {
         if app.selection != before {
@@ -3348,6 +3356,16 @@ fn handle_key(app: &mut App, key: KeyEvent) -> AppAction {
     }
     if app.overlay == Overlay::Usage {
         app.overlay = Overlay::None;
+        return AppAction::None;
+    }
+    if matches!(app.overlay, Overlay::Tour { .. }) {
+        match key.code {
+            KeyCode::Right | KeyCode::Enter | KeyCode::Char(' ' | 'l' | 'n') => app.tour_step(true),
+            KeyCode::Left | KeyCode::Backspace | KeyCode::Char('h' | 'p') => app.tour_step(false),
+            KeyCode::Esc | KeyCode::Char('q') => app.close_tour(),
+            KeyCode::Char(digit @ '1'..='9') => app.tour_goto(digit as usize - '1' as usize),
+            _ => {}
+        }
         return AppAction::None;
     }
     let removal_key =
@@ -6542,6 +6560,81 @@ mod tests {
         assert_eq!(handle_key(&mut app, key(KeyCode::Esc)), AppAction::None);
         assert_eq!(app.overlay, Overlay::None);
         assert!(!app.should_quit);
+    }
+
+    #[test]
+    fn tour_keys_step_skip_and_never_reach_the_dashboard() {
+        let last = crate::tour::SLIDES.len() - 1;
+        let mut app = app();
+        app.snapshot.sessions[0].state = SessionState::Completed;
+        app.open_tour();
+        assert_eq!(app.overlay, Overlay::Tour { slide: 0 });
+
+        assert_eq!(handle_key(&mut app, key(KeyCode::Right)), AppAction::None);
+        assert_eq!(app.overlay, Overlay::Tour { slide: 1 });
+        handle_key(&mut app, key(KeyCode::Left));
+        handle_key(&mut app, key(KeyCode::Left));
+        assert_eq!(
+            app.overlay,
+            Overlay::Tour { slide: 0 },
+            "no wrap past the first slide"
+        );
+        handle_key(&mut app, key(KeyCode::Char('3')));
+        assert_eq!(app.overlay, Overlay::Tour { slide: 2 });
+        handle_key(&mut app, key(KeyCode::Char('9')));
+        assert_eq!(app.overlay, Overlay::Tour { slide: 2 });
+
+        // Enter, typing and quit keys must not open a session, start a draft or quit.
+        for code in [
+            KeyCode::Down,
+            KeyCode::Char('x'),
+            KeyCode::Tab,
+            KeyCode::Char('?'),
+        ] {
+            assert_eq!(handle_key(&mut app, key(code)), AppAction::None);
+            assert_eq!(app.overlay, Overlay::Tour { slide: 2 });
+        }
+        assert!(app.input.is_empty());
+        app.paste_input("hello");
+        assert!(app.input.is_empty());
+        assert!(!app.should_quit);
+
+        app.tour_goto(last);
+        assert_eq!(handle_key(&mut app, key(KeyCode::Enter)), AppAction::None);
+        assert_eq!(
+            app.overlay,
+            Overlay::None,
+            "Enter on the last slide finishes"
+        );
+
+        app.open_tour();
+        assert_eq!(handle_key(&mut app, key(KeyCode::Esc)), AppAction::None);
+        assert_eq!(app.overlay, Overlay::None);
+        assert!(!app.should_quit);
+    }
+
+    #[test]
+    fn closing_the_tour_returns_to_the_first_task_draft() {
+        let mut app = app();
+        app.start_new_session(None);
+        app.paste_input("Describe this folder without changing any files");
+        let after_tour = app.overlay.clone();
+        app.open_tour();
+        app.tour_return = after_tour.clone();
+        handle_key(&mut app, key(KeyCode::Esc));
+        assert_eq!(app.overlay, after_tour);
+        assert_eq!(app.input, "Describe this folder without changing any files");
+    }
+
+    #[test]
+    fn tour_command_opens_the_tour_from_the_composer() {
+        let mut app = app();
+        app.start_new_session(None);
+        app.input = "/tour".into();
+        assert_eq!(app.activate(), AppAction::None);
+        assert_eq!(app.overlay, Overlay::Tour { slide: 0 });
+        handle_key(&mut app, key(KeyCode::Esc));
+        assert_eq!(app.overlay, Overlay::None);
     }
 
     #[test]
