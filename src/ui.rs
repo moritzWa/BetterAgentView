@@ -3799,6 +3799,14 @@ mod tests {
     }
 
     #[test]
+    fn the_open_slide_fits_with_the_scope_note_in_a_short_terminal() {
+        let text = tour_text(1, 80, 20);
+        for expected in ["Leaving does not stop", "other terminal window stays there"] {
+            assert!(text.contains(expected), "missing {expected}:\n{text}");
+        }
+    }
+
+    #[test]
     fn the_getting_back_slide_names_f7_and_both_arrows_and_draws_the_diagram_when_wide() {
         let wide = tour_text(2, 100, 30);
         for expected in [

@@ -30,6 +30,8 @@ pub const SLIDES: &[Slide] = &[
             "You are now inside that agent's own screen: Codex, Claude Code, OpenCode or whichever it is. That screen belongs to the agent, not to BetterAgentView.",
             "",
             "Leaving does not stop the agent. It keeps working.",
+            "",
+            "By default only sessions you start from here are listed. One running in another terminal window stays there.",
         ],
         diagram: &[],
     },
