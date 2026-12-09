@@ -413,6 +413,9 @@ struct WorkReturn {
     dismissed_draft: Option<DismissedDraft>,
     native_session: Option<String>,
     launch_directory: Option<LaunchDirectory>,
+    /// The draft targeted a work folder and stayed on screen; it is not saved
+    /// here and not restored on the way back.
+    draft_kept: bool,
 }
 
 /// Query-independent opening view. Rows and immutable scope maps share ownership;
@@ -3524,6 +3527,32 @@ impl App {
         !self.work_only || self.work_roots.contains(cwd)
     }
 
+    /// Whether the draft being typed is for a work folder, so switching to the
+    /// work view should leave it in place. A draft with no folder follows the highlighted session.
+    fn draft_targets_work(&self) -> bool {
+        let writing = match &self.overlay {
+            Overlay::Composer(ComposerMode::NewSession) | Overlay::Peek => true,
+            Overlay::None => {
+                !self.input.is_empty()
+                    || !self.pasted.images.is_empty()
+                    || !self.pasted.texts.is_empty()
+            }
+            _ => false,
+        };
+        if !writing {
+            return false;
+        }
+        let in_work = |path: &Path| self.work_roots.contains(path);
+        if matches!(self.overlay, Overlay::Peek) {
+            return self.selected_session().is_some_and(|s| in_work(&s.cwd));
+        }
+        match self.launch_directory() {
+            Some(LaunchDirectory::Local(path)) => in_work(&path),
+            Some(LaunchDirectory::Remote { .. }) => false,
+            None => self.selected_session().is_none_or(|s| in_work(&s.cwd)),
+        }
+    }
+
     /// Change display scope without changing discovery or provider state.
     /// Reopen a native session only if the switch interrupted one.
     pub fn set_work_only(&mut self, enabled: bool, native: Option<String>) -> Option<String> {
@@ -3532,26 +3561,57 @@ impl App {
         }
         let was_native = native.is_some();
         if enabled {
+            let keep = self.draft_targets_work();
+            if keep {
+                if let Some(directory @ LaunchDirectory::Local(_)) = self.launch_directory() {
+                    if matches!(self.overlay, Overlay::Composer(ComposerMode::NewSession)) {
+                        self.launch_directory_override = Some(directory);
+                    }
+                }
+            }
             self.work_return = Some(WorkReturn {
                 view_mode: self.view_mode,
                 selection: self.selection.clone(),
                 filter: self.filter.clone(),
-                overlay: self.overlay.clone(),
-                input: self.input.clone(),
-                input_cursor: self.input_cursor,
-                input_anchor: self.input_anchor,
-                pasted: std::mem::take(&mut self.pasted),
-                draft_editor: std::mem::take(&mut self.draft_editor),
+                overlay: if keep {
+                    Overlay::None
+                } else {
+                    self.overlay.clone()
+                },
+                input: if keep {
+                    String::new()
+                } else {
+                    self.input.clone()
+                },
+                input_cursor: if keep { None } else { self.input_cursor },
+                input_anchor: if keep { None } else { self.input_anchor },
+                pasted: if keep {
+                    Default::default()
+                } else {
+                    std::mem::take(&mut self.pasted)
+                },
+                draft_editor: if keep {
+                    Default::default()
+                } else {
+                    std::mem::take(&mut self.draft_editor)
+                },
                 dismissed_draft: self.dismissed_draft.take(),
                 native_session: native.clone(),
-                launch_directory: self.launch_directory_override.take(),
+                launch_directory: if keep {
+                    None
+                } else {
+                    self.launch_directory_override.take()
+                },
+                draft_kept: keep,
             });
             self.filter.clear();
-            self.overlay = Overlay::None;
-            self.input.clear();
-            self.input_cursor = None;
-            self.input_anchor = None;
-            self.pasted = Default::default();
+            if !keep {
+                self.overlay = Overlay::None;
+                self.input.clear();
+                self.input_cursor = None;
+                self.input_anchor = None;
+                self.pasted = Default::default();
+            }
         }
         self.work_only = enabled;
         self.touch_picker();
@@ -3580,16 +3640,18 @@ impl App {
                 .filter(|_| was_native)
         } else if let Some(saved) = self.work_return.take() {
             self.view_mode = saved.view_mode;
-            self.selection = saved.selection;
             self.filter = saved.filter;
-            self.overlay = saved.overlay;
-            self.input = saved.input;
-            self.input_cursor = saved.input_cursor;
-            self.input_anchor = saved.input_anchor;
-            self.pasted = saved.pasted;
-            self.draft_editor = saved.draft_editor;
             self.dismissed_draft = saved.dismissed_draft;
-            self.launch_directory_override = saved.launch_directory;
+            if !saved.draft_kept {
+                self.selection = saved.selection;
+                self.overlay = saved.overlay;
+                self.input = saved.input;
+                self.input_cursor = saved.input_cursor;
+                self.input_anchor = saved.input_anchor;
+                self.pasted = saved.pasted;
+                self.draft_editor = saved.draft_editor;
+                self.launch_directory_override = saved.launch_directory;
+            }
             self.rebuild_group_cache();
             saved.native_session
         } else {
@@ -6755,6 +6817,60 @@ mod tests {
             app.selection,
             Some(SelectionKey::Session("personal-chat".into()))
         );
+    }
+
+    #[test]
+    fn work_view_keeps_a_draft_for_a_work_folder_in_place() {
+        let dir = tempfile::tempdir().unwrap();
+        let work = dir.path().join("work");
+        let personal = dir.path().join("personal");
+        std::fs::create_dir_all(&work).unwrap();
+        std::fs::create_dir_all(&personal).unwrap();
+        let mut a = session("work-chat", SessionState::Working);
+        a.cwd = work.clone();
+        let mut b = session("personal-chat", SessionState::Working);
+        b.cwd = personal;
+        let mut app = App::new(SessionSnapshot {
+            sessions: vec![a, b],
+            ..Default::default()
+        });
+        app.work_roots = crate::work_view::WorkRoots::new(vec![work.clone()]);
+
+        app.selection = Some(SelectionKey::Session("work-chat".into()));
+        app.overlay = Overlay::Composer(ComposerMode::NewSession);
+        app.launch_directory_override = Some(LaunchDirectory::Local(work.clone()));
+        app.input = "work draft".into();
+        app.set_work_only(true, None);
+        assert_eq!(app.input, "work draft");
+        assert_eq!(app.overlay, Overlay::Composer(ComposerMode::NewSession));
+        assert_eq!(
+            app.launch_directory(),
+            Some(LaunchDirectory::Local(work.clone()))
+        );
+        app.set_work_only(false, None);
+        assert_eq!(app.input, "work draft");
+        assert_eq!(app.overlay, Overlay::Composer(ComposerMode::NewSession));
+
+        app.overlay = Overlay::Peek;
+        app.input = "reply to work".into();
+        app.set_work_only(true, None);
+        assert_eq!(app.input, "reply to work");
+        assert_eq!(app.overlay, Overlay::Peek);
+        assert_eq!(
+            app.selection,
+            Some(SelectionKey::Session("work-chat".into()))
+        );
+        app.set_work_only(false, None);
+        assert_eq!(app.input, "reply to work");
+
+        app.selection = Some(SelectionKey::Session("personal-chat".into()));
+        app.input = "personal reply".into();
+        app.set_work_only(true, None);
+        assert!(app.input.is_empty());
+        assert_eq!(app.overlay, Overlay::None);
+        app.set_work_only(false, None);
+        assert_eq!(app.input, "personal reply");
+        assert_eq!(app.overlay, Overlay::Peek);
     }
 
     #[test]
