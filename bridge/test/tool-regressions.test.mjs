@@ -38,7 +38,7 @@ test('an owner can list, read, send and start in a private directory from the pa
  runtime={available:true,partial:false,checked_at:now,statuses:[],...observedOwner({...fixture,captured_at:now,sessions:[row,{...row,id:collision,provider:'Codex'}]})};
  try {
   await seed(nativeId,[message(1,'Synthetic prompt')]);
-  const view=await rpc('list_visible_sessions',{directory});
+  const view=await rpc('list_visible_sessions',{directory,include_scheduled_and_paused:true});
   const listed=view.directories.flatMap(d=>d.sessions).find(s=>s.id===uiId);
   assert(listed,'fixture must be present in the MCP dashboard');
   const args={operation_id:'visible_send_fixture',text:'Exact synthetic instruction'};

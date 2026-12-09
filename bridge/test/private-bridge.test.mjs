@@ -316,7 +316,7 @@ test('stale sends require confirmation, cancellation unblocks the queue and expi
 
 // Exercise the deployed route shape, including connector auth and validation,
 // gate storage, MCP auth, and the history mirror, without a production account.
-test('connector upload to MCP review walks idle projects across directories',async()=>{
+test('connector upload to MCP review excludes idle inventory until an answer is available',async()=>{
   const object=new WakeGate({storage:storage()});
   const isolatedNamespace={idFromName:x=>x,get:()=>({fetch:(url,init)=>object.fetch(new Request(url,init))})};
   const isolatedEnv={...env,GATE:isolatedNamespace};
@@ -337,7 +337,7 @@ test('connector upload to MCP review walks idle projects across directories',asy
   const store=new SyncStore(db),writer=await store.authenticate(writerToken,'sync');
   await store.apply(writer,{version:1,batch_id:'diagram-review-baseline',session_id:diagram.session_id,kind:'baseline',from:0,through:10,
     upload_id:'diagram-review-gen',chunk:0,complete:true,session:{...state,title:diagram.title},
-    messages:[{id:'diagram-review-input',role:'user',order:1,created_at:1,updated_at:1,text:'Penguin canary visible text'}],delete_ids:[]});
+    messages:[{id:'diagram-review-input',role:'user',order:1,created_at:1,updated_at:1,text:'Penguin canary visible text'},{id:'diagram-answer',role:'assistant',order:2,created_at:2,updated_at:2,text:'Diagram ready.'}],delete_ids:[]});
   const paper=row('ses_paper','digitalization-paper-with-mahir','idle','/work/digitalization');
   const workers=Array.from({length:6},(_,i)=>row('ses_worker'+i,'bench','needs_input',diagram.directory_path));
   await post('/v1/connector/checked',writerToken,{});
@@ -347,11 +347,11 @@ test('connector upload to MCP review walks idle projects across directories',asy
   assert.equal(first.candidate.id,diagram.id);assert.equal(first.candidate.status,'idle');
   const brief=await rpc('session_brief',{session_id:first.candidate.id});
   assert.equal(brief.session.title,diagram.title);assert.equal(brief.transcript[0].text,'Penguin canary visible text');
-  const second=await rpc('next_visible_session',{reviewed_ids:[first.candidate.id]});
-  assert.equal(second.candidate.id,paper.id);
-  const end=await rpc('next_visible_session',{reviewed_ids:[first.candidate.id,second.candidate.id]});
+  assert.equal(first.candidate.agent,'Diagram ready.');
+  const end=await rpc('next_visible_session',{reviewed_keys:[first.candidate.review_key]});
   assert.equal(end.state,'exhausted');assert.equal(end.coverage.remaining,0);assert.equal(end.coverage.deferred.workers,6);
-  assert.equal((await rpc('list_visible_sessions',{})).counts.total,8);
+  assert.equal((await rpc('list_visible_sessions',{})).counts.total,1);
+  assert.equal((await rpc('list_visible_sessions',{include_scheduled_and_paused:true})).counts.total,8);
 });
 
 // No Mac or production credentials. Drive real MCP and connector HTTP routes,
