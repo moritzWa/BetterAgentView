@@ -387,6 +387,8 @@ const MIN_LIST_ROWS: u16 = 10;
 /// Columns of the job panel: wide enough for "CPU busy " and "15m08s", so rows line up.
 const STATUS_WIDTH: usize = 9;
 const TIME_WIDTH: usize = 6;
+/// Width of "Project done", the longest status label in the session list.
+const STATE_LABEL_WIDTH: usize = 12;
 const QUEUE_PANEL_JOB_ROWS: usize = 8;
 
 /// A blank line, a heading and one row per job, as many as `spare` lines allow.
@@ -1059,7 +1061,7 @@ fn render_tree_session_row(
     };
     // Reserve the same columns for every row, including ones without a wake.
     // Apply tree indentation last so child status columns remain aligned.
-    const REMINDER_WIDTH: usize = 14;
+    const REMINDER_WIDTH: usize = 11;
     let name_width = if width < 100 && reminder_column {
         name_width.saturating_sub(REMINDER_WIDTH).max(10)
     } else {
@@ -1131,7 +1133,7 @@ fn render_tree_session_row(
         .map(|wake| format!("↻ {}", wake.label))
         .unwrap_or_default();
     let reminder = if reminder_column {
-        pad_to_width(reminder, REMINDER_WIDTH)
+        pad_to_width(truncate(&reminder, REMINDER_WIDTH), REMINDER_WIDTH)
     } else {
         String::new()
     };
@@ -1189,11 +1191,18 @@ fn render_tree_session_row(
         return styled_line(spans, selected);
     }
     let label = truncate(state_label, summary_width);
+    let has_label = !label.is_empty();
+    // Every status takes the width of the longest one, so the summaries line up.
+    let label = if has_label {
+        pad_to_width(label, STATE_LABEL_WIDTH.min(summary_width))
+    } else {
+        label
+    };
     let label_width = display_width(&label);
     if label_width > 0 {
         spans.push(Span::styled(label, symbol_style));
     }
-    let separator = if label_width > 0 && !summary_text.is_empty() {
+    let separator = if has_label && !summary_text.is_empty() {
         " · "
     } else {
         ""
@@ -4491,6 +4500,43 @@ mod tests {
     }
 
     #[test]
+    fn every_status_label_takes_the_width_of_project_done() {
+        let starts = [
+            SessionState::NeedsInput,
+            SessionState::TaskDone,
+            SessionState::ProjectDone,
+            SessionState::Working,
+        ]
+        .map(|state| {
+            let mut item = session("row", state);
+            item.summary = "Shared preview".into();
+            let row = render_tree_session_row(
+                &item,
+                ViewMode::Directory,
+                120,
+                false,
+                false,
+                true,
+                None,
+                0,
+                ChildActivity::default(),
+                None,
+                false,
+                false,
+            );
+            let text = row
+                .spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect::<String>();
+            assert!(text.contains(" · Shared"), "{text}");
+            text.find(" · Shared").unwrap()
+        });
+        assert!(starts.iter().all(|start| *start == starts[0]), "{starts:?}");
+        assert!(starts[0] >= "Project done".len());
+    }
+
+    #[test]
     fn a_turn_the_server_lost_reads_died_not_needs_input() {
         let mut item = session("lost", SessionState::NeedsInput);
         item.summary = "dont like that there is some white padding".into();
@@ -4646,7 +4692,7 @@ mod tests {
             .collect::<String>()
         };
         let soft = row_text(crate::turn_classifier::ASKED_IN_MESSAGE);
-        assert!(soft.contains("Waiting · 3 working"), "{soft}");
+        assert!(soft.contains("Waiting      · 3 working"), "{soft}");
         let hard = row_text("question asked");
         assert!(hard.contains("Needs input"), "{hard}");
     }
@@ -4669,7 +4715,7 @@ mod tests {
         };
         let done = row_text(SessionState::Completed, ViewMode::Directory);
         assert!(
-            done.contains("Waiting · 2 working · 1 needs input"),
+            done.contains("Waiting      · 2 working · 1 needs input"),
             "{done}"
         );
         assert!(done.contains(" ✳ "), "{done}");
@@ -4718,10 +4764,14 @@ mod tests {
                 .find(|span| span.content.contains("Claude"))
                 .unwrap();
             assert_eq!(provider.style.fg, Some(palette().dim));
-            let state_span = row.spans.iter().find(|span| span.content == label).unwrap();
+            let state_span = row
+                .spans
+                .iter()
+                .find(|span| span.content.trim_end() == label)
+                .unwrap();
             assert_eq!(state_span.style.fg, Some(color));
             let text: String = row.spans.iter().map(|span| span.content.as_ref()).collect();
-            assert!(text.contains(&format!("{label} · latest summary from worker")));
+            assert!(text.contains(&format!("{label:<12} · latest summary from worker")));
             assert_eq!(display_width(&text), 120);
         }
     }
@@ -4862,12 +4912,12 @@ mod tests {
         };
 
         let held = row_text("background: Finish compaction", ViewMode::Directory);
-        assert!(held.contains("Background · Finish compaction"));
+        assert!(held.contains("Background   · Finish compaction"));
         assert!(!held.contains("latest summary from worker"));
         assert!(row_text("background: shell", ViewMode::Directory)
-            .contains("Background · background shell running"));
+            .contains("Background   · background shell running"));
         assert!(row_text("server busy", ViewMode::Directory)
-            .contains("Working · latest summary from worker"));
+            .contains("Working      · latest summary from worker"));
         assert!(!row_text("background: Finish compaction", ViewMode::Status).contains("Background"));
     }
 
@@ -6567,7 +6617,7 @@ mod tests {
             .collect::<String>()
         };
         assert!(
-            row(Some(&note)).contains("Queued · #1 in line for e2e"),
+            row(Some(&note)).contains("Queued       · #1 in line for e2e"),
             "{}",
             row(Some(&note))
         );
