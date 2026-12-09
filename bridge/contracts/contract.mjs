@@ -81,9 +81,10 @@ export const VisibilityAction = z.enum(['hide', 'unhide']).meta({ id: 'Visibilit
 // Keep the client schema identical to other MCP IDs. Outbox.setVisibility
 // rejects control characters before persisting a request.
 const visibilityInput = z.object({ operation_id: operation, session_id: id });
+const reviewedKeys = z.array(z.string().min(1).max(4096)).max(1000).default([]).describe('Cumulative review_key values of turns already presented or skipped. A new reply gets a new key.');
 export const toolInputs = {
-    list_visible_sessions: z.object({ directory: z.string().min(1).max(4100).optional(), include_scheduled_and_paused: z.boolean().default(false) }),
-    next_visible_session: z.object({ directory: z.string().min(1).max(4100).optional().describe("Exact directory path from list_visible_sessions. Omit for whole-dashboard review."), reviewed_ids: z.array(id).max(1000).default([]).describe("Exact stable IDs already covered or skipped by the owner in this review. Pass the cumulative list on every next.") }),
+    list_visible_sessions: z.object({ reviewed_keys: reviewedKeys, inventory: z.boolean().default(false).describe('Use only for explicit full visible inventory or dashboard counts.'), directory: z.string().min(1).max(4100).optional(), include_scheduled_and_paused: z.boolean().default(false) }),
+    next_visible_session: z.object({ reviewed_keys: reviewedKeys, directory: z.string().min(1).max(4100).optional().describe("Exact directory path from list_visible_sessions. Omit for whole-dashboard review."), reviewed_ids: z.array(id).max(1000).default([]).describe("Skip these sessions even if they have new replies; for ordinary review use reviewed_keys instead.") }),
     list_artifacts: z.object({ session_id: id }),
     preview_artifact: z.object({ artifact_id: id }),
     mac_presence: z.object({}), snapshot_diagnostics: z.object({}), new_since_last_check: z.object({}),
