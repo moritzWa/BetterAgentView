@@ -1893,9 +1893,11 @@ fn render_usage(frame: &mut Frame<'_>, app: &App, area: Rect) {
     }
 }
 
-/// Capacity used across every subscription's weekly window, now and at the
-/// reset if each keeps its pace. Each account counts at most 100%: spare room
-/// on one cannot absorb an overrun on another.
+/// Capacity used across every subscription's weekly window, now and at each
+/// account's own reset if it keeps its pace. Used is capped at 100% per
+/// account; the forecast is not, so it reads as demand against total capacity
+/// (above 100% means you need more than you have even with perfect shuffling).
+/// An account already at its limit has no forecast and counts as 100%, a floor.
 fn usage_total(usages: &[crate::usage::Usage], now: u64) -> Option<(f64, Option<f64>)> {
     let weeks = usages
         .iter()
@@ -1918,11 +1920,7 @@ fn usage_total(usages: &[crate::usage::Usage], now: u64) -> Option<(f64, Option<
         .then(|| {
             weeks
                 .iter()
-                .map(|week| {
-                    week.projected_percent(now)
-                        .unwrap_or(week.percent)
-                        .min(100.0)
-                })
+                .map(|week| week.projected_percent(now).unwrap_or(week.percent))
                 .sum::<f64>()
                 / count
         });
@@ -5824,7 +5822,10 @@ mod tests {
         .to_vec();
         let (used, projected) = usage_total(&app.usage, now).unwrap();
         assert_eq!(used.round(), 60.0);
-        assert!(projected.is_some());
+        // 20% and 40% half a week in project to 40% and 80%; 80% to 160%; the
+        // account already at 100% counts as 100%.
+        let projected = projected.unwrap();
+        assert!((projected - 95.0).abs() < 3.0, "{projected}");
         assert_eq!(usage_row_count(&app.usage), 5);
 
         let mut terminal = Terminal::new(TestBackend::new(120, 24)).unwrap();
