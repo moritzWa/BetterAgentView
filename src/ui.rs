@@ -176,8 +176,8 @@ fn dashboard_layout(app: &App, area: Rect) -> std::rc::Rc<[Rect]> {
             .min(area.height.saturating_sub(5)),
         _ => 3,
     };
-    let header_height =
-        header_height(area.height, app.usage.len()) + u16::from(app.update_available.is_some());
+    let header_height = header_height(area.height, usage_row_count(&app.usage))
+        + u16::from(app.update_available.is_some());
     let queue_height = if app.overlay == Overlay::None {
         let spare = area
             .height
@@ -308,20 +308,9 @@ fn render_header(frame: &mut Frame<'_>, app: &App, area: Rect) {
         // spare one; the three-row logo sits in the middle of them.
         let content_rows = usize::from(area.height).saturating_sub(1).max(3);
         let logo_top = (content_rows - 3) / 2;
-        let mut title_spans = vec![Span::styled(
-            title,
-            Style::default().add_modifier(Modifier::BOLD),
-        )];
-        if let Some(total) = usage_total_text(&app.usage, crate::usage::now()) {
-            title_spans.push(Span::styled(
-                format!("   {total}"),
-                Style::default().fg(palette().dim),
-            ));
-        }
         let mut lines = (0..usize::from(area.height))
             .map(|_| Line::default())
             .collect::<Vec<_>>();
-        lines[0] = Line::from(title_spans);
         let logo = [
             vec![Span::styled("   ○ ○   ", ring)],
             vec![
@@ -331,13 +320,21 @@ fn render_header(frame: &mut Frame<'_>, app: &App, area: Rect) {
             ],
             vec![Span::styled("   ○ ○   ", ring)],
         ];
-        for (offset, mut spans) in logo.into_iter().enumerate() {
-            let row = logo_top + offset;
-            if row == 0 {
-                spans.extend(lines[0].spans.drain(..));
-            }
-            lines[row] = Line::from(spans);
+        for (offset, spans) in logo.into_iter().enumerate() {
+            lines[logo_top + offset] = Line::from(spans);
         }
+        // The title starts where the subscription names do, whether or not
+        // the logo's first row shares its line.
+        let mut title_line = if logo_top == 0 {
+            lines[0].spans.clone()
+        } else {
+            vec![Span::raw("         ")]
+        };
+        title_line.push(Span::styled(
+            title,
+            Style::default().add_modifier(Modifier::BOLD),
+        ));
+        lines[0] = Line::from(title_line);
         if app.yolo {
             let last = lines.len() - 1;
             lines[last] = Line::from(Span::styled(
@@ -1857,7 +1854,7 @@ pub fn header_height(terminal_height: u16, usage_rows: usize) -> u16 {
     if terminal_height < 16 {
         return 2;
     }
-    2 + usage_rows.clamp(2, MAX_USAGE_ROWS) as u16
+    2 + usage_rows.clamp(2, MAX_USAGE_ROWS + 1) as u16
 }
 
 /// Two concise subscription rows; very short terminals keep only the title.
@@ -1873,13 +1870,19 @@ fn render_usage(frame: &mut Frame<'_>, app: &App, area: Rect) {
         .enumerate()
     {
         frame.render_widget(
-            Paragraph::new(text).style(Style::default().bg(palette().bg).fg(
-                if app.usage[row].login_command.is_some() {
-                    palette().attention
-                } else {
-                    palette().dim
-                },
-            )),
+            Paragraph::new(text).style(
+                Style::default().bg(palette().bg).fg(
+                    if app
+                        .usage
+                        .get(row)
+                        .is_some_and(|usage| usage.login_command.is_some())
+                    {
+                        palette().attention
+                    } else {
+                        palette().dim
+                    },
+                ),
+            ),
             Rect {
                 x: area.x + indent,
                 y: area.y + 1 + row as u16,
@@ -1893,7 +1896,7 @@ fn render_usage(frame: &mut Frame<'_>, app: &App, area: Rect) {
 /// Capacity used across every subscription's weekly window, now and at the
 /// reset if each keeps its pace. Each account counts at most 100%: spare room
 /// on one cannot absorb an overrun on another.
-fn usage_total_text(usages: &[crate::usage::Usage], now: u64) -> Option<String> {
+fn usage_total(usages: &[crate::usage::Usage], now: u64) -> Option<(f64, Option<f64>)> {
     let weeks = usages
         .iter()
         .take(MAX_USAGE_ROWS)
@@ -1909,23 +1912,26 @@ fn usage_total_text(usages: &[crate::usage::Usage], now: u64) -> Option<String> 
         .map(|week| week.percent.min(100.0))
         .sum::<f64>()
         / count;
-    let mut text = format!("total {used:.0}% used");
-    if weeks
+    let projected = weeks
         .iter()
         .any(|week| week.projected_percent(now).is_some())
-    {
-        let projected = weeks
-            .iter()
-            .map(|week| {
-                week.projected_percent(now)
-                    .unwrap_or(week.percent)
-                    .min(100.0)
-            })
-            .sum::<f64>()
-            / count;
-        text.push_str(&format!("  ~{projected:.0}% by reset"));
-    }
-    Some(text)
+        .then(|| {
+            weeks
+                .iter()
+                .map(|week| {
+                    week.projected_percent(now)
+                        .unwrap_or(week.percent)
+                        .min(100.0)
+                })
+                .sum::<f64>()
+                / count
+        });
+    Some((used, projected))
+}
+
+/// Header rows the usage table needs: one per subscription plus the total.
+pub fn usage_row_count(usages: &[crate::usage::Usage]) -> usize {
+    usages.len() + usize::from(usage_total(usages, crate::usage::now()).is_some())
 }
 
 fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> Vec<String> {
@@ -1997,16 +2003,43 @@ fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> 
                     .collect::<Vec<_>>()
             })
             .collect::<Vec<_>>();
+        let total_cells = usage_total(usages, now).map(|(used, projected)| {
+            labels
+                .iter()
+                .flat_map(|label| {
+                    if *label != "week" {
+                        return vec![String::new(); 3];
+                    }
+                    let pace = match projected {
+                        Some(percent) if detail == 0 => format!("~{percent:.0}% by reset"),
+                        Some(percent) if detail == 1 => format!("→{percent:.0}%"),
+                        _ => String::new(),
+                    };
+                    vec![format!("{label:<4} {used:>3.0}% used"), String::new(), pace]
+                })
+                .collect::<Vec<_>>()
+        });
         let widths = (0..labels.len() * 3)
             .map(|column| {
                 cells
                     .iter()
+                    .chain(total_cells.iter())
                     .map(|row| display_width(&row[column]))
                     .max()
                     .unwrap_or(0)
             })
             .collect::<Vec<_>>();
-        let rows = usages
+        let format_row = |provider: &str, cells: Vec<String>| {
+            let columns = cells
+                .into_iter()
+                .zip(&widths)
+                .filter(|(_, width)| **width > 0)
+                .map(|(text, width)| pad_to_width(text, *width))
+                .collect::<Vec<_>>()
+                .join("   ");
+            format!("{provider:<7} {columns}").trim_end().to_owned()
+        };
+        let mut rows = usages
             .iter()
             .take(MAX_USAGE_ROWS)
             .zip(cells)
@@ -2014,18 +2047,12 @@ fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> 
                 if let Some(warning) = usage.login_warning() {
                     return warning;
                 }
-                let columns = cells
-                    .into_iter()
-                    .zip(&widths)
-                    .filter(|(_, width)| **width > 0)
-                    .map(|(text, width)| pad_to_width(text, *width))
-                    .collect::<Vec<_>>()
-                    .join("   ");
-                format!("{:<7} {columns}", usage.provider)
-                    .trim_end()
-                    .to_owned()
+                format_row(usage.provider, cells)
             })
             .collect::<Vec<_>>();
+        if let Some(cells) = total_cells {
+            rows.push(format_row("total", cells));
+        }
         if detail == 3 || rows.iter().all(|row| display_width(row) <= width) {
             return rows;
         }
@@ -5770,12 +5797,12 @@ mod tests {
             },
         ];
         let rows = usage_header_rows(&usages, now, 120);
-        assert_eq!(rows.len(), 3, "{rows:?}");
+        assert_eq!(rows.len(), 4, "{rows:?}");
         assert!(rows[1].starts_with("claude2"), "{rows:?}");
     }
 
     #[test]
-    fn header_shows_total_capacity_and_centers_the_logo_on_the_subscription_rows() {
+    fn header_shows_total_capacity_row_and_centers_the_logo_on_the_subscription_rows() {
         let now = crate::usage::now();
         let week = |percent| crate::usage::Window {
             label: "week",
@@ -5795,28 +5822,41 @@ mod tests {
             windows: vec![week(percent)],
         })
         .to_vec();
-        let used = (20.0 + 100.0 + 40.0 + 80.0) / 4.0;
-        let total = usage_total_text(&app.usage, now).unwrap();
-        assert!(
-            total.starts_with(&format!("total {used:.0}% used")),
-            "{total}"
-        );
-        assert!(total.contains("by reset"), "{total}");
+        let (used, projected) = usage_total(&app.usage, now).unwrap();
+        assert_eq!(used.round(), 60.0);
+        assert!(projected.is_some());
+        assert_eq!(usage_row_count(&app.usage), 5);
 
         let mut terminal = Terminal::new(TestBackend::new(120, 24)).unwrap();
         terminal.draw(|frame| render(frame, &app)).unwrap();
         let text = buffer_text(terminal.backend().buffer());
         let lines = text.lines().collect::<Vec<_>>();
-        assert!(
-            lines[0].contains("BetterAgentView") && lines[0].contains("total"),
+        // The title shares a column with the subscription names.
+        let column =
+            |line: &str, needle: &str| line.find(needle).map(|at| line[..at].chars().count());
+        assert_eq!(
+            column(lines[0], "BetterAgentView"),
+            column(lines[1], "claude"),
             "{text}"
         );
-        // Five content rows (title and four subscriptions): logo on rows 1-3.
+        // Six content rows (title, four subscriptions, total): logo on rows 1-3.
         assert!(!lines[0].contains('○'), "{text}");
         assert!(lines[1].contains("○ ○"), "{text}");
         assert!(lines[2].contains('●'), "{text}");
         assert!(lines[3].contains("○ ○"), "{text}");
         assert!(!lines[4].contains('○'), "{text}");
+        assert!(
+            lines[5].starts_with(&" ".repeat(9))
+                && lines[5].contains("total")
+                && lines[5].contains("week  60% used")
+                && lines[5].contains("by reset"),
+            "{text}"
+        );
+        assert_eq!(
+            column(lines[5], "total"),
+            column(lines[1], "claude"),
+            "{text}"
+        );
     }
 
     #[test]
@@ -5834,8 +5874,9 @@ mod tests {
                 windows: vec![window.clone()],
             });
         let rows = usage_header_rows(&usages, now, 120);
-        assert_eq!(rows.len(), 4, "{rows:?}");
+        assert_eq!(rows.len(), 5, "{rows:?}");
         assert!(rows[3].starts_with("codex"), "{rows:?}");
+        assert!(rows[4].starts_with("total"), "{rows:?}");
         assert_eq!(header_height(40, 3), 5);
         assert_eq!(header_height(40, 4), 6);
         assert_eq!(header_height(40, 1), 4);
