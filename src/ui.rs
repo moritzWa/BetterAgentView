@@ -304,28 +304,50 @@ fn render_header(frame: &mut Frame<'_>, app: &App, area: Rect) {
         let core = Style::default()
             .fg(Color::Rgb(80, 108, 247))
             .add_modifier(Modifier::BOLD);
-        vec![
-            Line::from(vec![
-                Span::styled("   ○ ○   ", ring),
-                Span::styled(title, Style::default().add_modifier(Modifier::BOLD)),
-            ]),
-            Line::from(vec![
+        // The title and one row per subscription fill every line but the
+        // spare one; the three-row logo sits in the middle of them.
+        let content_rows = usize::from(area.height).saturating_sub(1).max(3);
+        let logo_top = (content_rows - 3) / 2;
+        let mut title_spans = vec![Span::styled(
+            title,
+            Style::default().add_modifier(Modifier::BOLD),
+        )];
+        if let Some(total) = usage_total_text(&app.usage, crate::usage::now()) {
+            title_spans.push(Span::styled(
+                format!("   {total}"),
+                Style::default().fg(palette().dim),
+            ));
+        }
+        let mut lines = (0..usize::from(area.height))
+            .map(|_| Line::default())
+            .collect::<Vec<_>>();
+        lines[0] = Line::from(title_spans);
+        let logo = [
+            vec![Span::styled("   ○ ○   ", ring)],
+            vec![
                 Span::styled("  ○ ", ring),
                 Span::styled("●", core),
                 Span::styled(" ○  ", ring),
-            ]),
-            Line::from(Span::styled("   ○ ○   ", ring)),
-            Line::from(Span::styled(
-                if app.yolo {
-                    "         ⚠ YOLO MODE · native permission safeguards are relaxed"
-                } else {
-                    ""
-                },
+            ],
+            vec![Span::styled("   ○ ○   ", ring)],
+        ];
+        for (offset, mut spans) in logo.into_iter().enumerate() {
+            let row = logo_top + offset;
+            if row == 0 {
+                spans.extend(lines[0].spans.drain(..));
+            }
+            lines[row] = Line::from(spans);
+        }
+        if app.yolo {
+            let last = lines.len() - 1;
+            lines[last] = Line::from(Span::styled(
+                "         ⚠ YOLO MODE · native permission safeguards are relaxed",
                 Style::default()
                     .fg(palette().attention)
                     .add_modifier(Modifier::BOLD),
-            )),
-        ]
+            ));
+        }
+        lines
     } else {
         vec![
             Line::from(Span::styled(
@@ -1866,6 +1888,44 @@ fn render_usage(frame: &mut Frame<'_>, app: &App, area: Rect) {
             },
         );
     }
+}
+
+/// Capacity used across every subscription's weekly window, now and at the
+/// reset if each keeps its pace. Each account counts at most 100%: spare room
+/// on one cannot absorb an overrun on another.
+fn usage_total_text(usages: &[crate::usage::Usage], now: u64) -> Option<String> {
+    let weeks = usages
+        .iter()
+        .take(MAX_USAGE_ROWS)
+        .filter(|usage| usage.login_command.is_none())
+        .filter_map(|usage| usage.windows.iter().find(|window| window.label == "week"))
+        .collect::<Vec<_>>();
+    if weeks.len() < 2 {
+        return None;
+    }
+    let count = weeks.len() as f64;
+    let used = weeks
+        .iter()
+        .map(|week| week.percent.min(100.0))
+        .sum::<f64>()
+        / count;
+    let mut text = format!("total {used:.0}% used");
+    if weeks
+        .iter()
+        .any(|week| week.projected_percent(now).is_some())
+    {
+        let projected = weeks
+            .iter()
+            .map(|week| {
+                week.projected_percent(now)
+                    .unwrap_or(week.percent)
+                    .min(100.0)
+            })
+            .sum::<f64>()
+            / count;
+        text.push_str(&format!("  ~{projected:.0}% by reset"));
+    }
+    Some(text)
 }
 
 fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> Vec<String> {
@@ -5712,6 +5772,51 @@ mod tests {
         let rows = usage_header_rows(&usages, now, 120);
         assert_eq!(rows.len(), 3, "{rows:?}");
         assert!(rows[1].starts_with("claude2"), "{rows:?}");
+    }
+
+    #[test]
+    fn header_shows_total_capacity_and_centers_the_logo_on_the_subscription_rows() {
+        let now = crate::usage::now();
+        let week = |percent| crate::usage::Window {
+            label: "week",
+            percent,
+            resets_at: Some(now + 3 * 86_400 + 12 * 3_600),
+        };
+        let mut app = App::new(SessionSnapshot::default());
+        app.usage = [
+            ("claude", 20.0),
+            ("claude2", 100.0),
+            ("claude3", 40.0),
+            ("codex", 80.0),
+        ]
+        .map(|(provider, percent)| crate::usage::Usage {
+            provider,
+            login_command: None,
+            windows: vec![week(percent)],
+        })
+        .to_vec();
+        let used = (20.0 + 100.0 + 40.0 + 80.0) / 4.0;
+        let total = usage_total_text(&app.usage, now).unwrap();
+        assert!(
+            total.starts_with(&format!("total {used:.0}% used")),
+            "{total}"
+        );
+        assert!(total.contains("by reset"), "{total}");
+
+        let mut terminal = Terminal::new(TestBackend::new(120, 24)).unwrap();
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let text = buffer_text(terminal.backend().buffer());
+        let lines = text.lines().collect::<Vec<_>>();
+        assert!(
+            lines[0].contains("BetterAgentView") && lines[0].contains("total"),
+            "{text}"
+        );
+        // Five content rows (title and four subscriptions): logo on rows 1-3.
+        assert!(!lines[0].contains('○'), "{text}");
+        assert!(lines[1].contains("○ ○"), "{text}");
+        assert!(lines[2].contains('●'), "{text}");
+        assert!(lines[3].contains("○ ○"), "{text}");
+        assert!(!lines[4].contains('○'), "{text}");
     }
 
     #[test]
