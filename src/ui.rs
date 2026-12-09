@@ -2018,7 +2018,7 @@ fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> 
                                         format!("{percent:.0}%")
                                     };
                                     if detail == 0 {
-                                        format!("~{shown} by reset")
+                                        format!("{:>5} by reset", format!("~{shown}"))
                                     } else {
                                         format!("→{shown}")
                                     }
@@ -2041,7 +2041,9 @@ fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> 
                         return vec![String::new(); 3];
                     }
                     let pace = match projected {
-                        Some(percent) if detail == 0 => format!("~{percent:.0}% capacity trend"),
+                        Some(percent) if detail == 0 => {
+                            format!("{:>5} capacity trend", format!("~{percent:.0}%"))
+                        }
                         Some(percent) if detail == 1 => format!("→{percent:.0}%"),
                         _ => String::new(),
                     };
@@ -5928,6 +5930,12 @@ mod tests {
             column(lines[1], "claude"),
             "{text}"
         );
+        // "by reset" and "capacity trend" start on the same column on every row.
+        let label_column = column(lines[5], "capacity trend");
+        assert!(label_column.is_some(), "{text}");
+        for row in [1, 3, 4] {
+            assert_eq!(column(lines[row], "by reset"), label_column, "{text}");
+        }
     }
 
     #[test]
