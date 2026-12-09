@@ -1902,11 +1902,15 @@ fn render_usage(frame: &mut Frame<'_>, app: &App, area: Rect) {
     }
 }
 
-/// Capacity used across every subscription's weekly window, now and at each
-/// account's own reset if it keeps its pace. Used is capped at 100% per
-/// account; the forecast is not, so it reads as demand against total capacity
-/// (above 100% means you need more than you have even with perfect shuffling).
-/// An account already at its limit has no forecast and counts as 100%, a floor.
+/// Weekly capacity used across the subscriptions now, and whether the
+/// current pace outruns the capacity you will have until the last reset.
+///
+/// Supply is what is left in each account plus the part of every refill that
+/// lands before that last reset. Demand is the summed average pace over the
+/// same stretch, treating accounts as interchangeable. Over 100% means the pace
+/// uses more than all of it: time to add a subscription. At or under 100% you
+/// stay inside your limits. Accounts at their limit contribute only their pace
+/// (a floor) and no remaining capacity.
 fn usage_total(usages: &[crate::usage::Usage], now: u64) -> Option<(f64, Option<f64>)> {
     let weeks = usages
         .iter()
@@ -1923,17 +1927,36 @@ fn usage_total(usages: &[crate::usage::Usage], now: u64) -> Option<(f64, Option<
         .map(|week| week.percent.min(100.0))
         .sum::<f64>()
         / count;
-    let projected = weeks
-        .iter()
-        .any(|week| week.projected_percent(now).is_some())
-        .then(|| {
-            weeks
-                .iter()
-                .map(|week| week.projected_percent(now).unwrap_or(week.percent))
-                .sum::<f64>()
-                / count
-        });
-    Some((used, projected))
+    let forecast = (|| {
+        let paced = weeks
+            .iter()
+            .map(|week| {
+                Some((
+                    *week,
+                    week.rate_per_second(now)?,
+                    week.window_seconds()?,
+                    week.resets_at?,
+                ))
+            })
+            .collect::<Option<Vec<_>>>()?;
+        let horizon_end = paced.iter().map(|(_, _, _, reset)| *reset).max()?;
+        let horizon = horizon_end
+            .checked_sub(now)
+            .filter(|seconds| *seconds > 0)? as f64;
+        let mut supply = 0.0;
+        let mut demand = 0.0;
+        for (week, rate, length, reset) in &paced {
+            supply += 100.0 - week.percent.min(100.0);
+            let mut refill = *reset;
+            while refill < horizon_end {
+                supply += 100.0 * (horizon_end - refill).min(*length) as f64 / *length as f64;
+                refill += length;
+            }
+            demand += rate * horizon;
+        }
+        (supply > 0.0).then(|| demand / supply * 100.0)
+    })();
+    Some((used, forecast))
 }
 
 /// Header rows the usage table needs: one per subscription plus the total.
@@ -5872,10 +5895,7 @@ mod tests {
         .to_vec();
         let (used, projected) = usage_total(&app.usage, now).unwrap();
         assert_eq!(used.round(), 60.0);
-        // 20% and 40% half a week in project to 40% and 80%; 80% to 160%; the
-        // account already at 100% counts as 100%.
-        let projected = projected.unwrap();
-        assert!((projected - 95.0).abs() < 3.0, "{projected}");
+        assert!(projected.is_some());
         assert_eq!(usage_row_count(&app.usage), 5);
 
         let mut terminal = Terminal::new(TestBackend::new(120, 24)).unwrap();
@@ -5908,6 +5928,36 @@ mod tests {
             column(lines[1], "claude"),
             "{text}"
         );
+    }
+
+    #[test]
+    fn total_forecast_compares_pace_with_the_capacity_you_will_have() {
+        let now = 10_000_000;
+        let day = 86_400;
+        let week = |percent, elapsed_days: u64| crate::usage::Window {
+            label: "week",
+            percent,
+            resets_at: Some(now + (7 - elapsed_days) * day),
+        };
+        let account = |provider, window| crate::usage::Usage {
+            provider,
+            login_command: None,
+            windows: vec![window],
+        };
+        // Two accounts four days into the week at 20%: 5% a day each, so
+        // 3 days x 10% = 30% of one account's capacity against 160% left.
+        let calm = [account("a", week(20.0, 4)), account("b", week(20.0, 4))];
+        let (used, forecast) = usage_total(&calm, now).unwrap();
+        assert_eq!(used, 20.0);
+        let forecast = forecast.unwrap();
+        assert!(forecast < 25.0, "{forecast}");
+        // Heavy: 80% in two days against 40% left; a refill never arrives.
+        let heavy = [account("a", week(80.0, 2)), account("b", week(80.0, 2))];
+        assert!(usage_total(&heavy, now).unwrap().1.unwrap() > 200.0);
+        // The same total used, but a fresh refill soon: well under the limit.
+        let refill = [account("a", week(90.0, 6)), account("b", week(10.0, 1))];
+        let forecast = usage_total(&refill, now).unwrap().1.unwrap();
+        assert!(forecast < 100.0, "{forecast}");
     }
 
     #[test]

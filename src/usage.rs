@@ -172,6 +172,18 @@ impl Window {
         Some(Some((length, span)))
     }
 
+    /// Seconds in the whole window, for windows with a known length.
+    pub fn window_seconds(&self) -> Option<u64> {
+        self.length()
+    }
+
+    /// Average use in percent per second since the window started. Unlike the
+    /// projection it keeps working at 100%, where it is a floor.
+    pub fn rate_per_second(&self, now: u64) -> Option<f64> {
+        let (_, span) = self.rate_span(now)??;
+        Some(self.percent / span as f64)
+    }
+
     /// Linear projection from the average rate since the window started.
     pub fn pace(&self, now: u64) -> Option<Pace> {
         if self.percent >= 100.0 {
