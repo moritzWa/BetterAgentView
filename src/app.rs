@@ -7861,6 +7861,7 @@ mod tests {
                         distance: 0,
                         partial: false,
                         created_ms: row.updated_at_ms as i64,
+                        mentions: 1,
                     },
                 )
             })
@@ -8504,6 +8505,7 @@ mod tests {
                         distance: 0,
                         partial: false,
                         created_ms: 1,
+                        mentions: 1,
                     },
                 )]),
                 elapsed: Duration::ZERO,
@@ -8741,6 +8743,7 @@ mod tests {
                     distance: 0,
                     partial: false,
                     created_ms: n as i64,
+                    mentions: 1,
                 },
             )
         };
@@ -8832,6 +8835,7 @@ mod tests {
                         distance: *distance,
                         partial: false,
                         created_ms: 1,
+                        mentions: 1,
                     },
                 )
             })

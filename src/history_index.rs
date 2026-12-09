@@ -148,11 +148,20 @@ pub struct SearchHit {
     /// Some matched word only starts with, or inflects, the query word.
     pub partial: bool,
     pub created_ms: i64,
+    /// How many messages of the session matched; a chat that keeps coming
+    /// back to the query is likelier the one wanted than a single mention.
+    pub mentions: u32,
 }
 
 impl SearchHit {
-    /// Smaller sorts first: phrase, then tight cluster, then whole words.
+    /// Smaller sorts first: phrase, then tight cluster, then whole words,
+    /// then the session that mentions the query most.
     pub fn rank(&self) -> TextRank {
+        TextRank::new(self.distance, self.partial).with_mentions(self.mentions)
+    }
+
+    /// The rank of the matched text alone, which picks a session's snippet.
+    fn text_rank(&self) -> TextRank {
         TextRank::new(self.distance, self.partial)
     }
 }
@@ -163,7 +172,11 @@ pub struct TextRank {
     tier: u8,
     partial: bool,
     distance: u32,
+    /// Fewer mentions sort later: 0 is the most mentioned.
+    sparse: u8,
 }
+
+const MENTION_TIERS: u8 = 4;
 
 impl TextRank {
     pub fn new(distance: u32, partial: bool) -> Self {
@@ -180,7 +193,16 @@ impl TextRank {
             tier,
             partial,
             distance,
+            sparse: MENTION_TIERS,
         }
+    }
+
+    /// Order equal matches by how many messages matched, in doubling steps
+    /// (1, 2-3, 4-7, 8-15, 16 or more) so a few extra mentions do not decide.
+    pub fn with_mentions(mut self, mentions: u32) -> Self {
+        let tier = mentions.max(1).ilog2().min(u32::from(MENTION_TIERS)) as u8;
+        self.sparse = MENTION_TIERS - tier;
+        self
     }
 }
 
@@ -2075,11 +2097,12 @@ impl HistoryIndex {
         } else {
             format!("opencode:host:{}", row.root)
         };
+        let mentions = best.get(&id).map_or(0, |previous| previous.mentions) + 1;
         let replace = match best.get(&id) {
             None => true,
             Some(previous) => {
-                rank < previous.rank()
-                    || (rank == previous.rank() && row.created_ms > previous.created_ms)
+                rank < previous.text_rank()
+                    || (rank == previous.text_rank() && row.created_ms > previous.created_ms)
             }
         };
         if replace {
@@ -2090,8 +2113,11 @@ impl HistoryIndex {
                     distance: hit.distance,
                     partial: hit.partial,
                     created_ms: row.created_ms,
+                    mentions,
                 },
             );
+        } else if let Some(previous) = best.get_mut(&id) {
+            previous.mentions = mentions;
         }
     }
 
@@ -3601,6 +3627,39 @@ pub(crate) mod tests {
             !found.contains_key("opencode:host:ses_no"),
             "responsible is not a form of response"
         );
+    }
+
+    #[test]
+    fn a_session_that_keeps_mentioning_the_query_outranks_a_single_newer_mention() {
+        let (_dir, index) = fixture();
+        let db = Connection::open(&index.source).unwrap();
+        let mut sql = String::from(
+            "INSERT INTO session VALUES ('ses_many', NULL, 2), ('ses_once', NULL, 3);
+             INSERT INTO part(id, session_id, time_created, data) VALUES
+               ('po', 'ses_once', 9, '{\"type\":\"text\",\"text\":\"Zebulon asked about the invoice.\"}')",
+        );
+        for n in 0..5 {
+            sql.push_str(&format!(
+                ",('pm{n}', 'ses_many', {n}, '{{\"type\":\"text\",\"text\":\"Zebulon wants change {n} on the board.\"}}')"
+            ));
+        }
+        db.execute_batch(&sql).unwrap();
+        assert!(refresh(&index));
+        let found = index.search("zebulon").unwrap();
+        let many = found.get("opencode:host:ses_many").unwrap();
+        let once = found.get("opencode:host:ses_once").unwrap();
+        assert_eq!((many.mentions, once.mentions), (5, 1));
+        assert!(
+            many.created_ms < once.created_ms,
+            "the single mention is the newer one"
+        );
+        assert!(many.rank() < once.rank());
+        assert!(TextRank::new(0, false).with_mentions(3) < TextRank::new(0, false));
+        assert_eq!(
+            TextRank::new(0, false).with_mentions(8),
+            TextRank::new(0, false).with_mentions(15)
+        );
+        assert!(TextRank::new(0, true).with_mentions(50) > TextRank::new(0, false));
     }
 
     #[test]
