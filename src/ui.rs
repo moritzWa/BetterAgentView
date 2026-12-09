@@ -2041,7 +2041,7 @@ fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> 
                         return vec![String::new(); 3];
                     }
                     let pace = match projected {
-                        Some(percent) if detail == 0 => format!("~{percent:.0}% by reset"),
+                        Some(percent) if detail == 0 => format!("~{percent:.0}% capacity trend"),
                         Some(percent) if detail == 1 => format!("→{percent:.0}%"),
                         _ => String::new(),
                     };
@@ -5920,7 +5920,7 @@ mod tests {
             lines[5].starts_with(&" ".repeat(9))
                 && lines[5].contains("total")
                 && lines[5].contains("week  60% used")
-                && lines[5].contains("by reset"),
+                && lines[5].contains("capacity trend"),
             "{text}"
         );
         assert_eq!(
