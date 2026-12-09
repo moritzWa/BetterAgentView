@@ -40,7 +40,7 @@ test('persisted and late legacy writes cannot feed or refresh the paired-owner v
   const db={query:async()=>({rows:[]})};
   await gate.enroll({...principal,token_hash:'hash',expires_at:Date.now()+60_000});
   const native={available:true,partial:false,statuses:[{session_id:'history-only',status:'done'}]};
-  const list=args=>listVisibleSessions({db,gate,principal},args);
+  const list=args=>listVisibleSessions({db,gate,principal},{...args,inventory:true});
   const legacy={...dashboard,captured_at:Date.now()};
   const legacyTrace={read_at:Date.now(),read_source:'desktop',read_result:'accepted'};
   map.set('runtime_meta:'+source,{available:true,partial:false,checked_at:Date.now(),dashboard:legacy,snapshot_trace:legacyTrace});
@@ -95,7 +95,7 @@ test('only fresh stalled/decision Working rows join the review queue, after comp
     assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project','opencode:host:working','opencode:host:idle']);
     assert.deepEqual(visibleView({...r,partial:true},{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project','opencode:host:idle']);
   }
-  assert.match(REVIEW_RULES,/Never ask whether to close/);
+  assert.match(REVIEW_RULES,/Never infer permission to send, hide or close/);
 });
 test('cached owner lists return without waiting, but first owner snapshot and explicit waiters keep the bootstrap budget',async t=>{
   const now=Date.now();
@@ -107,7 +107,7 @@ test('cached owner lists return without waiting, but first owner snapshot and ex
   const object=new WakeGate({storage}),gate=gateClient({idFromName:()=>0,get:()=>({fetch:(url,init)=>object.fetch(new Request(url,init))})},'owner');
   const db={query:async()=>({rows:[]})};
   const flush=()=>new Promise(resolve=>setImmediate(resolve));
-  const list=()=>listVisibleSessions({db,gate,principal},{});
+  const list=()=>listVisibleSessions({db,gate,principal},{inventory:true});
 
   let firstDone=false;
   const first=list().then(result=>{firstDone=true;return result;});
@@ -151,7 +151,7 @@ test('inventory stays UI-owned; history enrichment only queries the selected dir
   const fresh={...runtime,checked_at:Date.now(),...observedOwner({...dashboard,captured_at:Date.now()})};
   const queries=[];
   const db={query:async(sql,args)=>{assert.match(sql,/^(SELECT |WITH scoped AS)/);queries.push(args);return {rows:[]};}};
-  const result=await listVisibleSessions({db,principal:{owner_id:'owner',device_id:'d',database_epoch:'e'},gate:{activity:async()=>({mac_seen_recently:true}),runtime:async()=>fresh}},{directory:'/work'});
+  const result=await listVisibleSessions({db,principal:{owner_id:'owner',device_id:'d',database_epoch:'e'},gate:{activity:async()=>({mac_seen_recently:true}),runtime:async()=>fresh}},{directory:'/work',inventory:true});
   assert.equal(result.counts.total,4);
   assert.equal(queries.length,2,'one outbox projection and one preview query');
   for(const args of queries){

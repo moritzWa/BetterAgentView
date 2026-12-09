@@ -3,6 +3,22 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
+      "reviewed_keys": {
+        "default": [],
+        "description": "Cumulative review_key values of turns already presented or skipped. A new reply gets a new key.",
+        "maxItems": 1000,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "inventory": {
+        "default": false,
+        "description": "Use only for explicit full visible inventory or dashboard counts.",
+        "type": "boolean"
+      },
       "directory": {
         "type": "string",
         "minLength": 1,
@@ -18,6 +34,17 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
+      "reviewed_keys": {
+        "default": [],
+        "description": "Cumulative review_key values of turns already presented or skipped. A new reply gets a new key.",
+        "maxItems": 1000,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
       "directory": {
         "description": "Exact directory path from list_visible_sessions. Omit for whole-dashboard review.",
         "type": "string",
@@ -26,7 +53,7 @@
       },
       "reviewed_ids": {
         "default": [],
-        "description": "Exact stable IDs already covered or skipped by the owner in this review. Pass the cumulative list on every next.",
+        "description": "Skip these sessions even if they have new replies; for ordinary review use reviewed_keys instead.",
         "maxItems": 1000,
         "type": "array",
         "items": {

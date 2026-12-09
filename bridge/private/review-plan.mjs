@@ -24,7 +24,8 @@ export function reviewPlan(rows,nativeStatuses=[],nativeFresh=true) {
     const priority=row.category==='needs_input'||((worker||monitor)&&meaningful)?0:
       row.category==='task_done'?1:row.category==='project_done'?2:
       row.category==='ready_for_review'?3:row.category==='working'?4:5;
-    plan.push({row,deferral,project,priority});
+    const blocker=nativeFresh&&(status?.health==='failed'?'failed':['question','approval','failed'].includes(status?.reason)?status.reason:null)||null;
+    plan.push({row,deferral,project,priority,urgent:Boolean(blocker),blocker});
   }
   // Keep projects together within each priority tier, in dashboard order.
   return plan.sort((a,b)=>a.priority-b.priority||a.project-b.project);

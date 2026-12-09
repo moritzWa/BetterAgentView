@@ -186,11 +186,12 @@ test('server instructions put mode rules in the first 512 characters, and the ne
  const tools=(await method('tools/list')).result.tools,byName=Object.fromEntries(tools.map(t=>[t.name,t]));
  assert(byName.session_brief.annotations.readOnlyHint);assert.equal(byName.send_session_message.annotations.readOnlyHint,false);
  assert(byName.list_visible_sessions.annotations.readOnlyHint);assert(byName.next_visible_session.annotations.readOnlyHint);
- assert.match(head,/Review idle projects too/);
+ assert.match(init.result.instructions,/reviewed_keys/i);
  assert.match(head,/Use available data without age warnings or refresh retries/);
  assert.match(byName.session_brief.description,/history_state is unavailable/);
  assert.match(byName.mac_presence.description,/only if the owner asks about sync/);
- assert.match(byName.next_visible_session.description,/completed work, then other projects including idle/);
+ assert.match(byName.next_visible_session.description,/owner/i);
+ assert(byName.next_visible_session.inputSchema.properties.reviewed_keys);
  assert.match(byName.next_visible_session.description,/nonzero deferred and held counts/);
  assert(byName.list_sessions.description.includes('digest.say'));assert(byName.read_session.description.includes('session_brief'));
 });
@@ -201,12 +202,12 @@ test('actual MCP tool returns the UI render fixture, not the historical inventor
   const dashboard=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
   dashboard.captured_at=Date.now();
   runtime={available:true,partial:false,checked_at:Date.now(),...observedOwner(dashboard),statuses:Array.from({length:381},(_,i)=>status(`historical-${i}`))};
-  const result=await rpc('list_visible_sessions',{});
+  const result=await rpc('list_visible_sessions',{include_scheduled_and_paused:true});
   assert.equal(result.counts.total,5);
   assert.deepEqual(result.directories.flatMap(d=>[...d.sessions,...d.working]).map(s=>s.id).sort(),dashboard.sessions.map(s=>s.id).sort());
   assert(!('dashboard' in result));assert(!('review_ids' in result));
   for(const directory of ['cwd:/work','/work']) {
-   const selected=await rpc('list_visible_sessions',{directory});
+   const selected=await rpc('list_visible_sessions',{directory,include_scheduled_and_paused:true});
    assert.equal(selected.directories.length,1);
    assert.equal(selected.directories[0].path,'/work');
    assert.equal(selected.counts.total,4);
@@ -225,7 +226,7 @@ test('voice next reviews an 11-minute-old list without substituting history',asy
   const capture={...fixture,captured_at:now-11*60_000,sessions:[tabs,editor,...Array.from({length:44},(_,i)=>row('idle-'+i,'Idle '+i,'idle'))]};
   runtime={available:true,partial:false,checked_at:now,statuses:[status('kepler')],...observedOwner(capture)};
   const list=await rpc('list_visible_sessions',{directory:'/work'});
-  assert.equal(list.snapshot_state,'stale');assert.equal(list.directory_match,null);assert.equal(list.counts.total,46);
+  assert.equal(list.snapshot_state,'stale');assert.equal(list.directory_match,null);assert.equal(list.counts.total,2);
   assert.equal(list.snapshot_age_ms>=11*60_000,true);assert.doesNotMatch(list.warning??'',/ago|snapshot|lag/);
   assert(list.directories[0].sessions.filter(s=>s.status==='idle').every(s=>s.user===null&&s.agent===null));
   assert(!JSON.stringify(list).includes('Kepler Context'));
@@ -242,14 +243,13 @@ test('voice next reviews an 11-minute-old list without substituting history',asy
   assert.equal((await pick({})).snapshot_state,'stale','recent retained rows are not current');
   Object.assign(runtime,observedOwner(capture));
   const current=await pick({reviewed_ids:[editor.id]});
-  assert.deepEqual(current.candidate,{id:tabs.id,title:tabs.title,status:tabs.category,directory:'/work'});
+  assert.equal(current.candidate.id,tabs.id);assert.equal(current.candidate.agent,null);assert.equal(current.candidate.user,null);assert(current.candidate.review_key);
   assert.equal(current.state,'ready');
   const brief=await rpc('session_brief',{session_id:current.candidate.id});
   assert.equal(brief.found,true);assert.equal(brief.session.title,tabs.title);
   assert.equal(brief.history_state,'unavailable');assert.match(brief.data_age.caveat,/unavailable/);assert.deepEqual(brief.transcript,[]);assert.equal(brief.send_params,null);
   const next=await pick({reviewed_ids:[editor.id,tabs.id]});
-  assert.equal(next.state,'ready');assert.equal(next.candidate.id,'opencode:host:idle-0');
-  assert.equal(next.coverage.remaining,44,'all fresh idle projects are eligible; historical titles cannot fill the queue');
+  assert.equal(next.state,'exhausted');assert.equal(next.coverage.remaining,0);
   assert.equal((await pick({directory:'/no-such-directory'})).state,'directory_absent');
   assert.equal((await rpc('list_visible_sessions',{directory:'/no-such-directory'})).directory_match,false);
   delete runtime.owner_view;
@@ -267,7 +267,7 @@ test('exact brief reads the listed row even when a recent partial dashboard disa
   const now=Date.now();
   const capture={...fixture,captured_at:now-12_000,partial:true,sessions:[listed]};
   runtime={available:true,partial:false,checked_at:now,statuses:[status(raw,{top_level:false})],...observedOwner(capture)};
-  const list=await rpc('list_visible_sessions',{});
+  const list=await rpc('list_visible_sessions',{include_scheduled_and_paused:true});
   assert.equal(list.snapshot_state,'partial');assert.equal(list.directories[0].sessions[0].id,id);
   assert.equal((await rpc('session_brief',{query:title})).found,false,'the name lookup does not expand the historical inventory');
   for(const session_id of [id,raw]) {
@@ -302,20 +302,20 @@ test('voice next applies live priority and carries exact IDs through a refreshed
    stalled=row('stalled','Stall','working'),project=row('project','Project','project_done'),ordinary=row('ordinary','Normal tool','working');
   const capture={...fixture,captured_at:Date.now(),
    sessions:[project,row('codex','Unsupported','needs_input','codex:host:codex'),task,first,stalled,second,ordinary,row('paused','Paused','paused'),row('scheduled','Scheduled','scheduled')]};
-  runtime={available:true,partial:false,checked_at:Date.now(),statuses:[status('stalled',{health:'potentially_stalled'})],...observedOwner(capture)};
+  runtime={available:true,partial:false,checked_at:Date.now(),statuses:[status('stalled',{health:'failed'})],...observedOwner(capture)};
   const reviewed=[];
-  for(const expected of [first,second,task,project,stalled]) {
+  for(const expected of [stalled,first,second,task,project]) {
    const result=await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed});
-   assert.deepEqual(result.candidate,{id:expected.id,title:expected.title,status:expected.category,directory:'/work'});
+   assert.equal(result.candidate.id,expected.id);assert.equal(result.candidate.directory,'/work');
    reviewed.push(expected.id);
    capture.sessions=capture.sessions.filter(s=>s.id!==expected.id);Object.assign(runtime,observedOwner(capture));
   }
   assert.equal((await rpc('next_visible_session',{directory:'/work',reviewed_ids:reviewed})).state,'exhausted');
-  assert.match(SERVER_INSTRUCTIONS.slice(0,512),/For a ready candidate, call session_brief with its exact ID/);
+  assert.doesNotMatch(SERVER_INSTRUCTIONS,/For a ready candidate, call session_brief with its exact ID/i);
  } finally {runtime=old;}
 });
 
-test('Nov 29 review covers both idle projects before exhaustion and reports deferred workers',async()=>{
+test('review includes answered idle projects and defers workers without a decision',async()=>{
  const old=runtime;
  try {
   const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
@@ -334,21 +334,23 @@ test('Nov 29 review covers both idle projects before exhaustion and reports defe
   const now=Date.now();
   const capture={...fixture,captured_at:now,sessions:[...workers,owner,task,diagram,paper,monitor,stopped,working,unsupported,...hiddenShelves]};
   runtime={available:true,partial:false,checked_at:now,statuses:[...workers.map(w=>status(w.session_id,{status:'needs_you',reason:'reply'})),
-   status(monitor.session_id,{status:'needs_you',reason:'reply'}),status(stopped.session_id,{status:'working',health:'potentially_stalled'})],
+   status(monitor.session_id,{status:'needs_you',reason:'reply'}),status(stopped.session_id,{status:'working',reason:'approval'})],
    ...observedOwner(capture)};
   await seed(diagram.session_id,diagram.title,[turn(1,'user','Continue the diagram benchmark.'),turn(2,'assistant','The remaining runs need review.')]);
-  const list=await rpc('list_visible_sessions',{});
+  const list=await rpc('list_visible_sessions',{include_scheduled_and_paused:true});
   assert.equal(list.counts.needs_input,8,'dashboard counts retain misleading worker and monitor status');
-  assert.equal(list.counts.idle,3);assert.equal(list.counts.total,14);
+  assert.equal(list.counts.idle,3);assert.equal(list.counts.total,16);
   const scoped=await rpc('next_visible_session',{directory:diagram.directory_path,reviewed_ids:[owner.id,stopped.id,task.id,diagram.id]});
   assert.equal(scoped.state,'exhausted');assert.equal(scoped.directory,diagram.directory_path);
   assert.equal(scoped.coverage.deferred.workers,6);
+  const reviewList=await rpc('list_visible_sessions',{});
+  assert.deepEqual(reviewList.directories.flatMap(d=>d.sessions).map(s=>s.id),[stopped,diagram,owner,task].map(r=>r.id));
   const reviewed_ids=[];
-  for(const expected of [owner,stopped,task,diagram,paper]) {
+  for(const expected of [stopped,diagram,owner,task]) {
    const next=await rpc('next_visible_session',{reviewed_ids});
    assert.equal(next.state,'ready');assert.equal(next.directory,null);
-   assert.deepEqual(next.candidate,{id:expected.id,title:expected.title,status:expected.category,directory:expected.directory_path});
-   assert.equal(next.coverage.reviewed,reviewed_ids.length);assert.equal(next.coverage.remaining,5-reviewed_ids.length);
+   assert.equal(next.candidate.id,expected.id);assert.equal(next.candidate.directory,expected.directory_path);
+   assert.equal(next.coverage.reviewed,reviewed_ids.length);assert.equal(next.coverage.remaining,4-reviewed_ids.length);
    if(expected===diagram) {
     const brief=await rpc('session_brief',{session_id:next.candidate.id});
     assert.equal(brief.session.dashboard_status,'idle');assert.equal(brief.transcript.at(-1).text,'The remaining runs need review.');
@@ -360,11 +362,11 @@ test('Nov 29 review covers both idle projects before exhaustion and reports defe
   }
   const end=await rpc('next_visible_session',{reviewed_ids:[...reviewed_ids,diagram.id,'opencode:host:no-longer-visible']});
   assert.equal(end.state,'exhausted');assert.equal(end.candidate,null);
-  assert.deepEqual(end.coverage,{reviewed:5,remaining:0,held:{reply:0,visibility:0},deferred:{workers:6,monitors:1,routine_working:1,unsupported:1}});
+  assert.equal(end.coverage.reviewed,4);assert.equal(end.coverage.remaining,0);assert.equal(end.coverage.deferred.monitors,1);assert.equal(end.coverage.deferred.workers,6);
   // No deferral changes visibility; a fresh, real decision raises even a worker.
   runtime.statuses[0].reason='approval';
   assert.equal((await rpc('next_visible_session',{reviewed_ids})).candidate.id,workers[0].id);
-  assert.equal((await rpc('list_visible_sessions',{})).counts.total,14);
+  assert.equal((await rpc('list_visible_sessions',{include_scheduled_and_paused:true})).counts.total,16);
  } finally {runtime=old;}
 });
 
@@ -383,7 +385,7 @@ test('the 317-character quote survives a crowded overview, brief and history pag
   const row={...fixture.sessions[0],id:'opencode:host:'+id,session_id:id,category:'needs_input'};
   const crowded=Array.from({length:59},(_,i)=>({...row,id:'opencode:host:extra-'+i,session_id:'extra-'+i,category:'idle'}));
   runtime={available:true,partial:false,checked_at:Date.now(),...observedOwner({...fixture,captured_at:Date.now(),sessions:[row,...crowded]}),statuses:[status(id,{status:'needs_you'})]};
-  const overview=await rpc('list_visible_sessions',{});
+  const overview=await rpc('list_visible_sessions',{include_scheduled_and_paused:true});
   const visible=overview.directories.flatMap(d=>d.sessions).find(s=>s.id===row.id);
   assert.equal(visible.agent,reply);
   assert.equal(visible.agent_truncation,undefined);
@@ -405,7 +407,7 @@ test('visible MCP includes one latest user and agent excerpt, without debug clut
   const row={...fixture.sessions[0],id:'opencode:host:context-tail',session_id:'context-tail'};
   runtime={available:true,partial:false,checked_at:Date.now(),...observedOwner({...fixture,captured_at:Date.now(),sessions:[row]}),statuses:[status('context-tail',{status:'needs_you',last_user_message_id:'msg_11'})]};
   gate.activity=async()=>({mac_seen_recently:true,history_fresh:true,source_checked_at:Date.now()});
-  const result=await rpc('list_visible_sessions',{}),s=result.directories[0].sessions[0];
+  const result=await rpc('list_visible_sessions',{inventory:true}),s=result.directories[0].sessions[0];
   assert.equal(result.warning,undefined);
   assert.deepEqual(Object.keys(s),['id','title','status','user','agent','user_truncation','agent_truncation']);
   assert.deepEqual(s.user_truncation,{truncated:true,message_id:'msg_11',offset:0});
@@ -424,18 +426,18 @@ test('visible MCP includes one latest user and agent excerpt, without debug clut
   assert.equal((await rpc('read_message',{session_id:full.session.session_id,message_id:briefExcerpt.message_id,offset:briefExcerpt.offset})).text,fullReply.text);
   await db.query("UPDATE av_messages SET role='assistant' WHERE session_id=$1 AND message_order=11",['context-tail']);
   runtime.statuses[0].last_user_message_id='msg_9';
-  const assistantTail=await rpc('list_visible_sessions',{});
+  const assistantTail=await rpc('list_visible_sessions',{inventory:true});
   assert(assistantTail.directories[0].sessions[0].user.startsWith('start9.'));
   assert(assistantTail.directories[0].sessions[0].agent.startsWith('start12.'));
   assert.equal(assistantTail.warning,undefined);
   await db.query("UPDATE av_messages SET role='user' WHERE session_id=$1 AND message_order=11",['context-tail']);
   runtime.statuses[0].last_user_message_id='msg_11';
   await db.query("UPDATE av_sessions SET state=jsonb_set(state,'{visible_before}','9'::jsonb) WHERE session_id=$1",['context-tail']);
-  const reverted=await rpc('list_visible_sessions',{}),r=reverted.directories[0].sessions[0];
+  const reverted=await rpc('list_visible_sessions',{inventory:true}),r=reverted.directories[0].sessions[0];
   assert(r.user.startsWith('start7.'));assert(r.agent.startsWith('start8.'));
   assert.equal(reverted.warning,undefined);
   await db.query("UPDATE av_sessions SET state=jsonb_set(state,'{archived}','true'::jsonb) WHERE session_id=$1",['context-tail']);
-  const archived=await rpc('list_visible_sessions',{});
+  const archived=await rpc('list_visible_sessions',{inventory:true});
   assert.equal(archived.directories[0].sessions[0].user,null);
   assert.equal(archived.directories[0].sessions[0].agent,null);
   assert.equal(archived.counts.total,1);
@@ -561,4 +563,40 @@ test('a runtime-only wait ignores stale history and a short cap bounds the wait'
  let t=Date.now();await g.activity(source,true,'runtime',{max_wait:4000});assert(Date.now()-t<500,'fresh runtime must not wait for stale history');
  values.set(`runtime_checked:${source}`,Date.now()-60_000);
  t=Date.now();await g.activity(source,true,'runtime',{max_wait:300});const took=Date.now()-t;assert(took>=250&&took<1500,'stale runtime waits only up to the cap, took '+took);
+});
+
+test('owner outbound C B A beats reversed reply chronology; review keys only suppress unchanged items',async()=>{
+ const old=runtime;
+ try {
+  const now=Date.now(),directory='/review/order';
+  const rows=['A','B','C','Y','Z'].map(letter=>{
+   const session_id='chronology-'+letter;
+   return {session_id,id:'opencode:host:'+session_id,title:letter,category:'needs_input',provider:'OpenCode',directory,directory_id:'cwd:'+directory,directory_path:directory,directory_label:directory};
+  });
+  const at=(order,role,text,time)=>({...turn(order,role,text),created_at:time,updated_at:time});
+  for(const [i,r] of rows.slice(0,3).entries())await seed(r.session_id,r.title,[at(1,'user','Review '+r.title,now-10000+i*1000),at(2,'assistant','Answer '+r.title,now-5000-i*1000)]);
+  const extra=(name,path=directory)=>({...rows[0],session_id:name,id:'opencode:host:'+name,title:name,directory:path,directory_label:path,directory_path:path,directory_id:'cwd:'+path});
+  const outside=extra('newest-outside','/review/other'),waiting=extra('waiting-for-answer');
+  await seed(outside.session_id,outside.title,[at(1,'user','Newest owner message',now),at(2,'assistant','Only for the other scope',now)]);
+  await seed(waiting.session_id,waiting.title,[at(1,'user','First question',now-10),at(2,'assistant','Old answer',now-5),at(3,'user','Follow-up without answer',now)]);
+  await store.apply(writer,{version:1,batch_id:'synthetic-notice-a',session_id:rows[0].session_id,kind:'delta',from:100,through:110,session:{title:rows[0].title,archived:false,deleted:false,visible_before:null},messages:[at(3,'user','<background-result kind="shell">finished</background-result>',now)],delete_ids:[]});
+  // Missing owner times: Y and Z tie on category. Their ids, not input order, break the tie.
+  const runtimeRows=rows.slice(0,3).map((r,i)=>status(r.session_id,{last_user_ms:now-10000+i*1000,updated_at:now-5000-i*1000}));
+  const put=()=>{runtime={available:true,partial:false,checked_at:Date.now(),statuses:runtimeRows,...observedOwner({captured_at:Date.now(),sessions:[...rows,waiting,outside].reverse()})};};put();
+  const pick=(reviewed_keys,extra={})=>rpc('next_visible_session',{directory,reviewed_keys,...extra});
+  const scoped=await rpc('list_visible_sessions',{directory});
+  assert.deepEqual(scoped.directories.flatMap(d=>d.sessions).map(s=>s.title),['C','B','A','Y','Z']);
+  assert.equal((await rpc('next_visible_session',{})).candidate.id,outside.id);
+  const reviewed_keys=[];
+  for(const expected of [rows[2],rows[1],rows[0],rows[3],rows[4]]){
+   const {candidate}=await pick(reviewed_keys);assert.equal(candidate?.id,expected.id);assert.equal(typeof candidate.review_key,'string');assert(candidate.review_key.length>0);assert(!reviewed_keys.includes(candidate.review_key));
+   if(reviewed_keys.length<3){assert.equal(candidate.user,'Review '+expected.title);assert.equal(candidate.agent,'Answer '+expected.title);}
+   reviewed_keys.push(candidate.review_key);
+  }
+  assert.equal((await rpc('list_visible_sessions',{directory,reviewed_keys})).counts.total,0);
+  put();assert.equal((await pick(reviewed_keys)).state,'exhausted','republishing the same rows must preserve keys');
+  const b=rows[1];await store.apply(writer,{version:1,batch_id:'chronology-new-b',session_id:b.session_id,kind:'delta',from:100,through:110,session:{title:b.title,archived:false,deleted:false,visible_before:null},messages:[at(3,'assistant','Revised B answer',now)],delete_ids:[]});
+  const changed=await pick(reviewed_keys);assert.equal(changed.candidate?.id,b.id);assert.equal(changed.candidate.agent,'Revised B answer');assert(!reviewed_keys.includes(changed.candidate.review_key));
+  assert.equal((await pick(reviewed_keys,{reviewed_ids:[b.id]})).state,'exhausted','legacy id remains a permanent skip');
+ } finally {runtime=old;}
 });

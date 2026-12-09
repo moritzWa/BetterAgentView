@@ -212,7 +212,7 @@ mod tests {
         fs::create_dir_all(&work).unwrap();
         let real = dir.path().join("home-config/work-roots.json");
         fs::create_dir_all(real.parent().unwrap()).unwrap();
-        fs::write(&real, format!(r#"{{"roots":["{}"]}}"#, work.display())).unwrap();
+        fs::write(&real, serde_json::json!({"roots": [&work]}).to_string()).unwrap();
         let missing = dir.path().join("v2-config/work-roots.json");
         let roots = WorkRoots::load_first(&[missing, real]).unwrap();
         assert!(roots.contains(&work));

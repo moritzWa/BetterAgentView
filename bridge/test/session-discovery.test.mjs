@@ -111,7 +111,7 @@ test('session_brief searches hidden history only when no live or Paused session 
 test('tool descriptions tell the model a missing visible row is not proof of absence',async()=>{
  const response=await privateMcp(new Request('https://test.invalid/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})}),{db,store,principal:reader,outbox,gate});
  const list=(await response.json()).result.tools,by=n=>list.find(t=>t.name===n).description;
- assert(by('list_visible_sessions').includes('NOT proven absent'));
+ assert.match(by('list_visible_sessions'),/named session.*session_brief/i);
  assert(by('list_sessions').includes('Paused'));
  assert(by('session_brief').includes('Paused'));
 });

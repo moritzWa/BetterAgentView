@@ -7,6 +7,11 @@ as a compact voice review list.
 
 ## Directory-by-directory review
 
+The default list contains eligible owner-review candidates only. Its counts describe
+those candidates. Use `inventory=true` for the full published inventory and dashboard
+counts. Explicitly including Scheduled and Paused also selects inventory mode.
+The text budgeting and directory layout below describe that inventory mode.
+
 Each session has `id`, `title`, `status`, `user` and `agent`. `user` is the
 latest user message; `agent` is the latest assistant reply. Consecutive assistant
 progress updates cannot crowd the user request out. Null text means context is
@@ -159,41 +164,35 @@ partial if truncated by either limit.
 
 ## One-at-a-time review
 
-1. Use `list_visible_sessions` for directory paths and counts. Report any limitation.
-2. Call `next_visible_session` again on every “next.” Omit `directory` for a
-   whole-snapshot review. Pass an exact directory path only if the owner wants
-   that project. Keep the scope and accumulate exact `reviewed_ids` across calls,
-   including rows the owner asked to skip. Do not mark a row reviewed just because
-   the tool selected it. The client carries these IDs so a retry, new snapshot,
-   or Worker restart cannot advance the review by itself. There is no saved walk
-   to resume across voice chats unless the client retains the IDs.
-3. The queue handles Needs Input first, then Task Done and Project Done, then
-   Ready for Review, Working exceptions, and idle or unknown projects. Within a
-   tier, it groups by the owner snapshot’s project path. Idle does not mean waiting
-   or finished. A visible idle project can be next even with no native status.
-4. The queue defers linked children, standalone runs titled exactly `bench`
-   in a benchmark folder ending in `-bench` (or named `bench`), and sessions
-   explicitly titled as passive monitors or watchers. These are narrow title
-   hints, not proof of worker role or project state. A fresh native question,
-   approval, failure, or possible stall raises these rows. A generic reply flag
-   alone does not. Routine Working and unsupported providers are also counted
-   separately. Deferral does not change the owner list, and the owner can
-   still ask for an individual paired session by name.
-5. Only `ready` supplies a candidate. Use its exact ID for `session_brief` and
-   its exact listed title when speaking. If the brief fails, say details are
-   unavailable for that candidate. Do not infer it disappeared or pick another.
-   A stale or partial snapshot can identify an included row. The brief uses its
-   synced history even if the top-level runtime inventory omits it. If history
-   has not synced, the brief returns the last-observed identity without a
-   transcript or safe reply context.
-6. Review the latest available rows without announcing their age or retrying
-   just to refresh them. If no usable snapshot exists or the tool errors, say
-   so. Never substitute historical inventory. On exhaustion, report the scope
-   and nonzero deferred or held counts. Only a fresh result can confirm a
-   directory is absent. A scoped result says nothing about another project.
-7. Review one item and stop. Ask its actual decision, if any. Do not ask whether
-   to close after each item. No completion or deferral grants permission to hide,
-   archive, close or send.
+Call `next_visible_session` directly. A ready result contains one title, status,
+directory, optional confirmed blocker type, and concise user and agent previews.
+Present that item immediately. Use a brief only when the owner requests detail.
+A null preview is missing context. A stale snapshot is usable without a refresh.
+
+Keep the exact directory filter, or omit it for the whole paired-owner view.
+Carry each presented or skipped turn’s `review_key` in `reviewed_keys` on the next
+or list call. Merely fetching a candidate does not acknowledge it. Reply content
+or message identity changes the key; a heartbeat or title edit does not. The
+client carries these keys across the walk. `reviewed_ids` is a whole-session skip,
+including future replies. There is no persistent seen state across unrelated chats.
+
+Fresh native questions, approvals and confirmed failures come first. Within
+that group and then among ordinary ready rows, newest owner outbound comes
+first across projects. The clock is the creation time of the latest visible
+owner-role message, never reply time, session update time or last-open time.
+Known harness and peer envelopes are excluded. An unmarked automated prompt
+stored as an ordinary user message cannot be distinguished by this mirror.
+Never-messaged or unsynced sessions follow dated ones in their tier. Equal times
+use dashboard status priority, then stable session ID. A possible stall alone
+does not outrank a confirmed blocker or override owner recency.
+
+Idle/unknown rows need a visible reply. A superseded reply from before the latest
+owner prompt is not context for that prompt. Routine working rows, workers,
+passive monitors, unsupported providers and outbox holds are deferred. Existing
+fresh native exceptions can raise workers and monitors. Scheduled, Paused and
+hidden sessions never enter the queue. A scoped exhaustion or directory miss
+says nothing about any other project. No review action grants permission to send,
+hide, archive or close.
 
 ## Replies and hides while offline
 
