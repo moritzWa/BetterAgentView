@@ -713,6 +713,26 @@ fn name_has_word_start(name: &str, needle: &str) -> bool {
     })
 }
 
+/// The words of a query typed with punctuation ("chat-quality"), when it has
+/// more than one.
+fn query_words(needle: &str) -> Vec<&str> {
+    let words: Vec<&str> = needle
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    if words.len() < 2 {
+        Vec::new()
+    } else {
+        words
+    }
+}
+
+/// Whether every query word starts a word of `name`, so a title "chat
+/// quality alerts" answers the query "chat-quality".
+fn name_has_every_word_start(name: &str, words: &[&str]) -> bool {
+    !words.is_empty() && words.iter().all(|word| name_has_word_start(name, word))
+}
+
 fn picker_label_haystack(record: &HiddenSessionRecord, cwd: Option<&Path>) -> String {
     let cwd = cwd.map(Path::to_string_lossy);
     let capacity = record.name.as_ref().map_or(0, String::len)
@@ -5131,7 +5151,9 @@ impl App {
         let total = self.open_candidates.len() + self.hidden_candidates.len();
         let mut by_label: Vec<usize> = Vec::with_capacity(total);
         let mut by_title_word: Vec<usize> = Vec::new();
+        let mut by_title_words: Vec<usize> = Vec::new();
         let mut by_title: Vec<usize> = Vec::new();
+        let words = query_words(needle);
         let mut by_text: Vec<(crate::history_index::TextRank, u64, usize)> = Vec::new();
         let wanted = |position: usize| {
             !self.work_only
@@ -5157,6 +5179,13 @@ impl App {
                         } else {
                             by_label.push(position);
                         }
+                    } else if !words.is_empty()
+                        && name_has_every_word_start(
+                            label.split('\0').next().unwrap_or_default(),
+                            &words,
+                        )
+                    {
+                        by_title_words.push(position);
                     } else {
                         let record = self.candidate_at(position);
                         if let Some(rank) = self.text_rank(&record.id, needle) {
@@ -5192,6 +5221,7 @@ impl App {
         // A session named for the query outranks one that only has the query
         // in its folder or ID, and both outrank a mention in the chat text.
         let mut order = by_title_word;
+        order.extend(by_title_words);
         order.extend(by_title);
         order.extend(by_label);
         order.extend(by_text.into_iter().map(|(_, _, position)| position));
@@ -9542,6 +9572,29 @@ mod tests {
                 "opencode:host:ses_chat"
             ],
             "name at a word start, name elsewhere, folder, then chat text"
+        );
+    }
+
+    #[test]
+    fn restore_picker_matches_a_hyphenated_query_to_the_words_of_a_title() {
+        let mut app = app_with(Vec::new());
+        app.open_restore_picker(Vec::new());
+        let mut mention = restorable("ses_mention", "Sidebar toggle", "/work/a", 99);
+        mention.transcript = "post alerts to #chat-quality-alerts".into();
+        let titled = restorable("ses_titled", "Chat quality alerts channel", "/work/b", 10);
+        app.add_restorable_sessions(vec![mention, titled], &[]);
+        for character in "chat-quality".chars() {
+            app.push_input(character);
+        }
+        let ids: Vec<_> = app
+            .hidden_choices()
+            .iter()
+            .map(|record| record.id.clone())
+            .collect();
+        assert_eq!(
+            ids,
+            ["opencode:host:ses_titled", "opencode:host:ses_mention"],
+            "the title with both words beats a newer chat mention"
         );
     }
 
