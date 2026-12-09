@@ -40,19 +40,22 @@
 
 <p class="lede">One screen that lists every OpenCode session you have running, across all your projects, with the ones that need you on top. Which tools give you that, and which one to pick.</p>
 
-<p>I build BetterAgentView, so read this with that in mind. I checked each tool against its own README, docs or repo on 8 December 2026. I did not install or run OpenChamber, OpenCode Portal or the plugins. What I say about them comes from what their authors publish.</p>
+<p>I build BetterAgentView, so read this with that in mind. On 8 December 2026 I ran OpenCode, OpenChamber, two sidebar plugins and BetterAgentView in a Linux VM. The projects were dummy repos and a scripted fake model played the agents, so some sessions were working, some waited on a question and some had finished. I did not run OpenCode Portal. What I say about it comes from its README.</p>
+<p>OpenCode comes in two lines. Version 2 (2.4.6 on the day I tested) installs with <code>curl -fsSL opencode.ai/v2/install | bash</code>. The older script at <code>opencode.ai/install</code> installed 1.19.6. They behave differently, and I say which one I mean.</p>
 
 <h2>What an agent list view is</h2>
 
 <p>Five OpenCode sessions in five terminal tabs means the one waiting on you is in the tab you are not looking at. An agent list view fixes that. It puts every session in one list, grouped by what it is doing: needs input, working, done. You open a row, answer, and go back.</p>
 <p>Claude Code has one built in. It is <code>claude agents</code>. In May a user asked for an <code>opencode agents</code> command that does the same. The OpenCode team closed the <a href="https://github.com/anomalyco/opencode/issues/27746">request</a> as not planned on 25 July.</p>
-<p>OpenCode's own TUI does help. Run <code>/sessions</code> (or press <kbd>Ctrl+X</kbd> then <kbd>L</kbd>) to return to a session. <kbd>Ctrl+A</kbd> in that list switches between the current directory and all projects. <kbd>Ctrl+O</kbd> opens recent sessions and projects together. Tabs are on by default. The <a href="https://opencode.ai/docs/cli/tui/">TUI docs</a> do not describe a view grouped by status, so you still have to look at each session to see which one is waiting.</p>
+<p>OpenCode 2's own TUI gets partway there. <code>/sessions</code> lists the current directory, and <kbd>Ctrl+A</kbd> switches it to all projects. <kbd>Ctrl+O</kbd> opens recent sessions and projects together. In my test every row had a mark: <code>?</code> for a pending question and a spinner for a working session. The tab bar at the top showed the same marks. See the <a href="https://opencode.ai/docs/cli/tui/">TUI docs</a> for the keys.</p>
+<p>OpenCode 1.19.6 does less. Its picker lists only the current directory, <kbd>Ctrl+A</kbd> and <kbd>Ctrl+O</kbd> do nothing, and the spinner shows only on the session you are in. A session waiting in another tab has no mark.</p>
+<p>So on version 2 you get marks inside a list. You do not get a screen grouped by what needs you.</p>
 
 <h2>The short answer</h2>
 <ul>
-  <li><strong>You live in a terminal:</strong> BetterAgentView. It is one list, grouped by status, and it also covers 17 other harnesses.</li>
-  <li><strong>You want a desktop, browser or phone app built only around OpenCode:</strong> OpenChamber. It is much bigger than a list, and it has far more stars than any other OpenCode front end I found.</li>
-  <li><strong>You only run a few sessions in one project:</strong> OpenCode's own tabs and <code>/sessions</code> may be enough.</li>
+  <li><strong>You run a few sessions on OpenCode 2:</strong> its own picker and tabs may be enough.</li>
+  <li><strong>You want a desktop, browser or phone app built only around OpenCode:</strong> OpenChamber. It does much more than list sessions, and it has far more stars than any other OpenCode front end I found.</li>
+  <li><strong>You live in a terminal and run several harnesses:</strong> BetterAgentView, with the caveats below.</li>
 </ul>
 
 <figure>
@@ -73,8 +76,8 @@
   <tbody>
     <tr class="us">
       <td>BetterAgentView</td>
-      <td>One list of the sessions you start from it or bring back into it. A flag adds the rest of your OpenCode history. Sub-sessions sit indented under their parent.</td>
-      <td>Yes. Groups for Needs input and Working, across all folders. Rows can also be grouped by folder.</td>
+      <td>One list of the sessions you start from it or bring back into it. A flag adds the rest of your OpenCode history.</td>
+      <td>Groups rows into Needs input, Working and others, across all folders, or by folder. In my Linux test, OpenCode sessions I had not started from it showed a pending question as Working.</td>
       <td>Terminal</td>
       <td>OpenCode plus 17 others, and shell jobs</td>
       <td>MIT, free</td>
@@ -83,7 +86,7 @@
     <tr>
       <td><a href="https://github.com/openchamber/openchamber">OpenChamber</a></td>
       <td>A full workspace on top of an OpenCode server: sessions, diff review, GitHub pull requests, scheduled tasks, a preview pane.</td>
-      <td>Yes. Its README says you can see which sessions are working, waiting, finished or failed across projects.</td>
+      <td>Yes, with one setting turned on. Working shows a blue circle and a timer. A waiting session shows bold text and a <code>?</code>, though not reliably in my test.</td>
       <td>Desktop app, web and PWA, VS Code, iOS and Android</td>
       <td>OpenCode</td>
       <td>MIT, free</td>
@@ -91,8 +94,8 @@
     </tr>
     <tr>
       <td>OpenCode TUI and web UI</td>
-      <td>Tabs, a session picker, and a recent sessions and projects list. The web UI comes from the same server.</td>
-      <td>Not described in the docs I read.</td>
+      <td>Tabs, a session picker and an all-projects list. The web UI comes from the same server.</td>
+      <td>Version 2.4.6: yes. <code>?</code> for a question, a spinner for working, in the picker, the <kbd>Ctrl+O</kbd> list and the tab bar. Version 1.19.6: only on the session you are in.</td>
       <td>Terminal, web, phone through <code>opencode pair</code></td>
       <td>OpenCode</td>
       <td>MIT, free. You pay your model providers.</td>
@@ -110,10 +113,10 @@
     <tr>
       <td><a href="https://github.com/wh0isroot/opencode-session-tui">opencode-session-tui</a></td>
       <td>A TUI plugin that lists your 10 most recent sessions in the OpenCode sidebar.</td>
-      <td>Yes. Markers for a pending question, a pending permission, running, retrying and finished but unseen.</td>
+      <td>Only on OpenCode 1, and only for sessions run by the same terminal's OpenCode process. A session waiting in another tab had no marker.</td>
       <td>OpenCode TUI sidebar</td>
       <td>OpenCode</td>
-      <td>MIT, free. 2 stars. The README is in Chinese.</td>
+      <td>MIT, free. 2 stars. The README is in Chinese. It failed to load on 2.4.6.</td>
       <td>Wherever the OpenCode TUI runs</td>
     </tr>
     <tr>
@@ -122,7 +125,7 @@
       <td>Sub-agents of one session only, not your other sessions.</td>
       <td>OpenCode TUI sidebar</td>
       <td>OpenCode</td>
-      <td>MIT, free. 7 stars. Separate releases for OpenCode v1 and v2.</td>
+      <td>MIT, free. 7 stars. Version 0.1.2 for OpenCode 1. For OpenCode 2 only a beta exists, and it worked in my test.</td>
       <td>Wherever the OpenCode TUI runs</td>
     </tr>
     <tr>
@@ -143,7 +146,7 @@
 <h2>Where each one is the better pick</h2>
 
 <h3>BetterAgentView</h3>
-<p>Pick it if you want the list and nothing else in your way. You type a task, pick OpenCode and a model, and the session joins the list. Enter opens it in OpenCode's own screen. <kbd>←</kbd> on an empty prompt takes you back, and the session keeps running. The list reads OpenCode's SQLite database directly instead of calling the CLI.</p>
+<p>Pick it if you want one list, grouped by status, for OpenCode and the other harnesses you use. You type a task, pick OpenCode and a model, and the session joins the list. Enter opens it in OpenCode's own screen. <kbd>←</kbd> on an empty prompt takes you back, and the session keeps running. The list reads OpenCode's SQLite database directly instead of calling the CLI.</p>
 <p>Other things it does for OpenCode sessions:</p>
 <ul>
   <li>Search past chats by name, folder or message text with <kbd>Ctrl+G</kbd>, including MCP arguments and tool results.</li>
@@ -155,7 +158,9 @@
 <p>Where it is weaker:</p>
 <ul>
   <li>It is terminal only.</li>
-  <li>By default the list holds sessions it started or adopted. A session you start in a plain OpenCode tab shows up after you find it with <kbd>Ctrl+G</kbd> and open it, or when you run <code>betteragentview --include-external</code>, which lists up to 100 sessions per harness by default.</li>
+  <li>By default the list holds sessions it started or adopted. In my test it was empty for sessions started in plain OpenCode tabs. They show up after you find one with <kbd>Ctrl+G</kbd> and open it, or when you run <code>betteragentview --include-external</code>, which lists up to 100 sessions per harness by default. That flag listed all 11 of my test sessions on OpenCode 2.4.6.</li>
+  <li>Those external sessions are where the status is least reliable. In my Linux test, a session with a live pending question showed as Working, not Needs input.</li>
+  <li>Starting a session from inside it worked on OpenCode 1.19.6 and failed on 2.4.6 in my Linux VM with an unexplained server-readiness error. I run it every day against OpenCode 2 on macOS, so I suspect the VM, but I have not shown that.</li>
   <li>It does not create worktrees, review diffs or open pull requests.</li>
   <li>For OpenCode rows you can reply from the list, but approvals and questions are answered in OpenCode's own screen. The <a href="https://github.com/moritzWa/betteragentview#compare-feature-support-by-harness">README</a> has the table.</li>
   <li>Opening a session takes about 204 ms on stock OpenCode. It takes about 52 ms with <a href="https://github.com/moritzWa/opencode/tree/v2-parity">my OpenCode fork</a>, which you do not need to use the list.</li>
@@ -163,13 +168,23 @@
 
 <h3>OpenChamber</h3>
 <p>Pick it if you want a graphical app. It has 13.6 thousand stars, far more than the other OpenCode front ends here, and a commit from the day I checked. It does much more than list sessions: it runs agent work, reviews diffs, starts sessions from GitHub issues, schedules tasks, and reaches your sessions from a phone through an encrypted relay. Its README lists a project-wide view of sessions that are working, waiting, finished or failed, with approvals, provider limits and costs.</p>
-<p>One thing to know. By default OpenChamber starts and manages its own OpenCode server. To see the sessions your terminal OpenCode uses, turn on <strong>Use shared OpenCode service</strong> in its settings. Its <a href="https://github.com/openchamber/openchamber/blob/main/packages/docs/content/docs/opencode-server.mdx">docs</a> explain how, and how to register its plugin on an external server. It is also OpenCode only. If you also run Claude Code or Codex, those sessions are not in its list.</p>
+<p>In my test, it found my terminal sessions with default settings: <strong>Add project</strong>, then <strong>From OpenCode</strong>, lists the repos in OpenCode's database, and their sessions appear. They had no status marks until I turned on <strong>Use shared OpenCode service</strong> in Settings, General, OpenCode Server. Then working sessions showed a blue circle and a timer, and a waiting session showed bold text and an amber <code>?</code>. The <code>?</code> was not reliable. With two sessions waiting on a question, only one got it, and the other looked like a working session. Its <a href="https://github.com/openchamber/openchamber/blob/main/packages/docs/content/docs/opencode-server.mdx">docs</a> cover the shared service. I did not test its failed state.</p>
+<figure style="max-width: 360px;">
+  <img src="/blog/best-agent-list-view-app-for-opencode/openchamber-session-list.webp" alt="OpenChamber sidebar listing three projects with their sessions, working sessions marked with a blue circle and timer and one waiting session in bold with a question mark" width="560" height="820" loading="lazy">
+  <figcaption>OpenChamber with the shared service on. "Validate gift card balance" is waiting on a question, but it shows as working.</figcaption>
+</figure>
+<p>It is also OpenCode only. If you also run Claude Code or Codex, those sessions are not in its list.</p>
 
 <h3>OpenCode's own TUI and web UI</h3>
-<p>Pick it if you have a handful of sessions. Tabs, <code>/sessions</code> with the all-projects toggle, and <kbd>Ctrl+O</kbd> cost nothing and need no install. Past five or six sessions, you check each tab to learn which one is waiting. That is the gap the other tools fill.</p>
+<p>Pick it if you are on OpenCode 2 and have a handful of sessions. The all-projects picker, <kbd>Ctrl+O</kbd> and the tab bar cost nothing and need no install. Each row says whether the session is working or waiting on a question. What you do not get is one screen grouped by status with a way to answer from it. On OpenCode 1.19.6 the picker covers one directory, so this answer does not hold there.</p>
+<figure>
+  <img src="/blog/best-agent-list-view-app-for-opencode/opencode-open-picker.webp" alt="OpenCode 2.4.6 Open dialog listing sessions across three projects, two marked with a question mark and one with a spinner, above a list of projects" width="914" height="445" loading="lazy">
+  <figcaption>OpenCode 2.4.6 after <kbd>Ctrl+O</kbd>, with dummy projects. <code>?</code> marks a session waiting on a question. The spinner marks a working one.</figcaption>
+</figure>
 
 <h3>The sidebar plugins</h3>
-<p>Pick <code>opencode-session-tui</code> if you want status markers inside OpenCode itself. It is small: 2 stars, 10 sessions, a sidebar slot. It only shows while you are in a session screen. <code>opencode-agents-monitor</code> answers a different question. It tells you what the sub-agents of the current session are doing. I did not check which OpenCode versions the session plugin supports, and the monitor needs a separate release line for OpenCode v2.</p>
+<p><code>opencode-session-tui</code> is small: 2 stars, 10 sessions, a sidebar slot. It is for OpenCode 1. On 2.4.6 it failed with "Invalid V2 TUI plugin module". On 1.19.6 the <code>github:</code> install from its README never loaded. Loading it from a local file did. Its markers worked only for sessions run by the same terminal's OpenCode process. I do not recommend it, since OpenCode 2 now marks sessions itself.</p>
+<p><code>opencode-agents-monitor</code> answers a different question. It tells you what the sub-agents of the current session are doing. It worked on both versions, using <code>0.1.2</code> on OpenCode 1 and the beta on OpenCode 2.</p>
 
 <h3>OpenCode Portal</h3>
 <p>Pick it if your OpenCode runs on a server and you want a phone-friendly page to reach it. It is a session browser and chat UI, not a list built around status. Its last commit was in May.</p>
@@ -182,9 +197,9 @@
 
 <h2>What I could not confirm</h2>
 <ul>
-  <li>How OpenChamber's status list behaves with sessions started in a plain terminal. I read its docs and did not run it.</li>
-  <li>Which OpenCode versions <code>opencode-session-tui</code> works with.</li>
-  <li>Whether OpenCode's TUI marks a waiting session anywhere. The docs I read do not say. "Not described" means I did not find it, not that it cannot exist.</li>
+  <li>Anything on macOS. I ran everything in a Linux VM with a scripted fake model, so timing and real model behavior may differ.</li>
+  <li>OpenChamber's failed-session state, and OpenCode Portal at all.</li>
+  <li>Why BetterAgentView showed a waiting OpenCode question as Working for sessions it did not start, and why starting a session failed on 2.4.6 in the VM.</li>
   <li>Star counts and commit dates change daily. These are from 8 December 2026.</li>
 </ul>
 
