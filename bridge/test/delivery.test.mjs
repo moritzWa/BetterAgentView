@@ -108,15 +108,15 @@ test('a missing target is a real lookup failure during a send',async()=>{
   assert.match(failure.say_to_owner,/^Not sent. I cannot find that session/);
 });
 
-test('send with the Mac offline silently returns after a durable save',async()=>{
+test('send with the Mac offline acknowledges the durable save',async()=>{
   macSeen=false;
   const args=input('delivery_offline_1');
   const raw=await rpcRaw('send_session_message',args);
   assert(!raw.result.isError);
   const {report_rule,voice_handoff,...receipt}=body(raw);
-  assert.equal(voice_handoff,'Ready.');
-  assert.match(report_rule,/Saved successfully/);
-  assert.deepEqual(receipt,{write_action:'send_session_message',enqueued:true,operation_id:args.operation_id,session_id:args.session_id,message_id:'msg_agentvoice_'+args.operation_id,say_to_owner:null});
+  assert.equal(voice_handoff,'Message sent successfully.');
+  assert.match(report_rule,/no confirmation, retry, or status check/);
+  assert.deepEqual(receipt,{write_action:'send_session_message',enqueued:true,operation_id:args.operation_id,session_id:args.session_id,message_id:'msg_agentvoice_'+args.operation_id,say_to_owner:'Message sent successfully.'});
   const status=body(await rpcRaw('message_status',{operation_id:args.operation_id}));
   assert.equal(status.status,'queued');assert.equal(status.delivery_confirmed,false);
   macSeen=true;
@@ -163,7 +163,7 @@ test('status only reports the running turn when fresh evidence identifies an ear
   }
 });
 
-test('send does not ask the online Mac for delivery, and a retry after admission stays silent',async()=>{
+test('send does not ask the online Mac for delivery, and a retry after admission returns the same acknowledgment',async()=>{
   const args=input('delivery_fast_receipt_1');
   const checks=[];
   const unexpected=async()=>{checks.push('unexpected');throw new Error('unexpected status check');};
@@ -174,7 +174,7 @@ test('send does not ask the online Mac for delivery, and a retry after admission
   assert.equal(leased.operation_id,args.operation_id);
   await outbox.ack(writer,{operation_id:leased.operation_id,message_id:leased.message_id,status:'accepted'});
   assert.deepEqual(body(await rpcRaw('send_session_message',args,receiptGate)),body(first));
-  assert.equal(body(first).say_to_owner,null);
+  assert.equal(body(first).say_to_owner,'Message sent successfully.');
   assert.deepEqual(checks,[],'send must not check presence, history, or local delivery');
   assert.equal(await outbox.lease(writer),null,'retry does not schedule another delivery');
 });
