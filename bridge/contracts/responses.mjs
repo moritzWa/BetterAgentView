@@ -1,6 +1,6 @@
 // Generated. Edit the .mts source, not this file.
 import { z } from 'zod';
-import { ReadContext, Status, Health, Reason, DashboardCategory, VisibilityAction, routes } from './contract.mjs';
+import { ReadContext, Status, Health, Reason, DashboardCategory, VisibilityAction, outboundPageKey, routes } from './contract.mjs';
 const id = z.string().min(1).max(200), counter = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 // Consumers tolerate additive response fields, but known fields never change type.
 const object = (shape) => z.object(shape);
@@ -37,6 +37,10 @@ const freshness = { source_checked_at: counter.nullable().optional(), mac_seen_r
 const row = extensible({ session_id: id, title: z.string(), status: Status, health: Health.optional() });
 const message = extensible({ message_id: id, role: z.enum(['user', 'assistant']), message_order: counter, text: z.string(), truncated: z.boolean().optional(), offset: counter.optional() });
 const delivery = ReceiptResponse.extend({ delivery_state: z.string(), claim_ceiling: z.string(), say_to_owner: z.string(), report_rule: z.string(), ...freshness }).passthrough();
+const queueFields = { created_at: counter, revision: z.string().regex(/^[a-f0-9]{64}$/), text_preview: z.string(), preview_truncated: z.boolean(), can_edit: z.boolean(), can_cancel: z.boolean() };
+const queueEntry = ReceiptResponse.extend(queueFields);
+export const queueChangeOutcome = z.enum(['edited', 'unchanged', 'cancelled', 'already_cancelled', 'already_accepted', 'delivery_started', 'delivery_unknown', 'expired', 'failed', 'held', 'revision_conflict', 'not_found']);
+const queueChange = delivery.extend({ ...queueFields, outcome: queueChangeOutcome.exclude(['not_found']) }).or(object({ outcome: z.literal('not_found'), say_to_owner: z.string(), report_rule: z.string() }));
 const start = StartReceiptResponse.extend({ delivery_state: z.string(), claim_ceiling: z.string(), say_to_owner: z.string(), report_rule: z.string(), ...freshness }).passthrough();
 const enqueue = object({ enqueued: z.literal(true), operation_id: id, say_to_owner: z.string().nullable(), voice_handoff: z.string().optional(), report_rule: z.string().optional() });
 const visibility = object({ operation_id: id, session_id: id, action: VisibilityAction, status: z.enum(['queued', 'applied', 'failed', 'expired', 'uncertain']), say_to_owner: z.string() });
@@ -70,7 +74,9 @@ export const toolOutputs = {
     search_history: extensible({ matches: z.array(extensible({ session_id: id, message_id: id, role: z.enum(['user', 'assistant']), excerpt: z.string(), excerpt_offset: counter })), ...freshness }),
     read_session: extensible({ messages: z.array(message), cursor: counter, context: ReadContext, page_kind: z.enum(['older', 'newer', 'latest']), next_after: counter.nullable(), next_before: counter.nullable(), ...freshness }),
     read_message: extensible({ message_id: id, role: z.enum(['user', 'assistant']), text: z.string(), offset: counter, next_offset: counter.nullable(), ...freshness }),
-    send_session_message: enqueue.extend({ write_action: z.literal('send_session_message'), session_id: id, message_id: id }), message_status: delivery, cancel_message: delivery,
+    send_session_message: enqueue.extend({ write_action: z.literal('send_session_message'), session_id: id, message_id: id }),
+    list_outbound_messages: object({ as_of: counter, messages: z.array(queueEntry), next_before_sequence: outboundPageKey.nullable() }),
+    message_status: delivery.extend({ ...queueFields, text: z.string().optional() }), cancel_message: queueChange, edit_queued_message: queueChange,
     hide_session: visibility, unhide_session: visibility, session_visibility_status: visibility,
     start_session: enqueue.extend({ write_action: z.literal('start_session') }), start_status: start, cancel_start: start,
 };

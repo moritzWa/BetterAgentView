@@ -31,10 +31,10 @@ async function bounded(request,limit) {
   return new Request(request.url,{method:request.method,headers:request.headers,body:bytes});
 }
 // Never copy client-supplied names, IDs, arguments, headers, or response bodies into the audit.
-const writeTools=new Set(['send_session_message','start_session','hide_session','unhide_session','cancel_message','cancel_start']);
+const writeTools=new Set(['send_session_message','start_session','hide_session','unhide_session','cancel_message','edit_queued_message','cancel_start']);
 const writeErrors=new Set([
   'unauthorized','write_permission_required','device_disconnected','session_not_found','start_not_found',
-  'invalid_message','invalid_start','invalid_directory','invalid_read_context','invalid_visibility_request',
+  'invalid_message','invalid_edit_text','message_reference_required','invalid_start','invalid_directory','invalid_read_context','invalid_visibility_request',
   'directory_not_allowed','operation_id_conflict','context_changed_re_read_and_confirm',
   'history_changed_re_read_and_confirm','cannot_cancel_admitted_or_inflight_message','operation_failed',
 ]);
@@ -50,7 +50,7 @@ async function writeOutcome(response,tool,args) {
   if(!response.ok)return 'http_rejected';
   const error=timingNote(response,'error');
   if(error)return writeErrors.has(error)?error:'operation_failed';
-  if(timingNote(response,'tool_name')===tool)return isEnqueueTool(tool)?'saved':'ok';
+  if(timingNote(response,'tool_name')===tool)return isEnqueueTool(tool)?'saved':timingNote(response,'queue_outcome')??'ok';
   // The SDK can reject arguments before the handler sets a timing note.
   // Classify locally; SDK error text can contain input values.
   const rpc=await response.clone().json().catch(()=>null);
@@ -120,8 +120,9 @@ export function application({database=openDatabase,writeLog=record=>console.info
       }
       if(path==='/mcp') {
         const principal=await timing.time('auth',()=>store.authenticate(token,'read'));
-        const enqueue=envelope?.method==='tools/call'&&isEnqueueTool(envelope.params?.name);
-        const initialPresence=enqueue?undefined:await timing.time('touch',()=>gate.activity(`${principal.device_id}|${principal.database_epoch}`));
+        const tool=envelope?.method==='tools/call'?envelope.params?.name:null;
+        const queueWrite=isEnqueueTool(tool)||tool==='cancel_message'||tool==='edit_queued_message';
+        const initialPresence=queueWrite?undefined:await timing.time('touch',()=>gate.activity(`${principal.device_id}|${principal.database_epoch}`));
         return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer});
       }
       if(path===routes.lease && request.method==='POST') {

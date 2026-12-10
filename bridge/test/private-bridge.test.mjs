@@ -219,7 +219,7 @@ test('a send without base_cursor takes the current session state in one call and
   assert.deepEqual(await outbox.send(reader,input),first);
   assert.equal(Number((await db.query("SELECT base_cursor FROM av_outbox WHERE operation_id='nocursor123'")).rows[0].base_cursor),10);
   await assert.rejects(outbox.send(reader,{...input,text:'changed'}),/operation_id_conflict/);
-  await outbox.cancel(reader,'nocursor123');
+  await outbox.changeMessage(reader,{operation_id:'nocursor123'},'cancel');
 });
 
 test('a queued offline message survives later appended turns but not edits or reverts',async()=>{
@@ -302,7 +302,7 @@ test('stale sends require confirmation, cancellation unblocks the queue and expi
   await outbox.send(reader,{operation_id:'ttl_operation1',session_id:'ses_ttl',text:'Fixture',base_cursor:1});
   await db.query("UPDATE av_sessions SET cursor=2,state=jsonb_set(state,'{visible_before}','0') WHERE session_id=$1",['ses_ttl']);
   assert.equal((await outbox.lease(writer)).needs_confirmation,'ttl_operation1');
-  assert.equal((await outbox.cancel(reader,'ttl_operation1')).status,'cancelled');
+  assert.equal((await outbox.changeMessage(reader,{operation_id:'ttl_operation1'},'cancel')).outcome,'cancelled');
   await db.query("UPDATE av_sessions SET state=jsonb_set(state,'{visible_before}','null') WHERE session_id=$1",['ses_ttl']);
   await outbox.send(reader,{operation_id:'ttl_operation2',session_id:'ses_ttl',text:'Fixture',base_cursor:2});
   await outbox.send(reader,{operation_id:'ttl_operation3',session_id:'ses_ttl',text:'Fixture',base_cursor:2});
@@ -310,7 +310,7 @@ test('stale sends require confirmation, cancellation unblocks the queue and expi
   await db.query('UPDATE av_outbox SET expires_at=0 WHERE operation_id IN ($1,$2)',['ttl_operation2','ttl_operation3']);
   assert.equal((await outbox.status(reader,'ttl_operation2')).status,'uncertain');
   assert.equal((await outbox.status(reader,'ttl_operation3')).status,'expired');
-  await assert.rejects(outbox.cancel(reader,'ttl_operation2'),/cannot_cancel/);
+  assert.equal((await outbox.changeMessage(reader,{operation_id:'ttl_operation2'},'cancel')).outcome,'delivery_unknown');
   assert.equal((await outbox.ack(writer,{operation_id:leased.operation_id,message_id:leased.message_id,status:'accepted'})).status,'accepted');
 });
 

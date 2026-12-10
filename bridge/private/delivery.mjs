@@ -2,11 +2,13 @@
 // claim_ceiling is the strongest claim allowed: none < queued < accepted < completed.
 
 export const REPORT_RULE='Report status only when asked or when the owner needs to act. Never claim more than claim_ceiling. Queued means saved for automatic pickup. Accepted means OpenCode queued it for processing, not that it appeared as a user turn or finished. Only report a completed turn after confirmed completion.';
+export const QUEUE_CHANGE_RULE='Use say_to_owner. Only cancelled or already_cancelled means it was retracted. OpenCode acceptance is not completion and cannot be undone here. Do not automatically send a follow-up or retry with a newer revision.';
 
 const SAYS={
   not_sent:'Not sent. Nothing reached the session.',
   queued_mac_offline:'Message saved for automatic pickup when your Mac reconnects.',
   queued_waiting_for_mac:'Message saved for automatic pickup.',
+  delivery_in_progress:'The Mac picked up the message. OpenCode has not confirmed acceptance.',
   accepted_by_session:'OpenCode queued your message for processing.',
   accepted_behind_running_turn:'OpenCode accepted your message. At the last check it was queued behind the running turn.',
   completed_confirmed:'The session got it, finished, and replied.',
@@ -15,7 +17,7 @@ const SAYS={
   rejected_stale_context:'Not sent. The session changed after I read it. I will re-read it and ask you once.',
   cancelled:'That message was cancelled. The session never got it.',
   failed:'The Mac reported it could not hand the message to OpenCode.',
-  expired:'It waited a day and expired. The session never saw it.',
+  expired:'The request expired and is no longer queued.',
   uncertain:'I cannot confirm whether OpenCode accepted the message.',
 };
 
@@ -28,8 +30,8 @@ const view=(delivery_state,claim_ceiling,owner_action='none',say=delivery_state)
  *  @param behindRunningTurn true only when the last check showed an earlier turn still running */
 export function deliveryView(receipt,freshness={},completion=false,behindRunningTurn=false) {
   switch(receipt?.status) {
-    case 'queued':
-    case 'leased': {
+    case 'leased':return view('delivery_in_progress','queued');
+    case 'queued': {
       if(['needs_confirmation','uncertain'].includes(receipt.blocked_by?.status))return view('needs_confirmation','none','reconfirm','needs_confirmation_blocked');
       return freshness.mac_seen_recently===false?view('queued_mac_offline','queued'):view('queued_waiting_for_mac','queued');
     }
@@ -40,6 +42,35 @@ export function deliveryView(receipt,freshness={},completion=false,behindRunning
     case 'expired':return view('expired','none');
     default:return view('uncertain','none');
   }
+}
+
+export function queueChangeView(action,outcome) {
+  const verb=action==='edit'?'edit':'cancel';
+  const says={
+    edited:'I updated the queued message in place. OpenCode had not picked it up when I changed it.',
+    unchanged:'The queued message already has that text. I did not make another change.',
+    cancelled:SAYS.cancelled,
+    already_cancelled:'That message was already cancelled. The session never got it.',
+    already_accepted:'OpenCode already accepted that message. I cannot '+verb+' it from the outbound queue.',
+    delivery_started:'The Mac already picked up that message. I could not '+verb+' it, and OpenCode has not confirmed acceptance.',
+    delivery_unknown:'I could not '+verb+' that message. The Mac may already have handed it to OpenCode.',
+    expired:'That request expired. I did not '+verb+' it.',
+    failed:'The Mac reported a failed handoff. I did not '+verb+' the message.',
+    held:'The session changed, so the message is held. I cannot edit it or release it from the queue.',
+    revision_conflict:'The queued text changed since you found it. I did not '+verb+' it.',
+    not_found:'I could not find that outbound message on this connection. No change was made.',
+  };
+  return {say_to_owner:says[outcome],report_rule:QUEUE_CHANGE_RULE};
+}
+
+export function queueChangeError(code) {
+  const says={
+    unauthorized:'This connection needs a new sign-in before it can change the queue.',
+    write_permission_required:'This connection does not have permission to change the queue.',
+    invalid_edit_text:'The replacement must contain text, without null characters.',
+    message_reference_required:'Supply the message ID or operation ID of the one outbound message to change.',
+  };
+  return {error:code,say_to_owner:Object.hasOwn(says,code)?says[code]:'I could not confirm the queue change. Check the message status before retrying.',report_rule:QUEUE_CHANGE_RULE};
 }
 
 const err=(delivery_state,say,next_step,{sent=false,retry_same_operation=false,owner_action='none'}={})=>({
@@ -57,6 +88,7 @@ const ERRORS={
   invalid_read_context:()=>err('not_sent','Not sent. My request was malformed.','Re-read the session and retry once.',{retry_same_operation:true}),
   unauthorized:()=>err('not_sent','Not sent. The connection needs a new sign-in.','Tell the owner.'),
   message_not_found:()=>err('not_sent','Nothing was sent with that id.','Do not claim a send. Ask the owner whether to send it now.'),
+  message_reference_required:()=>err('not_sent','Supply a message ID or operation ID.','Find the exact message with list_outbound_messages.'),
   cannot_cancel_admitted_or_inflight_message:()=>err('uncertain','I could not cancel it. OpenCode may already have accepted it.','Call message_status for this operation_id before saying anything else.',{sent:null}),
   receipt_conflict:()=>err('uncertain','uncertain','Call message_status for this operation_id before saying anything else.',{sent:null}),
   invalid_directory:()=>err('not_sent','Not started. That path is not a usable directory.','Ask for a project directory, then retry once with the same operation_id.',{retry_same_operation:true}),
