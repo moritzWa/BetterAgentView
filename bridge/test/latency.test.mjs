@@ -208,6 +208,7 @@ test('send and start descriptions tell the voice client to acknowledge successfu
  for(const text of [SERVER_INSTRUCTIONS.slice(0,512),...tools.filter(t=>['send_session_message','start_session'].includes(t.name)).map(t=>t.description)]) {
   assert.match(text,/Report say_to_owner as the result/);
   assert.match(text,/no confirmation, retry, or status check/);
+  assert.match(text,/Do not add an on-screen approval prompt/);
  }
 });
 
@@ -290,11 +291,11 @@ test('worker returns both enqueue receipts while its connector wake is still pen
  const app=application({database:async()=>({query:(...a)=>db.query(...a),transaction:fn=>db.transaction(async tx=>{const result=await fn(tx);if(failCommit)throw new Error('database commit failed');return result;}),close:async()=>{}})});
  const env={ISSUER:'https://bridge.invalid',GATE:namespace,DATABASE_URL:'synthetic',GOOGLE_CLIENT_ID:'x',GOOGLE_CLIENT_SECRET:'y'};
  const ctx={waitUntil:p=>pending.push(p)};
- const sendArgs={operation_id:'enqueue_latency_send',session_id:'enqueue-latency',text:'exact send'};
- const startArgs={operation_id:'enqueue_latency_start',directory:'/work/fixture',text:'exact start'};
+ const sendArgs={operation_id:'enqueue_latency_send',session_id:'enqueue-latency',text:'Run the technical checks for the test job.'};
+ const startArgs={operation_id:'enqueue_latency_start',directory:'/work/fixture',text:'Compute the birthday ratio in the test CRM.'};
  const call=(name,args)=>app.fetch(new Request('https://bridge.invalid/mcp',{method:'POST',headers:{authorization:'Bearer '+'r'.repeat(43),'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})}),env,ctx);
  try {
-  for(const [name,args] of [['send_session_message',sendArgs],['start_session',startArgs]]) {
+  for(const [name,args] of [['start_session',startArgs],['send_session_message',sendArgs]]) {
    const response=await call(name,args);
    assert.equal(response.status,200);
    const rpc=await response.json();assert(!rpc.result.isError,rpc.result.content[0].text);
@@ -303,6 +304,7 @@ test('worker returns both enqueue receipts while its connector wake is still pen
    assert.equal(result.operation_id,args.operation_id);
    assert.equal(result.write_action,name);
    assert.equal(result.voice_handoff,result.say_to_owner);
+   assert.match(result.report_rule,/Use the acknowledgment verbatim without adding an on-screen approval prompt/);
    assert.match(result.report_rule,/no confirmation, retry, or status check/);
   }
   assert.deepEqual(gateCalls,['/signal','/call-log','/signal','/call-log']);

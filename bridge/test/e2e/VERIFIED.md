@@ -1,3 +1,20 @@
+# Voice false approval after two accepted submissions, December 10, 2026
+
+Reported in the same Voice conversation, in this order:
+
+| Tool | Task (anonymized) | Spoken reply |
+| --- | --- | --- |
+| start_session | Start a CRM birthday-ratio analysis | “Ready. Please review and respond to the on-screen request.” |
+| send_session_message | Send technical checks to an existing session | “Ready. You'll need to respond on-screen.” |
+
+Both receipts contained enqueued:true, say_to_owner:null and voice_handoff:"Ready.".
+Neither had an approval request. In a Voice replay, use disposable targets,
+keep both calls in one conversation, and check each spoken reply against its
+action-specific acknowledgment. An added on-screen prompt fails the replay
+even if Voice first acknowledges success. Do not resend the original requests.
+The receipt alone does not identify which Worker served the call or establish
+why that conversation saw the old format.
+
 # ChatGPT Voice false lookup failure, November 27, 2026
 
 A fresh ChatGPT web Voice chat called `list_visible_sessions` and then
