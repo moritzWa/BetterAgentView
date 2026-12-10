@@ -279,13 +279,13 @@ test('exact brief reads the listed row even when a recent partial dashboard disa
   runtime.statuses=[]; // A bounded runtime upload can also omit the row entirely.
   const withoutNative=await rpc('session_brief',{session_id:id});
   assert.equal(withoutNative.history_state,'available');assert.equal(withoutNative.session.status,'unknown');
-  assert.equal(withoutNative.data_age.status_fresh,false);assert.equal(withoutNative.session.can_message,false);
+  assert.equal(withoutNative.data_age.status_fresh,false);assert.equal(withoutNative.session.can_message,true);
   runtime.owner_retained=true;
   const retained=await rpc('session_brief',{session_id:id});
   assert.equal(retained.found,true);assert.equal(retained.data_age.snapshot_state,'stale');assert.equal(retained.transcript.at(-1).text,'Reviewed the change.');assert(retained.send_params);
   runtime.owner_retained=false;capture.sessions=[];Object.assign(runtime,observedOwner(capture));
-  const hidden=await rpcRaw('session_brief',{session_id:id});
-  assert.equal(hidden.result.isError,true);assert.equal(hidden.result.content[0].text,'session_not_found');
+  const hidden=await rpc('session_brief',{session_id:id});
+  assert.equal(hidden.session.listing,'history_only');assert.equal(hidden.send_params.session_id,raw);
   capture.sessions=[listed];Object.assign(runtime,observedOwner(capture));
   await db.query("UPDATE av_sessions SET state=jsonb_set(state,'{archived}','true'::jsonb) WHERE session_id=$1",[raw]);
   const archived=await rpcRaw('session_brief',{session_id:id});

@@ -185,6 +185,7 @@ export function buildDigest({rows,followRows=[],tails,now,counts,statusFresh,fre
 /** Normalised substring match so "diagram bench" finds "diagram-bench". */
 export const normalise=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export function matchesQuery(row,query) {
+  if(row.session_id && (query===row.session_id || query==='opencode:host:'+row.session_id))return true;
   const hay=normalise(`${row.title??''} ${row.project_name??''} ${row.directory??''}`),tokens=normalise(query).split(' ').filter(Boolean);
   const words=new Set(hay.split(' '));
   // Voice can pluralize a title word. Keep the existing substring match,

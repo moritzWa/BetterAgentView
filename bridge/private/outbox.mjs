@@ -114,7 +114,7 @@ export class Outbox {
       let cursor=-1,guard=null;
       if(!visibility) {
         const session=(await tx.query(`SELECT cursor,state FROM av_sessions WHERE ${where} AND session_id=$4 AND cursor IS NOT NULL FOR SHARE`,[...s,session_id])).rows[0];
-        if(!session || session.state.deleted)throw new SyncError('session_not_found',404);
+        if(!session || session.state.deleted || session.state.archived)throw new SyncError('session_not_found',404);
         // Omitted cursor: take the current state. The guard still checks it at delivery.
         cursor=base_cursor===undefined?Number(session.cursor):base_cursor;
         if(cursor>Number(session.cursor) || (!context && Number(session.cursor)!==cursor))throw new SyncError('context_changed_re_read_and_confirm',409);

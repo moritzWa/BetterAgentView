@@ -60,7 +60,7 @@ test('list_sessions(query="dating", view="all") finds the Paused session by titl
  assert.equal(paused.title,'Draft dating texts and schedule dates');
  assert.equal(paused.listing,'paused');
  assert.equal(paused.status,'unknown');
- assert.equal(paused.can_message,false);
+ assert.equal(paused.can_message,true);
  assert(ids(found).includes(LIVE_DATING));
  assert(ids(found).indexOf(LIVE_DATING)<ids(found).indexOf(PAUSED),'live rows come before off-list rows');
  assert(!ids(found).some(id=>id.includes('archived')||id.includes('deleted')));
@@ -92,12 +92,12 @@ test('session_brief by name finds a Paused session and marks it as outside the l
  assert.equal(brief.found,true);
  assert.equal(brief.session.session_id,PAUSED);
  assert.equal(brief.session.listing,'paused');
- assert.equal(brief.send_params,null);
+ assert.equal(brief.send_params.session_id,PAUSED);
  assert.equal(brief.data_age.caveat,null);
  assert(brief.transcript.some(m=>m.text.includes('Alexis')));
 });
 
-test('session_brief searches hidden history only when no live or Paused session matches',async()=>{
+test('session_brief resolves hidden history without treating it as live',async()=>{
  const hidden=await rpc('session_brief',{query:'match planner'});
  assert.equal(hidden.found,true);assert.equal(hidden.session.session_id,HIDDEN);assert.equal(hidden.session.listing,'history_only');
  const dating=await rpc('session_brief',{query:'dating'});
@@ -114,4 +114,19 @@ test('tool descriptions tell the model a missing visible row is not proof of abs
  assert.match(by('list_visible_sessions'),/named session.*session_brief/i);
  assert(by('list_sessions').includes('Paused'));
  assert(by('session_brief').includes('Paused'));
+});
+
+test('hidden title and both exact IDs resolve to one guarded, retry-safe send',async()=>{
+ const list=await rpc('list_sessions',{query:HIDDEN});
+ assert.deepEqual(ids(list),[HIDDEN]);assert.equal(list.sessions[0].can_message,true);
+ const named=await rpc('session_brief',{query:'Hidden match planner'});
+ for(const session_id of [HIDDEN,'opencode:host:'+HIDDEN]){
+  const exact=await rpc('session_brief',{session_id});
+  assert.equal(exact.session.status,'unknown');assert.equal(exact.session.can_message,true);
+  assert.deepEqual(exact.send_params,named.send_params);
+ }
+ const args={...named.send_params,operation_id:'hidden_send_retry',text:'Continue the original plan.'};
+ const first=await rpc('send_session_message',args),again=await rpc('send_session_message',args);
+ assert.equal(first.session_id,HIDDEN);assert.equal(again.message_id,first.message_id);
+ assert.equal((await db.query('SELECT session_id FROM av_outbox WHERE operation_id=$1',[args.operation_id])).rows.length,1);
 });

@@ -50,7 +50,7 @@ try{
  const withPaused=await rpc('list_visible_sessions',{include_scheduled_and_paused:true});
  assert(JSON.stringify(withPaused).includes(PAUSED[0]));
  const brief=await rpc('session_brief',{query:'dating texts'});
- assert.equal(brief.found,true);assert.equal(brief.session.session_id,PAUSED[0]);assert.equal(brief.session.listing,'paused');assert.equal(brief.send_params,null);
+ assert.equal(brief.found,true);assert.equal(brief.session.session_id,PAUSED[0]);assert.equal(brief.session.listing,'paused');assert.equal(brief.send_params.session_id,PAUSED[0]);
  const recent=await rpc('list_sessions',{});assert(!ids(recent).includes(PAUSED[0]));assert.equal(recent.off_list.paused,1);
  clearInterval(timer);timer=null;await refreshChain;
  await publish(Date.now()-11*60_000);
