@@ -201,15 +201,13 @@ test('MCP write audit correlates pre-auth arrival with a redacted outcome',async
  assert.doesNotMatch(JSON.stringify(records),/SECRET|private-test-session|secret-operation|a{43}|r{43}|z{43}/);
 });
 
-test('send and start descriptions tell the voice client not to announce or poll successful writes',async()=>{
+test('send and start descriptions tell the voice client to acknowledge successful submissions without a follow-up',async()=>{
  const {SERVER_INSTRUCTIONS}=await import('../private/mcp.mjs');
  const response=await privateMcp(new Request('https://test.invalid/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list',params:{}})}),{db,store,principal:reader,outbox,gate});
  const {tools}=(await response.json()).result;
  for(const text of [SERVER_INSTRUCTIONS.slice(0,512),...tools.filter(t=>['send_session_message','start_session'].includes(t.name)).map(t=>t.description)]) {
-  assert.match(text,/say_to_owner:null means saved/);
-  assert.match(text,/Never announce, retry, or check status/);
-  assert.match(text,/In Voice, give a nonempty final reply: continue the requested task or use voice_handoff/);
-  assert.match(text,/In text, end silently/);
+  assert.match(text,/Report say_to_owner as the result/);
+  assert.match(text,/no confirmation, retry, or status check/);
  }
 });
 
@@ -298,15 +296,14 @@ test('worker returns both enqueue receipts while its connector wake is still pen
  try {
   for(const [name,args] of [['send_session_message',sendArgs],['start_session',startArgs]]) {
    const response=await call(name,args);
+   assert.equal(response.status,200);
    const rpc=await response.json();assert(!rpc.result.isError,rpc.result.content[0].text);
    const result=JSON.parse(rpc.result.content[0].text);
-   assert.equal(result.enqueued,true);assert.equal(result.say_to_owner,null);
+   assert.equal(result.enqueued,true);assert.equal(result.say_to_owner,name==='start_session'?'Session creation request accepted successfully. No confirmation or further action required.':'Message sent successfully.');
    assert.equal(result.operation_id,args.operation_id);
    assert.equal(result.write_action,name);
-   assert.match(result.report_rule,/Saved successfully\. No error occurred/);
-   assert.equal(result.voice_handoff,'Ready.');
-   assert.match(result.report_rule,/continue the requested task, or use voice_handoff exactly/);
-   assert.match(result.report_rule,/Do not announce, retry, or check status/);
+   assert.equal(result.voice_handoff,result.say_to_owner);
+   assert.match(result.report_rule,/no confirmation, retry, or status check/);
   }
   assert.deepEqual(gateCalls,['/signal','/call-log','/signal','/call-log']);
   assert.equal(pending.length,4,'the Worker keeps each wake and each timing write alive');

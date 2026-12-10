@@ -45,7 +45,7 @@ test('an owner can list, read, send and start in a private directory from the pa
   const sent=await rpc('send_session_message',{...args,session_id:listed.id});
   assert.equal(sent.session_id,nativeId);
   assert.equal(sent.enqueued,true);
-  assert.equal(sent.say_to_owner,null);
+  assert.equal(sent.say_to_owner,'Message sent successfully.');
   const retried=await rpc('send_session_message',{...args,session_id:nativeId});
   assert.equal(retried.message_id,sent.message_id);
   const leased=await outbox.lease(writer);

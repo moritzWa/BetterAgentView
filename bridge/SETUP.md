@@ -132,13 +132,12 @@ of using the owner's account.
    approval after the owner gives the instruction. Both still require the write grant.
 3. Record the operation and message IDs, verify native admission, then check the
    target OpenCode history for exactly one user message with that ID and text.
-   ChatGPT should not announce a successful save. The enqueue receipt is not
+   ChatGPT should report the action-specific acknowledgment once. The enqueue receipt is not
    proof of delivery. If checking completion, require a new reply tied to that input.
 4. Repeat with a different marker in voice if the client offers BetterAgentView in
    voice mode. Check both what Voice says and what reached OpenCode. Send and
    start should not show an approval screen. A successful write must not sound
-   like a failure or invite a retry. A neutral continuation
-   is fine; it must not imply delivery. When changing write error handling, also
+   like a failure or invite a retry. The acknowledgment must not imply native execution. When changing write error handling, also
    test a safe rejection such as a start request in a disallowed directory. Check
    that Voice names the actual action and reason. If blocked, record the client,
    what was tried, and what prevented verification. Record the deployed Worker
