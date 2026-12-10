@@ -13,6 +13,7 @@ use crate::domain::{
 use crate::hidden::HiddenSessionRecord;
 use crate::last_harness::ModelMemoryPolicy;
 use crate::theme::ColorScheme;
+use crate::work_view::Scope;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -767,12 +768,13 @@ fn picker_label_haystack(record: &HiddenSessionRecord, cwd: Option<&Path>) -> St
 #[derive(Debug)]
 pub struct App {
     pub update_available: Option<String>,
-    pub work_only: bool,
+    pub scope: crate::work_view::Scope,
     pub work_roots: crate::work_view::WorkRoots,
     directory_groups: crate::directory_groups::DirectoryGroups,
     work_return: Option<WorkReturn>,
     pub scope_native_return: Option<String>,
     pub last_work_session: Option<String>,
+    pub last_personal_session: Option<String>,
     pub snapshot: SessionSnapshot,
     pub includes_completed: bool,
     pub view_mode: ViewMode,
@@ -988,12 +990,13 @@ impl App {
             .unwrap_or(0);
         let mut app = Self {
             update_available: None,
-            work_only: false,
+            scope: crate::work_view::Scope::All,
             work_roots: Default::default(),
             directory_groups: Default::default(),
             work_return: None,
             scope_native_return: None,
             last_work_session: None,
+            last_personal_session: None,
             snapshot,
             includes_completed,
             view_mode: ViewMode::Status,
@@ -1523,13 +1526,13 @@ impl App {
         if let Some(directory) = &self.launch_directory_override {
             let allowed = match directory {
                 LaunchDirectory::Local(path) => self.scope_allows(path),
-                LaunchDirectory::Remote { .. } => !self.work_only,
+                LaunchDirectory::Remote { .. } => self.scope != Scope::Work,
             };
             if allowed {
                 return Some(directory.clone());
             }
         }
-        if self.work_only {
+        if self.scope != Scope::All {
             return self
                 .selected_session()
                 .filter(|s| self.scope_allows(&s.cwd))
@@ -3524,12 +3527,12 @@ impl App {
     }
 
     pub fn scope_allows(&self, cwd: &Path) -> bool {
-        !self.work_only || self.work_roots.contains(cwd)
+        self.scope == Scope::All || self.scope.allows(self.work_roots.contains(cwd))
     }
 
-    /// Whether the draft being typed is for a work folder, so switching to the
-    /// work view should leave it in place. A draft with no folder follows the highlighted session.
-    fn draft_targets_work(&self) -> bool {
+    /// Whether the draft being typed belongs in `scope`, so switching to that
+    /// view should leave it in place. A draft with no folder follows the highlighted session.
+    fn draft_targets_scope(&self, scope: Scope) -> bool {
         let writing = match &self.overlay {
             Overlay::Composer(ComposerMode::NewSession) | Overlay::Peek => true,
             Overlay::None => {
@@ -3542,26 +3545,30 @@ impl App {
         if !writing {
             return false;
         }
-        let in_work = |path: &Path| self.work_roots.contains(path);
+        let in_scope = |path: &Path| scope.allows(self.work_roots.contains(path));
         if matches!(self.overlay, Overlay::Peek) {
-            return self.selected_session().is_some_and(|s| in_work(&s.cwd));
+            return self.selected_session().is_some_and(|s| in_scope(&s.cwd));
         }
         match self.launch_directory() {
-            Some(LaunchDirectory::Local(path)) => in_work(&path),
-            Some(LaunchDirectory::Remote { .. }) => false,
-            None => self.selected_session().map_or(true, |s| in_work(&s.cwd)),
+            Some(LaunchDirectory::Local(path)) => in_scope(&path),
+            Some(LaunchDirectory::Remote { .. }) => scope == Scope::Personal,
+            None => self.selected_session().map_or(true, |s| in_scope(&s.cwd)),
         }
     }
 
     /// Change display scope without changing discovery or provider state.
     /// Reopen a native session only if the switch interrupted one.
-    pub fn set_work_only(&mut self, enabled: bool, native: Option<String>) -> Option<String> {
-        if self.work_only == enabled {
+    pub fn set_scope(&mut self, scope: Scope, native: Option<String>) -> Option<String> {
+        if self.scope == scope {
             return None;
         }
+        if self.scope != Scope::All && scope != Scope::All {
+            self.set_scope(Scope::All, None);
+        }
         let was_native = native.is_some();
+        let enabled = scope != Scope::All;
         if enabled {
-            let keep = self.draft_targets_work();
+            let keep = self.draft_targets_scope(scope);
             if keep {
                 if let Some(directory @ LaunchDirectory::Local(_)) = self.launch_directory() {
                     if matches!(self.overlay, Overlay::Composer(ComposerMode::NewSession)) {
@@ -3613,28 +3620,32 @@ impl App {
                 self.pasted = Default::default();
             }
         }
-        self.work_only = enabled;
+        self.scope = scope;
         self.touch_picker();
         self.notice = None;
         self.pending_removal = None;
         self.rebuild_group_cache();
         let target = if enabled {
+            let last = match scope {
+                Scope::Work => self.last_work_session.clone(),
+                _ => self.last_personal_session.clone(),
+            };
             native
                 .filter(|id| {
                     self.session_by_id(id)
-                        .is_some_and(|s| self.work_roots.contains(&s.cwd))
+                        .is_some_and(|s| self.scope_allows(&s.cwd))
                 })
                 .or_else(|| {
-                    self.last_work_session.clone().filter(|id| {
+                    last.filter(|id| {
                         self.session_by_id(id)
-                            .is_some_and(|s| self.work_roots.contains(&s.cwd))
+                            .is_some_and(|s| self.scope_allows(&s.cwd))
                     })
                 })
                 .or_else(|| {
                     self.snapshot
                         .sessions
                         .iter()
-                        .find(|s| self.work_roots.contains(&s.cwd))
+                        .find(|s| self.scope_allows(&s.cwd))
                         .map(|s| s.id.clone())
                 })
                 .filter(|_| was_native)
@@ -5002,7 +5013,7 @@ impl App {
             }
             return typed;
         }
-        search.set_inventory((self.candidates_epoch.get(), self.work_only), || {
+        search.set_inventory((self.candidates_epoch.get(), self.scope), || {
             self.open_candidates
                 .iter()
                 .chain(&self.hidden_candidates)
@@ -5031,7 +5042,7 @@ impl App {
 
     /// Every row the picker can offer, before filtering.
     pub fn picker_candidate_count(&self) -> usize {
-        if self.work_only {
+        if self.scope != Scope::All {
             return self.hidden_choice_count();
         }
         self.open_candidates.len() + self.hidden_candidates.len()
@@ -5143,7 +5154,7 @@ impl App {
         let key = ChoicesKey {
             needle,
             epoch: self.picker_epoch.get(),
-            work_only: self.work_only,
+            scope: self.scope,
             sizes: (
                 self.open_candidates.len(),
                 self.hidden_candidates.len(),
@@ -5202,11 +5213,17 @@ impl App {
         picker_label_haystack(record, self.picker_cwd(&record.id))
     }
 
+    /// A saved session with no known folder cannot be a work session, so
+    /// only Work-only leaves it out.
+    fn picker_scope_allows(&self, id: &str) -> bool {
+        match self.picker_cwd(id) {
+            Some(cwd) => self.scope.allows(self.work_roots.contains(cwd)),
+            None => self.scope != Scope::Work,
+        }
+    }
+
     fn picker_record_eligible(&self, record: &HiddenSessionRecord) -> bool {
-        !self.work_only
-            || self
-                .picker_cwd(&record.id)
-                .is_some_and(|cwd| self.work_roots.contains(cwd))
+        self.scope == Scope::All || self.picker_scope_allows(&record.id)
     }
 
     fn compute_choice_order(&self, needle: &str) -> Vec<usize> {
@@ -5218,10 +5235,7 @@ impl App {
         let words = query_words(needle);
         let mut by_text: Vec<(crate::history_index::TextRank, u64, usize)> = Vec::new();
         let wanted = |position: usize| {
-            !self.work_only
-                || self
-                    .picker_cwd(&self.candidate_at(position).id)
-                    .is_some_and(|cwd| self.work_roots.contains(cwd))
+            self.scope == Scope::All || self.picker_scope_allows(&self.candidate_at(position).id)
         };
         if needle.is_empty() {
             by_label.extend((0..total).filter(|&position| wanted(position)));
@@ -5989,7 +6003,7 @@ impl App {
                 },
             );
         }
-        if !self.work_only {
+        if self.scope != Scope::Work {
             let typed_remote = typed_remote_choice(filter, &self.ssh_targets.hosts());
             if let Some(typed_remote) = &typed_remote {
                 choices.insert(0, typed_remote.clone());
@@ -6533,7 +6547,7 @@ pub(crate) fn project_group_path(path: &std::path::Path) -> PathBuf {
 struct ChoicesKey {
     needle: String,
     epoch: u64,
-    work_only: bool,
+    scope: Scope,
     sizes: (usize, usize, usize, usize, usize),
 }
 
@@ -6788,7 +6802,7 @@ mod tests {
         app.filter = "personal".into();
         app.input = "private unsent draft".into();
         app.overlay = Overlay::Composer(ComposerMode::NewSession);
-        assert!(app.set_work_only(true, None).is_none());
+        assert!(app.set_scope(Scope::Work, None).is_none());
         assert!(app.input.is_empty());
         assert_eq!(app.overlay, Overlay::None);
         for mode in [ViewMode::Status, ViewMode::Directory] {
@@ -6809,13 +6823,94 @@ mod tests {
         );
         app.open_restore_picker(Vec::new());
         assert!(app.hidden_choices().iter().all(|r| r.id == "work-chat"));
-        app.set_work_only(false, None);
+        app.set_scope(Scope::All, None);
         assert_eq!(app.filter, "personal");
         assert_eq!(app.input, "private unsent draft");
         assert_eq!(app.overlay, Overlay::Composer(ComposerMode::NewSession));
         assert_eq!(
             app.selection,
             Some(SelectionKey::Session("personal-chat".into()))
+        );
+    }
+
+    #[test]
+    fn personal_view_hides_work_rows_and_restores_the_draft() {
+        let dir = tempfile::tempdir().unwrap();
+        let work = dir.path().join("work");
+        let personal = dir.path().join("personal");
+        std::fs::create_dir_all(&work).unwrap();
+        std::fs::create_dir_all(&personal).unwrap();
+        let mut a = session("work-chat", SessionState::Working);
+        a.cwd = work.clone();
+        let mut b = session("personal-chat", SessionState::Working);
+        b.cwd = personal.clone();
+        let mut app = App::new(SessionSnapshot {
+            sessions: vec![a, b],
+            ..Default::default()
+        });
+        app.work_roots = crate::work_view::WorkRoots::new(vec![work.clone()]);
+        app.selection = Some(SelectionKey::Session("work-chat".into()));
+        app.input = "work unsent draft".into();
+        app.overlay = Overlay::Composer(ComposerMode::NewSession);
+        assert!(app.set_scope(Scope::Personal, None).is_none());
+        assert!(app.input.is_empty());
+        for mode in [ViewMode::Status, ViewMode::Directory] {
+            app.set_view_mode(mode);
+            assert_eq!(
+                app.groups().iter().map(|g| g.sessions.len()).sum::<usize>(),
+                1
+            );
+            assert!(!app.select_and_reveal_session("work-chat"));
+            assert!(app.select_and_reveal_session("personal-chat"));
+        }
+        app.directory_candidates = vec![work.clone(), personal.clone()];
+        assert_eq!(
+            app.directory_choices()
+                .into_iter()
+                .map(|choice| choice.path)
+                .collect::<Vec<_>>(),
+            vec![personal]
+        );
+        app.open_restore_picker(Vec::new());
+        assert!(app.hidden_choices().iter().all(|r| r.id != "work-chat"));
+        app.set_scope(Scope::All, None);
+        assert_eq!(app.input, "work unsent draft");
+        assert_eq!(app.overlay, Overlay::Composer(ComposerMode::NewSession));
+    }
+
+    #[test]
+    fn switching_straight_between_work_and_personal_restores_on_the_way_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let work = dir.path().join("work");
+        let personal = dir.path().join("personal");
+        std::fs::create_dir_all(&work).unwrap();
+        std::fs::create_dir_all(&personal).unwrap();
+        let mut a = session("work-chat", SessionState::Working);
+        a.cwd = work.clone();
+        let mut b = session("personal-chat", SessionState::Working);
+        b.cwd = personal;
+        let mut app = App::new(SessionSnapshot {
+            sessions: vec![a, b],
+            ..Default::default()
+        });
+        app.work_roots = crate::work_view::WorkRoots::new(vec![work]);
+        app.filter = "chat".into();
+        app.set_scope(Scope::Work, None);
+        assert!(app.filter.is_empty());
+        assert_eq!(
+            app.set_scope(Scope::Personal, Some("work-chat".into())),
+            Some("personal-chat".into())
+        );
+        assert_eq!(app.scope, Scope::Personal);
+        assert_eq!(
+            app.groups().iter().map(|g| g.sessions.len()).sum::<usize>(),
+            1
+        );
+        app.set_scope(Scope::All, None);
+        assert_eq!(app.filter, "chat");
+        assert_eq!(
+            app.groups().iter().map(|g| g.sessions.len()).sum::<usize>(),
+            2
         );
     }
 
@@ -6840,35 +6935,35 @@ mod tests {
         app.overlay = Overlay::Composer(ComposerMode::NewSession);
         app.launch_directory_override = Some(LaunchDirectory::Local(work.clone()));
         app.input = "work draft".into();
-        app.set_work_only(true, None);
+        app.set_scope(Scope::Work, None);
         assert_eq!(app.input, "work draft");
         assert_eq!(app.overlay, Overlay::Composer(ComposerMode::NewSession));
         assert_eq!(
             app.launch_directory(),
             Some(LaunchDirectory::Local(work.clone()))
         );
-        app.set_work_only(false, None);
+        app.set_scope(Scope::All, None);
         assert_eq!(app.input, "work draft");
         assert_eq!(app.overlay, Overlay::Composer(ComposerMode::NewSession));
 
         app.overlay = Overlay::Peek;
         app.input = "reply to work".into();
-        app.set_work_only(true, None);
+        app.set_scope(Scope::Work, None);
         assert_eq!(app.input, "reply to work");
         assert_eq!(app.overlay, Overlay::Peek);
         assert_eq!(
             app.selection,
             Some(SelectionKey::Session("work-chat".into()))
         );
-        app.set_work_only(false, None);
+        app.set_scope(Scope::All, None);
         assert_eq!(app.input, "reply to work");
 
         app.selection = Some(SelectionKey::Session("personal-chat".into()));
         app.input = "personal reply".into();
-        app.set_work_only(true, None);
+        app.set_scope(Scope::Work, None);
         assert!(app.input.is_empty());
         assert_eq!(app.overlay, Overlay::None);
-        app.set_work_only(false, None);
+        app.set_scope(Scope::All, None);
         assert_eq!(app.input, "personal reply");
         assert_eq!(app.overlay, Overlay::Peek);
     }
@@ -6885,20 +6980,23 @@ mod tests {
         });
         app.work_roots = crate::work_view::WorkRoots::new(vec![dir.path().into()]);
         assert_eq!(
-            app.set_work_only(true, Some("personal-chat".into())),
+            app.set_scope(Scope::Work, Some("personal-chat".into())),
             Some("work-chat".into())
         );
         assert_eq!(
-            app.set_work_only(false, Some("work-chat".into())),
+            app.set_scope(Scope::All, Some("work-chat".into())),
             Some("personal-chat".into())
         );
         assert_eq!(
-            app.set_work_only(true, Some("work-chat".into())),
+            app.set_scope(Scope::Work, Some("work-chat".into())),
             Some("work-chat".into())
         );
-        app.set_work_only(false, None);
+        app.set_scope(Scope::All, None);
         app.work_roots = Default::default();
-        assert_eq!(app.set_work_only(true, Some("personal-chat".into())), None);
+        assert_eq!(
+            app.set_scope(Scope::Work, Some("personal-chat".into())),
+            None
+        );
         assert!(app.groups().is_empty());
     }
 
@@ -7840,8 +7938,8 @@ mod tests {
         // A query/scope change while preparing does not invalidate inventory.
         app.hidden_filter = "needle".into();
         chunked.hidden_filter = "needle".into();
-        app.work_only = true;
-        chunked.work_only = true;
+        app.scope = Scope::Work;
+        chunked.scope = Scope::Work;
         assert!(app.adopt_picker_inventory(&mut prepared));
         assert!(app.restorable_loading, "adoption alone is not EOF");
         assert_eq!(
@@ -7858,9 +7956,9 @@ mod tests {
         });
         assert_eq!(app.hidden_candidates[0].hidden_at_ms, 999);
         for needle in ["", "needle", "renamed", "new000", "/work/open", "Ünicode"] {
-            for work_only in [true, false] {
-                app.work_only = work_only;
-                chunked.work_only = work_only;
+            for work_only in [Scope::Work, Scope::All] {
+                app.scope = work_only;
+                chunked.scope = work_only;
                 assert_eq!(
                     app.compute_choice_order(needle),
                     chunked.compute_choice_order(needle)
@@ -8173,7 +8271,7 @@ mod tests {
                     app.hidden_filter = "new needle".into();
                 }
                 1 => {
-                    app.work_only = true;
+                    app.scope = Scope::Work;
                 }
                 _ => {
                     app.close_hidden_picker();
@@ -8733,7 +8831,7 @@ mod tests {
         assert!(app.unprojected_answer.is_some());
         // A scope change removes eligible IDs and must supersede the held map.
         let old = app.picker_search.borrow().as_ref().unwrap().generation();
-        app.work_only = true;
+        app.scope = Scope::Work;
         let _ = app.picker_needle();
         assert_ne!(
             app.picker_search.borrow().as_ref().unwrap().generation(),
@@ -8808,7 +8906,7 @@ mod tests {
         assert_eq!(app.indexed_matches.borrow().as_ref().unwrap().0, previous);
         assert_eq!(app.hidden_choice_count(), 1);
         // Scope filtering matters too, even if an answer ID is a candidate.
-        app.work_only = true;
+        app.scope = Scope::Work;
         let _ = app.picker_needle();
         answer_with(&mut app, "zzqxy", &[("ses_000001", 0)], false);
         assert_eq!(app.indexed_matches.borrow().as_ref().unwrap().0, previous);

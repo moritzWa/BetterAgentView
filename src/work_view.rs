@@ -3,14 +3,59 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::OnceLock;
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 static WATCH_PATH: OnceLock<PathBuf> = OnceLock::new();
-static APPLIED: AtomicBool = AtomicBool::new(false);
+static APPLIED: AtomicU8 = AtomicU8::new(0);
+
+/// Which sessions every dashboard shows.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub enum Scope {
+    #[default]
+    All,
+    Work,
+    Personal,
+}
+
+impl Scope {
+    pub fn allows(self, in_work: bool) -> bool {
+        match self {
+            Scope::All => true,
+            Scope::Work => in_work,
+            Scope::Personal => !in_work,
+        }
+    }
+
+    /// The scope a toggle for `target` leads to: back to everything when
+    /// already there, otherwise to `target`.
+    pub fn toggled(self, target: Scope) -> Scope {
+        if self == target {
+            Scope::All
+        } else {
+            target
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Scope::All => "All sessions",
+            Scope::Work => "Work only",
+            Scope::Personal => "Personal only",
+        }
+    }
+
+    fn bits(self) -> u8 {
+        match self {
+            Scope::All => 0,
+            Scope::Work => 1,
+            Scope::Personal => 2,
+        }
+    }
+}
 
 #[derive(Clone, Debug)]
 pub struct WorkViewStore(pub PathBuf);
@@ -18,6 +63,8 @@ pub struct WorkViewStore(pub PathBuf);
 #[derive(Default, Deserialize, Serialize)]
 struct State {
     work_only: bool,
+    #[serde(default)]
+    personal_only: bool,
 }
 
 impl WorkViewStore {
@@ -29,25 +76,40 @@ impl WorkViewStore {
         Ok(Self(base.join("agentview/work-view.json")))
     }
 
-    pub fn read(&self) -> Result<bool> {
+    pub fn read(&self) -> Result<Scope> {
         match fs::read(&self.0) {
-            Ok(bytes) => Ok(serde_json::from_slice::<State>(&bytes)?.work_only),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+            Ok(bytes) => {
+                let state = serde_json::from_slice::<State>(&bytes)?;
+                Ok(if state.work_only {
+                    Scope::Work
+                } else if state.personal_only {
+                    Scope::Personal
+                } else {
+                    Scope::All
+                })
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Scope::All),
             Err(error) => Err(error.into()),
         }
     }
 
-    pub fn set(&self, work_only: bool) -> Result<()> {
-        crate::fs_util::write_private_json(&self.0, &State { work_only })
+    pub fn set(&self, scope: Scope) -> Result<()> {
+        crate::fs_util::write_private_json(
+            &self.0,
+            &State {
+                work_only: scope == Scope::Work,
+                personal_only: scope == Scope::Personal,
+            },
+        )
     }
 
     /// Serialize concurrent global-hotkey invocations on Unix. The lock is
     /// released by the kernel even if a caller crashes.
-    pub fn toggle(&self) -> Result<bool> {
+    pub fn toggle(&self, target: Scope) -> Result<Scope> {
         self.with_lock(|| {
-            let enabled = !self.read()?;
-            self.set(enabled)?;
-            Ok(enabled)
+            let scope = self.read()?.toggled(target);
+            self.set(scope)?;
+            Ok(scope)
         })
     }
 
@@ -81,9 +143,9 @@ impl WorkViewStore {
         result
     }
 
-    pub fn watch_native(&self, enabled: bool) {
+    pub fn watch_native(&self, scope: Scope) {
         let _ = WATCH_PATH.set(self.0.clone());
-        APPLIED.store(enabled, Ordering::SeqCst);
+        APPLIED.store(scope.bits(), Ordering::SeqCst);
     }
 }
 
@@ -91,7 +153,7 @@ pub(crate) fn native_scope_changed() -> bool {
     WATCH_PATH
         .get()
         .and_then(|p| WorkViewStore(p.clone()).read().ok())
-        .is_some_and(|enabled| enabled != APPLIED.load(Ordering::SeqCst))
+        .is_some_and(|scope| scope.bits() != APPLIED.load(Ordering::SeqCst))
 }
 
 /// Exact directory roots, not substring matches. A linked worktree belongs to
@@ -196,13 +258,29 @@ mod tests {
     fn shared_toggle_and_corrupt_state() {
         let dir = tempfile::tempdir().unwrap();
         let store = WorkViewStore(dir.path().join("state/work.json"));
-        assert!(!store.read().unwrap());
-        assert!(store.toggle().unwrap());
-        assert!(WorkViewStore(store.0.clone()).read().unwrap());
-        assert!(!store.toggle().unwrap());
+        assert_eq!(store.read().unwrap(), Scope::All);
+        assert_eq!(store.toggle(Scope::Work).unwrap(), Scope::Work);
+        assert_eq!(WorkViewStore(store.0.clone()).read().unwrap(), Scope::Work);
+        assert_eq!(store.toggle(Scope::Personal).unwrap(), Scope::Personal);
+        assert_eq!(store.toggle(Scope::Personal).unwrap(), Scope::All);
+        assert_eq!(store.toggle(Scope::Work).unwrap(), Scope::Work);
+        assert_eq!(store.toggle(Scope::Work).unwrap(), Scope::All);
         fs::write(&store.0, "broken").unwrap();
         assert!(store.read().is_err());
-        assert!(store.toggle().is_err());
+        assert!(store.toggle(Scope::Work).is_err());
+    }
+
+    #[test]
+    fn state_written_before_personal_only_still_reads() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = WorkViewStore(dir.path().join("work.json"));
+        fs::write(&store.0, r#"{"work_only":true}"#).unwrap();
+        assert_eq!(store.read().unwrap(), Scope::Work);
+        store.set(Scope::Personal).unwrap();
+        assert_eq!(store.read().unwrap(), Scope::Personal);
+        assert!(Scope::Personal.allows(false) && !Scope::Personal.allows(true));
+        assert!(Scope::Work.allows(true) && !Scope::Work.allows(false));
+        assert!(Scope::All.allows(true) && Scope::All.allows(false));
     }
 
     #[test]

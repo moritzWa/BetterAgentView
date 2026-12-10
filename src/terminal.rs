@@ -1077,9 +1077,9 @@ pub fn run_dashboard(
     let mut saved_selection = restore_selection.clone();
     app.work_roots = crate::work_view::WorkRoots::load_default()?;
     let work_store = crate::work_view::WorkViewStore::load_default()?;
-    let work_enabled = work_store.read()?;
-    app.set_work_only(work_enabled, None);
-    work_store.watch_native(work_enabled);
+    let work_scope = work_store.read()?;
+    app.set_scope(work_scope, None);
+    work_store.watch_native(work_scope);
     app.color_scheme = color_scheme;
     crate::theme::set_terminal_scheme(color_scheme);
     let scheme_watcher = SchemeWatcher::spawn(theme_preference);
@@ -1179,14 +1179,14 @@ pub fn run_dashboard(
             }
             needs_draw = true;
         }
-        if let Ok(enabled) = work_store.read() {
-            if enabled != app.work_only {
+        if let Ok(scope) = work_store.read() {
+            if scope != app.scope {
                 pending_open = None;
                 pending_reveal = None;
                 pending_launch = None;
                 let native = app.scope_native_return.take();
-                let target = app.set_work_only(enabled, native);
-                work_store.watch_native(enabled);
+                let target = app.set_scope(scope, native);
+                work_store.watch_native(scope);
                 terminal.terminal.draw(|frame| ui::render(frame, &app))?;
                 terminal.set_title(&ui::terminal_title(&app));
                 if let Some(session_id) = target {
@@ -2226,10 +2226,10 @@ pub fn run_dashboard(
                                 ActionEffect::default()
                             }
                             AppAction::Launch { ref cwd, .. }
-                                if app.work_only
+                                if app.scope != crate::work_view::Scope::All
                                     && !cwd.as_ref().is_some_and(|path| app.scope_allows(path)) =>
                             {
-                                app.set_notice("choose a work folder before starting a session");
+                                app.set_notice(scope_launch_notice(app.scope));
                                 ActionEffect::default()
                             }
                             AppAction::Launch {
@@ -3984,6 +3984,13 @@ impl DashboardControl for ControlHub {
     }
 }
 
+fn scope_launch_notice(scope: crate::work_view::Scope) -> &'static str {
+    match scope {
+        crate::work_view::Scope::Personal => "choose a personal folder before starting a session",
+        _ => "choose a work folder before starting a session",
+    }
+}
+
 fn dispatch_action<T: DashboardTerminal, C: DashboardControl>(
     terminal: &mut T,
     app: &mut App,
@@ -4122,8 +4129,10 @@ fn dispatch_action<T: DashboardTerminal, C: DashboardControl>(
             cwd,
             host,
         } => {
-            if app.work_only && !cwd.as_ref().is_some_and(|path| app.scope_allows(path)) {
-                app.set_notice("choose a work folder before starting a session");
+            if app.scope != crate::work_view::Scope::All
+                && !cwd.as_ref().is_some_and(|path| app.scope_allows(path))
+            {
+                app.set_notice(scope_launch_notice(app.scope));
                 return ActionEffect::default();
             }
             let known_session_ids = provider_session_ids(app, &provider);
@@ -4276,11 +4285,18 @@ fn handle_action_legacy<T: DashboardTerminal, C: DashboardControl>(
             // A voice call hears which session is in front while it is open.
             if !app.scope_allows(&session.cwd) {
                 let _ = terminal.resume_dashboard();
-                app.set_notice("that session is outside the work view");
+                app.set_notice(match app.scope {
+                    crate::work_view::Scope::Personal => {
+                        "that session is outside the personal view"
+                    }
+                    _ => "that session is outside the work view",
+                });
                 return false;
             }
             if app.work_roots.contains(&session.cwd) {
                 app.last_work_session = Some(session.id.clone());
+            } else {
+                app.last_personal_session = Some(session.id.clone());
             }
             crate::voice::set_viewing(Some(session.id.clone()));
             let result = control.open_session(&session);
@@ -5219,7 +5235,7 @@ mod tests {
                 app.open_restore_picker(Vec::new());
             }
             app.hidden_filter = "typed while preparing".into();
-            app.work_only = true;
+            app.scope = crate::work_view::Scope::Work;
             let sessions = std::thread::spawn(move || (*prepared).into_fallback())
                 .join()
                 .unwrap();
@@ -5228,7 +5244,7 @@ mod tests {
                 RestorableUpdate::Fallback(generation, sessions, errors),
             );
             assert_eq!(app.hidden_filter, "typed while preparing");
-            assert!(app.work_only);
+            assert_eq!(app.scope, crate::work_view::Scope::Work);
             if reopen {
                 assert!(pending.initial.is_none());
                 assert_eq!(app.picker_candidate_count(), 0);

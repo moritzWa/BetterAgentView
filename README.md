@@ -203,7 +203,8 @@ Terminal measures 30 clean-profile zsh starts to a usable prompt, not chat resto
    [macOS setup with Karabiner-Elements](docs/work-view.md#global-shortcut-on-macos).
 
 The command switches every running dashboard. Toggle again to return to your
-previous chat or overview. Other apps and browser windows stay unchanged.
+previous chat or overview. `betteragentview view toggle-personal` is the mirror
+image: it hides work sessions and shows only the personal ones. Other apps and browser windows stay unchanged.
 
 ## Keys
 

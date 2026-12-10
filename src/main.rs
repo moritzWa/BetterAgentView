@@ -79,7 +79,7 @@ enum Commands {
         #[arg(long)]
         copy: bool,
     },
-    /// Switch all running dashboards between work repos and every session.
+    /// Switch all running dashboards between work repos, personal repos and every session.
     View {
         #[arg(value_enum)]
         mode: ScopeMode,
@@ -191,6 +191,21 @@ enum ScopeMode {
     Toggle,
     Work,
     All,
+    Personal,
+    TogglePersonal,
+}
+
+impl ScopeMode {
+    fn next(self, current: agentview::work_view::Scope) -> agentview::work_view::Scope {
+        use agentview::work_view::Scope;
+        match self {
+            ScopeMode::Toggle => current.toggled(Scope::Work),
+            ScopeMode::Work => Scope::Work,
+            ScopeMode::All => Scope::All,
+            ScopeMode::Personal => Scope::Personal,
+            ScopeMode::TogglePersonal => current.toggled(Scope::Personal),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Subcommand)]
@@ -662,27 +677,15 @@ fn main() -> Result<()> {
             Commands::View { mode } => {
                 let store = agentview::work_view::WorkViewStore::load_default()?;
                 #[cfg(target_os = "macos")]
-                let enabled = agentview::private_artifacts::set_mode(
-                    &store,
-                    match mode {
-                        ScopeMode::Toggle => None,
-                        ScopeMode::Work => Some(true),
-                        ScopeMode::All => Some(false),
-                    },
-                )?;
+                let scope =
+                    agentview::private_artifacts::set_mode(&store, |current| mode.next(current))?;
                 #[cfg(not(target_os = "macos"))]
-                let enabled = match mode {
-                    ScopeMode::Toggle => store.toggle()?,
-                    ScopeMode::Work => {
-                        store.set(true)?;
-                        true
-                    }
-                    ScopeMode::All => {
-                        store.set(false)?;
-                        false
-                    }
-                };
-                println!("{}", if enabled { "Work only" } else { "All sessions" });
+                let scope = store.with_lock(|| {
+                    let scope = mode.next(store.read()?);
+                    store.set(scope)?;
+                    Ok(scope)
+                })?;
+                println!("{}", scope.label());
             }
             #[cfg(target_os = "macos")]
             Commands::OpenArtifact { background, path } => {
@@ -1471,7 +1474,7 @@ fn main() -> Result<()> {
             }
             app.set_view_mode(LastView::load_default()?.startup_view());
             app.work_roots = agentview::work_view::WorkRoots::load_default()?;
-            app.set_work_only(
+            app.set_scope(
                 agentview::work_view::WorkViewStore::load_default()?.read()?,
                 None,
             );

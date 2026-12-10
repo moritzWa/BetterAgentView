@@ -1,6 +1,6 @@
 //! Local macOS presentation only. Never enumerates Chrome tabs or adopts one.
 use crate::process::{CommandRequest, CommandRunner, ProcessRunner};
-use crate::work_view::{WorkRoots, WorkViewStore};
+use crate::work_view::{Scope, WorkRoots, WorkViewStore};
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -265,24 +265,28 @@ pub fn open(opencode: &str, session: &str, path: &Path, foreground: bool) -> Res
     }
     let store = WorkViewStore::load_default()?;
     store.with_lock(|| {
-        Registry::load(&store)?.request(&Chrome, session, url, store.read()?, foreground)
+        Registry::load(&store)?.request(
+            &Chrome,
+            session,
+            url,
+            store.read()? == Scope::Work,
+            foreground,
+        )
     })?;
     Ok(true)
 }
 
 /// Serialize global mode changes with opening private artifacts, so an open
 /// racing the toggle is either closed by it or never shown in the first place.
-pub fn set_mode(store: &WorkViewStore, requested: Option<bool>) -> Result<bool> {
+pub fn set_mode(store: &WorkViewStore, next: impl FnOnce(Scope) -> Scope) -> Result<Scope> {
     store.with_lock(|| {
-        let enabled = match requested {
-            Some(enabled) => enabled,
-            None => !store.read()?,
-        };
-        store.set(enabled)?;
-        Registry::load(store)?.apply(&Chrome, enabled).context(
-            "desktop mode changed, but Chrome artifacts did not all update; rerun 'view work' or 'view all' to retry",
+        let scope = next(store.read()?);
+        store.set(scope)?;
+        // Private pages belong to the personal side, so only Work-only hides them.
+        Registry::load(store)?.apply(&Chrome, scope == Scope::Work).context(
+            "desktop mode changed, but Chrome artifacts did not all update; rerun 'view work', 'view personal' or 'view all' to retry",
         )?;
-        Ok(enabled)
+        Ok(scope)
     })
 }
 

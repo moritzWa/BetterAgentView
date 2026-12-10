@@ -270,7 +270,11 @@ fn render_header(frame: &mut Frame<'_>, app: &App, area: Rect) {
     let title = format!(
         "BetterAgentView v{}{}",
         env!("CARGO_PKG_VERSION"),
-        if app.work_only { " · Work only" } else { "" },
+        match app.scope {
+            crate::work_view::Scope::All => "",
+            crate::work_view::Scope::Work => " · Work only",
+            crate::work_view::Scope::Personal => " · Personal only",
+        },
     );
     let update = app.update_available.as_ref().map(|version| {
         Span::styled(

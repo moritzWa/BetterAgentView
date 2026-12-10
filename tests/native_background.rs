@@ -29,7 +29,7 @@ fn work_view_toggle_parks_and_resumes_the_same_native_screen() {
     const ENV: &str = "AGENTVIEW_WORK_VIEW_CHILD";
     if std::env::var_os(ENV).is_some() {
         let store = agentview::work_view::WorkViewStore::load_default().unwrap();
-        store.watch_native(false);
+        store.watch_native(agentview::work_view::Scope::All);
         let mut provider = Command::new("bash");
         provider.args([
             "-c",
@@ -40,19 +40,19 @@ fn work_view_toggle_parks_and_resumes_the_same_native_screen() {
             native_session::run(provider, key).unwrap(),
             NativeSessionExit::Backgrounded
         ));
-        assert!(store.read().unwrap());
+        assert_eq!(store.read().unwrap(), agentview::work_view::Scope::Work);
         assert!(native_session::is_backgrounded(key));
         assert!(native_session::background_screen_contents(key)
             .unwrap()
             .1
             .contains("NATIVE_DRAFT_STAYS"));
-        store.watch_native(true);
+        store.watch_native(agentview::work_view::Scope::Work);
         println!("WORK_SWITCH_RESUMING");
         assert!(matches!(
             native_session::resume(key).unwrap(),
             NativeSessionExit::Backgrounded
         ));
-        assert!(!store.read().unwrap());
+        assert_eq!(store.read().unwrap(), agentview::work_view::Scope::All);
         assert!(native_session::background_screen_contents(key)
             .unwrap()
             .1

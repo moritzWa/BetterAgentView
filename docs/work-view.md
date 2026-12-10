@@ -18,7 +18,14 @@ counts. Starting a session in a directory outside the work roots does not depend
 on list membership or on this filter.
 
 `betteragentview view work` always enables work-only browsing; `betteragentview view all`
-always shows every session. The mode persists across dashboard restarts. No repos
+always shows every session.
+
+The opposite view hides work: `betteragentview view toggle-personal` switches to
+personal-only browsing and back, and `betteragentview view personal` always enables
+it. Personal-only shows every session outside the work roots (and SSH hosts) and
+hides the work ones. Switching straight from Work only to Personal only works too;
+toggling either one off returns to every session. Private artifact tabs stay
+open in Personal only, since only Work only hides them. The mode persists across dashboard restarts. No repos
 count as work until you configure them. Use absolute paths, not `~` or `$HOME`
 inside the JSON. If you set `XDG_CONFIG_HOME`, put the config under that directory
 instead of `~/.config`.
@@ -64,6 +71,8 @@ This example uses **F8** (Fn+F8 on keyboards whose top row controls media).
 Choose another binding if you already use it. Press it while a browser or another
 app has focus: BetterAgentView switches in the background without typing into that app.
 Press it again to switch back. It leaves other apps and unmanaged browser tabs alone.
+For the personal-only view, add a second rule that runs `view toggle-personal` on
+another key.
 
 If your dashboard uses a custom `XDG_STATE_HOME`, set the same value in the
 shortcut's shell command so both use the same saved mode.

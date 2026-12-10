@@ -104,7 +104,7 @@ pub struct Done {
 type Interrupts = Arc<Mutex<Vec<Arc<rusqlite::InterruptHandle>>>>;
 
 struct Inventory {
-    key: (u64, bool),
+    key: (u64, crate::work_view::Scope),
     ids: Arc<HashSet<String>>,
 }
 
@@ -191,7 +191,11 @@ impl PickerSearch {
     /// Snapshot IDs used only to stop/stream the fast stage. Candidate SQL and
     /// cached rows always cover the global per-predicate budget, not this scope.
     /// Appending same-scope IDs cannot invalidate a running or complete answer.
-    pub fn set_inventory(&mut self, key: (u64, bool), build: impl FnOnce() -> HashSet<String>) {
+    pub fn set_inventory(
+        &mut self,
+        key: (u64, crate::work_view::Scope),
+        build: impl FnOnce() -> HashSet<String>,
+    ) {
         if self.inventory.as_ref().map(|inventory| inventory.key) == Some(key) {
             return;
         }
@@ -1908,7 +1912,9 @@ mod tests {
         let old = "opencode:host:r00599".to_owned();
         let added = "opencode:host:r00000".to_owned();
         let later = "opencode:host:r00001".to_owned();
-        search.set_inventory((1, false), || HashSet::from([old.clone()]));
+        search.set_inventory((1, crate::work_view::Scope::All), || {
+            HashSet::from([old.clone()])
+        });
         search.request("common marker", std::slice::from_ref(&index));
         let request = match rx.recv().unwrap() {
             Message::Search(request) => request,
@@ -1937,7 +1943,9 @@ mod tests {
             assert!(states.values().all(|state| state.searcher.is_usable()));
         });
         entered_rx.recv_timeout(Duration::from_secs(30)).unwrap();
-        search.set_inventory((2, false), || HashSet::from([old.clone(), added.clone()]));
+        search.set_inventory((2, crate::work_view::Scope::All), || {
+            HashSet::from([old.clone(), added.clone()])
+        });
         search.request("common marker", std::slice::from_ref(&index));
         assert_eq!(search.generation(), generation);
         assert_eq!(search.requested(), Some("common marker"));
@@ -1960,7 +1968,7 @@ mod tests {
             "new IDs were never filtered out of the global query"
         );
         assert!(!search.awaiting_final());
-        search.set_inventory((3, false), || {
+        search.set_inventory((3, crate::work_view::Scope::All), || {
             HashSet::from([old.clone(), added.clone(), later.clone()])
         });
         search.request("common marker", std::slice::from_ref(&index));
@@ -1978,13 +1986,17 @@ mod tests {
             HashSet::from([old.clone(), added.clone(), later.clone()])
         );
         // Removal and scope flips must still fence an otherwise exact map.
-        search.set_inventory((4, false), || HashSet::from([old.clone()]));
+        search.set_inventory((4, crate::work_view::Scope::All), || {
+            HashSet::from([old.clone()])
+        });
         assert!(search.generation() > generation);
         assert!(!search.accepts(full));
         assert!(search.interrupted.load(Ordering::SeqCst));
         search.request("common marker", std::slice::from_ref(&index));
         let before_scope = search.generation();
-        search.set_inventory((5, true), || HashSet::from([old.clone()]));
+        search.set_inventory((5, crate::work_view::Scope::Work), || {
+            HashSet::from([old.clone()])
+        });
         assert!(search.generation() > before_scope);
         assert_eq!(search.requested(), None);
         search.request("common marker", std::slice::from_ref(&index));
@@ -1994,7 +2006,9 @@ mod tests {
         let before_epoch = search.generation();
         let epoch = search.cache_epoch;
         search.forget();
-        search.set_inventory((6, true), || HashSet::from([old, added, later]));
+        search.set_inventory((6, crate::work_view::Scope::Work), || {
+            HashSet::from([old, added, later])
+        });
         assert!(search.generation() > before_epoch);
         assert!(search.cache_epoch > epoch);
         assert_eq!(
