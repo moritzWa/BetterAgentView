@@ -9,12 +9,12 @@ import {digest} from '../sync/projection.mjs';
 import {deliveryView,errorView,REPORT_RULE} from '../private/delivery.mjs';
 
 const ORDER={none:0,queued:1,accepted:2,completed:3};
-const STATES=['not_sent','queued_mac_offline','queued_waiting_for_mac','accepted_by_session','completed_confirmed','needs_confirmation','rejected_stale_context','cancelled','failed','expired','uncertain'];
+const STATES=['not_sent','queued_mac_offline','queued_waiting_for_mac','delivery_in_progress','accepted_by_session','completed_confirmed','needs_confirmation','rejected_stale_context','cancelled','failed','expired','uncertain'];
 
 test('every receipt status maps to one state, one honest line and a claim ceiling',()=>{
   const cases=[
     [{status:'queued'},{mac_seen_recently:false},false,'queued_mac_offline','queued'],
-    [{status:'leased'},{mac_seen_recently:false},false,'queued_mac_offline','queued'],
+    [{status:'leased'},{mac_seen_recently:false},false,'delivery_in_progress','queued'],
     [{status:'queued'},{mac_seen_recently:true},false,'queued_waiting_for_mac','queued'],
     [{status:'queued'},{},false,'queued_waiting_for_mac','queued'],
     [{status:'accepted'},{mac_seen_recently:true},false,'accepted_by_session','accepted'],
@@ -189,7 +189,9 @@ test('retrying a send that needs reconfirmation surfaces the hold without requeu
   assert.equal(retried.report_rule,undefined);
   assert.equal(retried.voice_handoff,undefined);
   assert.equal(await outbox.lease(writer),null);
-  await outbox.cancel(reader,args.operation_id);
+  const result=body(await rpcRaw('cancel_message',{operation_id:args.operation_id,confirmed:true}));
+  assert.equal(result.outcome,'delivery_unknown');
+  assert.equal(result.can_cancel,false);
 });
 
 test('a stale cursor is still rejected, now with a structured body that says nothing was sent',async()=>{

@@ -73,8 +73,36 @@ a correlated reply. A start receipt cannot supply a new session ID. Use
 `start_status` if the owner needs that ID later.
 
 Send, start, and hide need the write grant but no separate app confirmation.
-Cancellation and unhide still require confirmation. Stale context still stops
+Queue changes and unhide require `confirmed: true`. Stale context still stops
 message delivery. Read-tool errors stay bare codes.
+
+### Inspect, edit, or retract an outbound message
+
+- `list_outbound_messages` lists the paired source's outstanding messages, newest
+  first. Filter by `session_id` or set `include_history` to include terminal states.
+  Pass `next_before_sequence` back as `before_sequence` for the next page.
+- `message_status` reads one stable `message_id` or legacy `operation_id`. Set
+  `include_text` for the full saved text instead of just a preview.
+- `edit_queued_message` replaces the entire text in place. Use the exact ID and
+  `expected_revision` from the list or status. The message keeps its ID, target,
+  queue position, expiry, and original history guard. Retrying the original send
+  never restores the original text or creates another message.
+- `cancel_message` retracts one message. Supply `expected_revision` if you picked
+  it by its text, so a concurrent edit does not cancel a different version.
+  Cancellation keeps a receipt and prevents pickup. It is not a data purge or
+  a way to delete an OpenCode turn. Retrying cannot resurrect the message.
+
+The Worker locks the same queue row for pickup, edit, and cancellation. Once a
+connector leases a message, it can keep a durable local copy. Neither a lease
+timeout nor a subsequent stale-context report makes that copy safe to retract.
+A stale message held before its first lease can be cancelled, but editing does
+not lift a hold. `already_accepted`, `delivery_started`, and `delivery_unknown`
+all mean the requested change did not happen. Report `say_to_owner`. Never send
+a second message as a substitute for cancellation.
+
+Run `npm run test:outbound-queue` with `OUTBOUND_QUEUE_TEST_DATABASE_URL` pointing
+to a disposable loopback PostgreSQL database named `outbound_queue_e2e`. It uses
+the MCP SDK over HTTP and controls both lock orderings through the connector API.
 
 ### November 25–26 voice incident
 

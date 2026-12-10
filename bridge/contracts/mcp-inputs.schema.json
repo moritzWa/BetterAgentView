@@ -354,28 +354,69 @@
       }
     }
   },
+  "list_outbound_messages": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "include_history": {
+        "default": false,
+        "type": "boolean"
+      },
+      "before_sequence": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "limit": {
+        "default": 10,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30
+      }
+    }
+  },
   "message_status": {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
+      "message_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
       "operation_id": {
         "type": "string",
         "minLength": 1,
         "maxLength": 200
+      },
+      "include_text": {
+        "default": false,
+        "type": "boolean"
       }
-    },
-    "required": [
-      "operation_id"
-    ]
+    }
   },
   "cancel_message": {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
+      "message_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
       "operation_id": {
         "type": "string",
         "minLength": 1,
         "maxLength": 200
+      },
+      "expected_revision": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "Exact revision from list_outbound_messages or message_status."
       },
       "confirmed": {
         "type": "boolean",
@@ -383,7 +424,41 @@
       }
     },
     "required": [
-      "operation_id",
+      "confirmed"
+    ]
+  },
+  "edit_queued_message": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "message_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "operation_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "expected_revision": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "Exact revision from list_outbound_messages or message_status."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 50000
+      },
+      "confirmed": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "required": [
+      "expected_revision",
+      "text",
       "confirmed"
     ]
   },

@@ -7,6 +7,32 @@ const where='owner_id=$1 AND device_id=$2 AND database_epoch=$3';
 // Reserve a receipt ID namespace for local registry operations. The existing
 // outbox stores their action in text; normal sends always use msg_agentvoice_.
 const visibilityPrefix='visibility_agentvoice_';
+const messagePrefix='msg_agentvoice_';
+const activeStates=['queued','leased','needs_confirmation','uncertain'];
+// Never clear the lease marker: the Mac can still have a journaled copy.
+const expiredState="CASE WHEN state='leased' THEN 'uncertain' ELSE 'expired' END";
+const revisionSql="encode(sha256(convert_to(text,'UTF8')),'hex') AS revision";
+function messageOperation({operation_id,message_id}) {
+  if(operation_id===undefined&&message_id===undefined)throw new SyncError('message_reference_required',400);
+  const operation=operation_id??message_id.slice(messagePrefix.length);
+  return message_id===undefined||message_id===messagePrefix+operation?operation:null;
+}
+function effectiveState(row,now) {
+  if(['queued','leased','needs_confirmation'].includes(row.state)&&Number(row.expires_at)<=now)
+    return row.state==='leased'?'uncertain':'expired';
+  return row.state;
+}
+function queueFields(row,state=row.state) {
+  const preview=[...(row.text_preview??row.text)].slice(0,501);
+  const wasLeased=row.lease_until!=null;
+  return {created_at:Number(row.created_at),revision:row.revision,text_preview:preview.slice(0,500).join(''),
+    preview_truncated:preview.length>500,can_edit:!wasLeased&&state==='queued',
+    can_cancel:!wasLeased&&['queued','needs_confirmation'].includes(state)};
+}
+function queueEntry(row,state) {
+  // Outbox state alone cannot prove a user turn appeared in history.
+  return {...publicReceipt({...row,state}),...queueFields(row,state),delivery_confirmed:false};
+}
 const isVisibility=column=>`starts_with(${column},'${visibilityPrefix}')`;
 
 // Read-only projection of the durable queue. It never changes delivery state.
@@ -16,8 +42,7 @@ export async function reviewActions(db,principal,rows,dashboard,now=Date.now()) 
   const {rows:actions}=await db.query(`WITH scoped AS (
     SELECT q.*, ${isVisibility('q.message_id')} AS visibility,
       CASE WHEN ${isVisibility('q.message_id')} THEN q.session_id ELSE 'opencode:host:'||q.session_id END AS target_id,
-      CASE WHEN expires_at<=$5 AND state IN ('queued','needs_confirmation') THEN 'expired'
-           WHEN expires_at<=$5 AND state='leased' THEN 'uncertain' ELSE state END AS status
+      CASE WHEN expires_at<=$5 AND state IN ('queued','needs_confirmation','leased') THEN ${expiredState} ELSE state END AS status
     FROM av_outbox q WHERE ${where} AND ((NOT ${isVisibility('q.message_id')} AND session_id=ANY($4::text[]))
       OR (${isVisibility('q.message_id')} AND session_id=ANY($8::text[])))
   ), latest AS (
@@ -97,7 +122,7 @@ export class Outbox {
         if(context && !sameContext(context,guard))throw new SyncError('history_changed_re_read_and_confirm',409);
       }
       const row=(await tx.query(`INSERT INTO av_outbox (owner_id,device_id,database_epoch,operation_id,session_id,message_id,text,payload_hash,base_cursor,created_at,expires_at,context_guard)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,[...s,operation_id,session_id,(visibility?visibilityPrefix:'msg_agentvoice_')+operation_id,text,hash,cursor,Date.now(),Date.now()+86400_000,guard===null?null:JSON.stringify(guard)])).rows[0];
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,[...s,operation_id,session_id,(visibility?visibilityPrefix:messagePrefix)+operation_id,text,hash,cursor,Date.now(),Date.now()+86400_000,guard===null?null:JSON.stringify(guard)])).rows[0];
       return publicReceipt(row);
     });
     // Wake only after commit. The connector also reconciles the durable queue.
@@ -110,7 +135,7 @@ export class Outbox {
     const message=await this.db.transaction(async tx=>{
       await requireGrant(tx,principal,{audience:'sync',scope:'messages:deliver',lock:true});
       const s=scope(principal),now=Date.now();
-      await tx.query(`UPDATE av_outbox SET state=CASE WHEN state IN ('queued','needs_confirmation') THEN 'expired' ELSE 'uncertain' END WHERE ${where} AND state IN ('queued','leased','needs_confirmation') AND expires_at<=$4`,[...s,now]);
+      await tx.query(`UPDATE av_outbox SET state=${expiredState} WHERE ${where} AND state IN ('queued','leased','needs_confirmation') AND expires_at<=$4`,[...s,now]);
       const row=(await tx.query(`SELECT * FROM av_outbox q WHERE ${where} AND (state='queued' OR (state='leased' AND lease_until<$4))
         AND ($5 OR NOT ${isVisibility('q.message_id')})
         AND NOT EXISTS (SELECT 1 FROM av_outbox earlier WHERE earlier.owner_id=q.owner_id AND earlier.device_id=q.device_id AND earlier.database_epoch=q.database_epoch
@@ -125,7 +150,7 @@ export class Outbox {
       const live=(await tx.query(`SELECT cursor,state FROM av_sessions WHERE ${where} AND session_id=$4`,[...s,row.session_id])).rows[0];
       const guard=live && !live.state.deleted && row.context_guard ? await readContext(tx,principal,row.session_id,row.context_guard):null;
       if(!live || live.state.deleted || (row.context_guard ? !sameContext(row.context_guard,guard):Number(live.cursor)!==Number(row.base_cursor))) {
-        await tx.query(`UPDATE av_outbox SET state='needs_confirmation' WHERE ${where} AND operation_id=$4`,[...s,row.operation_id]);
+        await tx.query(`UPDATE av_outbox SET state=$5 WHERE ${where} AND operation_id=$4`,[...s,row.operation_id,row.lease_until==null?'needs_confirmation':'uncertain']);
         return {needs_confirmation:row.operation_id};
       }
       await tx.query(`UPDATE av_outbox SET state='leased',lease_until=$5 WHERE ${where} AND operation_id=$4`,[...s,row.operation_id,now+60_000]);
@@ -138,37 +163,72 @@ export class Outbox {
     if(!['accepted','needs_confirmation','failed'].includes(status))throw new SyncError('invalid_receipt',400);
     const result=await this.db.transaction(async tx=>{
       await requireGrant(tx,principal,{audience:'sync',scope:'messages:deliver',lock:true});
-      return tx.query(`UPDATE av_outbox SET state=$6,receipt=$7::jsonb || jsonb_build_object('acknowledged_at', CASE WHEN state=$6 THEN COALESCE((receipt->>'acknowledged_at')::bigint,$8::bigint) ELSE $8::bigint END) WHERE ${where} AND operation_id=$4 AND message_id=$5 AND state IN ('leased','needs_confirmation','uncertain','expired',$6) RETURNING *`,
+      return tx.query(`UPDATE av_outbox SET state=$6,receipt=$7::jsonb || jsonb_build_object('acknowledged_at', CASE WHEN state=$6 THEN COALESCE((receipt->>'acknowledged_at')::bigint,$8::bigint) ELSE $8::bigint END) WHERE ${where} AND operation_id=$4 AND message_id=$5 AND lease_until IS NOT NULL AND state IN ('leased','needs_confirmation','uncertain','expired',$6) RETURNING *`,
         [...scope(principal),operation_id,message_id,status,JSON.stringify({message_id,status}),Date.now()]);
     });
     if(!result.rows.length)throw new SyncError('receipt_conflict');
     await this.gate.signalReceipt(`${principal.device_id}|${principal.database_epoch}`,operation_id);
     return publicReceipt(result.rows[0]);
   }
-  async status(principal,operation_id,visibility=false) {
-    let row=(await this.db.query(`SELECT * FROM av_outbox WHERE ${where} AND operation_id=$4`,[...scope(principal),operation_id])).rows[0];
-    if(row && row.message_id.startsWith(visibilityPrefix)===visibility && ['queued','leased','needs_confirmation'].includes(row.state) && Number(row.expires_at)<=Date.now()) {
-      const expired = await this.db.query(`UPDATE av_outbox SET state=CASE WHEN state IN ('queued','needs_confirmation') THEN 'expired' ELSE 'uncertain' END WHERE ${where} AND operation_id=$4 AND state IN ('queued','leased','needs_confirmation') AND expires_at<=$5 RETURNING *`,[...scope(principal),operation_id,Date.now()]);
-      row=expired.rows[0]??(await this.db.query(`SELECT * FROM av_outbox WHERE ${where} AND operation_id=$4`,[...scope(principal),operation_id])).rows[0];
-    }
+  async list(principal,{session_id,include_history,before_sequence,limit}) {
+    const now=Date.now();
+    const {rows}=await this.db.query(`SELECT operation_id,session_id,message_id,state,lease_until,created_at,expires_at,
+      sequence::text AS page_key,left(text,501) AS text_preview,${revisionSql}
+      FROM av_outbox WHERE ${where} AND NOT ${isVisibility('message_id')}
+      AND ($4::text IS NULL OR session_id=$4) AND ($5::numeric IS NULL OR sequence<$5)
+      AND ($6 OR state IN ('uncertain','leased') OR (state=ANY($7::text[]) AND expires_at>$8))
+      ORDER BY sequence DESC LIMIT $9`,[...scope(principal),session_id??null,before_sequence??null,include_history,activeStates,now,limit+1]);
+    const page=rows.slice(0,limit);
+    return {as_of:now,messages:page.map(row=>queueEntry(row,effectiveState(row,now))),
+      next_before_sequence:rows.length>limit?page.at(-1).page_key:null};
+  }
+  async status(principal,operation_id,visibility=false,{include_text=false}={}) {
+    const row=(await this.db.query(`SELECT *,${revisionSql} FROM av_outbox WHERE ${where} AND operation_id=$4`,[...scope(principal),operation_id])).rows[0];
     if(!row || row.message_id.startsWith(visibilityPrefix)!==visibility)throw new SyncError(visibility?'visibility_operation_not_found':'message_not_found',404);
-    if(visibility)return {...publicReceipt(row),action:row.text};
-    const receipt=publicReceipt(row);
-    if(row.state==='queued') {
-      const earlier=(await this.db.query(`SELECT operation_id,state FROM av_outbox WHERE ${where} AND session_id=$4 AND sequence<$5 AND NOT ${isVisibility('message_id')} AND state IN ('queued','leased','needs_confirmation','uncertain') ORDER BY sequence LIMIT 1`,[...scope(principal),row.session_id,row.sequence])).rows[0];
-      if(earlier){receipt.blocked_by={operation_id:earlier.operation_id,status:earlier.state};if(['needs_confirmation','uncertain'].includes(earlier.state))receipt.next_action='resolve_earlier_operation';}
+    const now=Date.now(),state=effectiveState(row,now);
+    const receipt=publicReceipt({...row,state});
+    if(visibility)return {...receipt,action:row.text};
+    Object.assign(receipt,queueFields(row,state),include_text?{text:row.text}:{});
+    if(state==='queued') {
+      const earlier=(await this.db.query(`SELECT operation_id,state,expires_at,lease_until FROM av_outbox WHERE ${where} AND session_id=$4 AND sequence<$5 AND NOT ${isVisibility('message_id')}
+        AND state=ANY($6::text[]) AND (state IN ('uncertain','leased') OR expires_at>$7) ORDER BY sequence LIMIT 1`,[...scope(principal),row.session_id,row.sequence,activeStates,now])).rows[0];
+      if(earlier){const status=effectiveState(earlier,now);receipt.blocked_by={operation_id:earlier.operation_id,status};if(['needs_confirmation','uncertain'].includes(status))receipt.next_action='resolve_earlier_operation';}
     }
     return receipt;
   }
-  async cancel(principal,operation_id) {
+  messageStatus(principal,args) {
+    return this.status(principal,messageOperation(args),false,args);
+  }
+  async changeMessage(principal,args,action) {
     if(!principal.scopes?.split(' ').includes('messages:send'))throw new SyncError('write_permission_required',403);
-    const row=await this.db.transaction(async tx=>{
+    const {text,expected_revision}=args;
+    if(action==='edit'&&(typeof text!=='string'||!text.trim()||text.length>50_000||text.includes('\0')))throw new SyncError('invalid_edit_text',400);
+    const operation=messageOperation(args);
+    const result=await this.db.transaction(async tx=>{
       await requireGrant(tx,principal,{scope:'messages:send',lock:true});
-      return (await tx.query(`UPDATE av_outbox SET state='cancelled' WHERE ${where} AND operation_id=$4 AND NOT ${isVisibility('message_id')} AND state IN ('queued','needs_confirmation','cancelled') RETURNING *`,[...scope(principal),operation_id])).rows[0];
+      const params=[...scope(principal),operation];
+      // The connector takes this same row lock before it can receive text.
+      const row=(await tx.query(`SELECT *,${revisionSql} FROM av_outbox WHERE ${where} AND operation_id=$4 AND NOT ${isVisibility('message_id')} FOR UPDATE`,params)).rows[0];
+      if(!row)return {outcome:'not_found',message:null};
+      const state=effectiveState(row,Date.now());
+      const result=(outcome,r=row,s=state)=>({outcome,message:queueEntry(r,s)});
+      if(state==='accepted')return result('already_accepted');
+      if(state==='leased')return result('delivery_started');
+      if(state==='uncertain')return result('delivery_unknown');
+      if(state==='cancelled')return result('already_cancelled');
+      if(state==='expired'||state==='failed')return result(state);
+      if(row.lease_until!=null)return result('delivery_unknown');
+      if(action==='edit'&&state==='needs_confirmation')return result('held');
+      if(action==='edit'&&row.text===text)return result('unchanged');
+      if(expected_revision!==undefined&&row.revision!==expected_revision)return result('revision_conflict');
+      // Keep the original payload hash, history guard, queue order and expiry.
+      const updated=action==='edit'
+        ?(await tx.query(`UPDATE av_outbox SET text=$5 WHERE ${where} AND operation_id=$4 RETURNING *,${revisionSql}`,[...params,text])).rows[0]
+        :(await tx.query(`UPDATE av_outbox SET state='cancelled' WHERE ${where} AND operation_id=$4 RETURNING *,${revisionSql}`,params)).rows[0];
+      return result(action==='edit'?'edited':'cancelled',updated,updated.state);
     });
-    if(!row)throw new SyncError('cannot_cancel_admitted_or_inflight_message',409);
-    await this.gate.signal(`${principal.device_id}|${principal.database_epoch}`);
-    return publicReceipt(row);
+    if(['edited','cancelled'].includes(result.outcome))await wakeQueue(this.gate,principal,this.defer);
+    return result;
   }
 }
 function publicReceipt(row) {

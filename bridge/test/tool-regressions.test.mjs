@@ -236,7 +236,7 @@ test('cached principals cannot mutate the queue or lease text after revocation',
  try{
   await db.query('UPDATE av_credentials SET revoked=true WHERE token_hash=$1',[reader.token_hash]);
   await assert.rejects(outbox.send(reader,{operation_id:'revoked_operation',session_id:'revoked-write',text:'Must not enqueue',base_cursor:100}),/unauthorized/);
-  await assert.rejects(outbox.cancel(reader,'expire_confirm_next'),/unauthorized/);
+  await assert.rejects(outbox.changeMessage(reader,{operation_id:'expire_confirm_next'},'cancel'),/unauthorized/);
   await db.query('UPDATE av_credentials SET revoked=true WHERE token_hash=$1',[writer.token_hash]);
   await assert.rejects(outbox.lease(writer),/unauthorized/);
   assert.equal((await db.query("SELECT count(*)::int AS n FROM av_outbox WHERE session_id='revoked-write'")).rows[0].n,0);

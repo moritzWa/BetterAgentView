@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "pretest": "npm run contracts:check && npm run typecheck",
     "test": "node --test test/*.test.mjs",
+    "test:outbound-queue": "node --test test/e2e/outbound-queue.test.mjs",
     "predeploy": "npm test",
     "deploy": "node release/deploy.mjs",
     "verify:live": "node release/live.mjs",
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",
     "@types/node": "26.6.6",
+    "pg": "^8.23.1",
     "quicktype-core": "26.0.0",
     "typescript": "5.9.3",
     "wrangler": "^4.162.0"
