@@ -233,6 +233,23 @@ impl HiddenSessions {
         self.mutate(move |records| Ok(records.remove(&session_id)))
     }
 
+    /// Reveal only the hide that preceded a remote send. A replay after the
+    /// owner hides the session again must leave the new record alone.
+    pub(crate) fn unhide_before(&self, id: &str, cutoff_ms: u64) -> Result<()> {
+        if !self.contains(id) {
+            return Ok(());
+        }
+        self.mutate(|records| {
+            if records
+                .get(id)
+                .is_some_and(|record| record.hidden_at_ms <= cutoff_ms)
+            {
+                records.remove(id);
+            }
+            Ok(())
+        })
+    }
+
     /// Re-read the registry when another process changed the file. A file
     /// that cannot be read right now keeps the rows already loaded.
     fn refresh_if_changed(&self) {
@@ -535,6 +552,19 @@ mod tests {
             pull_requests: None,
             capabilities: BTreeSet::from([Capability::Inspect]),
         }
+    }
+
+    #[test]
+    fn remote_send_retry_preserves_a_later_local_hide() {
+        let dir = tempfile::tempdir().unwrap();
+        let registry = HiddenSessions::load(dir.path().join("registry/hidden.json")).unwrap();
+        let id = "opencode:host:ses_replay";
+        registry.hide_id(id).unwrap();
+        let at = registry.list()[0].hidden_at_ms;
+        registry.unhide_before(id, at - 1).unwrap();
+        assert!(registry.contains(id));
+        registry.unhide_before(id, at).unwrap();
+        assert!(!registry.contains(id));
     }
 
     #[test]

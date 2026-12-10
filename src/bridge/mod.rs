@@ -791,7 +791,10 @@ pub fn deliver_once(dir: &Path) -> Result<bool> {
             }
             let typed: contract::MessageLease =
                 serde_json::from_value(serde_json::to_value(lease)?)?;
-            serde_json::to_value(typed)?
+            let mut body = serde_json::to_value(typed)?;
+            // Keep the cutoff across admission and ACK retries. A later manual hide wins.
+            body["reveal_before_ms"] = json!(delivery_now()?);
+            body
         };
         journal.db.execute(
             "INSERT INTO delivery(operation_id,body) VALUES (?1,?2)",
@@ -813,7 +816,15 @@ pub fn deliver_once(dir: &Path) -> Result<bool> {
             crate::hidden::HiddenSessions::load_default,
         )?
     } else {
-        deliver_message(&config, &journal, &message, mid)?
+        let status = deliver_message(&config, &journal, &message, mid)?;
+        if status == contract::AckStatus::Accepted {
+            if let Some(cutoff) = message["reveal_before_ms"].as_u64() {
+                let id = message["session_id"].as_str().context("invalid target")?;
+                crate::hidden::HiddenSessions::load_default()?
+                    .unhide_before(&format!("opencode:host:{id}"), cutoff)?;
+            }
+        }
+        status
     };
     http::request::<contract::ReceiptResponse>(
         &config.endpoint,
@@ -899,6 +910,9 @@ fn deliver_message(
             );
             None
         }) {
+            if capture.state["archived"].as_bool() == Some(true) {
+                return Ok(contract::AckStatus::Failed);
+            }
             let consistent = if message["context"].is_object() {
                 context::matches(&capture, &message["context"])
             } else {

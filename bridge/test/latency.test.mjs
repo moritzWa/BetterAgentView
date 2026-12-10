@@ -261,7 +261,7 @@ test('routine MCP reads use the stored content without a freshness wait or probe
  assert.deepEqual(activity,['both','runtime','history','history','history']);
  g.runtime=async()=>({available:false,checked_at:null,statuses:[]});
  const historyOnly=await call('session_brief',args);
- assert.equal(historyOnly.history_state,'available');assert.equal(historyOnly.session.status,'unknown');assert.equal(historyOnly.send_params,null);
+ assert.equal(historyOnly.history_state,'available');assert.equal(historyOnly.session.status,'unknown');assert.deepEqual(historyOnly.send_params,brief.send_params);
  assert.equal(historyOnly.transcript.at(-1).text,'Which option should I take?');
  assert.equal((await call('session_brief',{session_id:'missing-read'})).found,false);
 });

@@ -187,7 +187,10 @@ them has not been observed here; do not rely on text alone.
   title containing "sales tool". Several matches return candidates
   without conversation text. It is read-only.
 - **Send.** Call `send_session_message` as soon as the owner gives the instruction.
-  Pass `session_brief.send_params` if already available.
+  Pass `session_brief.send_params` if already available. A hidden session can be
+  resolved by its title, raw ID, or dashboard ID. The connector removes its
+  hidden flag only after native admission. An offline save leaves it hidden
+  until delivery, and a later manual hide wins over delivery retries.
 - **Freshness.** Reads use the latest available data without waiting for a
   refresh or asking the owner to retry. Age and sync state stay in metadata
   for diagnostics. Missing data is reported separately.

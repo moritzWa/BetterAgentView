@@ -3549,7 +3549,7 @@ impl App {
         match self.launch_directory() {
             Some(LaunchDirectory::Local(path)) => in_work(&path),
             Some(LaunchDirectory::Remote { .. }) => false,
-            None => self.selected_session().is_none_or(|s| in_work(&s.cwd)),
+            None => self.selected_session().map_or(true, |s| in_work(&s.cwd)),
         }
     }
 

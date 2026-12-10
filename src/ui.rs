@@ -1954,7 +1954,11 @@ fn usage_total(usages: &[crate::usage::Usage], now: u64) -> Option<(f64, Option<
             }
             demand += rate * horizon;
         }
-        (supply > 0.0).then(|| demand / supply * 100.0)
+        if supply > 0.0 {
+            Some(demand / supply * 100.0)
+        } else {
+            None
+        }
     })();
     Some((used, forecast))
 }

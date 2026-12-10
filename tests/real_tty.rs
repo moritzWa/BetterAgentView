@@ -3256,7 +3256,11 @@ fn wide_real_tty_exercises_primary_interactions_and_restores_terminal() {
     let directory = app.wait_for("directory view", |screen| {
         screen.contains("/workspace/alpha")
             && screen.contains("/workspace/beta")
-            && screen.contains("Review · Prepared the release notes")
+            && screen.lines().any(|row| {
+                row.contains("release-reviewer")
+                    && row.contains("Review")
+                    && row.contains("Prepared the release notes")
+            })
     });
     assert_lines_fit(&directory, 120);
     app.send(CTRL_S);

@@ -130,7 +130,7 @@ export async function loadInventory(tx,principal,runtime) {
   return all;
 }
 
-const OFF_LIST_CAP=50;
+
 /**
  * Sessions that exist but are outside the live top-level inventory: Paused and
  * Scheduled owner-snapshot rows (the live inventory drops paused ones), and, for a
@@ -148,11 +148,11 @@ export async function loadOffListInventory(tx,principal,{known,owner=null,query=
   dash.set(d.session_id,d);
  }
  const wanted=new Set(dash.keys());
- if(ids)for(const id of ids)if(!known.has(id))wanted.add(id);
+ if(ids)for(const id of ids)wanted.add(id);
  let historyIds=new Set();
  if(history&&query&&!ids) {
   const titles=(await tx.query(`SELECT s.session_id,s.state->>'title' AS title FROM av_sessions s WHERE s.owner_id=$1 AND s.device_id=$2 AND s.database_epoch=$3 AND s.cursor IS NOT NULL AND (s.state->>'deleted')::boolean=false AND COALESCE(s.state->>'archived','false')<>'true' AND NOT s.session_id=ANY($4::text[])`,[...scope(principal),[...known,...dash.keys()]])).rows;
-  historyIds=new Set(titles.filter(t=>matchesQuery({title:t.title},query)).slice(0,OFF_LIST_CAP).map(t=>t.session_id));
+  historyIds=new Set(titles.filter(t=>matchesQuery(t,query)).map(t=>t.session_id));
   for(const id of historyIds)wanted.add(id);
  }
  const mirrored=new Map(wanted.size?(await tx.query(MIRROR_SQL,[...scope(principal),[...wanted]])).rows.map(r=>[r.session_id,r]):[]);
@@ -164,7 +164,7 @@ export async function loadOffListInventory(tx,principal,{known,owner=null,query=
   const isMirrored=row?.cursor!==null&&row?.cursor!==undefined;
   const directory=d?.directory_path||d?.directory||null,project_name=directory?.split(/[\\/]/).filter(Boolean).at(-1)??directory;
   return [{...(isMirrored?committed:{session_id,cursor:null,synced_at:null}),title:d?.title??row?.title??'Untitled session',session_id,
-   status:'unknown',completion:'unconfirmed',reason:null,updated_at:0,can_message:false,last_user_message_id:null,last_user_ms:0,top_level:true,attention_assessed:false,health:'unknown',
+   status:'unknown',completion:'unconfirmed',reason:null,updated_at:0,can_message:isMirrored,last_user_message_id:null,last_user_ms:0,top_level:true,attention_assessed:false,health:'unknown',
    directory,project_name,mirrored:isMirrored,listing:d?.category??'history_only'}];
  });
 }
