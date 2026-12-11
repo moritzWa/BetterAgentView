@@ -276,6 +276,7 @@ pub(crate) struct PreparedRanker<'a> {
     needle: &'a str,
     phrase: memchr::memmem::Finder<'a>,
     searchable: bool,
+    typos: bool,
     fallback: std::cell::OnceCell<RankFallback<'a>>,
 }
 
@@ -298,8 +299,15 @@ impl<'a> PreparedRanker<'a> {
             needle,
             phrase: memchr::memmem::Finder::new(needle),
             searchable: needle.chars().take(3).count() == 3,
+            typos: false,
             fallback: std::cell::OnceCell::new(),
         }
+    }
+
+    /// Also accept words that are the query's words with a typo.
+    pub(crate) fn with_typos(mut self) -> Self {
+        self.typos = true;
+        self
     }
 
     fn prepare_fallback(needle: &'a str) -> RankFallback<'a> {
@@ -340,6 +348,16 @@ impl<'a> PreparedRanker<'a> {
     }
 
     fn hit(&self, text: &str) -> Option<TextHit> {
+        self.exact_hit(text).or_else(|| {
+            if self.typos && self.searchable {
+                typo_hit_lower(text, self.needle)
+            } else {
+                None
+            }
+        })
+    }
+
+    fn exact_hit(&self, text: &str) -> Option<TextHit> {
         if !self.searchable {
             return None;
         }
@@ -596,6 +614,112 @@ fn tightest(groups: &[Vec<(usize, usize, bool)>]) -> Option<TextHit> {
     best
 }
 
+/// How many edits a query word may be off by and still match a word of the
+/// text: none for short words, which would match too much, one up to eight
+/// letters, two beyond.
+fn typo_budget(token: &str) -> usize {
+    if !token.chars().all(char::is_alphanumeric) {
+        return 0;
+    }
+    match token.chars().count() {
+        0..=4 => 0,
+        5..=8 => 1,
+        _ => 2,
+    }
+}
+
+/// Edit distance counting an insertion, deletion, substitution or swap of two
+/// neighbours as one edit, up to `limit`.
+fn edit_distance_within(left: &[char], right: &[char], limit: usize) -> bool {
+    if left.len().abs_diff(right.len()) > limit {
+        return false;
+    }
+    let mut older: Vec<usize> = Vec::new();
+    let mut previous: Vec<usize> = (0..=right.len()).collect();
+    for (row, &a) in left.iter().enumerate() {
+        let mut current = vec![row + 1];
+        for (column, &b) in right.iter().enumerate() {
+            let mut cost = usize::from(a != b);
+            cost = (previous[column] + cost)
+                .min(previous[column + 1] + 1)
+                .min(current[column] + 1);
+            if row > 0 && column > 0 && a == right[column - 1] && left[row - 1] == b {
+                cost = cost.min(older[column - 1] + 1);
+            }
+            current.push(cost);
+        }
+        older = std::mem::replace(&mut previous, current);
+    }
+    previous[right.len()] <= limit
+}
+
+/// A word that is the query word with a typo, or starts with it: "arche"
+/// for "archie". The first letter is never the typo, which people rarely get
+/// wrong and which keeps the candidates few.
+fn typo_matches(token: &[char], budget: usize, word: &str) -> bool {
+    let mut letters = word.chars();
+    if letters.next() != token.first().copied() {
+        return false;
+    }
+    let word: Vec<char> = word.chars().collect();
+    (token.len().saturating_sub(budget)..=token.len() + budget)
+        .filter(|&length| length <= word.len())
+        .any(|length| edit_distance_within(token, &word[..length], budget))
+}
+
+/// `text_hit_lower` that also accepts words with a typo. Slower, as it reads
+/// every word of `text`, so only a search that found nothing better uses it.
+pub(crate) fn typo_hit_lower(text: &str, needle: &str) -> Option<TextHit> {
+    let tokens: Vec<&str> = needle
+        .split_whitespace()
+        .filter(|token| token.chars().count() >= 3)
+        .collect();
+    if tokens.is_empty() || tokens.iter().all(|token| typo_budget(token) == 0) {
+        return None;
+    }
+    let letters: Vec<(Vec<char>, usize)> = tokens
+        .iter()
+        .map(|token| (token.chars().collect(), typo_budget(token)))
+        .collect();
+    let mut groups: Vec<Vec<(usize, usize, bool)>> = vec![Vec::new(); tokens.len()];
+    let mut start = None;
+    for (offset, ch) in text
+        .char_indices()
+        .chain(std::iter::once((text.len(), ' ')))
+    {
+        match (ch.is_alphanumeric(), start) {
+            (true, None) => start = Some(offset),
+            (false, Some(from)) => {
+                start = None;
+                let word = &text[from..offset];
+                for (index, token) in tokens.iter().enumerate() {
+                    let (chars, budget) = &letters[index];
+                    if word_matches(token, word) {
+                        groups[index].push((from, offset, word == *token));
+                    } else if *budget > 0 && typo_matches(chars, *budget, word) {
+                        groups[index].push((from, offset, false));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if groups.iter().any(Vec::is_empty) {
+        return None;
+    }
+    let mut hit = tightest(&groups)?;
+    hit.partial = true;
+    Some(hit)
+}
+
+/// `text_hit` for display: the match with a typo when there is no exact one.
+pub(crate) fn text_hit_or_typo(text: &str, needle: &str) -> Option<TextHit> {
+    text_hit(text, needle).or_else(|| {
+        let needle = needle.trim().to_ascii_lowercase();
+        typo_hit_lower(&text.to_ascii_lowercase(), &needle)
+    })
+}
+
 /// Trigram candidates for `needle`: a superset of what `text_hit` accepts, so
 /// SQLite narrows the search and Rust decides. Each word is cut to its
 /// inflection stem ("archive" is "archiv"), which every spelling of it
@@ -618,6 +742,34 @@ fn fts_query(needle: &str) -> String {
         .map(|token| quote_fts(inflection_stem(token).unwrap_or(token)))
         .collect::<Vec<_>>()
         .join(" AND ")
+}
+
+/// Trigram candidates for the words of `lowered` including their typos, or
+/// none when no word can be misspelled. A word with a typo still shares a
+/// trigram with the intended word: each edit spoils at most three, and a word
+/// of five letters has only three, so one with its middle letter wrong is the
+/// one miss. Words that cannot be misspelled must appear as written.
+fn typo_fts_query(lowered: &str) -> Option<String> {
+    let mut any = false;
+    let mut parts = Vec::new();
+    for token in lowered.split_whitespace() {
+        let letters: Vec<char> = token.chars().collect();
+        if letters.len() < 3 {
+            continue;
+        }
+        // The index keeps no positions, so only single trigrams can be asked.
+        let grams: Vec<String> = letters
+            .windows(3)
+            .map(|gram| quote_fts(&gram.iter().collect::<String>()))
+            .collect();
+        if typo_budget(token) == 0 {
+            parts.push(grams.join(" AND "));
+            continue;
+        }
+        any = true;
+        parts.push(format!("({})", grams.join(" OR ")));
+    }
+    any.then(|| parts.join(" AND "))
 }
 
 /// Rows of the first answer: wait for this many candidates...
@@ -1797,6 +1949,11 @@ impl HistoryIndex {
         if fetched.is_none() {
             return Ok(None);
         }
+        if Self::needs_typo_rescue(&best, needle)
+            && !self.typo_rescue(searcher, needle, SEARCH_CANDIDATES, cancelled, &mut best)?
+        {
+            return Ok(None);
+        }
         crate::perf!(
             "history-search",
             "{:?} {:?}: {} candidates, {} sessions{}",
@@ -2063,6 +2220,73 @@ impl HistoryIndex {
             complete,
             continuation,
         }))
+    }
+
+    /// Whether `found` holds no session with every word spelled as typed and
+    /// a word of the needle could be misspelled: a typo is the likelier reason.
+    pub fn needs_typo_rescue(found: &BTreeMap<String, SearchHit>, needle: &str) -> bool {
+        found.values().all(|hit| hit.partial)
+            && typo_fts_query(&needle.trim().to_ascii_lowercase()).is_some()
+    }
+
+    /// Add to `best` the sessions whose words are `needle`'s words with a
+    /// typo ("arche" for "archie"), keeping a session's better hit. Reads up
+    /// to `limit` of the newest candidate documents. `false` means
+    /// `cancelled` or an interrupt ended it.
+    pub fn typo_rescue(
+        &self,
+        searcher: &Searcher,
+        needle: &str,
+        limit: i64,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        best: &mut BTreeMap<String, SearchHit>,
+    ) -> Result<bool> {
+        let lowered = needle.trim().to_ascii_lowercase();
+        let Some(query) = typo_fts_query(&lowered) else {
+            return Ok(true);
+        };
+        let ranker = PreparedRanker::new(&lowered).with_typos();
+        let mut found = BTreeMap::new();
+        let mut statement = searcher.db.prepare_cached(
+            "SELECT d.id, d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
+             FROM messages_fts JOIN documents d ON d.id = messages_fts.rowid
+             WHERE messages_fts MATCH ?1
+             ORDER BY messages_fts.rowid DESC
+             LIMIT ?2",
+        )?;
+        let mut rows = statement.query(params![query, limit])?;
+        loop {
+            if cancelled() {
+                return Ok(false);
+            }
+            let row = match rows.next() {
+                Err(rusqlite::Error::SqliteFailure(error, _))
+                    if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                {
+                    return Ok(false)
+                }
+                row => row?,
+            };
+            let Some(row) = row else { break };
+            let text: String = row.get(2)?;
+            let cached = CachedRow {
+                id: row.get(0)?,
+                root: row.get(1)?,
+                lower: text.to_ascii_lowercase(),
+                text,
+                created_ms: row.get(3)?,
+            };
+            self.rank_prepared_row(&mut found, &cached, &ranker);
+        }
+        for (id, hit) in found {
+            if best
+                .get(&id)
+                .map_or(true, |previous| hit.rank() < previous.rank())
+            {
+                best.insert(id, hit);
+            }
+        }
+        Ok(true)
     }
 
     /// Rank `row` for the ASCII-lowercase `lowered` needle into `best`, which
@@ -3627,6 +3851,61 @@ pub(crate) mod tests {
             !found.contains_key("opencode:host:ses_no"),
             "responsible is not a form of response"
         );
+    }
+
+    #[test]
+    fn typo_matching_accepts_one_edit_in_longer_words_and_never_the_first_letter() {
+        let token = |word: &str| word.chars().collect::<Vec<char>>();
+        assert!(typo_matches(&token("arche"), 1, "archie"));
+        assert!(typo_matches(&token("archie"), 1, "arhcie"));
+        assert!(typo_matches(&token("archie"), 1, "archies"));
+        assert!(typo_matches(&token("kubernetes"), 2, "kubernets"));
+        assert!(!typo_matches(&token("arche"), 1, "orchestra"));
+        assert!(!typo_matches(&token("archie"), 1, "xrchie"));
+        assert!(!typo_matches(&token("slack"), 1, "snooze"));
+        assert_eq!(typo_budget("slak"), 0);
+        assert_eq!(typo_budget("arche"), 1);
+        assert_eq!(typo_budget("kubernetes"), 2);
+        assert_eq!(typo_budget("a-b-c-d-e"), 0);
+        let hit = typo_hit_lower("archie can now work on both repos", "arche can now work")
+            .expect("typo in one word");
+        assert_eq!((hit.start, hit.end), (0, 19));
+        assert!(hit.partial);
+        assert!(typo_hit_lower("archie can now work", "arche can now wrok").is_none());
+        assert!(typo_hit_lower("archie can now work", "can now work").is_none());
+    }
+
+    #[test]
+    fn typo_search_finds_the_session_with_the_intended_word_first() {
+        let (_dir, index) = fixture();
+        let db = Connection::open(&index.source).unwrap();
+        db.execute_batch(
+            "INSERT INTO session VALUES ('ses_archie', NULL, 2), ('ses_type', NULL, 3), ('ses_other', NULL, 4);
+             INSERT INTO part(id, session_id, time_created, data) VALUES
+               ('pa', 'ses_archie', 1, '{\"type\":\"text\",\"text\":\"Archie can now work on both repos in one Slack thread.\"}'),
+               ('pt', 'ses_type', 9, '{\"type\":\"text\",\"text\":\"The archetype can fit now; the team will work on it later.\"}'),
+               ('po', 'ses_other', 9, '{\"type\":\"text\",\"text\":\"Nothing about it, only a recipe for soup.\"}');",
+        )
+        .unwrap();
+        assert!(refresh(&index));
+        let found = index.search("arche can now work").unwrap();
+        let archie = found
+            .get("opencode:host:ses_archie")
+            .expect("Archie is one letter from arche");
+        assert!(archie.snippet.contains("Archie can now work"), "{archie:?}");
+        let mut ranked: Vec<_> = found.iter().collect();
+        ranked.sort_by_key(|(_, hit)| (hit.rank(), std::cmp::Reverse(hit.created_ms)));
+        assert_eq!(ranked[0].0, "opencode:host:ses_archie", "{ranked:?}");
+        assert!(!found.contains_key("opencode:host:ses_other"));
+        // A word spelled right never goes looking for typos.
+        let exact = index.search("archie can now work").unwrap();
+        assert_eq!(
+            exact.keys().collect::<Vec<_>>(),
+            vec!["opencode:host:ses_archie"]
+        );
+        // One word alone, with the typo in the middle of a long word.
+        let single = index.search("recpie").unwrap();
+        assert!(single.contains_key("opencode:host:ses_other"), "{single:?}");
     }
 
     #[test]
@@ -6887,7 +7166,17 @@ pub(crate) mod tests {
             "the",
             "error",
             "flaky test",
-        ] {
+        ]
+        .into_iter()
+        .map(String::from)
+        .chain(
+            std::env::var("AGENTVIEW_EXTRA_QUERIES")
+                .unwrap_or_default()
+                .split(',')
+                .filter(|query| !query.is_empty())
+                .map(String::from),
+        ) {
+            let query = query.as_str();
             for round in 0..2 {
                 let start = Instant::now();
                 let found = index.search(query).unwrap();

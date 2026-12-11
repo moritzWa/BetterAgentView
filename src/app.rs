@@ -5450,12 +5450,12 @@ impl App {
     ) -> Option<(String, Option<std::ops::Range<usize>>)> {
         let needle = self.picker_needle();
         if let Some(text) = self.indexed_snippet(id, &needle) {
-            return present_snippet(&text, &text.to_ascii_lowercase(), &needle, width);
+            return present_snippet(&text, &text.to_ascii_lowercase(), &needle, width, true);
         }
         let text = &self.restorable.get(id)?.transcript;
         match self.transcripts_lower.get(id) {
-            Some(lower) => present_snippet(text, lower, &needle, width),
-            None => present_snippet(text, &text.to_ascii_lowercase(), &needle, width),
+            Some(lower) => present_snippet(text, lower, &needle, width, false),
+            None => present_snippet(text, &text.to_ascii_lowercase(), &needle, width, false),
         }
     }
 
@@ -6634,11 +6634,22 @@ fn present_snippet(
     lower: &str,
     needle: &str,
     width: usize,
+    typos: bool,
 ) -> Option<(String, Option<std::ops::Range<usize>>)> {
-    let hit = crate::history_index::text_hit_lower(lower, needle)?;
+    // Only the short window the index kept may be read word by word.
+    let hit = crate::history_index::text_hit_lower(lower, needle).or_else(|| {
+        typos
+            .then(|| crate::history_index::typo_hit_lower(lower, needle))
+            .flatten()
+    })?;
     let len = hit.end.saturating_sub(hit.start).max(1);
     let snippet = snippet_around(text, hit.start, len, width);
-    let range = crate::history_index::text_hit(&snippet, needle).map(|hit| hit.start..hit.end);
+    let range = if typos {
+        crate::history_index::text_hit_or_typo(&snippet, needle)
+    } else {
+        crate::history_index::text_hit(&snippet, needle)
+    }
+    .map(|hit| hit.start..hit.end);
     Some((snippet, range))
 }
 
@@ -9666,24 +9677,26 @@ mod tests {
         wait_complete(&mut app, "upload");
 
         // A longer query is pending; the rows for "upload" stay meanwhile.
-        app.push_input('x');
+        for character in "xqz".chars() {
+            app.push_input(character);
+        }
         assert!(app.picker_search_pending());
         assert_eq!(ids(&app), vec!["opencode:host:ses_chat"]);
         let deadline = Instant::now() + Duration::from_secs(30);
-        while !current_answer(&app, "uploadx") {
+        while !current_answer(&app, "uploadxqz") {
             app.poll_picker_search();
-            if !current_answer(&app, "uploadx") {
+            if !current_answer(&app, "uploadxqz") {
                 assert_eq!(
                     ids(&app),
                     vec!["opencode:host:ses_chat"],
                     "old rows must survive every non-current or projected-empty partial"
                 );
             }
-            assert!(Instant::now() < deadline, "no current answer for uploadx");
+            assert!(Instant::now() < deadline, "no current answer for uploadxqz");
             std::thread::sleep(Duration::from_millis(2));
         }
-        wait_complete(&mut app, "uploadx");
-        assert!(ids(&app).is_empty(), "answer for \"uploadx\" replaces it");
+        wait_complete(&mut app, "uploadxqz");
+        assert!(ids(&app).is_empty(), "answer for \"uploadxqz\" replaces it");
     }
 
     #[test]
@@ -10237,6 +10250,16 @@ mod tests {
         let snippet = snippet.to_ascii_lowercase();
         assert!(snippet.contains("respond"), "{snippet}");
         assert!(snippet.contains("archie"), "{snippet}");
+    }
+
+    #[test]
+    fn an_indexed_typo_snippet_shows_and_marks_the_word_it_stands_for() {
+        let text = "Archie can now work on both repos in one Slack thread";
+        let lower = text.to_ascii_lowercase();
+        assert!(present_snippet(text, &lower, "arche can now work", 80, false).is_none());
+        let (snippet, range) = present_snippet(text, &lower, "arche can now work", 80, true)
+            .expect("the typo hit is shown");
+        assert_eq!(&snippet[range.unwrap()], "Archie can now work");
     }
 
     #[test]

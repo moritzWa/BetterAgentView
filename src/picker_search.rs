@@ -645,6 +645,8 @@ fn fast_eligible_answer(
                         continuation: None,
                     },
                 );
+                // A typo is looked for only by the full-depth answer.
+                let exact = exact && !HistoryIndex::needs_typo_rescue(&matches, needle);
                 return Ok(Some(IndexAnswer {
                     matches,
                     exact,
@@ -722,7 +724,7 @@ fn fast_eligible_answer(
         );
     }
     // Both schemas get an early answer; final coverage always uses DEEP_ROWS.
-    let exact = fetched.complete;
+    let exact = fetched.complete && !HistoryIndex::needs_typo_rescue(&best, needle);
     Ok(Some(IndexAnswer {
         matches: best,
         exact,
@@ -763,6 +765,11 @@ fn deep_answer(
     let Some(fetched) = fetched else {
         return Ok(None);
     };
+    if HistoryIndex::needs_typo_rescue(&best, needle)
+        && !index.typo_rescue(&state.searcher, needle, DEEP_ROWS, stale, &mut best)?
+    {
+        return Ok(None);
+    }
     if state.searcher.is_v2() && !fetched.rows.is_empty() {
         remember(
             state,
@@ -2103,6 +2110,43 @@ mod tests {
         let final_answers = worker.join().unwrap();
         assert_eq!(final_answers[0].matches.len(), 50);
         assert_eq!(final_answers[1].matches.len(), 75);
+    }
+
+    #[test]
+    fn deep_answer_finds_the_word_a_typo_stands_for_and_leaves_exact_answers_alone() {
+        let (_dir, index) = index_with_documents(5);
+        let db = rusqlite::Connection::open(index.path()).unwrap();
+        for (root, text, created) in [
+            (
+                "ses_archie",
+                "Archie can now work on both repos in one thread",
+                1,
+            ),
+            ("ses_type", "The archetype can fit now and work waits", 9),
+        ] {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,?2,NULL,?3,'user')",
+                rusqlite::params![root, text, created],
+            )
+            .unwrap();
+        }
+        let interrupted = Arc::new(AtomicBool::new(false));
+        let interrupts = Arc::new(Mutex::new(Vec::new()));
+        let mut states = States::new();
+        let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
+        let deep = deep_answer(&index, state, "arche can now work", &|| false)
+            .unwrap()
+            .unwrap();
+        let mut ranked: Vec<_> = deep.matches.iter().collect();
+        ranked.sort_by_key(|(_, hit)| (hit.rank(), std::cmp::Reverse(hit.created_ms)));
+        assert_eq!(ranked[0].0, "opencode:host:ses_archie", "{ranked:?}");
+        let exact = deep_answer(&index, state, "archie can now work", &|| false)
+            .unwrap()
+            .unwrap();
+        assert_eq!(ids(&exact.matches), vec!["opencode:host:ses_archie"]);
+        assert!(deep_answer(&index, state, "arche can now work", &|| true)
+            .unwrap()
+            .is_none());
     }
 
     #[test]
