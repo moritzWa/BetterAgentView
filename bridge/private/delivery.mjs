@@ -1,7 +1,7 @@
 // Pure helpers: what the model may honestly say about one send. No I/O.
 // claim_ceiling is the strongest claim allowed: none < queued < accepted < completed.
 
-export const REPORT_RULE='Report status only when asked or when the owner needs to act. Never claim more than claim_ceiling. Queued means saved for automatic pickup. Accepted means OpenCode queued it for processing, not that it appeared as a user turn or finished. Only report a completed turn after confirmed completion.';
+export const REPORT_RULE='Report status only when asked or when the owner needs to act. Never claim more than claim_ceiling. Queued means saved for automatic pickup. Accepted means OpenCode accepted it for processing, not that it appeared as a user turn or finished. Only report a completed turn after confirmed completion.';
 export const QUEUE_CHANGE_RULE='Use say_to_owner. Only cancelled or already_cancelled means it was retracted. OpenCode acceptance is not completion and cannot be undone here. Do not automatically send a follow-up or retry with a newer revision.';
 
 const SAYS={
@@ -10,7 +10,7 @@ const SAYS={
   queued_waiting_for_mac:'Message saved for automatic pickup.',
   delivery_in_progress:'The Mac picked up the message. OpenCode has not confirmed acceptance.',
   accepted_by_session:'OpenCode queued your message for processing.',
-  accepted_behind_running_turn:'OpenCode accepted your message. At the last check it was queued behind the running turn.',
+  accepted_into_running_turn:'OpenCode accepted your message into the running turn. The agent reads it at its next step; anything it already started is not stopped.',
   completed_confirmed:'The session got it, finished, and replied.',
   needs_confirmation:'It is held. The session changed after you decided. I need your OK before it goes.',
   needs_confirmation_blocked:'It is waiting behind an earlier message that needs your OK.',
@@ -27,15 +27,15 @@ const view=(delivery_state,claim_ceiling,owner_action='none',say=delivery_state)
 /** @param receipt public outbox receipt (status, blocked_by?)
  *  @param freshness gate.activity result (mac_seen_recently)
  *  @param completion true only when a native completed state and a correlated reply are confirmed
- *  @param behindRunningTurn true only when the last check showed an earlier turn still running */
-export function deliveryView(receipt,freshness={},completion=false,behindRunningTurn=false) {
+ *  @param intoRunningTurn true only when the last check showed an earlier turn still running */
+export function deliveryView(receipt,freshness={},completion=false,intoRunningTurn=false) {
   switch(receipt?.status) {
     case 'leased':return view('delivery_in_progress','queued');
     case 'queued': {
       if(['needs_confirmation','uncertain'].includes(receipt.blocked_by?.status))return view('needs_confirmation','none','reconfirm','needs_confirmation_blocked');
       return freshness.mac_seen_recently===false?view('queued_mac_offline','queued'):view('queued_waiting_for_mac','queued');
     }
-    case 'accepted':return completion?view('completed_confirmed','completed'):view('accepted_by_session','accepted','none',behindRunningTurn?'accepted_behind_running_turn':'accepted_by_session');
+    case 'accepted':return completion?view('completed_confirmed','completed'):view('accepted_by_session','accepted','none',intoRunningTurn?'accepted_into_running_turn':'accepted_by_session');
     case 'needs_confirmation':return view('needs_confirmation','none','reconfirm');
     case 'cancelled':return view('cancelled','none');
     case 'failed':return view('failed','none','retry');

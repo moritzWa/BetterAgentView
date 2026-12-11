@@ -60,6 +60,11 @@ a failed save is not a delivery failure. If the outcome is unknown, reuse the
 same operation ID and arguments on retry. A retry never creates a second
 request and may surface a known failure that needs the owner's action.
 
+The connector hands a message to OpenCode with steer delivery. Sent while the
+session is idle, it starts a turn. Sent while a turn runs, it joins that turn at
+the turn's next step, so a correction reaches an agent that has not yet acted.
+An action the agent already started is not stopped.
+
 Use `message_status` and `start_status` only for an explicit follow-up or when
 the outcome is needed for the owner's next instruction. OpenCode acceptance
 means it accepted the request for processing, not that it wrote a user turn.

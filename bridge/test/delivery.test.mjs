@@ -146,7 +146,7 @@ test('status only reports the running turn when fresh evidence identifies an ear
   const check=async(runtime=snapshot)=>body(await rpcRaw('message_status',{operation_id:args.operation_id},{...gate,runtime:async()=>runtime}));
   const busy=await check();
   assert.equal(busy.status,'accepted');assert.equal(busy.claim_ceiling,'accepted');
-  assert.equal(busy.say_to_owner,'OpenCode accepted your message. At the last check it was queued behind the running turn.');
+  assert.equal(busy.say_to_owner,'OpenCode accepted your message into the running turn. The agent reads it at its next step; anything it already started is not stopped.');
   assert.equal(busy.delivery_confirmed,false);assert.equal(busy.completion_confirmed,false);
   for(const runtime of [
     {...snapshot,checked_at:beforeEnqueue},

@@ -171,4 +171,21 @@ with ExitStack() as cleanup:
     assert rpc("message_status", dict(message_id=c["message_id"]))["status"] == "accepted"
     assert native_inputs(C) == 1
     assert rpc("cancel_message", dict(message_id=c["message_id"], confirmed=True))["outcome"] == "already_accepted"
+    # A message that reaches the session while a turn runs must join that turn, not wait
+    # for it to end: the agent may be about to act on what the message corrects.
+    D, E = "QA-SLOW first instruction", "QA-E correction sent while the turn runs"
+    d = rpc("send_session_message", dict(operation_id="qa_running_d", session_id=sid, text=D))
+    assert "true" in deliver(), "the connector must pick up the first instruction"
+    wait(lambda: any(m["id"] == d["message_id"] for m in messages()), "native input D")
+    e = rpc("send_session_message", dict(operation_id="qa_running_e", session_id=sid, text=E))
+    assert not any("SLOW_DONE" in str(m.get("content")) for m in messages()), "the turn must still be running"
+    assert "true" in deliver(), "the connector must pick up the correction"
+    wait(lambda: any("SLOW_DONE" in str(m.get("content")) for m in replies()), "native reply to D", 60)
+    ordered = messages()
+    first_done = next(i for i, m in enumerate(ordered) if m["type"] == "assistant" and "SLOW_DONE" in str(m.get("content")))
+    placed = next(i for i, m in enumerate(ordered) if m["id"] == e["message_id"])
+    assert placed < first_done, ("the correction waited for the running turn to end", placed, first_done)
+    done = str(ordered[first_done].get("content"))
+    assert E in done and D in done, done
+    print("RUNNING a correction sent mid-turn joined the running turn and the agent saw it before its first reply", flush=True)
     print("PASS outbound queue: retract, edit, and race outcomes verified through the real connector and OpenCode", sid, flush=True)

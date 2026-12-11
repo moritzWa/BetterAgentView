@@ -934,7 +934,7 @@ fn deliver_message(
                         config.opencode_bin.clone(),
                     )?
                 };
-                supervisor.queue_remote_reply(
+                supervisor.send_remote_reply(
                     id,
                     Path::new(&capture.cwd),
                     capture.state["title"].as_str().unwrap_or("Session"),

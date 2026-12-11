@@ -103,11 +103,11 @@ export async function privateMcp(request: Request,{db:rawDb,store,principal,outb
     const status_fresh=Boolean(status&&runtime.available&&!runtime.partial&&freshness.mac_seen_recently&&(runtime.checked_at??0)>Date.now()-30_000);
     const completion_confirmed=Boolean(input&&replies.length&&status&&status.last_user_message_id===receipt.message_id&&status.status==='done'&&status_fresh);
     // An admission receipt does not describe the running turn. Only a fresh native
-    // observation of a known earlier turn supports the more specific queue wording.
-    const behindRunningTurn=Boolean(!input&&status_fresh&&status?.status==='working'&&status.health==='running'
+    // observation of a known earlier turn supports the more specific running-turn wording.
+    const intoRunningTurn=Boolean(!input&&status_fresh&&status?.status==='working'&&status.health==='running'
       &&status.last_user_message_id&&status.last_user_message_id!==receipt.message_id
       &&status.turn_started_at&&status.turn_started_at<enqueuedAt&&(runtime.checked_at??0)>=enqueuedAt);
-    return {...deliveryView(receipt,freshness,completion_confirmed,behindRunningTurn),...receipt,...freshness,status_observed_at:runtime.checked_at,status_fresh,delivery_confirmed:Boolean(input),input_in_history:Boolean(input),reply_available:replies.length>0,reply_after:input?Number(input.message_order):null,
+    return {...deliveryView(receipt,freshness,completion_confirmed,intoRunningTurn),...receipt,...freshness,status_observed_at:runtime.checked_at,status_fresh,delivery_confirmed:Boolean(input),input_in_history:Boolean(input),reply_available:replies.length>0,reply_after:input?Number(input.message_order):null,
       completion_confirmed,recipient_status:status?.status??'unknown',recipient_reason:status?.reason??null,
       next_action:replies.length?'read_session_after_reply_after':'check_message_status',
       note:completion_confirmed?'A native completed state and synced reply are correlated to this input.':'OpenCode accepted this input for processing. Do not reuse a reply from before this input.'};
@@ -203,7 +203,7 @@ export async function privateMcp(request: Request,{db:rawDb,store,principal,outb
     const consumed=[...row.text].length;
     return {...row,...freshness,offset,next_offset:offset+consumed<row.total_characters?offset+consumed:null};
   });
-  register('send_session_message','Save the exact new instruction the owner just gave to their paired OpenCode session, even if the Mac is offline. Use the outbound queue tools instead to edit or retract an earlier queued message. Call immediately without an approval screen or another read. '+WRITE_CLIENT_GUIDE+' For a name use session_brief(query), then send to its exact session_id. Accepted messages reveal hidden sessions on the dashboard. Pass base_cursor and context only if already available from session_brief.send_params. Preserve operation_id and arguments on retry. Describe a lookup failure only when failure_stage is target_lookup.',async args=>{
+  register('send_session_message','Save the exact new instruction the owner just gave to their paired OpenCode session, even if the Mac is offline. Use the outbound queue tools instead to edit or retract an earlier queued message; they only work before the Mac picks it up, normally within seconds. If the owner corrects or withdraws an instruction already sent, send the correction as a new message that says what it replaces. A running agent reads it at its next step. Never call it while the owner is still deciding or has just said to wait. Call immediately without an approval screen or another read. '+WRITE_CLIENT_GUIDE+' For a name use session_brief(query), then send to its exact session_id. Accepted messages reveal hidden sessions on the dashboard. Pass base_cursor and context only if already available from session_brief.send_params. Preserve operation_id and arguments on retry. Describe a lookup failure only when failure_stage is target_lookup.',async args=>{
     const receipt=await outbox.send(principal,{...args,session_id:pairedSessionId(args.session_id)});
     const {operation_id,session_id,message_id,status}=receipt;
     const guidance=['queued','leased','accepted'].includes(status)?enqueueSuccess('Message sent successfully.'):{say_to_owner:deliveryView(receipt).say_to_owner};
