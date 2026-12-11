@@ -181,7 +181,7 @@ with ExitStack() as cleanup:
     assert not any("SLOW_DONE" in str(m.get("content")) for m in messages()), "the turn must still be running"
     assert "true" in deliver(), "the connector must pick up the correction"
     wait(lambda: any("SLOW_DONE" in str(m.get("content")) for m in replies()), "native reply to D", 60)
-    ordered = messages()
+    ordered = sorted(messages(), key=lambda m: m["time"]["created"])
     first_done = next(i for i, m in enumerate(ordered) if m["type"] == "assistant" and "SLOW_DONE" in str(m.get("content")))
     placed = next(i for i, m in enumerate(ordered) if m["id"] == e["message_id"])
     assert placed < first_done, ("the correction waited for the running turn to end", placed, first_done)
