@@ -1949,11 +1949,6 @@ impl HistoryIndex {
         if fetched.is_none() {
             return Ok(None);
         }
-        if Self::needs_typo_rescue(&best, needle)
-            && !self.typo_rescue(searcher, needle, SEARCH_CANDIDATES, cancelled, &mut best)?
-        {
-            return Ok(None);
-        }
         crate::perf!(
             "history-search",
             "{:?} {:?}: {} candidates, {} sessions{}",
@@ -2232,7 +2227,9 @@ impl HistoryIndex {
     /// Add to `best` the sessions whose words are `needle`'s words with a
     /// typo ("arche" for "archie"), keeping a session's better hit. Reads up
     /// to `limit` of the newest candidate documents. `false` means
-    /// `cancelled` or an interrupt ended it.
+    /// `cancelled` or an interrupt ended it. It reads far more than an exact
+    /// search does, so only the picker's idle stage calls it, never a search
+    /// that blocks a key or a caller.
     pub fn typo_rescue(
         &self,
         searcher: &Searcher,
@@ -3888,7 +3885,19 @@ pub(crate) mod tests {
         )
         .unwrap();
         assert!(refresh(&index));
-        let found = index.search("arche can now work").unwrap();
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let with_typos = |needle: &str| {
+            let mut found = index.search(needle).unwrap();
+            if HistoryIndex::needs_typo_rescue(&found, needle) {
+                assert!(index
+                    .typo_rescue(&searcher, needle, 3000, &|| false, &mut found)
+                    .unwrap());
+            }
+            found
+        };
+        let found = with_typos("arche can now work");
         let archie = found
             .get("opencode:host:ses_archie")
             .expect("Archie is one letter from arche");
@@ -3899,12 +3908,21 @@ pub(crate) mod tests {
         assert!(!found.contains_key("opencode:host:ses_other"));
         // A word spelled right never goes looking for typos.
         let exact = index.search("archie can now work").unwrap();
+        assert!(!HistoryIndex::needs_typo_rescue(
+            &exact,
+            "archie can now work"
+        ));
         assert_eq!(
             exact.keys().collect::<Vec<_>>(),
             vec!["opencode:host:ses_archie"]
         );
+        // The exact search alone never reads for typos.
+        assert!(!index
+            .search("arche can now work")
+            .unwrap()
+            .contains_key("opencode:host:ses_archie"));
         // One word alone, with the typo in the middle of a long word.
-        let single = index.search("recpie").unwrap();
+        let single = with_typos("recpie");
         assert!(single.contains_key("opencode:host:ses_other"), "{single:?}");
     }
 
