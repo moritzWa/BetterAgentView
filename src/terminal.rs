@@ -3500,6 +3500,10 @@ fn handle_key(app: &mut App, key: KeyEvent) -> AppAction {
                 app.delete_to_line_start();
                 AppAction::None
             }
+            KeyCode::Char('d') if app.input_cursor_movable() => {
+                app.delete_next_input();
+                AppAction::None
+            }
             KeyCode::Char('v') => app.request_image_paste(),
             _ => AppAction::None,
         };
@@ -3509,6 +3513,25 @@ fn handle_key(app: &mut App, key: KeyEvent) -> AppAction {
     // only when the clipboard holds nothing but image data.
     if key.modifiers.contains(KeyModifiers::SUPER) && key.code == KeyCode::Char('v') {
         return app.request_image_paste();
+    }
+    if key.modifiers.contains(KeyModifiers::SUPER)
+        && app.input_cursor_movable()
+        && matches!(key.code, KeyCode::Char('a' | 'c' | 'x'))
+    {
+        match key.code {
+            KeyCode::Char('a') => app.select_all_input(),
+            KeyCode::Char('c') => {
+                if let Some(text) = app.selected_input_text() {
+                    copy_to_clipboard(app, &text, "copied");
+                }
+            }
+            _ => {
+                if let Some(text) = app.cut_input_selection() {
+                    copy_to_clipboard(app, &text, "cut");
+                }
+            }
+        }
+        return AppAction::None;
     }
     if key.modifiers.contains(KeyModifiers::SUPER)
         && key.code == KeyCode::Char('k')
@@ -3565,6 +3588,13 @@ fn handle_key(app: &mut App, key: KeyEvent) -> AppAction {
         app.delete_previous_word();
         return AppAction::None;
     }
+    if key.modifiers.contains(KeyModifiers::ALT)
+        && key.code == KeyCode::Delete
+        && app.input_cursor_movable()
+    {
+        app.delete_next_word();
+        return AppAction::None;
+    }
     if key.modifiers.contains(KeyModifiers::SUPER) && app.overlay == Overlay::None {
         match key.code {
             KeyCode::Up => {
@@ -3601,6 +3631,12 @@ fn handle_key(app: &mut App, key: KeyEvent) -> AppAction {
         let by_word = key.modifiers.contains(KeyModifiers::ALT);
         let by_line = key.modifiers.contains(KeyModifiers::SUPER);
         let movement = match key.code {
+            KeyCode::Up if by_line && !app.picker_filter_active() => {
+                Some(CursorMovement::TextStart)
+            }
+            KeyCode::Down if by_line && !app.picker_filter_active() => {
+                Some(CursorMovement::TextEnd)
+            }
             KeyCode::Left if by_line => Some(CursorMovement::LineStart),
             KeyCode::Right if by_line => Some(CursorMovement::LineEnd),
             KeyCode::Left if by_word => Some(CursorMovement::WordLeft),
@@ -3631,6 +3667,11 @@ fn handle_key(app: &mut App, key: KeyEvent) -> AppAction {
             app.delete_next_input();
             return AppAction::None;
         }
+    }
+
+    // A Cmd shortcut nothing above claimed is not typing.
+    if key.modifiers.contains(KeyModifiers::SUPER) && matches!(key.code, KeyCode::Char(_)) {
+        return AppAction::None;
     }
 
     match key.code {
@@ -4185,6 +4226,13 @@ fn dispatch_action<T: DashboardTerminal, C: DashboardControl>(
             refresh: handle_action_legacy(terminal, app, other, control),
             ..ActionEffect::default()
         },
+    }
+}
+
+fn copy_to_clipboard(app: &mut App, text: &str, done: &str) {
+    match crate::clipboard::copy_text(text) {
+        Ok(()) => app.set_notice(done),
+        Err(error) => app.set_notice(format!("{done} failed: {error:#}")),
     }
 }
 
@@ -6403,6 +6451,92 @@ mod tests {
             AppAction::PasteImage
         );
         assert_eq!(app.input, "x");
+    }
+
+    #[test]
+    fn unclaimed_super_shortcuts_do_not_type_their_letter() {
+        let mut app = app();
+        app.start_new_session(None);
+        handle_key(&mut app, key(KeyCode::Char('h')));
+        for letter in ['x', 'c', 'u', 'w'] {
+            handle_key(
+                &mut app,
+                modified_key(KeyCode::Char(letter), KeyModifiers::SUPER),
+            );
+        }
+        assert_eq!(app.input, "h");
+
+        let mut dashboard = self::app();
+        handle_key(
+            &mut dashboard,
+            modified_key(KeyCode::Char('c'), KeyModifiers::SUPER),
+        );
+        assert_eq!(dashboard.overlay, Overlay::None);
+    }
+
+    #[test]
+    fn super_a_selects_the_draft_and_typing_replaces_it() {
+        let mut app = app();
+        app.start_new_session(None);
+        for letter in "hello world".chars() {
+            handle_key(&mut app, key(KeyCode::Char(letter)));
+        }
+        handle_key(
+            &mut app,
+            modified_key(KeyCode::Char('a'), KeyModifiers::SUPER),
+        );
+        assert_eq!(app.input_selection(), Some(0..11));
+        assert_eq!(app.selected_input_text().as_deref(), Some("hello world"));
+        handle_key(&mut app, key(KeyCode::Char('z')));
+        assert_eq!(app.input, "z");
+    }
+
+    #[test]
+    fn cut_removes_the_selection_and_undo_restores_it() {
+        let mut app = app();
+        app.start_new_session(None);
+        for letter in "one two".chars() {
+            handle_key(&mut app, key(KeyCode::Char(letter)));
+        }
+        app.select_all_input();
+        assert_eq!(app.cut_input_selection().as_deref(), Some("one two"));
+        assert_eq!(app.input, "");
+        handle_key(
+            &mut app,
+            modified_key(KeyCode::Char('z'), KeyModifiers::SUPER),
+        );
+        assert_eq!(app.input, "one two");
+    }
+
+    #[test]
+    fn super_up_and_down_jump_to_the_draft_ends() {
+        let mut app = app();
+        app.start_new_session(None);
+        app.paste_input("first\nsecond\nthird");
+        handle_key(&mut app, modified_key(KeyCode::Up, KeyModifiers::SUPER));
+        assert_eq!(app.input_cursor(), 0);
+        handle_key(&mut app, modified_key(KeyCode::Down, KeyModifiers::SUPER));
+        assert_eq!(app.input_cursor(), app.input.len());
+        handle_key(
+            &mut app,
+            modified_key(KeyCode::Up, KeyModifiers::SUPER | KeyModifiers::SHIFT),
+        );
+        assert_eq!(app.input_selection(), Some(0..app.input.len()));
+    }
+
+    #[test]
+    fn option_delete_and_control_d_delete_forward() {
+        let mut app = app();
+        app.start_new_session(None);
+        app.paste_input("alpha beta gamma");
+        handle_key(&mut app, modified_key(KeyCode::Home, KeyModifiers::NONE));
+        handle_key(&mut app, modified_key(KeyCode::Delete, KeyModifiers::ALT));
+        assert_eq!(app.input, " beta gamma");
+        handle_key(
+            &mut app,
+            modified_key(KeyCode::Char('d'), KeyModifiers::CONTROL),
+        );
+        assert_eq!(app.input, "beta gamma");
     }
 
     #[test]

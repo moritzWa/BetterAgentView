@@ -129,6 +129,8 @@ pub enum CursorMovement {
     Down,
     LineStart,
     LineEnd,
+    TextStart,
+    TextEnd,
 }
 
 /// Where `movement` takes a cursor at byte `cursor` of `input`.
@@ -157,6 +159,8 @@ fn moved_cursor(input: &str, cursor: usize, movement: CursorMovement) -> usize {
         }
         CursorMovement::LineStart => line_start,
         CursorMovement::LineEnd => line_end,
+        CursorMovement::TextStart => 0,
+        CursorMovement::TextEnd => input.len(),
         CursorMovement::Up | CursorMovement::Down => {
             let column = input[line_start..cursor].chars().count();
             let (start, end) = if movement == CursorMovement::Up {
@@ -3086,6 +3090,55 @@ impl App {
         }
         let target = moved_cursor(self.picker_filter_text(), self.input_cursor(), movement);
         self.place_input_cursor(target);
+    }
+
+    /// Cmd+A: select the whole draft or search field.
+    pub fn select_all_input(&mut self) {
+        self.stop_draft_motion();
+        if !self.input_cursor_movable() || self.picker_filter_text().is_empty() {
+            return;
+        }
+        self.set_input_anchor(Some(0));
+        self.place_input_cursor(self.picker_filter_text().len());
+    }
+
+    /// The selected text as the clipboard should get it: pasted-text tokens
+    /// stand for their content, as they do on submit.
+    pub fn selected_input_text(&self) -> Option<String> {
+        let range = self.input_selection()?;
+        let selected = &self.picker_filter_text()[range];
+        Some(if self.picker_filter_active() {
+            selected.to_owned()
+        } else {
+            self.pasted.expand(selected)
+        })
+    }
+
+    /// Cmd+X: remove the selection and return what it held.
+    pub fn cut_input_selection(&mut self) -> Option<String> {
+        let selected = self.selected_input_text()?;
+        self.edit_draft(DraftEditKind::Single, |app| {
+            app.delete_input_selection();
+            app.reconcile_picker_selection();
+        });
+        Some(selected)
+    }
+
+    /// Option+Delete: delete the word after the cursor.
+    pub fn delete_next_word(&mut self) {
+        self.edit_draft(DraftEditKind::Single, |app| {
+            if !app.input_cursor_movable() {
+                return;
+            }
+            if !app.delete_input_selection() {
+                let cursor = app.input_cursor();
+                let field = app.active_text_field();
+                let boundary = moved_cursor(field, cursor, CursorMovement::WordRight);
+                field.replace_range(cursor..boundary, "");
+                app.place_input_cursor(cursor);
+            }
+            app.reconcile_picker_selection();
+        });
     }
 
     /// Delete the character after the cursor (the Delete key).
