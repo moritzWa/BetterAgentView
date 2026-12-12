@@ -1217,6 +1217,7 @@ fn retry_or_fail(
 
 /// Answer `request` as fast as possible. Returns the request again when a
 /// fuller answer should follow once typing pauses.
+#[allow(clippy::too_many_arguments)] // Coordinates the worker state and its cancellation channels.
 fn fast(
     states: &mut States,
     request: Request,
@@ -2847,7 +2848,7 @@ mod tests {
             let mut first_slow = Vec::new();
             let mut first_isolated = Vec::new();
             let mut deep_isolated = Vec::new();
-            for typed in sequences.iter().copied() {
+            for typed in &sequences {
                 // Baseline: what each key cost when every key ran its SQL.
                 let baseline = index
                     .open_searcher(Arc::new(AtomicBool::new(false)))
