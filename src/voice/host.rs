@@ -959,7 +959,14 @@ mod tests {
                         let passage =
                             serde_json::to_string(&(&hit.snippet, &hit.message, &hit.messages))
                                 .unwrap();
-                        (&hit.id, hit.messages.len(), digest(&passage))
+                        (
+                            &hit.id,
+                            hit.messages
+                                .iter()
+                                .map(|message| &message.matched.id)
+                                .collect::<Vec<_>>(),
+                            digest(&passage),
+                        )
                     })
                     .collect();
                 eprintln!("host iteration={iteration} scoped={scoped} elapsed_us={} hits={summary:?} note={} target_rank={:?}",
