@@ -27,7 +27,7 @@ use std::time::{Duration, Instant};
 
 use crate::history_index::{
     narrowing, CachedRow, Continuation, HistoryIndex, Narrowing, PreparedRanker, SearchHit,
-    Searcher,
+    Searcher, TypoLookup,
 };
 
 pub type Matches = BTreeMap<String, SearchHit>;
@@ -46,6 +46,10 @@ const DEEP_ROWS: i64 = 3000;
 /// Send the fast answer first, then refine as soon as the request queue is
 /// empty. New generations still interrupt full-depth work.
 const DEEP_AFTER_IDLE: Duration = Duration::ZERO;
+/// A search with a typo in it is looked for once typing has paused this long.
+/// An answer with no session at all does not wait: the picker would show
+/// "Searching…" meanwhile.
+const TYPO_AFTER_IDLE: Duration = Duration::from_millis(150);
 /// Earlier answers kept per index, to narrow from.
 const CACHE_ENTRIES: usize = 4;
 
@@ -62,6 +66,7 @@ const WARM_MAX_TIME: Duration = Duration::from_secs(20);
 /// A warm-up is not repeated sooner than this.
 const WARM_EVERY: Duration = Duration::from_secs(120);
 
+#[derive(Clone)]
 struct Request {
     generation: u64,
     requested_at: Instant,
@@ -71,6 +76,24 @@ struct Request {
     /// The index text changed since the last request: earlier rows are stale.
     cache_epoch: u64,
     eligible: Option<Arc<HashSet<String>>>,
+}
+
+/// A finished answer a typo in the needle may explain: no session has every
+/// word spelled as typed.
+struct TypoJob {
+    request: Request,
+    base: Matches,
+    lookup: TypoLookup,
+}
+
+impl TypoJob {
+    fn wait(&self) -> Duration {
+        if self.base.is_empty() {
+            Duration::ZERO
+        } else {
+            TYPO_AFTER_IDLE.saturating_sub(self.request.requested_at.elapsed())
+        }
+    }
 }
 
 enum Message {
@@ -124,6 +147,9 @@ pub struct PickerSearch {
     cache_epoch: u64,
     worker: Option<JoinHandle<()>>,
     inventory: Option<Inventory>,
+    /// The needle whose empty answer a typo may explain; the worker sends the
+    /// typo answer next, so the picker says "Searching…", not "No sessions".
+    typo_wait: Option<String>,
 }
 
 impl PickerSearch {
@@ -157,6 +183,7 @@ impl PickerSearch {
             cache_epoch: 0,
             worker,
             inventory: None,
+            typo_wait: None,
         }
     }
 
@@ -172,6 +199,7 @@ impl PickerSearch {
         self.interrupt_running();
         self.requested = Some(needle.to_owned());
         self.finished = None;
+        self.typo_wait = None;
         if let Some(requests) = &self.requests {
             let _ = requests.send(Message::Search(Request {
                 generation,
@@ -237,6 +265,7 @@ impl PickerSearch {
         self.interrupt_running();
         self.requested = None;
         self.finished = None;
+        self.typo_wait = None;
     }
 
     pub fn accepts(&self, done: &Done) -> bool {
@@ -259,7 +288,8 @@ impl PickerSearch {
     /// Whether the requested search has not delivered its complete answer,
     /// so the dashboard keeps polling for it.
     pub fn awaiting_final(&self) -> bool {
-        self.requested.is_some() && self.requested != self.finished
+        self.requested.is_some()
+            && (self.requested != self.finished || self.typo_wait == self.requested)
     }
 
     /// The answers that arrived since the last call, oldest first, for the
@@ -272,6 +302,15 @@ impl PickerSearch {
             }
             if done.complete || done.error.is_some() {
                 self.finished = Some(done.needle.clone());
+            }
+            if done.complete && done.error.is_none() {
+                if self.typo_wait.as_deref() == Some(done.needle.as_str()) {
+                    self.typo_wait = None;
+                } else if done.matches.is_empty()
+                    && HistoryIndex::needs_typo_rescue(&done.matches, &done.needle)
+                {
+                    self.typo_wait = Some(done.needle.clone());
+                }
             }
             answers.push(done);
         }
@@ -645,8 +684,6 @@ fn fast_eligible_answer(
                         continuation: None,
                     },
                 );
-                // A typo is looked for only by the full-depth answer.
-                let exact = exact && !HistoryIndex::needs_typo_rescue(&matches, needle);
                 return Ok(Some(IndexAnswer {
                     matches,
                     exact,
@@ -724,7 +761,7 @@ fn fast_eligible_answer(
         );
     }
     // Both schemas get an early answer; final coverage always uses DEEP_ROWS.
-    let exact = fetched.complete && !HistoryIndex::needs_typo_rescue(&best, needle);
+    let exact = fetched.complete;
     Ok(Some(IndexAnswer {
         matches: best,
         exact,
@@ -765,11 +802,6 @@ fn deep_answer(
     let Some(fetched) = fetched else {
         return Ok(None);
     };
-    if HistoryIndex::needs_typo_rescue(&best, needle)
-        && !index.typo_rescue(&state.searcher, needle, DEEP_ROWS, stale, &mut best)?
-    {
-        return Ok(None);
-    }
     if state.searcher.is_v2() && !fetched.rows.is_empty() {
         remember(
             state,
@@ -821,8 +853,17 @@ fn run_with_prime(
     // A request whose fast answer was sent. Queued keys take priority over
     // its cancelable full-depth refinement.
     let mut deferred: Option<Request> = None;
+    // The answer a typo may explain, looked into once nothing else is wanted.
+    let mut typo: Option<TypoJob> = None;
     loop {
-        let message = if deferred.is_some() {
+        let message = if deferred.is_none() && typo.is_some() {
+            let remaining = typo.as_ref().map_or(Duration::ZERO, TypoJob::wait);
+            match requests.recv_timeout(remaining) {
+                Ok(message) => Some(message),
+                Err(RecvTimeoutError::Timeout) => None,
+                Err(RecvTimeoutError::Disconnected) => return,
+            }
+        } else if deferred.is_some() {
             // Idle is measured since the input, not since the slowest
             // provider finished its fast answer. Retrieval already consumed
             // some of the same idle interval; do not add it a second time.
@@ -841,6 +882,10 @@ fn run_with_prime(
             }
         };
         let Some(message) = message else {
+            if let Some(job) = deferred.is_none().then(|| typo.take()).flatten() {
+                typo_stage(&mut states, &job, &done, &latest, &interrupted, &interrupts);
+                continue;
+            }
             if let Some(request) = deferred.take() {
                 if let Err(error) = deep(
                     &mut states,
@@ -849,6 +894,7 @@ fn run_with_prime(
                     &latest,
                     &interrupted,
                     &interrupts,
+                    &mut typo,
                 ) {
                     clear_states(&mut states, &interrupts);
                     deferred = retry_or_fail(request, error, &done, &latest);
@@ -905,6 +951,7 @@ fn run_with_prime(
                 }
                 Message::Search(mut request) => {
                     foreground_started = true;
+                    typo = None;
                     let mut other = None;
                     while let Ok(newer) = requests.try_recv() {
                         match newer {
@@ -922,6 +969,7 @@ fn run_with_prime(
                         &latest,
                         &interrupted,
                         &interrupts,
+                        &mut typo,
                     );
                     message = other;
                 }
@@ -1169,6 +1217,7 @@ fn retry_or_fail(
 
 /// Answer `request` as fast as possible. Returns the request again when a
 /// fuller answer should follow once typing pauses.
+#[allow(clippy::too_many_arguments)] // Coordinates the worker state and its cancellation channels.
 fn fast(
     states: &mut States,
     request: Request,
@@ -1177,6 +1226,7 @@ fn fast(
     latest: &AtomicU64,
     interrupted: &Arc<AtomicBool>,
     interrupts: &Interrupts,
+    typo: &mut Option<TypoJob>,
 ) -> Option<Request> {
     if request.generation != latest.load(Ordering::SeqCst) {
         return None;
@@ -1291,6 +1341,16 @@ fn fast(
         merged.len(),
         if exact { "" } else { ", deeper to follow" }
     );
+    if let Some(lookup) = exact
+        .then(|| HistoryIndex::typo_lookup(&merged, &request.needle))
+        .flatten()
+    {
+        *typo = Some(TypoJob {
+            request: request.clone(),
+            base: merged.clone(),
+            lookup,
+        });
+    }
     let _ = done.send(Done {
         generation: request.generation,
         needle: request.needle.clone(),
@@ -1312,6 +1372,7 @@ fn deep(
     latest: &AtomicU64,
     interrupted: &Arc<AtomicBool>,
     interrupts: &Interrupts,
+    typo: &mut Option<TypoJob>,
 ) -> anyhow::Result<()> {
     if request.generation != latest.load(Ordering::SeqCst) {
         return Ok(());
@@ -1353,6 +1414,13 @@ fn deep(
         started.elapsed(),
         merged.len()
     );
+    if let Some(lookup) = HistoryIndex::typo_lookup(&merged, &request.needle) {
+        *typo = Some(TypoJob {
+            request: request.clone(),
+            base: merged.clone(),
+            lookup,
+        });
+    }
     let _ = done.send(Done {
         generation: request.generation,
         needle: request.needle.clone(),
@@ -1364,6 +1432,97 @@ fn deep(
         error: None,
     });
     Ok(())
+}
+
+/// The words of the needle with a typo, looked for after the exact answer
+/// and the full-depth one, which it never delays. Sends the answer again
+/// with the sessions found, and always once when the answer had none, so the
+/// picker that waited for it stops waiting.
+fn typo_stage(
+    states: &mut States,
+    job: &TypoJob,
+    done: &Sender<Done>,
+    latest: &AtomicU64,
+    interrupted: &Arc<AtomicBool>,
+    interrupts: &Interrupts,
+) {
+    let request = &job.request;
+    if request.generation != latest.load(Ordering::SeqCst) {
+        return;
+    }
+    let _interactive = crate::history_index::interactive_search_guard();
+    interrupted.store(false, Ordering::SeqCst);
+    let stale = || request.generation != latest.load(Ordering::SeqCst);
+    if stale() {
+        return;
+    }
+    let started = Instant::now();
+    let mut merged = job.base.clone();
+    let mut changed = false;
+    let outcome = (|| -> anyhow::Result<bool> {
+        for index in &request.indices {
+            state_for(states, index, interrupted, interrupts)?;
+        }
+        for index in &request.indices {
+            let Some(state) = states.get(&index.path().to_path_buf()) else {
+                continue;
+            };
+            let mut found = Matches::new();
+            if !index.typo_rescue(
+                &state.searcher,
+                &request.needle,
+                job.lookup,
+                DEEP_ROWS,
+                &stale,
+                &mut found,
+            )? {
+                return Ok(false);
+            }
+            for (id, hit) in found {
+                let better = match job.lookup {
+                    TypoLookup::Near
+                    | TypoLookup::Phrase
+                    | TypoLookup::Unfinished
+                    | TypoLookup::UnfinishedNear => !merged.contains_key(&id),
+                    TypoLookup::Anywhere => merged
+                        .get(&id)
+                        .map_or(true, |previous| hit.rank() < previous.rank()),
+                };
+                if better {
+                    merged.insert(id, hit);
+                    changed = true;
+                }
+            }
+        }
+        Ok(true)
+    })();
+    if stale() {
+        return;
+    }
+    match outcome {
+        Ok(false) => return,
+        Ok(true) => {}
+        Err(error) => crate::perf!("picker-typo", "{:?} failed: {error:#}", request.needle),
+    }
+    crate::perf!(
+        "picker-typo",
+        "{:?} in {:?}: {} sessions",
+        request.needle,
+        started.elapsed(),
+        merged.len()
+    );
+    if changed || job.base.is_empty() {
+        let _ = done.send(Done {
+            generation: request.generation,
+            needle: request.needle.clone(),
+            matches: merged,
+            metadata: Vec::new(),
+            elapsed: request.requested_at.elapsed(),
+            complete: true,
+            refinement: true,
+            error: None,
+        });
+    }
 }
 
 fn merge_metadata(
@@ -1496,6 +1655,7 @@ mod tests {
             &latest,
             &interrupted,
             &interrupts,
+            &mut None,
         );
         let answers: Vec<_> = rx.try_iter().collect();
         assert_eq!(
@@ -1886,7 +2046,8 @@ mod tests {
             &done,
             &search.latest,
             &interrupted,
-            &interrupts
+            &interrupts,
+            &mut None,
         )
         .is_none());
         fast(
@@ -1897,6 +2058,7 @@ mod tests {
             &search.latest,
             &interrupted,
             &interrupts,
+            &mut None,
         );
         let answer = answers.recv_timeout(Duration::from_secs(1)).unwrap();
         assert!(
@@ -1945,6 +2107,7 @@ mod tests {
                 &latest,
                 &interrupted,
                 &interrupts,
+                &mut None,
             )
             .unwrap();
             assert!(states.values().all(|state| state.searcher.is_usable()));
@@ -2113,7 +2276,7 @@ mod tests {
     }
 
     #[test]
-    fn deep_answer_finds_the_word_a_typo_stands_for_and_leaves_exact_answers_alone() {
+    fn a_typo_is_answered_after_the_exact_answer_without_delaying_or_changing_it() {
         let (_dir, index) = index_with_documents(5);
         let db = rusqlite::Connection::open(index.path()).unwrap();
         for (root, text, created) in [
@@ -2130,25 +2293,196 @@ mod tests {
             )
             .unwrap();
         }
-        let interrupted = Arc::new(AtomicBool::new(false));
-        let interrupts = Arc::new(Mutex::new(Vec::new()));
-        let mut states = States::new();
-        let state = state_for(&mut states, &index, &interrupted, &interrupts).unwrap();
-        let deep = deep_answer(&index, state, "arche can now work", &|| false)
-            .unwrap()
-            .unwrap();
-        let mut ranked: Vec<_> = deep.matches.iter().collect();
+        let mut search = PickerSearch::start();
+        search.request("arche can now work", std::slice::from_ref(&index));
+        let seen = wait_for_complete(&mut search);
+        let exact = seen.last().unwrap();
+        assert!(
+            !exact.matches.contains_key("opencode:host:ses_archie"),
+            "the exact answer holds only what was typed: {:?}",
+            ids(&exact.matches)
+        );
+        assert!(exact.matches.contains_key("opencode:host:ses_type"));
+        assert!(
+            !search.awaiting_final(),
+            "an answer with sessions in it is not held back for the typo stage"
+        );
+        let mut typo = None;
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while typo.is_none() && Instant::now() < deadline {
+            typo = search.poll().into_iter().next();
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let typo = typo.expect("the typo answer follows");
+        assert!(typo.refinement && typo.complete);
+        let mut ranked: Vec<_> = typo.matches.iter().collect();
         ranked.sort_by_key(|(_, hit)| (hit.rank(), std::cmp::Reverse(hit.created_ms)));
         assert_eq!(ranked[0].0, "opencode:host:ses_archie", "{ranked:?}");
-        let exact = deep_answer(&index, state, "archie can now work", &|| false)
-            .unwrap()
-            .unwrap();
-        assert_eq!(ids(&exact.matches), vec!["opencode:host:ses_archie"]);
-        assert!(deep_answer(&index, state, "arche can now work", &|| true)
-            .unwrap()
-            .is_none());
+        assert!(typo.matches.contains_key("opencode:host:ses_type"));
+
+        // A needle spelled right sends nothing more once it is answered.
+        search.request("archie can now work", std::slice::from_ref(&index));
+        let seen = wait_for_complete(&mut search);
+        assert_eq!(
+            ids(&seen.last().unwrap().matches),
+            vec!["opencode:host:ses_archie"]
+        );
+        std::thread::sleep(TYPO_AFTER_IDLE + Duration::from_millis(300));
+        assert!(search.poll().is_empty());
     }
 
+    #[test]
+    fn a_typo_is_found_next_to_a_session_that_has_the_phrase_as_typed() {
+        let (_dir, index) = index_with_documents(5);
+        let db = rusqlite::Connection::open(index.path()).unwrap();
+        for (root, text, created) in [
+            (
+                "ses_literal",
+                "Type arche can now work to try the typo search",
+                9,
+            ),
+            (
+                "ses_archie",
+                "Archie can now work on both repos in one thread",
+                1,
+            ),
+            ("ses_type", "The archetype can fit now and work waits", 5),
+        ] {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,?2,NULL,?3,'user')",
+                rusqlite::params![root, text, created],
+            )
+            .unwrap();
+        }
+        let mut search = PickerSearch::start();
+        search.request("arche can now work", std::slice::from_ref(&index));
+        let seen = wait_for_complete(&mut search);
+        let exact = seen.last().unwrap();
+        let literal = &exact.matches["opencode:host:ses_literal"];
+        assert!(!literal.partial, "{literal:?}");
+        assert!(!exact.matches.contains_key("opencode:host:ses_archie"));
+        assert!(!search.awaiting_final());
+        let mut typo = None;
+        let deadline = Instant::now() + Duration::from_secs(30);
+        while typo.is_none() && Instant::now() < deadline {
+            typo = search.poll().into_iter().next();
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let typo = typo.expect("the typo answer follows an exact one that has sessions");
+        assert!(typo.refinement && typo.complete);
+        assert!(typo.matches.contains_key("opencode:host:ses_archie"));
+        for (id, before) in &exact.matches {
+            let after = &typo.matches[id];
+            assert_eq!(
+                (before.distance, before.partial, &before.snippet),
+                (after.distance, after.partial, &after.snippet),
+                "{id} keeps its place"
+            );
+        }
+    }
+
+    #[test]
+    fn a_word_being_typed_sends_no_second_answer_however_many_sessions_match() {
+        let (_dir, index) = index_with_documents(120);
+        let db = rusqlite::Connection::open(index.path()).unwrap();
+        for n in 0..60 {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,?2,NULL,?3,'user')",
+                rusqlite::params![format!("ses_thr{n}"), format!("a slack thread {n} about threads"), n],
+            )
+            .unwrap();
+        }
+        let mut search = PickerSearch::start();
+        for needle in ["slack thr", "slack threa"] {
+            search.request(needle, std::slice::from_ref(&index));
+            let seen = wait_for_complete(&mut search);
+            assert!(!seen.last().unwrap().matches.is_empty(), "{needle}");
+            assert!(!search.awaiting_final(), "{needle}");
+            std::thread::sleep(TYPO_AFTER_IDLE + Duration::from_millis(400));
+            assert!(search.poll().is_empty(), "{needle}: no late change");
+        }
+    }
+
+    #[test]
+    fn an_empty_answer_waits_for_the_typo_stage_and_then_ends() {
+        let mut search = PickerSearch::start();
+        let (tx, rx) = channel();
+        search.results = rx;
+        let answer = |generation: u64, needle: &str| Done {
+            generation,
+            needle: needle.into(),
+            matches: Matches::new(),
+            metadata: Vec::new(),
+            elapsed: Duration::ZERO,
+            complete: true,
+            refinement: false,
+            error: None,
+        };
+        search.request("qzxvwk", &[]);
+        tx.send(answer(search.generation(), "qzxvwk")).unwrap();
+        assert_eq!(search.poll().len(), 1);
+        assert!(
+            search.awaiting_final(),
+            "no sessions yet: the picker says Searching…, not No sessions match"
+        );
+        let mut typo = answer(search.generation(), "qzxvwk");
+        typo.refinement = true;
+        tx.send(typo).unwrap();
+        assert_eq!(search.poll().len(), 1);
+        assert!(!search.awaiting_final());
+        // A word too short to be misspelled has no typo stage to wait for,
+        // and a new key forgets a wait that was never answered.
+        search.request("qzx", &[]);
+        tx.send(answer(search.generation(), "qzx")).unwrap();
+        search.poll();
+        assert!(!search.awaiting_final());
+        search.request("qzxvwk", &[]);
+        tx.send(answer(search.generation(), "qzxvwk")).unwrap();
+        search.poll();
+        assert!(search.awaiting_final());
+        search.request("qzxvw", &[]);
+        assert!(search.typo_wait.is_none());
+    }
+
+    #[test]
+    fn an_empty_answer_is_followed_by_a_typo_answer_from_the_worker() {
+        let (_dir, index) = index_with_documents(5);
+        let mut search = PickerSearch::start();
+        search.request("qzxvwk", std::slice::from_ref(&index));
+        let deadline = Instant::now() + Duration::from_secs(30);
+        let mut seen = Vec::new();
+        while Instant::now() < deadline {
+            seen.extend(search.poll());
+            if seen.iter().filter(|done| done.complete).count() == 2 {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let complete: Vec<_> = seen.iter().filter(|done| done.complete).collect();
+        assert_eq!(complete.len(), 2, "the exact answer, then the typo answer");
+        assert!(!complete[0].refinement && complete[1].refinement);
+        assert!(complete.iter().all(|done| done.matches.is_empty()));
+        assert!(!search.awaiting_final());
+    }
+
+    #[test]
+    fn a_newer_key_drops_the_typo_stage_of_the_older_one() {
+        let (_dir, index) = index_with_documents(5);
+        let db = rusqlite::Connection::open(index.path()).unwrap();
+        db.execute(
+            "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES ('ses_archie','ses_archie','Archie can now work',NULL,1,'user')",
+            [],
+        )
+        .unwrap();
+        let mut search = PickerSearch::start();
+        search.request("arche can now work", std::slice::from_ref(&index));
+        wait_for_complete(&mut search);
+        search.request("common", std::slice::from_ref(&index));
+        let seen = wait_for_complete(&mut search);
+        assert!(seen.iter().all(|done| done.needle == "common"));
+        std::thread::sleep(TYPO_AFTER_IDLE + Duration::from_millis(300));
+        assert!(search.poll().iter().all(|done| done.needle == "common"));
+    }
     #[test]
     fn deep_reuses_complete_fast_rows_only_in_the_current_snapshot() {
         let (_dir, index) = index_with_documents(50);
@@ -2481,14 +2815,18 @@ mod tests {
         );
         let index = HistoryIndex::for_test_file(path);
         let mut search = PickerSearch::start();
-        let sequences = [
+        let extra = std::env::var("AGENTVIEW_PICKER_BENCH_EXTRA").unwrap_or_default();
+        let sequences: Vec<&str> = [
             "archivlicht",
             "opencode agentview",
             "kepler",
             "lead",
             "error",
             "session worktree",
-        ];
+        ]
+        .into_iter()
+        .chain(extra.split(',').filter(|query| !query.is_empty()))
+        .collect();
         let report = |label: &str, values: &mut Vec<Duration>| {
             if values.is_empty() {
                 return;
@@ -2510,7 +2848,7 @@ mod tests {
             let mut first_slow = Vec::new();
             let mut first_isolated = Vec::new();
             let mut deep_isolated = Vec::new();
-            for typed in sequences {
+            for typed in &sequences {
                 // Baseline: what each key cost when every key ran its SQL.
                 let baseline = index
                     .open_searcher(Arc::new(AtomicBool::new(false)))
@@ -2550,7 +2888,12 @@ mod tests {
                     }
                     first_isolated.push(first.unwrap_or(started.elapsed()));
                     deep_isolated.push(started.elapsed());
-                    line.push(format!("{}:{:.1?}", length, first.unwrap_or_default()));
+                    line.push(format!(
+                        "{}:{:.1?}/{:.1?}",
+                        length,
+                        first.unwrap_or_default(),
+                        started.elapsed()
+                    ));
                 }
                 println!("  isolated {typed:?}: {}", line.join(" "));
                 // Slow typing: 80 ms between keys, the full depth never gets its pause.
@@ -2586,6 +2929,73 @@ mod tests {
                 &mut deep_isolated,
             );
             report("typing every 80 ms: key to first answer", &mut first_slow);
+        }
+    }
+
+    #[test]
+    #[ignore = "real-data typo timing on a v2 index file; set AGENTVIEW_PICKER_BENCH_V2_DB"]
+    fn real_typo_answer_timing() {
+        let path =
+            std::path::PathBuf::from(std::env::var_os("AGENTVIEW_PICKER_BENCH_V2_DB").unwrap());
+        assert!(
+            !path.to_string_lossy().contains("/.local/state/agentview"),
+            "benchmark a copy, never the live index"
+        );
+        let index = HistoryIndex::for_test_file(path);
+        let mut search = PickerSearch::start();
+        let needles = std::env::var("AGENTVIEW_PICKER_BENCH_EXTRA").unwrap_or_default();
+        for needle in needles.split(',').filter(|needle| !needle.is_empty()) {
+            for round in ["cold", "warm", "warm"] {
+                let started = Instant::now();
+                search.request(needle, std::slice::from_ref(&index));
+                let (mut complete, mut typo, mut sessions) = (None, None, 0);
+                let mut last = Matches::new();
+                let deadline = Instant::now() + Duration::from_secs(10);
+                while Instant::now() < deadline && typo.is_none() {
+                    for done in search.poll() {
+                        sessions = done.matches.len();
+                        last = done.matches.clone();
+                        if done.complete && complete.is_none() {
+                            complete = Some(started.elapsed());
+                        } else if done.complete {
+                            typo = Some((started.elapsed(), done.matches.len()));
+                        }
+                    }
+                    if complete.is_some()
+                        && !search.awaiting_final()
+                        && started.elapsed() > Duration::from_secs(2)
+                    {
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_micros(500));
+                }
+                println!(
+                    "{needle:<24} {round}: exact answer {:>9.2?} ({} sessions), typo answer {}",
+                    complete.unwrap_or_default(),
+                    sessions,
+                    typo.map_or("none".to_owned(), |(at, n)| format!(
+                        "{at:.2?} ({n} sessions)"
+                    )),
+                );
+                if round == "cold" {
+                    let mut ranked: Vec<_> = last.iter().collect();
+                    ranked.sort_by_key(|(_, hit)| (hit.rank(), std::cmp::Reverse(hit.created_ms)));
+                    for (id, hit) in ranked.into_iter().take(3) {
+                        println!(
+                            "    {id} d={} partial={} {:?}",
+                            hit.distance,
+                            hit.partial,
+                            hit.snippet
+                                .chars()
+                                .filter(|c| !c.is_control())
+                                .take(110)
+                                .collect::<String>()
+                        );
+                    }
+                }
+                search.cancel();
+                std::thread::sleep(Duration::from_millis(100));
+            }
         }
     }
 
