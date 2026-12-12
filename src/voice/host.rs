@@ -425,10 +425,17 @@ impl VoiceHost for DashboardHost {
                 .map(|w| (w.clone(), false)),
         );
         let mut content = Vec::new();
+        // Reuse each read-only connection and its page cache across query
+        // words. Longer spoken queries must not reopen the index per word.
+        let searchers: Vec<_> = indices
+            .iter()
+            .map(|index| index.open_searcher(Arc::new(std::sync::atomic::AtomicBool::new(false))))
+            .collect();
         for (needle, phrase) in &needles {
             let mut found = HashMap::new();
-            for index in &indices {
-                if let Ok(rows) = index.search(needle) {
+            for (index, searcher) in indices.iter().zip(&searchers) {
+                let Ok(searcher) = searcher else { continue };
+                if let Ok(Some(rows)) = index.search_on(searcher, needle, &|| false) {
                     found.extend(rows.into_iter().map(|(id, hit)| (id, hit.snippet)));
                 }
             }
@@ -935,13 +942,39 @@ mod tests {
         );
         let index = crate::history_index::HistoryIndex::for_test_file(path);
         assert!(index.is_ready(), "index is not ready");
+        let tool_args = std::env::var("BAV_VOICE_TOOL_ARGS").ok().map(|args| {
+            let args: serde_json::Value =
+                serde_json::from_str(&args).expect("BAV_VOICE_TOOL_ARGS must be JSON");
+            assert!(args.is_object(), "BAV_VOICE_TOOL_ARGS must be an object");
+            args
+        });
+        let selected = tool_args.as_ref().map(|_| {
+            let selected = history.iter().find(|row| row.id == session).unwrap();
+            let mut row =
+                external_row(&selected.provider_session_id, SessionState::Completed, None);
+            row.name = selected.name.clone();
+            row.cwd = selected.cwd.clone();
+            row
+        });
         let mut fake = controller(false);
         let fixture = Arc::get_mut(&mut fake).unwrap();
         fixture.history = history;
         fixture.index = Some(index);
         let host = host_with(fake, &[]);
+        if let Some(selected) = selected {
+            host.publish(&[selected]);
+        }
         let tools = super::super::tools::Tools::with_clock(host.clone(), Arc::new(|| 0));
         tools.set_viewing(Some(session.clone()));
+        if let Some(args) = tool_args {
+            // Register the real selected row's s1 handle and title before
+            // accepting model-provided session selectors. Only the read-only
+            // search tool is dispatched; arguments never select a tool name.
+            let _ = tools.notes();
+            let result = tools.run("search_history", &args);
+            println!("VOICE_TOOL_RESULT {result}");
+            return;
+        }
         for iteration in 0..5 {
             for scoped in [false, true] {
                 let request = HistoryQuery {
