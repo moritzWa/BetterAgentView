@@ -9021,6 +9021,89 @@ mod tests {
         }
     }
 
+    /// An index announcement forgets the search; the next draw asks again.
+    /// Whenever it lands between the exact answer and the typo answer, the
+    /// picker still ends with the typo session, none of the answers lost.
+    #[test]
+    fn an_index_announcement_at_any_moment_still_ends_with_the_typo_answer() {
+        let (_dir, index) = crate::history_index::tests::fixture();
+        index
+            .refresh(std::sync::Arc::new(std::sync::atomic::AtomicBool::new(
+                false,
+            )))
+            .unwrap();
+        {
+            let db = rusqlite::Connection::open(index.path()).unwrap();
+            for (root, text, created) in [
+                ("ses_literal", "Type arche can now work to try it", 9),
+                (
+                    "ses_archie",
+                    "Archie can now work on both repos in one thread",
+                    1,
+                ),
+            ] {
+                db.execute(
+                    "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,?2,'m',?3,'user')",
+                    rusqlite::params![root, text, created],
+                )
+                .unwrap();
+            }
+        }
+        let ids = |app: &App| {
+            app.hidden_choices()
+                .iter()
+                .map(|record| record.id.clone())
+                .collect::<Vec<_>>()
+        };
+        // Every millisecond of the window from the exact answer to the typo
+        // answer and a little beyond, in steps that cover each stage.
+        for delay in [0u64, 1, 5, 20, 60, 120, 149, 151, 160, 200, 260, 300, 400] {
+            let mut app = app_with(Vec::new());
+            app.enable_async_picker_search();
+            app.open_restore_picker(Vec::new());
+            app.add_restorable_sessions(
+                vec![
+                    restorable("ses_literal", "literal", "/work/a", 90),
+                    restorable("ses_archie", "archie thread", "/work/b", 80),
+                ],
+                &[],
+            );
+            app.set_history_index(Some(index.clone()));
+            app.hidden_filter = "arche can now work".into();
+            let _ = app.hidden_choices();
+            let deadline = Instant::now() + Duration::from_secs(30);
+            // The exact answer: the literal session only.
+            while !ids(&app).contains(&"opencode:host:ses_literal".to_string()) {
+                app.poll_picker_search();
+                assert!(Instant::now() < deadline, "no exact answer ({delay} ms)");
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            let answered = Instant::now();
+            // Poll while the window passes, then the index announces a change.
+            while answered.elapsed() < Duration::from_millis(delay) {
+                app.poll_picker_search();
+                let _ = ids(&app);
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            app.set_history_index(Some(index.clone()));
+            // The loop of the dashboard draws after an announcement, then polls.
+            while !ids(&app).contains(&"opencode:host:ses_archie".to_string()) {
+                app.poll_picker_search();
+                assert!(
+                    Instant::now() < deadline,
+                    "the typo answer was lost after an announcement {delay} ms after the exact answer: {:?}",
+                    ids(&app)
+                );
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            assert_eq!(
+                ids(&app)[0],
+                "opencode:host:ses_literal",
+                "the literal stays first ({delay} ms)"
+            );
+        }
+    }
+
     #[test]
     fn typing_a_burst_of_keys_orders_the_rows_at_most_once() {
         let mut app = app_with_saved_sessions(5_000);

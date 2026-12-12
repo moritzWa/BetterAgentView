@@ -206,6 +206,28 @@ impl TextRank {
     }
 }
 
+/// What the typo stage looks for: see `HistoryIndex::typo_lookup`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TypoLookup {
+    /// Any word of the needle spelled with a typo, in sessions found by that.
+    Anywhere,
+    /// Sessions were found, all by word start or inflection ("recieve the
+    /// messages"): the needle's words with one of them misspelled, adjacent
+    /// first and words merely near each other after them, only in sessions
+    /// not already found.
+    Near,
+    /// A session has the needle's words as typed ("arche can now work" in
+    /// another session): only the phrase itself with one word misspelled,
+    /// never words merely near each other, only in sessions not already
+    /// found. A spelled-right phrase is not padded with loose matches.
+    Phrase,
+    /// The last token is visibly unfinished in a strong existing result.
+    /// Keep it a literal word prefix while allowing typos earlier in the phrase.
+    Unfinished,
+    /// As above, retaining loose matches for typos earlier in the query.
+    UnfinishedNear,
+}
+
 /// Byte span of a match inside the text `text_hit` was given.
 #[derive(Clone, Debug)]
 pub(crate) struct TextHit {
@@ -277,6 +299,8 @@ pub(crate) struct PreparedRanker<'a> {
     phrase: memchr::memmem::Finder<'a>,
     searchable: bool,
     typos: bool,
+    phrase_typos: bool,
+    near_typos: bool,
     fallback: std::cell::OnceCell<RankFallback<'a>>,
 }
 
@@ -300,6 +324,8 @@ impl<'a> PreparedRanker<'a> {
             phrase: memchr::memmem::Finder::new(needle),
             searchable: needle.chars().take(3).count() == 3,
             typos: false,
+            phrase_typos: false,
+            near_typos: false,
             fallback: std::cell::OnceCell::new(),
         }
     }
@@ -307,6 +333,22 @@ impl<'a> PreparedRanker<'a> {
     /// Also accept words that are the query's words with a typo.
     pub(crate) fn with_typos(mut self) -> Self {
         self.typos = true;
+        self
+    }
+
+    /// Accept only the query's words one after another with a typo in one
+    /// of them. Used next to a session that has the words as typed.
+    pub(crate) fn with_phrase_typos(mut self) -> Self {
+        self.typos = true;
+        self.phrase_typos = true;
+        self
+    }
+
+    /// Accept the phrase with a typo, and words just near each other with
+    /// one misspelled; the phrase ranks first.
+    pub(crate) fn with_near_typos(mut self) -> Self {
+        self.typos = true;
+        self.near_typos = true;
         self
     }
 
@@ -348,6 +390,22 @@ impl<'a> PreparedRanker<'a> {
     }
 
     fn hit(&self, text: &str) -> Option<TextHit> {
+        if self.phrase_typos || self.near_typos {
+            // Eligible: the phrase with a typo (`Phrase`), and for `Near` the
+            // words near each other with one misspelled, as in a search that
+            // found nothing. Ranked: the phrase, its words one after another,
+            // comes first (it spans fewer bytes).
+            return self
+                .searchable
+                .then(|| {
+                    typo_phrase_hit_lower(text, self.needle).or_else(|| {
+                        self.near_typos
+                            .then(|| typo_hit_lower(text, self.needle))
+                            .flatten()
+                    })
+                })
+                .flatten();
+        }
         self.exact_hit(text).or_else(|| {
             if self.typos && self.searchable {
                 typo_hit_lower(text, self.needle)
@@ -670,6 +728,10 @@ fn typo_matches(token: &[char], budget: usize, word: &str) -> bool {
 /// `text_hit_lower` that also accepts words with a typo. Slower, as it reads
 /// every word of `text`, so only a search that found nothing better uses it.
 pub(crate) fn typo_hit_lower(text: &str, needle: &str) -> Option<TextHit> {
+    typo_hit_lower_with_last(text, needle, false)
+}
+
+fn typo_hit_lower_with_last(text: &str, needle: &str, literal_last: bool) -> Option<TextHit> {
     let tokens: Vec<&str> = needle
         .split_whitespace()
         .filter(|token| token.chars().count() >= 3)
@@ -696,7 +758,10 @@ pub(crate) fn typo_hit_lower(text: &str, needle: &str) -> Option<TextHit> {
                     let (chars, budget) = &letters[index];
                     if word_matches(token, word) {
                         groups[index].push((from, offset, word == *token));
-                    } else if *budget > 0 && typo_matches(chars, *budget, word) {
+                    } else if !(literal_last && index + 1 == tokens.len())
+                        && *budget > 0
+                        && typo_matches(chars, *budget, word)
+                    {
                         groups[index].push((from, offset, false));
                     }
                 }
@@ -710,6 +775,102 @@ pub(crate) fn typo_hit_lower(text: &str, needle: &str) -> Option<TextHit> {
     let mut hit = tightest(&groups)?;
     hit.partial = true;
     Some(hit)
+}
+
+/// Words of a query that a typo can be told from the words around it: at
+/// least three of them, one that may be misspelled and two more that give it
+/// its context ("arche" in "arche can now work"). Fewer is a word being typed.
+const TYPO_PHRASE_MIN_WORDS: usize = 3;
+
+fn phrase_typo_possible(lowered: &str) -> bool {
+    let tokens: Vec<&str> = lowered
+        .split_whitespace()
+        .filter(|token| token.chars().count() >= 3)
+        .collect();
+    tokens.len() >= TYPO_PHRASE_MIN_WORDS && tokens.iter().any(|token| typo_budget(token) > 0)
+}
+
+/// The words of `needle` one after another in `text` (words of fewer than
+/// three letters left out of both), at least one of them with a typo and at
+/// least two spelled as typed or as a word they start. A phrase the text
+/// has spelled right is `text_hit_lower`'s; this finds the same phrase
+/// with a typo in it, and never words that only appear near each other.
+pub(crate) fn typo_phrase_hit_lower(text: &str, needle: &str) -> Option<TextHit> {
+    typo_phrase_hit_lower_with_last(text, needle, false)
+}
+
+fn typo_phrase_hit_lower_with_last(
+    text: &str,
+    needle: &str,
+    literal_last: bool,
+) -> Option<TextHit> {
+    let tokens: Vec<&str> = needle
+        .split_whitespace()
+        .filter(|token| token.chars().count() >= 3)
+        .collect();
+    if tokens.len() < TYPO_PHRASE_MIN_WORDS {
+        return None;
+    }
+    let letters: Vec<(Vec<char>, usize)> = tokens
+        .iter()
+        .map(|token| (token.chars().collect(), typo_budget(token)))
+        .collect();
+    if letters.iter().all(|(_, budget)| *budget == 0) {
+        return None;
+    }
+    // Words that cannot be misspelled must appear in the text at all.
+    if tokens
+        .iter()
+        .zip(&letters)
+        .any(|(token, (_, budget))| *budget == 0 && !text.contains(word_core(token)))
+    {
+        return None;
+    }
+    let mut words: Vec<(usize, usize)> = Vec::new();
+    let mut start = None;
+    for (offset, ch) in text
+        .char_indices()
+        .chain(std::iter::once((text.len(), ' ')))
+    {
+        match (ch.is_alphanumeric(), start) {
+            (true, None) => start = Some(offset),
+            (false, Some(from)) => {
+                start = None;
+                if text[from..offset].chars().count() >= 3 {
+                    words.push((from, offset));
+                }
+            }
+            _ => {}
+        }
+    }
+    'windows: for window in words.windows(tokens.len()) {
+        let (mut typos, mut spelled) = (0, 0);
+        for (position, ((token, (chars, budget)), &(from, to))) in
+            tokens.iter().zip(&letters).zip(window).enumerate()
+        {
+            let word = &text[from..to];
+            if word_matches(token, word) {
+                spelled += 1;
+            } else if !(literal_last && position + 1 == tokens.len())
+                && *budget > 0
+                && typo_matches(chars, *budget, word)
+            {
+                typos += 1;
+            } else {
+                continue 'windows;
+            }
+        }
+        if typos >= 1 && spelled >= 2 {
+            let (start, end) = (window[0].0, window[window.len() - 1].1);
+            return Some(TextHit {
+                start,
+                end,
+                distance: (end - start) as u32,
+                partial: true,
+            });
+        }
+    }
+    None
 }
 
 /// `text_hit` for display: the match with a typo when there is no exact one.
@@ -2217,11 +2378,59 @@ impl HistoryIndex {
         }))
     }
 
-    /// Whether `found` holds no session with every word spelled as typed and
-    /// a word of the needle could be misspelled: a typo is the likelier reason.
+    /// What a typo in `needle` is looked for as, given the sessions `found`
+    /// spelled as typed, or none when a typo is not the likelier reason.
+    /// Nothing found at all: any of its words may be the typo. Something
+    /// found, perhaps the very phrase typed ("arche can now work" written
+    /// out in another session): only the phrase with one of its words
+    /// misspelled is added to what was found, never changing it, so a phrase
+    /// spelled right is not padded with loose matches. Found only by word
+    /// start ("recieve the messages"): the phrase with a typo, then words
+    /// near each other, are added below it. A word still being typed ("slack thr") has no phrase around it, so
+    /// it asks for nothing, however many sessions it matches.
+    pub fn typo_lookup(found: &BTreeMap<String, SearchHit>, needle: &str) -> Option<TypoLookup> {
+        let lowered = needle.trim().to_ascii_lowercase();
+        typo_fts_query(&lowered)?;
+        let last = lowered.split_whitespace().last().unwrap_or("");
+        let unfinished = !needle.ends_with(char::is_whitespace)
+            && found.values().any(|hit| {
+                hit.distance <= 60
+                    && hit
+                        .snippet
+                        .to_ascii_lowercase()
+                        .split(|c: char| !c.is_alphanumeric())
+                        .any(|word| {
+                            word.strip_prefix(last)
+                                .is_some_and(|suffix| !suffix.is_empty() && !is_inflection(suffix))
+                        })
+            });
+        if found.is_empty() {
+            Some(TypoLookup::Anywhere)
+        } else if !phrase_typo_possible(&lowered) {
+            None
+        } else if unfinished {
+            if found
+                .values()
+                .any(|hit| !hit.partial || hit.snippet.to_ascii_lowercase().contains(&lowered))
+            {
+                Some(TypoLookup::Unfinished)
+            } else {
+                Some(TypoLookup::UnfinishedNear)
+            }
+        } else if found
+            .values()
+            .any(|hit| !hit.partial || hit.snippet.to_ascii_lowercase().contains(&lowered))
+        {
+            // The words as typed are in a session, whole or as far as the last
+            // one was typed ("archie can now wor" in "archie can now work").
+            Some(TypoLookup::Phrase)
+        } else {
+            Some(TypoLookup::Near)
+        }
+    }
+
     pub fn needs_typo_rescue(found: &BTreeMap<String, SearchHit>, needle: &str) -> bool {
-        found.values().all(|hit| hit.partial)
-            && typo_fts_query(&needle.trim().to_ascii_lowercase()).is_some()
+        Self::typo_lookup(found, needle).is_some()
     }
 
     /// Add to `best` the sessions whose words are `needle`'s words with a
@@ -2234,6 +2443,7 @@ impl HistoryIndex {
         &self,
         searcher: &Searcher,
         needle: &str,
+        lookup: TypoLookup,
         limit: i64,
         cancelled: &(dyn Fn() -> bool + Sync),
         best: &mut BTreeMap<String, SearchHit>,
@@ -2242,7 +2452,13 @@ impl HistoryIndex {
         let Some(query) = typo_fts_query(&lowered) else {
             return Ok(true);
         };
-        let ranker = PreparedRanker::new(&lowered).with_typos();
+        let ranker = match lookup {
+            TypoLookup::Anywhere => PreparedRanker::new(&lowered).with_typos(),
+            TypoLookup::Near => PreparedRanker::new(&lowered).with_near_typos(),
+            TypoLookup::Phrase => PreparedRanker::new(&lowered).with_phrase_typos(),
+            TypoLookup::Unfinished => PreparedRanker::new(&lowered).with_typos(),
+            TypoLookup::UnfinishedNear => PreparedRanker::new(&lowered).with_typos(),
+        };
         let mut found = BTreeMap::new();
         let mut statement = searcher.db.prepare_cached(
             "SELECT d.id, d.root, substr(d.text, 1, 20000), COALESCE(d.created_ms, 0)
@@ -2273,13 +2489,31 @@ impl HistoryIndex {
                 text,
                 created_ms: row.get(3)?,
             };
-            self.rank_prepared_row(&mut found, &cached, &ranker);
+            if lookup == TypoLookup::Unfinished {
+                if let Some(hit) = typo_phrase_hit_lower_with_last(&cached.lower, &lowered, true) {
+                    self.keep_ranked_hit(&mut found, &cached, hit);
+                }
+            } else if lookup == TypoLookup::UnfinishedNear {
+                if let Some(hit) = typo_phrase_hit_lower_with_last(&cached.lower, &lowered, true)
+                    .or_else(|| typo_hit_lower_with_last(&cached.lower, &lowered, true))
+                {
+                    self.keep_ranked_hit(&mut found, &cached, hit);
+                }
+            } else {
+                self.rank_prepared_row(&mut found, &cached, &ranker);
+            }
         }
         for (id, hit) in found {
-            if best
-                .get(&id)
-                .map_or(true, |previous| hit.rank() < previous.rank())
-            {
+            let better = match lookup {
+                TypoLookup::Near
+                | TypoLookup::Phrase
+                | TypoLookup::Unfinished
+                | TypoLookup::UnfinishedNear => !best.contains_key(&id),
+                TypoLookup::Anywhere => best
+                    .get(&id)
+                    .map_or(true, |previous| hit.rank() < previous.rank()),
+            };
+            if better {
                 best.insert(id, hit);
             }
         }
@@ -3890,9 +4124,9 @@ pub(crate) mod tests {
             .unwrap();
         let with_typos = |needle: &str| {
             let mut found = index.search(needle).unwrap();
-            if HistoryIndex::needs_typo_rescue(&found, needle) {
+            if let Some(lookup) = HistoryIndex::typo_lookup(&found, needle) {
                 assert!(index
-                    .typo_rescue(&searcher, needle, 3000, &|| false, &mut found)
+                    .typo_rescue(&searcher, needle, lookup, 3000, &|| false, &mut found)
                     .unwrap());
             }
             found
@@ -3906,14 +4140,15 @@ pub(crate) mod tests {
         ranked.sort_by_key(|(_, hit)| (hit.rank(), std::cmp::Reverse(hit.created_ms)));
         assert_eq!(ranked[0].0, "opencode:host:ses_archie", "{ranked:?}");
         assert!(!found.contains_key("opencode:host:ses_other"));
-        // A word spelled right never goes looking for typos.
+        // A phrase spelled right may look for its typos, and finds none: the
+        // sessions it found are left as they were.
         let exact = index.search("archie can now work").unwrap();
-        assert!(!HistoryIndex::needs_typo_rescue(
-            &exact,
-            "archie can now work"
-        ));
         assert_eq!(
-            exact.keys().collect::<Vec<_>>(),
+            HistoryIndex::typo_lookup(&exact, "archie can now work"),
+            Some(TypoLookup::Phrase)
+        );
+        assert_eq!(
+            with_typos("archie can now work").keys().collect::<Vec<_>>(),
             vec!["opencode:host:ses_archie"]
         );
         // The exact search alone never reads for typos.
@@ -3924,6 +4159,273 @@ pub(crate) mod tests {
         // One word alone, with the typo in the middle of a long word.
         let single = with_typos("recpie");
         assert!(single.contains_key("opencode:host:ses_other"), "{single:?}");
+    }
+
+    #[test]
+    fn a_typo_in_a_phrase_needs_the_words_one_after_another() {
+        let hit = |text: &str, needle: &str| typo_phrase_hit_lower(text, needle);
+        let found = hit("archie can now work on both repos", "arche can now work")
+            .expect("the phrase with one word misspelled");
+        assert_eq!((found.start, found.end), (0, 19));
+        assert!(found.partial);
+        // Words of two letters are left out of both sides.
+        assert!(hit("an archie can now of work", "arche can now work").is_some());
+        assert!(hit("a recipe to receive the message", "recieve the message").is_some());
+        // The words only near each other are not the phrase.
+        assert!(hit(
+            "the archetype can fit now and work waits",
+            "arche can now work"
+        )
+        .is_none());
+        assert!(hit("archie can work now", "arche can now work").is_none());
+        // Spelled right is the exact search's, not a typo.
+        assert!(hit("archie can now work", "archie can now work").is_none());
+        // Two words are a word being typed and its neighbour, not a phrase.
+        assert!(hit("archie can now work", "arche can").is_none());
+        // A typo in the words around it, which cannot be misspelled, is none.
+        assert!(hit("archie can now wrok", "arche can now work").is_none());
+    }
+
+    #[test]
+    fn a_phrase_written_out_in_another_session_still_finds_its_typo() {
+        let (_dir, index) = fixture();
+        let db = Connection::open(&index.source).unwrap();
+        db.execute_batch(
+            "INSERT INTO session VALUES ('ses_literal', NULL, 5), ('ses_archie', NULL, 2), ('ses_type', NULL, 3), ('ses_other', NULL, 4), ('ses_loose', NULL, 6);
+             INSERT INTO part(id, session_id, time_created, data) VALUES
+               ('pl', 'ses_literal', 9, '{\"type\":\"text\",\"text\":\"Type arche can now work to see the new typo search.\"}'),
+               ('pa', 'ses_archie', 1, '{\"type\":\"text\",\"text\":\"Archie can now work on both repos in one Slack thread.\"}'),
+               ('pt', 'ses_type', 9, '{\"type\":\"text\",\"text\":\"The archetype can fit now; the team will work on it later.\"}'),
+               ('po', 'ses_other', 9, '{\"type\":\"text\",\"text\":\"Nothing about it, only a recipe for soup.\"}'),
+               ('pq', 'ses_loose', 8, '{\"type\":\"text\",\"text\":\"Archie said we can start it now and then the work goes on without a break.\"}');",
+        )
+        .unwrap();
+        assert!(refresh(&index));
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let needle = "arche can now work";
+        let before = index.search(needle).unwrap();
+        let literal = before
+            .get("opencode:host:ses_literal")
+            .expect("the phrase typed is in another session");
+        assert!(!literal.partial, "{literal:?}");
+        assert!(!before.contains_key("opencode:host:ses_archie"));
+        assert_eq!(
+            HistoryIndex::typo_lookup(&before, needle),
+            Some(TypoLookup::Phrase)
+        );
+        let mut after = before.clone();
+        assert!(index
+            .typo_rescue(
+                &searcher,
+                needle,
+                TypoLookup::Phrase,
+                3000,
+                &|| false,
+                &mut after
+            )
+            .unwrap());
+        assert!(after.contains_key("opencode:host:ses_archie"), "{after:?}");
+        assert!(!after.contains_key("opencode:host:ses_other"));
+        for (id, hit) in &before {
+            let kept = &after[id];
+            assert_eq!(
+                (kept.distance, kept.partial, kept.created_ms, &kept.snippet),
+                (hit.distance, hit.partial, hit.created_ms, &hit.snippet),
+                "{id} is not touched by the typo lookup"
+            );
+        }
+        let mut ranked: Vec<_> = after.iter().collect();
+        ranked.sort_by_key(|(_, hit)| (hit.rank(), std::cmp::Reverse(hit.created_ms)));
+        assert_eq!(ranked[0].0, "opencode:host:ses_literal", "{ranked:?}");
+        assert_eq!(ranked[1].0, "opencode:host:ses_archie", "{ranked:?}");
+        // A session has the words as typed, so words only near each other with
+        // the typo are not added: a spelled-right phrase is not padded.
+        assert!(!after.contains_key("opencode:host:ses_loose"), "{after:?}");
+    }
+
+    #[test]
+    fn sessions_found_only_by_word_start_also_get_the_loose_typo_matches_below_the_phrase() {
+        let (_dir, index) = fixture();
+        let db = Connection::open(&index.source).unwrap();
+        db.execute_batch(
+            "INSERT INTO session VALUES ('ses_start', NULL, 5), ('ses_adjacent', NULL, 2), ('ses_near', NULL, 3), ('ses_other', NULL, 4);
+             INSERT INTO part(id, session_id, time_created, data) VALUES
+               ('pa', 'ses_start', 9, '{\"type\":\"text\",\"text\":\"We recieve all the messages as they come.\"}'),
+               ('pb', 'ses_adjacent', 1, '{\"type\":\"text\",\"text\":\"Nothing can receive the message before it is sent.\"}'),
+               ('pc', 'ses_near', 8, '{\"type\":\"text\",\"text\":\"To receive and read the whole message later, ask.\"}'),
+               ('po', 'ses_other', 9, '{\"type\":\"text\",\"text\":\"Nothing about it, only a recipe for soup.\"}');",
+        )
+        .unwrap();
+        assert!(refresh(&index));
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let needle = "recieve the message";
+        let before = index.search(needle).unwrap();
+        assert!(before.values().all(|hit| hit.partial), "{before:?}");
+        assert_eq!(
+            HistoryIndex::typo_lookup(&before, needle),
+            Some(TypoLookup::Near)
+        );
+        let mut after = before.clone();
+        assert!(index
+            .typo_rescue(
+                &searcher,
+                needle,
+                TypoLookup::Near,
+                3000,
+                &|| false,
+                &mut after
+            )
+            .unwrap());
+        let mut ranked: Vec<_> = after.iter().collect();
+        ranked.sort_by_key(|(_, hit)| (hit.rank(), std::cmp::Reverse(hit.created_ms)));
+        let position = |id: &str| ranked.iter().position(|(found, _)| found.as_str() == id);
+        let adjacent = position("opencode:host:ses_adjacent").expect("the phrase with a typo");
+        let near = position("opencode:host:ses_near").expect("words near each other, not dropped");
+        assert!(adjacent < near, "{ranked:?}");
+        assert!(position("opencode:host:ses_other").is_none());
+        for (id, hit) in &before {
+            assert_eq!(after[id].distance, hit.distance, "{id} is left as it was");
+        }
+    }
+
+    #[test]
+    fn the_typo_lookup_also_serves_the_old_index_until_its_migration_ends() {
+        let (dir, mut index) = fixture();
+        let legacy = dir.path().join("old.db");
+        legacy_file(
+            &legacy,
+            &[
+                ("s_literal", "Type arche can now work to see it", 9),
+                ("s_archie", "Archie can now work on both repos", 1),
+                ("s_other", "Nothing about it, only a recipe", 4),
+            ],
+        );
+        index.legacy = Some(legacy);
+        index.path = dir.path().join("v2.db");
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        assert!(!searcher.is_v2());
+        let needle = "arche can now work";
+        let mut found = index
+            .search_on(&searcher, needle, &|| false)
+            .unwrap()
+            .unwrap();
+        assert!(found.contains_key("opencode:host:s_literal"), "{found:?}");
+        let lookup = HistoryIndex::typo_lookup(&found, needle).expect("a phrase to look into");
+        assert!(index
+            .typo_rescue(&searcher, needle, lookup, 3000, &|| false, &mut found)
+            .unwrap());
+        assert!(found.contains_key("opencode:host:s_archie"), "{found:?}");
+        assert!(!found.contains_key("opencode:host:s_other"));
+    }
+
+    #[test]
+    fn an_unfinished_last_word_is_literal_but_an_earlier_typo_is_still_eligible() {
+        let found = BTreeMap::from([(
+            "s".into(),
+            SearchHit {
+                snippet: "OpenCode AgentView picker".into(),
+                distance: 25,
+                partial: true,
+                created_ms: 0,
+                mentions: 1,
+            },
+        )]);
+        assert_eq!(
+            HistoryIndex::typo_lookup(&found, "opencode agentview picke"),
+            Some(TypoLookup::Unfinished)
+        );
+        assert!(typo_phrase_hit_lower_with_last(
+            "opencode agentview picks",
+            "opencode agentview picke",
+            true
+        )
+        .is_none());
+        assert!(typo_phrase_hit_lower_with_last(
+            "opencode agentview picker",
+            "opencdoe agentview picke",
+            true
+        )
+        .is_some());
+        assert!(
+            typo_phrase_hit_lower_with_last("archie can now work", "arche can now wor", true)
+                .is_some()
+        );
+        let earlier_typo = BTreeMap::from([(
+            "s".into(),
+            SearchHit {
+                snippet: "opencdoe supports agentview and its picker".into(),
+                distance: 40,
+                partial: true,
+                created_ms: 0,
+                mentions: 1,
+            },
+        )]);
+        assert_eq!(
+            HistoryIndex::typo_lookup(&earlier_typo, "opencdoe agentview picke"),
+            Some(TypoLookup::UnfinishedNear)
+        );
+        assert!(typo_hit_lower_with_last(
+            "opencode supports agentview and its picker",
+            "opencdoe agentview picke",
+            true
+        )
+        .is_some());
+    }
+
+    #[test]
+    fn a_word_being_typed_has_no_phrase_to_find_a_typo_in() {
+        let hit = |n: u32| SearchHit {
+            snippet: String::new(),
+            distance: n,
+            partial: true,
+            created_ms: 0,
+            mentions: 1,
+        };
+        let some: BTreeMap<String, SearchHit> =
+            (0..500).map(|n| (format!("s{n}"), hit(n))).collect();
+        let none = BTreeMap::new();
+        // However many sessions it matches, a prefix of an ordinary query asks
+        // for nothing: no cap on the number of sessions is involved.
+        for needle in [
+            "slack thr",
+            "session workt",
+            "session worktree",
+            "opencode agentview",
+            "slack",
+        ] {
+            assert_eq!(HistoryIndex::typo_lookup(&some, needle), None, "{needle}");
+        }
+        assert_eq!(
+            HistoryIndex::typo_lookup(&some, "opencode agentview sessi"),
+            Some(TypoLookup::Near)
+        );
+        let mut spelled = some.clone();
+        spelled.get_mut("s1").unwrap().partial = false;
+        assert_eq!(
+            HistoryIndex::typo_lookup(&spelled, "opencode agentview sessi"),
+            Some(TypoLookup::Phrase)
+        );
+        // A hit by word start whose text holds the words as typed, the last one
+        // still being typed, is the same: the phrase exists, nothing is padded.
+        let mut typing = some.clone();
+        typing.get_mut("s2").unwrap().snippet =
+            "…we opened OpenCode AgentView Sessions in the picker…".into();
+        assert_eq!(
+            HistoryIndex::typo_lookup(&typing, "opencode agentview sessi"),
+            Some(TypoLookup::Unfinished)
+        );
+        // With nothing found, any word may be the typo, as before.
+        assert_eq!(
+            HistoryIndex::typo_lookup(&none, "slack thr"),
+            Some(TypoLookup::Anywhere)
+        );
+        assert_eq!(HistoryIndex::typo_lookup(&none, "abc"), None);
     }
 
     #[test]
@@ -7111,6 +7613,141 @@ pub(crate) mod tests {
             started.elapsed(),
             fts_segments(&db)
         );
+    }
+
+    #[test]
+    #[ignore = "real v2 index COPY: what the typo lookup adds for each needle; set AGENTVIEW_PICKER_BENCH_V2_DB and AGENTVIEW_PICKER_BENCH_EXTRA (comma separated)"]
+    fn real_typo_lookup_added_sessions() {
+        let path = PathBuf::from(std::env::var_os("AGENTVIEW_PICKER_BENCH_V2_DB").unwrap());
+        assert!(
+            !path.to_string_lossy().contains("/.local/state/agentview"),
+            "use a copy, never the live index"
+        );
+        let index = HistoryIndex::for_test_file(path);
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let needles = std::env::var("AGENTVIEW_PICKER_BENCH_EXTRA").unwrap_or_default();
+        for needle in needles.split(',').filter(|needle| !needle.is_empty()) {
+            let found = index
+                .search_on(&searcher, needle, &|| false)
+                .unwrap()
+                .unwrap();
+            let lookup = HistoryIndex::typo_lookup(&found, needle);
+            let mut after = found.clone();
+            if let Some(lookup) = lookup {
+                assert!(index
+                    .typo_rescue(&searcher, needle, lookup, 3000, &|| false, &mut after)
+                    .unwrap());
+            }
+            println!(
+                "{needle:?}: exact {} -> {} sessions, {lookup:?}",
+                found.len(),
+                after.len()
+            );
+            for (id, hit) in after.iter().filter(|(id, _)| !found.contains_key(*id)) {
+                println!(
+                    "    + {id} d={} {:?}",
+                    hit.distance,
+                    hit.snippet
+                        .chars()
+                        .filter(|c| !c.is_control())
+                        .take(140)
+                        .collect::<String>()
+                );
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "real old-schema index: the typo lookup before, during and after its migration; set AGENTVIEW_PICKER_BENCH_OLD_DB to a COPY"]
+    fn real_legacy_typo_lookup_before_during_and_after_migration() {
+        let old = PathBuf::from(std::env::var_os("AGENTVIEW_PICKER_BENCH_OLD_DB").unwrap());
+        assert!(
+            !old.to_string_lossy().contains("/.local/state/agentview"),
+            "use a copy, never the live index"
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let index = HistoryIndex {
+            source: dir.path().join("no-source.db"),
+            path: dir.path().join("v2.db"),
+            legacy: Some(old),
+            provider: None,
+        };
+        let needles = [
+            "archivlicht",
+            "archivlicth",
+            "archiv licth",
+            "opencode agentview picker",
+            "slack thread review",
+            "recieve the message",
+            "kubernets",
+            "session worktree",
+            "slack thr",
+            "slak thread",
+        ];
+        let answer = |searcher: &Searcher, needle: &str| {
+            let started = Instant::now();
+            let mut found = index
+                .search_on(searcher, needle, &|| false)
+                .unwrap()
+                .unwrap();
+            let exact = found.len();
+            let lookup = HistoryIndex::typo_lookup(&found, needle);
+            if let Some(lookup) = lookup {
+                assert!(index
+                    .typo_rescue(searcher, needle, lookup, 3000, &|| false, &mut found)
+                    .unwrap());
+            }
+            (
+                found.into_keys().collect::<BTreeSet<_>>(),
+                exact,
+                lookup,
+                started.elapsed(),
+            )
+        };
+        let flag = Arc::new(AtomicBool::new(false));
+        let searcher = index.open_searcher(flag.clone()).unwrap();
+        assert!(!searcher.is_v2(), "the input must be an old-schema index");
+        let mut before = Vec::new();
+        for needle in needles {
+            let (ids, exact, lookup, took) = answer(&searcher, needle);
+            println!(
+                "legacy  {needle:<26} exact {exact:>4} -> {:>4} sessions, lookup {lookup:?}, {took:.2?}",
+                ids.len()
+            );
+            before.push(ids);
+        }
+        let migrator = {
+            let index = index.clone();
+            let flag = flag.clone();
+            std::thread::spawn(move || index.refresh(flag).unwrap())
+        };
+        let (mut rounds, mut slowest) = (0, Duration::ZERO);
+        while !migrator.is_finished() {
+            for (needle, expected) in needles.iter().zip(&before) {
+                let (ids, _, _, took) = answer(&searcher, needle);
+                assert_eq!(
+                    &ids, expected,
+                    "{needle}: the old index keeps answering the same during migration"
+                );
+                slowest = slowest.max(took);
+            }
+            rounds += 1;
+        }
+        println!("during migration: {rounds} rounds of every needle, slowest answer {slowest:.2?}");
+        assert!(migrator.join().unwrap() && index.uses_v2());
+        drop(searcher);
+        let searcher = index.open_searcher(flag).unwrap();
+        assert!(searcher.is_v2());
+        for (needle, expected) in needles.iter().zip(&before) {
+            let (ids, exact, lookup, took) = answer(&searcher, needle);
+            println!(
+                "v2      {needle:<26} exact {exact:>4} -> {:>4} sessions, lookup {lookup:?}, {took:.2?}",
+                ids.len()
+            );
+            assert_eq!(&ids, expected, "{needle}: v2 answers as the old index did");
+        }
     }
 
     #[test]
