@@ -19,6 +19,9 @@ and released versions are intended to follow Semantic Versioning.
 
 ### Changed
 
+- `Ctrl+G` finds typo phrases even when another chat quotes the query literally.
+  Exact results remain unchanged, and unfinished final words stay literal prefixes
+  rather than adding unrelated typo results after typing pauses.
 - The session list scrolls as a pane instead of jumping a page at a time, with
   "↑/↓ N more sessions" lines where it is cut off. The mouse works on the
   dashboard: hover selects a row, a click opens it, the wheel scrolls. Hold
