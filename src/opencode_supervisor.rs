@@ -869,8 +869,11 @@ impl OpenCodeSupervisor {
 
     /// Explicit remote-send authorization uses the same managed service and
     /// ownership registry as dashboard replies, but preserves a retry-stable V2
-    /// input ID and queues rather than steering the current turn.
-    pub fn queue_remote_reply(
+    /// input ID. It steers like a dashboard reply: a message that arrives while
+    /// a turn runs joins that turn at its next step. "queue" would hold it back
+    /// until the turn ended, so a correction sent seconds after an instruction
+    /// reached the agent only after it had already acted on the instruction.
+    pub fn send_remote_reply(
         &self,
         session_id: &str,
         cwd: &Path,
@@ -915,7 +918,7 @@ impl OpenCodeSupervisor {
             "POST",
             &format!("/api/session/{}/prompt", url_path_segment(session_id)),
             Some(&json!({
-                "id":message_id,"text":text,"delivery":"queue","resume":true,"metadata":{"source":"agentvoice"}
+                "id":message_id,"text":text,"delivery":"steer","resume":true,"metadata":{"source":"agentvoice"}
             })),
         )?;
         ensure_http_success(&response)?;

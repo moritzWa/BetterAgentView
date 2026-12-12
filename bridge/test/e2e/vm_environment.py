@@ -25,11 +25,22 @@ class Model(BaseHTTPRequestHandler):
         already_read=any(m.get('role')=='tool' for m in messages)
         read=next((t['function'] for t in tools if t.get('function',{}).get('name') in ['read','read_file']),None)
         call=None
-        if read and 'read canary' in str(last_user).lower() and not already_read:
+        user_texts=[str(m.get('content','')) for m in messages if m.get('role')=='user']
+        tool_results=sum(1 for m in messages if m.get('role')=='tool')
+        slow=any('QA-SLOW' in t for t in user_texts)
+        if slow and read:
+            # A turn of several slow tool steps, so a message can arrive while it runs.
+            properties=read.get('parameters',{}).get('properties',{})
+            key=next((k for k in properties if k.lower() in ['path','filepath','file_path']),None)
+            if key and tool_results<4 and body.get('stream'):
+                time.sleep(2)
+                call={'id':f'call_fixture_slow_{tool_results}','type':'function','function':{'name':read['name'],'arguments':json.dumps({key:str(WORK/'canary.txt')})}}
+        elif read and 'read canary' in str(last_user).lower() and not already_read:
             properties=read.get('parameters',{}).get('properties',{})
             key=next((k for k in properties if k.lower() in ['path','filepath','file_path']),None)
             if key:call={'id':'call_fixture_read','type':'function','function':{'name':read['name'],'arguments':json.dumps({key:str(WORK/'canary.txt')})}}
         text='BRIDGE_E2E_AGENT_REPLY: processed the synthetic instruction.'
+        if slow:text='SLOW_DONE saw: '+' | '.join(user_texts)
         if not body.get('stream'):
             answer={'id':'chatcmpl-fixture','object':'chat.completion','created':int(time.time()),'model':'echo','choices':[{'index':0,'message':{'role':'assistant','content':text},'finish_reason':'stop'}],'usage':{'prompt_tokens':10,'completion_tokens':10,'total_tokens':20}}
             encoded=json.dumps(answer).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(encoded)));self.end_headers();self.wfile.write(encoded);return
