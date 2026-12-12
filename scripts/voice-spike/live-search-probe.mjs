@@ -4,6 +4,8 @@
 // Linux Space only: VOICE_E2E_MODULES_FROM=/home/cua/live-check/package.json
 //   node scripts/voice-spike/live-search-probe.mjs
 // Requires ws, playwright, Chromium, Python and /tmp/nlshim.so. Uses OpenAI TTS.
+// PROBE_SEARCH_BINARY enables the real Rust Tools -> DashboardHost -> index path.
+// PROBE_SEARCH_TEST must name its ignored single-tool test; other tools stay stubbed.
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
@@ -21,13 +23,14 @@ const key = process.env.OPENAI_API_KEY || JSON.parse(readFileSync(process.env.PR
 if (!key) throw new Error("OPENAI_API_KEY is not set");
 const line = process.argv[2] || "In this session there is an older passage about Google support. Find the passage and tell me what it says. Search the older messages, not just the latest replies.";
 
-// Real read-only history excerpts, but a STUB VoiceHost. This is a provider protocol
-// probe, not an end-to-end claim about Rust service or Rust search execution.
+// Real read-only history excerpts. Default search is a SQLite substring STUB;
+// PROBE_SEARCH_BINARY uses the actual Rust search tool. The service host is still
+// a protocol stand-in and list_sessions/read_session remain explicit stubs.
 const id = process.env.PROBE_SESSION;
 if (!id) throw new Error("PROBE_SESSION is required");
 const handle = "s1";
 const title = process.env.PROBE_TITLE || "History session";
-const t0 = Date.now(), events = [], callsMade = [];
+const t0 = Date.now(), events = [], callsMade = [], toolResults = [];
 const stamp = () => ((Date.now()-t0)/1000).toFixed(2);
 const note = (text) => console.log(stamp()+"s "+text);
 function documents(query="") {
@@ -41,6 +44,20 @@ function tool(name,args) {
   if(name==="list_sessions") return {sessions:[{id:handle,title,folder:"personal",state:"idle"}]};
   if(name==="read_session") return {id:handle,title,state:"idle",turns:recent.map(r=>({you:r[1]==="user"?r[0]:"",it:r[1]==="assistant"?r[0]:""}))};
   if(name==="search_history") {
+    if (process.env.PROBE_SEARCH_BINARY) {
+      if (!process.env.PROBE_SEARCH_TEST) throw new Error("PROBE_SEARCH_TEST is required with PROBE_SEARCH_BINARY");
+      const output = execFileSync(process.env.PROBE_SEARCH_BINARY,
+        [process.env.PROBE_SEARCH_TEST, "--ignored", "--nocapture", "--test-threads=1"], {
+          env: {...process.env, BAV_VOICE_INDEX:process.env.PROBE_HISTORY,
+            BAV_VOICE_SESSION:id, BAV_VOICE_INVENTORY:process.env.PROBE_INVENTORY || "/cua/repo-cache/voice-search-d953/inventory.json",
+            BAV_VOICE_QUERY:args.query || "", BAV_VOICE_TOOL_ARGS:JSON.stringify(args),
+            TMPDIR:process.env.TMPDIR || "/dev/shm/voice-provider"},
+          maxBuffer:8e6, timeout:60000, stdio:["ignore","pipe","pipe"],
+        }).toString();
+      const marker = output.split("\n").find(line => line.includes("VOICE_TOOL_RESULT "));
+      if (!marker) throw new Error("Rust search harness did not emit VOICE_TOOL_RESULT");
+      return JSON.parse(marker.slice(marker.indexOf("VOICE_TOOL_RESULT ") + "VOICE_TOOL_RESULT ".length));
+    }
     const rows=documents(args.query||"");
     return {sessions: rows.length?[{id:handle,title,folder:"personal",matched:rows[0][0].slice(0,1000),messages:rows.map(r=>({text:r[0].slice(0,3000),role:r[1],created_ms:r[2]}))}]:[],note:"Read-only SQLite substring stub over real documents, not the Rust search engine."};
   }
@@ -89,7 +106,10 @@ function onEvent(event) {
       if (calls?.length) {
         pending.delete(event.delegation_id);
         for (const call of calls) {
-          const result = tool(call.name, JSON.parse(call.arguments || "{}"));
+          let result;
+          try { result = tool(call.name, JSON.parse(call.arguments || "{}")); }
+          catch (error) { result = {error:"Read-only probe tool failed",detail:error.code || error.name}; }
+          toolResults.push({name:call.name,args:JSON.parse(call.arguments || "{}"),result});
           send({ type: "response.item.create", event_id: `out_${call.call_id}`, item: { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result) } });
         }
         send({ type: "response.create", event_id: `cont_${Date.now()}` });
@@ -138,6 +158,17 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
   "--autoplay-policy=no-user-gesture-required", "--mute-audio",
 ] });
 const page = await browser.newPage();
+// Match page-driver.mjs: fake Chromium defaults have unrelated group IDs,
+// while the production page deliberately pins the exact physical default mic.
+await page.addInitScript(() => {
+  const real = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);
+  navigator.mediaDevices.enumerateDevices = async () => {
+    const all = await real();
+    const first = all.find(d => d.kind === "audioinput" && !["default", "communications", ""].includes(d.deviceId));
+    return all.map(d => d.kind === "audioinput" && d.deviceId === "default" && first
+      ? {deviceId:d.deviceId,kind:d.kind,label:`Default - ${first.label}`,groupId:first.groupId} : d);
+  };
+});
 page.on("pageerror", (e) => note("PAGE ERROR " + e.message));
 
 async function memory() {
@@ -154,8 +185,15 @@ async function finish(code) {
   const usage = [...events].reverse().find((e) => e.event.type === "session.usage.updated")?.event.usage;
   const said = events.filter((e) => e.event.type === "session.output_transcript.delta").map((e) => e.event.delta).join("");
   const heard = events.filter((e) => e.event.type === "session.input_transcript.delta").map((e) => e.event.delta).join("");
-  console.log(JSON.stringify({session:sessionId,heardChars:heard.length,saidChars:said.length,saidSha256:createHash("sha256").update(said).digest("hex"),usage,callsMade,quietPrefixOutputEvents:events.filter(e=>e.at<(events.find(x=>x.event.type==="session.speech_started")?.at??Infinity) && e.event.type==="session.output_transcript.delta").length,scopedSearch:callsMade.some(c=>c.name==="search_history" && [handle,"this",id].includes(c.args.session))},null,1));
+  const firstInputMs = events.find(e => ["session.speech_started", "session.input_transcript.delta"].includes(e.event.type))?.at;
+  const quietPrefixOutputEvents = events.filter(e => e.event.type === "session.output_transcript.delta" && e.at < (firstInputMs ?? Infinity)).length;
+  const searches = callsMade.filter(c => c.name === "search_history");
+  const scopedSearch = searches.length > 0 && searches.every(c => [handle, "this", "it", id, title].includes(c.args.session));
+  const passed = !!sessionId && !!heard.trim() && !!said.trim() && scopedSearch && firstInputMs !== undefined && quietPrefixOutputEvents === 0;
+  console.log(JSON.stringify({session:sessionId,heardChars:heard.length,saidChars:said.length,saidSha256:createHash("sha256").update(said).digest("hex"),usage,callsMade,firstInputMs,quietPrefixOutputEvents,scopedSearch,passed},null,1));
+  if (!passed) code = code || 2;
   writeFileSync(join(dir, "events.json"), JSON.stringify(events));
+  writeFileSync(join(dir, "tool-results.json"), JSON.stringify(toolResults));
   note("events saved to " + join(dir, "events.json"));
   try { send({ type: "session.close" }); await new Promise((r) => setTimeout(r, 1500)); } catch {}
   await browser.close(); http.close(); process.exit(code);
