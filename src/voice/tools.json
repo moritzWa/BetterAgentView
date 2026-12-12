@@ -139,13 +139,13 @@
   {
     "type": "function",
     "name": "search_history",
-    "description": "Search session history, including old chats. Use words from the title or conversation. Returns up to 8 sessions, best first, with actual matching-message excerpts, message IDs, roles, creation timestamps in Unix milliseconds, and the preceding/following message when available. Answer from the matching passage; read_session returns recent turns, not necessarily the old passage you searched for. To look inside one session, pass session: it returns that session's matching messages instead, and sort recent puts the newest first. The index trails a session by up to about 30 seconds: for the last minute use read_session. Result session IDs work with read_session, send_message and close_session.",
+    "description": "Search session history, including old chats. Use words from the title or conversation. Returns up to 8 sessions, best first, with actual matching-message excerpts, message IDs, roles, creation timestamps in Unix milliseconds, and the preceding/following message when available. Answer from the matching passage; read_session returns recent turns, not necessarily the old passage you searched for. To look inside one known session, pass session and keep follow-up searches scoped there. More complete matches rank before partial matches; sort recent prefers newer equally complete matches. Results are bounded excerpts, not a full-chat audit or proof that a passage is absent. The index trails a session by up to about 30 seconds: for the last minute use read_session. Result session IDs work with read_session, send_message and close_session.",
     "parameters": {
       "type": "object",
       "properties": {
         "query": {
           "type": "string",
-          "description": "Words to look for, such as \"library digitization pilot\" or \"semantic search benchmark\"."
+          "description": "A few distinctive words from the passage, such as \"Google support\" or \"digitization pilot\". Avoid a long paraphrase mixing many topics; simplify or try alternate words when results miss the requested passage."
         },
         "session": {
           "type": "string",
@@ -154,7 +154,7 @@
         "sort": {
           "type": "string",
           "enum": ["best", "recent"],
-          "description": "best (default) is the closest match first; recent is the newest first."
+          "description": "best (default) is the closest match first; recent prefers newer results among equally complete matches. Use best to recover a specific older passage."
         },
         "limit": {
           "type": "integer",

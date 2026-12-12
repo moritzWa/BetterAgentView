@@ -259,6 +259,25 @@ mod tests {
     use super::*;
 
     #[test]
+    fn screen_context_is_a_system_reference_not_a_response_request() {
+        let event = super::super::call::screen_context("Current screen: example session.");
+        let translated = outgoing(&event).unwrap();
+        assert_eq!(translated["type"], "conversation.item.create");
+        assert_eq!(translated["item"]["role"], "system");
+        assert!(translated["item"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Do not announce or acknowledge navigation"));
+        let update = session_update(&Settings::default(), "Sessions: none.");
+        assert!(update["session"]["instructions"]
+            .as_str()
+            .unwrap()
+            .contains(
+                "Do not speak, call tools, or create a response just because the screen changed."
+            ));
+    }
+
+    #[test]
     fn the_first_update_picks_a_male_voice_no_reasoning_and_the_tools() {
         let update = session_update(&Settings::default(), "Sessions: none.");
         let session = &update["session"];

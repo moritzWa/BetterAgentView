@@ -485,7 +485,8 @@ impl VoiceHost for DashboardHost {
             scored.push((words_hit, score, session, snippet));
         }
         if request.recent {
-            scored.sort_by_key(|hit| std::cmp::Reverse(hit.2.updated_at_ms));
+            // Keep precise matches ahead of newer chats containing fewer words.
+            scored.sort_by_key(|hit| std::cmp::Reverse((hit.0, hit.2.updated_at_ms, hit.1)));
         } else {
             scored
                 .sort_by(|a, b| (b.0, b.1, b.2.updated_at_ms).cmp(&(a.0, a.1, a.2.updated_at_ms)));
@@ -635,9 +636,6 @@ fn search_words(query: &str) -> Vec<String> {
         if word.chars().count() >= 2 && !SKIP.contains(&word.as_str()) && !words.contains(&word) {
             words.push(word);
         }
-        if words.len() == 6 {
-            break;
-        }
     }
     words
 }
@@ -645,6 +643,7 @@ fn search_words(query: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
     /// An OpenCode controller that replies only to sessions adopted first, as
     /// the real one does for sessions its supervisor does not own.
@@ -652,11 +651,21 @@ mod tests {
         adopted: Mutex<Vec<String>>,
         replies: Mutex<Vec<String>>,
         adopt_fails: bool,
+        history: Vec<RestorableSession>,
+        index: Option<crate::history_index::HistoryIndex>,
     }
 
     impl crate::control::ProviderController for OwnedOnly {
         fn provider(&self) -> Provider {
             Provider::OpenCode
+        }
+
+        fn restorable_sessions(&self) -> Result<Vec<RestorableSession>> {
+            Ok(self.history.clone())
+        }
+
+        fn history_search_index(&self) -> Result<Option<crate::history_index::HistoryIndex>> {
+            Ok(self.index.clone())
         }
 
         fn adopt(&self, session: &RestorableSession) -> Result<()> {
@@ -753,7 +762,224 @@ mod tests {
             adopted: Mutex::default(),
             replies: Mutex::default(),
             adopt_fails,
+            history: Vec::new(),
+            index: None,
         })
+    }
+
+    fn history_session(id: &str, title: &str, updated_at_ms: u64) -> RestorableSession {
+        RestorableSession {
+            id: format!("opencode:host:{id}"),
+            provider_session_id: id.into(),
+            provider: Provider::OpenCode,
+            name: title.into(),
+            cwd: "/work".into(),
+            updated_at_ms,
+            transcript: String::new(),
+        }
+    }
+
+    #[test]
+    fn recent_history_search_keeps_precise_titles_ahead_of_newer_partial_matches() {
+        let query =
+            "Google Workspace support contacted response hello verification account recovery";
+        let mut fake = controller(false);
+        Arc::get_mut(&mut fake).unwrap().history = vec![
+            history_session(
+                "ses_partial_newest",
+                "Google Workspace support contacted response hello",
+                400,
+            ),
+            history_session("ses_precise", query, 1),
+            history_session(
+                "ses_partial_middle",
+                "Google Workspace support contacted response hello",
+                300,
+            ),
+            history_session(
+                "ses_partial_oldest",
+                "Google Workspace support contacted response hello",
+                200,
+            ),
+        ];
+        let host = host_with(fake, &[]);
+        let (hits, _) = host
+            .search_history(&HistoryQuery {
+                query: query.into(),
+                session: None,
+                recent: true,
+                limit: 3,
+            })
+            .unwrap();
+        assert_eq!(
+            hits.iter().map(|hit| hit.id.as_str()).collect::<Vec<_>>(),
+            [
+                "opencode:host:ses_precise",
+                "opencode:host:ses_partial_newest",
+                "opencode:host:ses_partial_middle"
+            ]
+        );
+    }
+
+    #[test]
+    fn history_search_uses_the_seventh_and_later_query_words() {
+        let mut fake = controller(false);
+        Arc::get_mut(&mut fake).unwrap().history = vec![
+            history_session(
+                "ses_common",
+                "Google Workspace support contacted response hello",
+                300,
+            ),
+            history_session(
+                "ses_verification",
+                "Google Workspace support contacted response hello verification",
+                200,
+            ),
+            history_session(
+                "ses_recovery",
+                "Google Workspace support contacted response hello verification recovery",
+                1,
+            ),
+        ];
+        let host = host_with(fake, &[]);
+        for (query, expected) in [
+            (
+                "Google Workspace support contacted response hello verification",
+                "opencode:host:ses_verification",
+            ),
+            (
+                "Google Workspace support contacted response hello verification recovery",
+                "opencode:host:ses_recovery",
+            ),
+        ] {
+            let (hits, _) = host
+                .search_history(&HistoryQuery {
+                    query: query.into(),
+                    session: None,
+                    recent: true,
+                    limit: 1,
+                })
+                .unwrap();
+            assert_eq!(hits.len(), 1, "{query}");
+            assert_eq!(hits[0].id, expected, "{query}");
+        }
+    }
+
+    /// Run only against a disposable, read-only copy of a real history index.
+    /// Optional BAV_VOICE_INVENTORY is a JSON array of objects with id, name,
+    /// cwd and updated_at_ms, allowing source metadata without committing it.
+    #[test]
+    #[ignore = "requires BAV_VOICE_INDEX, BAV_VOICE_SESSION and BAV_VOICE_QUERY"]
+    fn real_index_voice_search_harness() {
+        use std::hash::{Hash, Hasher};
+        fn digest(value: &str) -> u64 {
+            let mut hash = std::collections::hash_map::DefaultHasher::new();
+            value.hash(&mut hash);
+            hash.finish()
+        }
+        let path = PathBuf::from(std::env::var_os("BAV_VOICE_INDEX").expect("BAV_VOICE_INDEX"));
+        let query = std::env::var("BAV_VOICE_QUERY").expect("BAV_VOICE_QUERY");
+        let session = std::env::var("BAV_VOICE_SESSION").expect("BAV_VOICE_SESSION");
+        let session = if session.starts_with("opencode:host:") {
+            session
+        } else {
+            format!("opencode:host:{session}")
+        };
+        let db = rusqlite::Connection::open_with_flags(
+            &path,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .unwrap();
+        let history = if let Some(inventory) = std::env::var_os("BAV_VOICE_INVENTORY") {
+            let rows: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(inventory).unwrap()).unwrap();
+            rows.as_array()
+                .expect("inventory array")
+                .iter()
+                .map(|row| {
+                    let id = row["id"].as_str().expect("inventory id");
+                    let id = id.strip_prefix("opencode:host:").unwrap_or(id);
+                    let mut session = history_session(
+                        id,
+                        row["name"].as_str().expect("inventory name"),
+                        row["updated_at_ms"]
+                            .as_u64()
+                            .expect("inventory updated_at_ms"),
+                    );
+                    session.cwd = row["cwd"].as_str().expect("inventory cwd").into();
+                    session
+                })
+                .collect::<Vec<_>>()
+        } else {
+            // OpenCode's index stores source IDs and their conversation roots,
+            // not titles or folders. Preserve inventory and timestamps; use
+            // neutral metadata so this fallback measures content search only.
+            let mut statement = db
+                .prepare("SELECT root, max(CAST(updated AS INTEGER)) FROM sessions GROUP BY root")
+                .unwrap();
+            let rows = statement
+                .query_map([], |row| {
+                    let id: String = row.get(0)?;
+                    let updated: u64 = row.get(1)?;
+                    let id = id.strip_prefix("opencode:host:").unwrap_or(&id);
+                    Ok(history_session(id, "History session", updated))
+                })
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap();
+            rows
+        };
+        assert!(
+            history.iter().any(|row| row.id == session),
+            "target missing from inventory"
+        );
+        let index = crate::history_index::HistoryIndex::for_test_file(path);
+        assert!(index.is_ready(), "index is not ready");
+        let mut fake = controller(false);
+        let fixture = Arc::get_mut(&mut fake).unwrap();
+        fixture.history = history;
+        fixture.index = Some(index);
+        let host = host_with(fake, &[]);
+        let tools = super::super::tools::Tools::with_clock(host.clone(), Arc::new(|| 0));
+        tools.set_viewing(Some(session.clone()));
+        for iteration in 0..5 {
+            for scoped in [false, true] {
+                let request = HistoryQuery {
+                    query: query.clone(),
+                    session: scoped.then(|| session.clone()),
+                    recent: true,
+                    limit: 5,
+                };
+                let started = std::time::Instant::now();
+                let (hits, note) = host.search_history(&request).unwrap();
+                let elapsed = started.elapsed();
+                let summary: Vec<_> = hits
+                    .iter()
+                    .map(|hit| {
+                        let passage =
+                            serde_json::to_string(&(&hit.snippet, &hit.message, &hit.messages))
+                                .unwrap();
+                        (&hit.id, hit.messages.len(), digest(&passage))
+                    })
+                    .collect();
+                eprintln!("host iteration={iteration} scoped={scoped} elapsed_us={} hits={summary:?} note={} target_rank={:?}",
+                    elapsed.as_micros(), note.is_some(), hits.iter().position(|hit| hit.id == session));
+                let mut args = serde_json::json!({
+                    "query": query, "sort": "recent", "limit": 5,
+                });
+                if scoped {
+                    args["session"] = serde_json::json!("this");
+                }
+                let started = std::time::Instant::now();
+                let result = tools.run("search_history", &args);
+                let elapsed = started.elapsed();
+                assert!(result.get("error").is_none(), "Tools search failed");
+                let count = result["sessions"].as_array().expect("Tools sessions").len();
+                assert_eq!(count, hits.len());
+                eprintln!("tools iteration={iteration} scoped={scoped} elapsed_us={} hits={count} result_hash={:016x}",
+                    elapsed.as_micros(), digest(&result.to_string()));
+            }
+        }
     }
 
     #[test]

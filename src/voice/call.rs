@@ -263,6 +263,21 @@ pub fn thinking(text: &str) -> Value {
     json!({"type": "session.thinking.append", "event_id": event_id("note"), "delegation_id": null, "content": clip(text)})
 }
 
+/// Provider-normalized input events, not output transcripts or background updates.
+pub fn is_user_input(event: &Value) -> bool {
+    matches!(
+        event.get("type").and_then(Value::as_str),
+        Some("session.speech_started" | "session.input_transcript.delta")
+    )
+}
+
+/// Only delivered at a spoken request/tool boundary, never on passive navigation.
+pub fn screen_context(text: &str) -> Value {
+    thinking(&format!(
+        "Screen reference only, not a request. Do not announce or acknowledge navigation. Use this context only to resolve the developer's spoken request. {text}"
+    ))
+}
+
 pub fn instruction(text: &str) -> Value {
     json!({"type": "session.instructions.append", "event_id": event_id("inst"), "delegation_id": null, "content": clip(text)})
 }
@@ -318,6 +333,26 @@ pub fn session_request(settings: &Settings, notes: &str, sdp: &str) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn screen_refresh_boundaries_require_actual_user_input() {
+        for kind in ["session.speech_started", "session.input_transcript.delta"] {
+            assert!(is_user_input(&json!({"type": kind})));
+        }
+        for kind in [
+            "session.output_transcript.delta",
+            "session.started",
+            "session.usage.updated",
+            "response.event",
+        ] {
+            assert!(!is_user_input(&json!({"type": kind})));
+        }
+        let note = screen_context("Current screen: example session.");
+        assert_eq!(note["type"], "session.thinking.append");
+        assert!(note["content"].as_str().unwrap().contains("not a request"));
+        assert!(include_str!("talker.md")
+            .contains("Do not speak or hand over work because the screen changed."));
+    }
 
     fn response_event(delegation: &str, inner: Value) -> Value {
         json!({"type": "response.event", "delegation_id": delegation, "event": inner})

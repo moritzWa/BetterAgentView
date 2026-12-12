@@ -2624,7 +2624,7 @@ impl HistoryIndex {
 
     /// Up to `limit` distinct matching messages of one session, each with its
     /// adjacent messages. Best first, or newest first when `recent`. A message
-    /// holding every word comes before one holding only some.
+    /// matching more words comes before one matching fewer, even with recent.
     pub fn matching_messages(
         &self,
         session: &str,
@@ -2666,11 +2666,25 @@ impl HistoryIndex {
                  bm25(messages_fts),d.created_ms DESC,d.id DESC"
             };
             let quoted: Vec<String> = kept.iter().map(|word| quote_fts(word)).collect();
+            let coverage = kept
+                .iter()
+                .enumerate()
+                // SQLite lower() only folds ASCII. Leave Unicode ranking to
+                // FTS until migration, rather than penalizing capitalized text.
+                .map(|(i, word)| {
+                    if word.is_ascii() {
+                        format!("(instr(lower(d.text),?{})>0)", i + 6)
+                    } else {
+                        format!("(?{} IS NULL)", i + 6)
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("+");
             let sql = format!(
                 "SELECT d.id,d.source,d.message_id,d.role,d.created_ms,d.text
                 FROM messages_fts JOIN documents d ON d.id=messages_fts.rowid
                 WHERE messages_fts MATCH ?5 AND d.root=?2 AND d.message_id IS NOT NULL
-                ORDER BY {order} LIMIT ?4"
+                ORDER BY ({coverage}) DESC, {order} LIMIT ?4"
             );
             let queries = [quoted.join(" AND "), quoted.join(" OR ")];
             let phrase = words.join(" ");
@@ -2688,6 +2702,10 @@ impl HistoryIndex {
                     ((limit * 4 + 8) as i64).into(),
                 ];
                 values.push(query.clone().into());
+                values.extend(
+                    kept.iter()
+                        .map(|word| rusqlite::types::Value::from(word.to_lowercase())),
+                );
                 let found = statement.query_map(rusqlite::params_from_iter(values), |row| {
                     Ok((
                         row.get::<_, i64>(0)?,
@@ -3661,7 +3679,12 @@ fn unicode_session_messages(
         FROM documents INDEXED BY documents_root WHERE root=?1 AND message_id IS NOT NULL",
     )?;
     let mut rows = statement.query([root])?;
-    type Rank = (bool, bool, std::cmp::Reverse<u64>, std::cmp::Reverse<i64>);
+    type Rank = (
+        std::cmp::Reverse<usize>,
+        bool,
+        std::cmp::Reverse<u64>,
+        std::cmp::Reverse<i64>,
+    );
     let mut best: Vec<(Rank, MessageLookupRow)> = Vec::new();
     while let Some(row) = rows.next()? {
         let text: String = row.get(5)?;
@@ -3676,7 +3699,7 @@ fn unicode_session_messages(
         let id: i64 = row.get(0)?;
         let created: Option<u64> = row.get(4)?;
         let rank = (
-            found != words.len(),
+            std::cmp::Reverse(found),
             !recent && !lower.contains(phrase),
             std::cmp::Reverse(created.unwrap_or(0)),
             std::cmp::Reverse(id),
@@ -3991,6 +4014,49 @@ pub(crate) mod tests {
             .matching_message("opencode:host:fork_v2", &["latent working memory".into()])
             .unwrap()
             .is_none());
+    }
+
+    #[test]
+    fn partial_message_matches_rank_by_coverage_before_recency() {
+        let (_dir, index) = v2_fixture(false, false);
+        let source = Connection::open(&index.source).unwrap();
+        for (id, seq, time, text) in [
+            (
+                "support",
+                10,
+                50,
+                "Google support recommended recreating the user.",
+            ),
+            ("password", 11, 60, "Google rejected the password."),
+            ("retry", 12, 70, "Google retry failed again."),
+        ] {
+            source
+                .execute(
+                    "INSERT INTO session_message VALUES(?1,'ses_v2','assistant',?2,?3,?3,?4)",
+                    rusqlite::params![
+                        id,
+                        seq,
+                        time,
+                        serde_json::json!({"content":[{"type":"text","text":text}]}).to_string()
+                    ],
+                )
+                .unwrap();
+        }
+        assert!(refresh(&index));
+        // No message contains the entire spoken query. Its closest older
+        // passage must still beat newer messages sharing only "Google".
+        let words = [
+            "google".into(),
+            "support".into(),
+            "recommended".into(),
+            "verification".into(),
+        ];
+        for recent in [false, true] {
+            let found = index
+                .matching_messages("opencode:host:ses_v2", &words, recent, 1)
+                .unwrap();
+            assert_eq!(found[0].matched.id, "support");
+        }
     }
 
     #[test]

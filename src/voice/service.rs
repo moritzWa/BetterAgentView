@@ -38,7 +38,7 @@ pub enum Phase {
 static VIEWING: Mutex<Option<String>> = Mutex::new(None);
 
 /// The session the developer is looking at: selected in the dashboard, or open
-/// in its own view. A call in progress is told when it changes.
+/// in its own view. A call samples this at the next spoken request or tool boundary.
 pub fn set_viewing(id: Option<String>) {
     *VIEWING.lock().unwrap_or_else(|p| p.into_inner()) = id;
 }
@@ -861,14 +861,7 @@ impl Inner {
                         self.host.refresh();
                     }
                     let polled = tools.poll();
-                    let looking = tools.set_viewing(viewing());
                     let state = self.lock();
-                    if let Some(note) = looking {
-                        Self::send_page(
-                            &state,
-                            json!({"type": "send", "event": call::thinking(&note)}),
-                        );
-                    }
                     for line in &polled.spoken {
                         Self::send_page(
                             &state,
@@ -998,6 +991,10 @@ impl Inner {
     }
 
     fn on_event(self: &Arc<Self>, event: &Value) {
+        self.on_event_viewing(event, viewing());
+    }
+
+    fn on_event_viewing(self: &Arc<Self>, event: &Value, viewing: Option<String>) {
         let actions = {
             let mut state = self.lock();
             let Some(active) = state.active.as_mut() else {
@@ -1017,9 +1014,27 @@ impl Inner {
                 .iter()
                 .flat_map(|event| active.call.on_event(event))
                 .collect();
+            // GPT-Live can react to thinking.append even without response.create.
+            // Never send navigation notes from the polling loop: sample the latest
+            // selection only when the person speaks or a requested tool runs.
+            let screen = if events.iter().any(call::is_user_input)
+                || actions
+                    .iter()
+                    .any(|action| matches!(action, Action::Run { .. }))
+            {
+                active.tools.set_viewing(viewing)
+            } else {
+                None
+            };
             if active.call.heard {
                 active.call.heard = false;
                 active.last_heard = Instant::now();
+            }
+            if let Some(note) = screen {
+                Self::send_page(
+                    &state,
+                    json!({"type": "send", "event": call::screen_context(&note)}),
+                );
             }
             actions
         };
@@ -1557,6 +1572,106 @@ mod tests {
             thread::sleep(Duration::from_millis(25));
         }
         panic!("timed out");
+    }
+
+    #[test]
+    fn navigation_is_not_sent_until_user_input_for_either_provider() {
+        for provider in [Provider::OpenAi, Provider::Xai] {
+            let rig = rig(Settings::default(), Some("sk-test"));
+            let (id, inbox) = page(&rig);
+            say(
+                &rig,
+                id,
+                json!({"type": "hello", "ready": true, "hidden": true}),
+            );
+            assert_eq!(rig.service.toggle(), Toggle::Started);
+            assert_eq!(next(&inbox)["type"], "start");
+            {
+                let mut state = rig.service.inner.lock();
+                let active = state.active.as_mut().unwrap();
+                active.provider = provider;
+                active.stage = Stage::Live;
+                active.tools.set_viewing(Some("opencode:host:a".into()));
+                active.last_poll = Instant::now() - POLL_EVERY;
+            }
+            // A periodic poll must not deliver the changed/cleared global screen.
+            rig.service.inner.tick();
+            assert!(inbox.try_recv().is_err());
+            let output = if provider == Provider::Xai {
+                json!({"type": "response.output_audio_transcript.delta", "delta": "hello"})
+            } else {
+                json!({"type": "session.output_transcript.delta", "delta": "hello"})
+            };
+            rig.service
+                .inner
+                .on_event_viewing(&output, Some("opencode:host:b".into()));
+            assert!(inbox.try_recv().is_err());
+            let speech = if provider == Provider::Xai {
+                json!({"type": "input_audio_buffer.speech_started"})
+            } else {
+                json!({"type": "session.speech_started"})
+            };
+            rig.service
+                .inner
+                .on_event_viewing(&speech, Some("opencode:host:b".into()));
+            let note = next(&inbox);
+            let text = note.to_string();
+            assert!(text.contains("voice mode"), "{text}");
+            assert!(text.contains("Do not announce or acknowledge navigation"));
+            assert_eq!(
+                note["event"]["type"],
+                if provider == Provider::Xai {
+                    "conversation.item.create"
+                } else {
+                    "session.thinking.append"
+                }
+            );
+            // No duplicate context, and leaving a session clears old references.
+            rig.service
+                .inner
+                .on_event_viewing(&speech, Some("opencode:host:b".into()));
+            assert!(inbox.try_recv().is_err());
+            rig.service.inner.on_event_viewing(&speech, None);
+            assert!(next(&inbox)
+                .to_string()
+                .contains("not looking at a particular session"));
+        }
+    }
+
+    #[test]
+    fn tool_boundary_refreshes_screen_before_running_requested_tools() {
+        let rig = rig(Settings::default(), Some("sk-test"));
+        let (id, inbox) = page(&rig);
+        say(
+            &rig,
+            id,
+            json!({"type": "hello", "ready": true, "hidden": true}),
+        );
+        rig.service.toggle();
+        assert_eq!(next(&inbox)["type"], "start");
+        rig.service.inner.on_event_viewing(
+            &json!({
+                "type": "response.event", "delegation_id": "d",
+                "event": {"type": "response.output_item.done", "item": {
+                    "type": "function_call", "name": "list_sessions",
+                    "call_id": "c", "arguments": "{}"
+                }}
+            }),
+            Some("opencode:host:a".into()),
+        );
+        assert!(inbox.try_recv().is_err());
+        rig.service.inner.on_event_viewing(
+            &json!({
+                "type": "response.event", "delegation_id": "d",
+                "event": {"type": "response.completed"}
+            }),
+            Some("opencode:host:b".into()),
+        );
+        let note = next(&inbox);
+        assert_eq!(note["event"]["type"], "session.thinking.append");
+        assert!(note.to_string().contains("voice mode"));
+        assert_eq!(next(&inbox)["event"]["type"], "response.item.create");
+        assert_eq!(next(&inbox)["event"]["type"], "response.create");
     }
 
     #[test]
