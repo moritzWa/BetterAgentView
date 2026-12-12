@@ -775,6 +775,12 @@ pub struct App {
     pub scope: crate::work_view::Scope,
     pub work_roots: crate::work_view::WorkRoots,
     directory_groups: crate::directory_groups::DirectoryGroups,
+    sections: crate::sections::Sections,
+    section_headings: HashMap<String, String>,
+    sections_path: Option<PathBuf>,
+    sections_bytes: Option<Vec<u8>>,
+    sections_checked: Option<Instant>,
+    sections_read_error: Option<String>,
     work_return: Option<WorkReturn>,
     pub scope_native_return: Option<String>,
     pub last_work_session: Option<String>,
@@ -997,6 +1003,12 @@ impl App {
             scope: crate::work_view::Scope::All,
             work_roots: Default::default(),
             directory_groups: Default::default(),
+            sections: Default::default(),
+            section_headings: Default::default(),
+            sections_path: None,
+            sections_bytes: None,
+            sections_checked: None,
+            sections_read_error: None,
             work_return: None,
             scope_native_return: None,
             last_work_session: None,
@@ -3480,7 +3492,7 @@ impl App {
     }
 
     /// Pause or unpause the selected session and move it into or out of the
-    /// leading Paused group. Persistence is the caller's job.
+    /// bottom Paused group. Persistence is the caller's job.
     pub fn toggle_pause(&mut self) -> AppAction {
         if let Some(group) = self.selected_group() {
             return self.pause_directory(&group);
@@ -3748,12 +3760,6 @@ impl App {
             }
         }
         let mut groups = Vec::new();
-        if let Some(group) = self.paused_group(paused) {
-            groups.push(group);
-        }
-        if let Some(group) = self.scheduled_group(scheduled) {
-            groups.push(group);
-        }
         groups.extend(SessionState::DISPLAY_ORDER.iter().filter_map(|state| {
             let sessions = grouped.remove(state).unwrap_or_default();
             (!sessions.is_empty()).then(|| {
@@ -3766,6 +3772,12 @@ impl App {
                 }
             })
         }));
+        if let Some(group) = self.paused_group(paused) {
+            groups.push(group);
+        }
+        if let Some(group) = self.scheduled_group(scheduled) {
+            groups.push(group);
+        }
         groups
     }
 
@@ -3898,8 +3910,79 @@ impl App {
 
     pub fn load_directory_groups(&mut self) -> anyhow::Result<()> {
         self.directory_groups = crate::directory_groups::DirectoryGroups::load_default()?;
+        self.sections_path = crate::sections::Sections::default_path();
+        self.reload_sections();
         self.rebuild_group_cache();
         Ok(())
+    }
+
+    /// Check a small local settings file at most once a second, never per key.
+    pub fn poll_sections(&mut self) -> bool {
+        if self
+            .sections_checked
+            .is_some_and(|at| at.elapsed() < Duration::from_secs(1))
+        {
+            return false;
+        }
+        self.sections_checked = Some(Instant::now());
+        let path = crate::sections::Sections::default_path();
+        let changed = path != self.sections_path;
+        self.sections_path = path;
+        self.reload_sections_inner(changed)
+    }
+
+    fn reload_sections(&mut self) -> bool {
+        self.reload_sections_inner(false)
+    }
+
+    fn reload_sections_inner(&mut self, force: bool) -> bool {
+        let Some(path) = &self.sections_path else {
+            return false;
+        };
+        let bytes = match std::fs::read(path) {
+            Ok(bytes) => Some(bytes),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            Err(error) => {
+                let message = format!("sections config: {error}");
+                if self.sections_read_error.as_ref() == Some(&message) {
+                    return false;
+                }
+                self.sections_read_error = Some(message.clone());
+                self.set_notice(message);
+                return true;
+            }
+        };
+        let recovered = self.sections_read_error.take().is_some();
+        if !force && !recovered && self.sections_bytes == bytes {
+            return false;
+        }
+        self.sections_bytes = bytes.clone();
+        let parsed = match bytes {
+            None => Ok(crate::sections::Sections::default()),
+            Some(bytes) => crate::sections::Sections::parse(&bytes),
+        };
+        match parsed {
+            Ok(sections) => self.set_sections(sections),
+            Err(error) => self.set_notice(format!("sections config: {error:#}")),
+        }
+        true
+    }
+
+    pub(crate) fn set_sections(&mut self, sections: crate::sections::Sections) {
+        if self
+            .notice
+            .as_ref()
+            .is_some_and(|notice| notice.starts_with("sections config:"))
+        {
+            self.notice = None;
+        }
+        self.sections = sections;
+        self.rebuild_group_cache();
+        self.reconcile_selection();
+    }
+
+    pub(crate) fn section_heading(&self, group: &Group) -> Option<&str> {
+        self.section_headings.get(&group.key).map(String::as_str)
     }
 
     pub(crate) fn directory_group_path(&self, session: &AgentSession) -> PathBuf {
@@ -3939,31 +4022,39 @@ impl App {
                     .push(index);
             }
         }
-        let mut ordered = Vec::new();
+        let mut paths: Vec<_> = groups.into_iter().collect();
+        if !self.sections.sections.is_empty() {
+            paths.sort_by_cached_key(|(path, _)| {
+                self.sections.placement(path).unwrap_or((usize::MAX, 0))
+            });
+        }
+        let mut ordered: Vec<_> = paths
+            .into_iter()
+            .map(|(path, mut sessions)| {
+                // Keep rows still while sessions change state, so replying to one
+                // does not move it (and the cursor) elsewhere in its directory.
+                sessions.sort_by(|left, right| {
+                    let left = &self.snapshot.sessions[*left];
+                    let right = &self.snapshot.sessions[*right];
+                    self.directory_sort_key(right)
+                        .cmp(&self.directory_sort_key(left))
+                        .then_with(|| left.id.cmp(&right.id))
+                });
+                let (sessions, depths) = self.arrange_tree(sessions);
+                Group {
+                    key: format!("cwd:{}", path.display()),
+                    label: self.directory_group_label(&path),
+                    sessions,
+                    depths,
+                }
+            })
+            .collect();
         if let Some(group) = self.paused_group(paused) {
             ordered.push(group);
         }
         if let Some(group) = self.scheduled_group(scheduled) {
             ordered.push(group);
         }
-        ordered.extend(groups.into_iter().map(|(path, mut sessions)| {
-            // Keep rows still while sessions change state, so replying to one
-            // does not move it (and the cursor) elsewhere in its directory.
-            sessions.sort_by(|left, right| {
-                let left = &self.snapshot.sessions[*left];
-                let right = &self.snapshot.sessions[*right];
-                self.directory_sort_key(right)
-                    .cmp(&self.directory_sort_key(left))
-                    .then_with(|| left.id.cmp(&right.id))
-            });
-            let (sessions, depths) = self.arrange_tree(sessions);
-            Group {
-                key: format!("cwd:{}", path.display()),
-                label: self.directory_group_label(&path),
-                sessions,
-                depths,
-            }
-        }));
         ordered
     }
 
@@ -3996,6 +4087,31 @@ impl App {
             ViewMode::Status => self.status_groups(),
             ViewMode::Directory => self.directory_groups(),
         };
+        self.section_headings.clear();
+        if self.view_mode == ViewMode::Directory && !self.sections.sections.is_empty() {
+            let mut previous = None;
+            for group in &self.group_cache {
+                let Some(path) = group.key.strip_prefix("cwd:") else {
+                    continue;
+                };
+                let section = self
+                    .sections
+                    .placement(Path::new(path))
+                    .map(|(index, _)| index)
+                    .unwrap_or(usize::MAX);
+                if previous != Some(section) {
+                    let name = self
+                        .sections
+                        .sections
+                        .get(section)
+                        .map(|s| s.name.as_str())
+                        .unwrap_or("Other");
+                    self.section_headings
+                        .insert(group.key.clone(), name.to_owned());
+                }
+                previous = Some(section);
+            }
+        }
         #[cfg(test)]
         {
             self.group_cache_rebuilds += 1;
@@ -7102,7 +7218,7 @@ mod tests {
             let mut app = App::new(snapshot());
             app.view_mode = mode;
             app.rebuild_group_cache();
-            assert_eq!(app.groups().first().unwrap().key, SCHEDULED_GROUP_KEY);
+            assert_eq!(app.groups().last().unwrap().key, SCHEDULED_GROUP_KEY);
             assert!(!app
                 .selectable_keys()
                 .contains(&SelectionKey::Session("later".into())));
@@ -7128,7 +7244,7 @@ mod tests {
     }
 
     #[test]
-    fn scheduled_is_pinned_immediately_below_paused_in_both_views() {
+    fn scheduled_and_paused_follow_active_groups_in_both_views() {
         for mode in [ViewMode::Directory, ViewMode::Status] {
             let mut app = App::new(SessionSnapshot {
                 sessions: vec![
@@ -7146,7 +7262,10 @@ mod tests {
                 .iter()
                 .map(|group| group.key.as_str())
                 .collect();
-            assert_eq!(&keys[..2], &[PAUSED_GROUP_KEY, SCHEDULED_GROUP_KEY]);
+            assert_eq!(
+                &keys[keys.len() - 2..],
+                &[PAUSED_GROUP_KEY, SCHEDULED_GROUP_KEY]
+            );
             assert!(!app
                 .selectable_keys()
                 .contains(&SelectionKey::Session("scheduled".into())));
@@ -7154,7 +7273,7 @@ mod tests {
             assert!(app
                 .selectable_keys()
                 .contains(&SelectionKey::Session("scheduled".into())));
-            assert_eq!(app.groups()[1].key, SCHEDULED_GROUP_KEY);
+            assert_eq!(app.groups().last().unwrap().key, SCHEDULED_GROUP_KEY);
         }
     }
 
@@ -10781,6 +10900,119 @@ mod tests {
     }
 
     #[test]
+    fn sections_order_directories_without_becoming_selectable_or_changing_scope() {
+        let path = |root: &str| {
+            if cfg!(windows) {
+                format!("C:{root}")
+            } else {
+                root.to_owned()
+            }
+        };
+        let mut rows = Vec::new();
+        for path in ["/a", "/b", "/c", "/d"] {
+            let mut row = session(path, SessionState::Working);
+            row.cwd = PathBuf::from(if cfg!(windows) {
+                format!("C:{path}")
+            } else {
+                path.to_owned()
+            });
+            rows.push(row);
+        }
+        let mut app = app_with(rows);
+        app.set_view_mode(ViewMode::Directory);
+        app.selection = Some(SelectionKey::Session("/b".into()));
+        app.set_sections(
+            crate::sections::Sections::parse(
+                &serde_json::to_vec(&serde_json::json!({
+                    "sections": [{"name": "Projects", "directories": [path("/c"), path("/b")]},
+                                 {"name": "Empty", "directories": [path("/missing")]}]
+                }))
+                .unwrap(),
+            )
+            .unwrap(),
+        );
+        assert_eq!(
+            app.groups()
+                .iter()
+                .map(|g| app.snapshot.sessions[g.sessions[0]].id.as_str())
+                .collect::<Vec<_>>(),
+            ["/c", "/b", "/a", "/d"]
+        );
+        assert_eq!(app.section_heading(&app.groups()[0]), Some("Projects"));
+        assert_eq!(app.section_heading(&app.groups()[1]), None);
+        assert_eq!(app.section_heading(&app.groups()[2]), Some("Other"));
+        assert_eq!(app.selection, Some(SelectionKey::Session("/b".into())));
+        assert_eq!(app.selectable_keys().len(), 8);
+        app.select_next();
+        assert_eq!(
+            app.selection,
+            Some(SelectionKey::Group(app.groups()[2].key.clone()))
+        );
+        let work = tempfile::tempdir().unwrap();
+        let mut snapshot = app.snapshot.clone();
+        snapshot.sessions[2].cwd = work.path().to_path_buf();
+        app.replace_snapshot(snapshot);
+        app.work_roots = crate::work_view::WorkRoots::new(vec![work.path().to_path_buf()]);
+        app.set_scope(crate::work_view::Scope::Personal, None);
+        assert!(app
+            .groups()
+            .iter()
+            .flat_map(|g| &g.sessions)
+            .all(|index| *index != 2));
+        assert_eq!(app.section_heading(&app.groups()[0]), Some("Projects"));
+        app.set_filter("/a");
+        assert_eq!(app.groups().len(), 1);
+        assert_eq!(app.section_heading(&app.groups()[0]), Some("Other"));
+        app.set_view_mode(ViewMode::Status);
+        assert!(app.section_headings.is_empty());
+    }
+
+    #[test]
+    fn sections_reload_keeps_last_valid_layout_and_selection_through_invalid_edits() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("sections.json");
+        let mut row = session("one", SessionState::Working);
+        row.cwd = directory.path().join("work");
+        let json = serde_json::to_vec(&serde_json::json!({
+            "sections": [{"name": "Projects", "directories": [row.cwd]}]
+        }))
+        .unwrap();
+        let mut app = app_with(vec![row]);
+        app.set_view_mode(ViewMode::Directory);
+        app.selection = Some(SelectionKey::Session("one".into()));
+        app.sections_path = Some(path.clone());
+        std::fs::write(&path, &json).unwrap();
+        assert!(app.reload_sections());
+        assert!(!app.reload_sections());
+        assert_eq!(app.section_heading(&app.groups()[0]), Some("Projects"));
+        for invalid in ["{", ""] {
+            std::fs::write(&path, invalid).unwrap();
+            assert!(app.reload_sections());
+            assert!(!app.reload_sections());
+            assert_eq!(app.section_heading(&app.groups()[0]), Some("Projects"));
+            assert!(app.notice.as_ref().unwrap().starts_with("sections config:"));
+        }
+        std::fs::write(&path, &json).unwrap();
+        app.reload_sections();
+        assert!(app.notice.is_none());
+        assert_eq!(app.selection, Some(SelectionKey::Session("one".into())));
+        std::fs::remove_file(&path).unwrap();
+        std::fs::create_dir(&path).unwrap();
+        assert!(app.reload_sections());
+        assert!(app.sections_read_error.is_some());
+        assert!(!app.reload_sections());
+        std::fs::remove_dir(&path).unwrap();
+        std::fs::write(&path, &json).unwrap();
+        assert!(app.reload_sections());
+        assert!(app.notice.is_none());
+        assert!(app.sections_read_error.is_none());
+        std::fs::remove_file(&path).unwrap();
+        app.reload_sections();
+        assert!(app.section_headings.is_empty());
+        assert_eq!(app.selection, Some(SelectionKey::Session("one".into())));
+    }
+
+    #[test]
     fn directory_aliases_share_one_label_without_changing_session_paths_or_open_ids() {
         let root = tempfile::tempdir().unwrap();
         let old = root.path().join("agentview");
@@ -10830,6 +11062,18 @@ mod tests {
             .unwrap();
         assert_eq!(group.key, format!("cwd:{}", old.display()));
         assert_eq!(group.sessions.len(), 3);
+        app.set_sections(
+            crate::sections::Sections::parse(
+                &serde_json::to_vec(&serde_json::json!({
+                    "sections": [{"name": "My software", "directories": [old]}]
+                }))
+                .unwrap(),
+            )
+            .unwrap(),
+        );
+        assert_eq!(app.groups()[0].label, "BetterAgentView");
+        assert_eq!(app.section_heading(&app.groups()[0]), Some("My software"));
+        assert_eq!(app.groups()[0].sessions.len(), 3);
         for (id, cwd) in [("existing", old), ("new", new.cwd), ("separate", worktree)] {
             app.selection = Some(SelectionKey::Session(id.into()));
             assert_eq!(app.selected_session().unwrap().cwd, cwd);
@@ -11131,7 +11375,7 @@ mod tests {
     }
 
     #[test]
-    fn pausing_lifts_a_session_into_a_leading_group_and_unpausing_restores_it() {
+    fn pausing_puts_a_session_into_a_bottom_group_and_unpausing_restores_it() {
         let mut app = app_with(vec![
             session("needs", SessionState::NeedsInput),
             session("working", SessionState::Working),
@@ -11145,23 +11389,27 @@ mod tests {
                 paused: true,
             }
         );
-        assert_eq!(app.groups()[0].label, "Paused");
+        assert_eq!(app.groups().last().unwrap().label, "Paused");
         assert_eq!(
-            app.groups()[0]
+            app.groups()
+                .last()
+                .unwrap()
                 .sessions
                 .iter()
                 .map(|index| app.snapshot.sessions[*index].id.as_str())
                 .collect::<Vec<_>>(),
             vec!["done"]
         );
-        assert!(app.groups()[1..]
+        assert!(app.groups()[..app.groups().len() - 1]
             .iter()
             .all(|group| group.label != "Completed"));
 
         app.selection = Some(SelectionKey::Session("working".into()));
         app.toggle_pause();
         assert_eq!(
-            app.groups()[0]
+            app.groups()
+                .last()
+                .unwrap()
                 .sessions
                 .iter()
                 .map(|index| app.snapshot.sessions[*index].id.as_str())
@@ -11182,7 +11430,7 @@ mod tests {
                 .iter()
                 .map(|group| group.label.as_str())
                 .collect::<Vec<_>>(),
-            vec!["Paused", "Needs input", "Idle"]
+            vec!["Needs input", "Idle", "Paused"]
         );
     }
 
@@ -11205,8 +11453,8 @@ mod tests {
         session_ids.sort();
 
         assert_eq!(session_ids, vec!["one", "three", "two"]);
-        assert_eq!(app.groups()[0].label, "Paused");
-        assert_eq!(app.groups()[0].sessions.len(), 3);
+        assert_eq!(app.groups().last().unwrap().label, "Paused");
+        assert_eq!(app.groups().last().unwrap().sessions.len(), 3);
         assert!(app.groups().iter().all(|group| group.key != "cwd:/work"));
         assert_eq!(
             app.selection,
@@ -11234,7 +11482,7 @@ mod tests {
 
         app.toggle_pause();
 
-        assert_eq!(app.groups()[0].label, "Paused");
+        assert_eq!(app.groups().last().unwrap().label, "Paused");
         assert_eq!(app.selection, Some(SelectionKey::Session("second".into())));
         assert!(!app
             .selectable_keys()

@@ -187,6 +187,12 @@ Antigravity rejected the fixture, so it gets no timing.
 Terminal measures 30 clean-profile zsh starts to a usable prompt, not chat restoration.
 [Versions, raw samples, and reproduction](docs/performance.md).
 
+## Directory sections
+
+Group and order directories with `~/.config/agentview/sections.json`. Section
+headings are visual separators; navigation still selects directories and sessions.
+Edits reload automatically. [Configuration and examples](docs/sections.md).
+
 ## Work-only browsing
 
 1. Create `~/.config/agentview/work-roots.json` with your work repos' **absolute paths**:
