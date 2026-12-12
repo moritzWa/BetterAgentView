@@ -61,7 +61,13 @@ fn a_fresh_launch_guides_setup_before_showing_an_empty_dashboard() {
     assert!(screen.contains("One list for every coding agent"));
     app.send(b"\x1b[C");
     app.send(b"\x1b[C");
-    let screen = app.wait_for("the getting-back slide", |s| s.contains("Getting back"));
+    // A PTY read can stop after the new title but before its body arrives.
+    let screen = app.wait_for("the complete getting-back slide", |s| {
+        s.contains("Getting back")
+            && s.contains("F7")
+            && s.contains("twice")
+            && s.contains("not part of Codex or Claude")
+    });
     assert!(screen.contains("F7"));
     assert!(screen.contains("twice"));
     assert!(screen.contains("not part of Codex or Claude"));

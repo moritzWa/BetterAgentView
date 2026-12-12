@@ -2624,7 +2624,7 @@ impl HistoryIndex {
 
     /// Up to `limit` distinct matching messages of one session, each with its
     /// adjacent messages. Best first, or newest first when `recent`. A message
-    /// holding every word comes before one holding only some.
+    /// matching more words comes before one matching fewer, even with recent.
     pub fn matching_messages(
         &self,
         session: &str,
@@ -2645,6 +2645,18 @@ impl HistoryIndex {
         let mut db = read_only(self.path())?;
         db.busy_timeout(Duration::from_millis(50))?;
         let v2 = is_v2_schema(&db);
+        if !v2 {
+            // Legacy FTS folds Unicode, but SQLite lower() only folds ASCII.
+            // Rank just the MATCH candidates with the same Rust lowercase
+            // semantics as v2, without changing the database or scanning it.
+            db.create_scalar_function(
+                "history_unicode_lower",
+                1,
+                rusqlite::functions::FunctionFlags::SQLITE_UTF8
+                    | rusqlite::functions::FunctionFlags::SQLITE_DETERMINISTIC,
+                |context| Ok(context.get::<String>(0)?.to_lowercase()),
+            )?;
+        }
         let tx = db.transaction()?;
         let root = session.strip_prefix("opencode:host:").unwrap_or(session);
         type Row = MessageLookupRow;
@@ -2662,18 +2674,24 @@ impl HistoryIndex {
             let order = if recent {
                 "d.created_ms DESC, d.id DESC"
             } else {
-                "CASE WHEN instr(lower(d.text),?3)>0 THEN 0 ELSE 1 END,
+                "CASE WHEN instr(history_unicode_lower(d.text),?3)>0 THEN 0 ELSE 1 END,
                  bm25(messages_fts),d.created_ms DESC,d.id DESC"
             };
             let quoted: Vec<String> = kept.iter().map(|word| quote_fts(word)).collect();
+            let coverage = kept
+                .iter()
+                .enumerate()
+                .map(|(i, _)| format!("(instr(history_unicode_lower(d.text),?{})>0)", i + 6))
+                .collect::<Vec<_>>()
+                .join("+");
             let sql = format!(
                 "SELECT d.id,d.source,d.message_id,d.role,d.created_ms,d.text
                 FROM messages_fts JOIN documents d ON d.id=messages_fts.rowid
                 WHERE messages_fts MATCH ?5 AND d.root=?2 AND d.message_id IS NOT NULL
-                ORDER BY {order} LIMIT ?4"
+                ORDER BY ({coverage}) DESC, {order} LIMIT ?4"
             );
             let queries = [quoted.join(" AND "), quoted.join(" OR ")];
-            let phrase = words.join(" ");
+            let phrase = words.join(" ").to_lowercase();
             let mut rows: Vec<Row> = Vec::new();
             // Messages with every word first; the looser match only fills the rest.
             for (pass, query) in queries.iter().enumerate() {
@@ -2688,6 +2706,10 @@ impl HistoryIndex {
                     ((limit * 4 + 8) as i64).into(),
                 ];
                 values.push(query.clone().into());
+                values.extend(
+                    kept.iter()
+                        .map(|word| rusqlite::types::Value::from(word.to_lowercase())),
+                );
                 let found = statement.query_map(rusqlite::params_from_iter(values), |row| {
                     Ok((
                         row.get::<_, i64>(0)?,
@@ -3661,7 +3683,12 @@ fn unicode_session_messages(
         FROM documents INDEXED BY documents_root WHERE root=?1 AND message_id IS NOT NULL",
     )?;
     let mut rows = statement.query([root])?;
-    type Rank = (bool, bool, std::cmp::Reverse<u64>, std::cmp::Reverse<i64>);
+    type Rank = (
+        std::cmp::Reverse<usize>,
+        bool,
+        std::cmp::Reverse<u64>,
+        std::cmp::Reverse<i64>,
+    );
     let mut best: Vec<(Rank, MessageLookupRow)> = Vec::new();
     while let Some(row) = rows.next()? {
         let text: String = row.get(5)?;
@@ -3676,7 +3703,7 @@ fn unicode_session_messages(
         let id: i64 = row.get(0)?;
         let created: Option<u64> = row.get(4)?;
         let rank = (
-            found != words.len(),
+            std::cmp::Reverse(found),
             !recent && !lower.contains(phrase),
             std::cmp::Reverse(created.unwrap_or(0)),
             std::cmp::Reverse(id),
@@ -3991,6 +4018,49 @@ pub(crate) mod tests {
             .matching_message("opencode:host:fork_v2", &["latent working memory".into()])
             .unwrap()
             .is_none());
+    }
+
+    #[test]
+    fn partial_message_matches_rank_by_coverage_before_recency() {
+        let (_dir, index) = v2_fixture(false, false);
+        let source = Connection::open(&index.source).unwrap();
+        for (id, seq, time, text) in [
+            (
+                "support",
+                10,
+                50,
+                "Google support recommended recreating the user.",
+            ),
+            ("password", 11, 60, "Google rejected the password."),
+            ("retry", 12, 70, "Google retry failed again."),
+        ] {
+            source
+                .execute(
+                    "INSERT INTO session_message VALUES(?1,'ses_v2','assistant',?2,?3,?3,?4)",
+                    rusqlite::params![
+                        id,
+                        seq,
+                        time,
+                        serde_json::json!({"content":[{"type":"text","text":text}]}).to_string()
+                    ],
+                )
+                .unwrap();
+        }
+        assert!(refresh(&index));
+        // No message contains the entire spoken query. Its closest older
+        // passage must still beat newer messages sharing only "Google".
+        let words = [
+            "google".into(),
+            "support".into(),
+            "recommended".into(),
+            "verification".into(),
+        ];
+        for recent in [false, true] {
+            let found = index
+                .matching_messages("opencode:host:ses_v2", &words, recent, 1)
+                .unwrap();
+            assert_eq!(found[0].matched.id, "support");
+        }
     }
 
     #[test]
@@ -7045,6 +7115,75 @@ pub(crate) mod tests {
         );
         tx.rollback().unwrap();
         assert_eq!(index.fingerprint(), committed);
+    }
+
+    #[test]
+    fn legacy_unicode_partial_coverage_and_phrase_survive_migration_fallback() {
+        for migrating in [false, true] {
+            let (dir, mut index) = fixture();
+            let legacy = dir.path().join("legacy.db");
+            {
+                let db = Connection::open(&legacy).unwrap();
+                db.execute_batch(LEGACY_SCHEMA).unwrap();
+                db.execute_batch(
+                    "INSERT INTO meta VALUES ('refreshed',1);
+                    INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES
+                    ('mixed','mixed','pricing support','ascii',30,'user'),
+                    ('mixed','mixed','PRICING ÖFFENTLICHES ÜBERWEISUNG','unicode',10,'assistant'),
+                    ('other','other','pricing support öffentliches überweisung','other-root',40,'user'),
+                    ('phrase','phrase','ÖFFENTLICHES PRICING','exact',10,'user'),
+                    ('phrase','phrase','PRICING ÖFFENTLICHES','reversed',20,'assistant');",
+                )
+                .unwrap();
+            }
+            if migrating {
+                index.legacy = Some(legacy.clone());
+                index.path = dir.path().join("building-v2.db");
+                // An unpublished migration file must not replace legacy reads.
+                let building = Connection::open(sidecar(&index.path, ".tmp")).unwrap();
+                building.execute_batch(LEGACY_SCHEMA).unwrap();
+                assert!(!index.uses_v2());
+            } else {
+                index.path = legacy.clone();
+            }
+            assert_eq!(index.path(), legacy);
+            let before = std::fs::read(&legacy).unwrap();
+            for query in [
+                "pricing support öffentliches überweisung",
+                "PRICING SUPPORT ÖFFENTLICHES ÜBERWEISUNG",
+            ] {
+                let words = query
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>();
+                for recent in [false, true] {
+                    let found = index.matching_messages("mixed", &words, recent, 1).unwrap();
+                    assert_eq!(found.len(), 1);
+                    assert_eq!(
+                        found[0].matched.id, "unicode",
+                        "migrating={migrating} recent={recent} query={query}"
+                    );
+                }
+            }
+            // Equal coverage: best mode honors a capitalized Unicode phrase,
+            // whereas recent mode still chooses the newest matching message.
+            for query in ["öffentliches pricing", "ÖFFENTLICHES PRICING"] {
+                let words = query
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>();
+                for (recent, expected) in [(false, "exact"), (true, "reversed")] {
+                    let found = index
+                        .matching_messages("phrase", &words, recent, 1)
+                        .unwrap();
+                    assert_eq!(
+                        found[0].matched.id, expected,
+                        "migrating={migrating} recent={recent} query={query}"
+                    );
+                }
+            }
+            assert_eq!(std::fs::read(&legacy).unwrap(), before, "read-only lookup");
+        }
     }
 
     #[test]
