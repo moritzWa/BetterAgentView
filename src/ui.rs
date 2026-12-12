@@ -585,6 +585,14 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
         if group_position > 0 {
             lines.push(Line::default());
         }
+        if let Some(heading) = app.section_heading(group) {
+            lines.push(Line::from(Span::styled(
+                format!("  ── {} ──", sanitize_inline(heading)),
+                Style::default()
+                    .fg(palette().dim)
+                    .add_modifier(Modifier::BOLD),
+            )));
+        }
         let is_selected =
             selection_visible && app.selection == Some(SelectionKey::Group(group.key.clone()));
         if is_selected {
@@ -4638,6 +4646,42 @@ mod tests {
                 }
                 assert_eq!(display_width(&text), width as usize);
             }
+        }
+    }
+
+    #[test]
+    fn section_separators_render_once_and_never_enter_mouse_or_keyboard_rows() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut first = session("first", SessionState::Working);
+        first.cwd = directory.path().join("a");
+        let mut second = session("second", SessionState::Working);
+        second.cwd = directory.path().join("b");
+        let sections = crate::sections::Sections::parse(
+            &serde_json::to_vec(&serde_json::json!({
+                "sections": [{"name": "Projects", "directories": [second.cwd, first.cwd]},
+                             {"name": "Empty", "directories": [directory.path().join("missing")]}]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let mut app = App::new(SessionSnapshot {
+            sessions: vec![first, second],
+            ..SessionSnapshot::default()
+        });
+        app.set_view_mode(ViewMode::Directory);
+        app.set_sections(sections);
+        app.selection = Some(SelectionKey::Group(app.groups()[0].key.clone()));
+        for width in [40, 120] {
+            let mut terminal = Terminal::new(TestBackend::new(width, 15)).unwrap();
+            terminal
+                .draw(|frame| render_session_list(frame, &app, frame.size()))
+                .unwrap();
+            let rendered = buffer_text(terminal.backend().buffer());
+            assert_eq!(rendered.matches("Projects").count(), 1, "{rendered}");
+            assert!(!rendered.contains("Empty"), "{rendered}");
+            assert!(rendered.find("second").unwrap() < rendered.find("first").unwrap());
+            assert_eq!(app.list_row_at(0), None);
+            assert!(rendered.lines().nth(1).unwrap().starts_with("❯ "));
         }
     }
 

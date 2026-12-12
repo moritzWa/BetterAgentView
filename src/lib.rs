@@ -34,6 +34,7 @@ pub mod proc_info;
 pub mod process;
 pub mod queue;
 pub mod search_opens;
+pub(crate) mod sections;
 pub mod session_focus;
 pub mod session_tree;
 pub mod terminal;

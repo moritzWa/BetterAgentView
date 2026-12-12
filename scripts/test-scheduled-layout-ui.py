@@ -25,6 +25,7 @@ def test(binary, width):
         state.mkdir(parents=True, mode=0o700)
         (state / "pinned-sessions.json").write_text(json.dumps({
             "version": 1, "sessions": [{"id": "opencode:host:paused", "pinned_at_ms": 1}]}))
+        (state / "pinned-sessions.json").chmod(0o600)
         def row(name, status="completed"):
             return dict(id=f"opencode:host:{name}", provider_session_id=name,
                         provider="opencode", runtime={"kind": "host"}, kind="managed",
@@ -55,21 +56,23 @@ def test(binary, width):
                 if check():
                     return
                 if select.select([master], [], [], 0.1)[0]:
-                    stream.feed(decoder.decode(os.read(master, 65536)))
+                    try:
+                        stream.feed(decoder.decode(os.read(master, 65536)))
+                    except OSError as error:
+                        raise AssertionError("\n".join(screen.display)) from error
             raise AssertionError("\n".join(screen.display))
         def has(text):
             return any(text in line for line in screen.display)
         try:
             wait(lambda: has("plain-row") and has("Scheduled 1") and has("Paused 1"))
-            os.write(master, b"\x13")
-            wait(lambda: has("/work/layout") and has("Done"))
+            wait(lambda: has("/work/layout") and has("Idle"))
             lines = screen.display
             find = lambda text: next(i for i, line in enumerate(lines) if text in line)
-            assert find("Paused 1") < find("Scheduled 1") < find("/work/layout")
+            assert find("/work/layout") < find("Paused 1") < find("Scheduled 1")
             assert not has("blocked-row"), "Scheduled starts collapsed"
             plain = lines[find("plain-row")]
             reminder_line = lines[find("reminder-row")]
-            assert plain.index("Done") == reminder_line.index("Done"), (plain, reminder_line)
+            assert plain.index("Idle") == reminder_line.index("Idle"), (plain, reminder_line)
             assert plain.index("Shared") == reminder_line.index("Shared"), (plain, reminder_line)
             slot = reminder_line.index("↻")
             assert plain[slot:slot + 14].isspace(), (plain, reminder_line)
@@ -89,4 +92,4 @@ def test(binary, width):
 if __name__ == "__main__":
     for columns in (85, 120):
         test(str(pathlib.Path(sys.argv[1]).resolve()), columns)
-    print("PASS: aligned status/preview columns and blank reminder slots at 85/120 columns; Paused then Scheduled then projects; Scheduled expands.")
+    print("PASS: aligned status/preview columns and blank reminder slots at 85/120 columns; projects then Paused then Scheduled; Scheduled expands.")

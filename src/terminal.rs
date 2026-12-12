@@ -1539,6 +1539,7 @@ pub fn run_dashboard(
             next_loading_animation = Instant::now() + LOADING_ANIMATION_INTERVAL;
         }
         if Instant::now() >= next_live_animation {
+            needs_draw |= app.poll_sections();
             needs_draw |= app.advance_live_animation();
             next_live_animation = Instant::now() + LIVE_SESSION_ANIMATION_INTERVAL;
         }
