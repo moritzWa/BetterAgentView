@@ -179,6 +179,11 @@ impl DirectDbRunner {
         let v2 = views.v2;
         // V2's chronological order is seq, not the message ID or wall clock.
         let sql = if v2 {
+            let sql = if projection == Projection::V2Only {
+                native_user_created_sql(sql)
+            } else {
+                sql.to_owned()
+            };
             sql.replace(
                 "ORDER BY m.time_created DESC, m.id DESC",
                 "ORDER BY m.sort_seq DESC, m.id DESC",
@@ -1160,10 +1165,163 @@ fn interrupted(error: &rusqlite::Error) -> bool {
     error.sqlite_error_code() == Some(rusqlite::ErrorCode::OperationInterrupted)
 }
 
+/// The compatibility message view rebuilds JSON to expose V1's role fields.
+/// Testing that derived role while walking backwards to the latest user reads
+/// every intervening assistant/tool payload. V2 already stores the role in an
+/// indexed column: use it for this exact metadata subquery, retaining synthetic
+/// filtering and sequence order. Never rewrite a mixed or legacy projection.
+fn native_user_created_sql(sql: &str) -> String {
+    const VIEW: &str = "(SELECT m.time_created FROM message m WHERE m.session_id = s.id AND json_extract(m.data, '$.role') = 'user' AND COALESCE(json_extract(m.data, '$.synthetic'), 0) = 0 ORDER BY m.time_created DESC, m.id DESC LIMIT 1)";
+    const NATIVE: &str = "(SELECT m.time_created FROM main.session_message m WHERE m.session_id = s.id AND m.type = 'user' AND COALESCE(json_extract(m.data, '$.synthetic'), 0) = 0 ORDER BY m.seq DESC, m.id DESC LIMIT 1)";
+    sql.replace(VIEW, NATIVE).replace(
+        &VIEW.replace("ORDER BY m.time_created DESC", "ORDER BY m.sort_seq DESC"),
+        NATIVE,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::sync::Mutex;
+
+    #[test]
+    #[ignore = "read-only profile of an explicitly supplied full isolated SQLite snapshot"]
+    fn profile_discovery_snapshot_queries() {
+        let path = PathBuf::from(
+            std::env::var_os("AGENTVIEW_DISCOVERY_SNAPSHOT").expect("set isolated snapshot path"),
+        );
+        let runner = DirectDbRunner::new(Arc::new(Recording::default()), "isolated-profile".into());
+        runner.path.set(Some(path.clone())).unwrap();
+        eprintln!("bundled sqlite={}", rusqlite::version());
+        let db = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+        install_views(&db, Projection::V2Only).unwrap();
+        let ids = db
+            .prepare(
+                "SELECT id FROM main.session_v2 WHERE parent_id IS NULL ORDER BY time_updated DESC",
+            )
+            .unwrap()
+            .query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        let mut queries = vec![(
+            "keys".to_owned(),
+            super::super::opencode_records::KEY_SQL.to_owned(),
+        )];
+        for (n, chunk) in ids.chunks(300).enumerate() {
+            let quoted = chunk
+                .iter()
+                .map(|id| format!("'{}'", id.replace('\'', "''")))
+                .collect::<Vec<_>>()
+                .join(",");
+            queries.push((
+                format!("chunk-{n}"),
+                format!(
+                    "{} AND s.id IN ({quoted})",
+                    super::super::opencode::GLOBAL_SESSION_ROWS
+                ),
+            ));
+        }
+        queries.push((
+            "full".into(),
+            super::super::opencode::global_session_query(ids.len().saturating_add(1), false),
+        ));
+        for (name, sql) in queries {
+            let sql = sql
+                .replace(
+                    "ORDER BY m.time_created DESC, m.id DESC",
+                    "ORDER BY m.sort_seq DESC, m.id DESC",
+                )
+                .replace(
+                    "ORDER BY m2.time_created DESC, m2.id DESC",
+                    "ORDER BY m2.sort_seq DESC, m2.id DESC",
+                );
+            let plan = db
+                .prepare(&format!("EXPLAIN QUERY PLAN {sql}"))
+                .unwrap()
+                .query_map([], |row| row.get::<_, String>(3))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap();
+            if name == "chunk-0" {
+                eprintln!("PLAN {name}: {plan:?}");
+            }
+            let started = Instant::now();
+            match runner.query_with(&sql, Duration::from_secs(8), Projection::V2Only) {
+                Ok(Answer {
+                    query: Query::Rows(rows),
+                    ..
+                }) => eprintln!(
+                    "PROFILE {name} rows={} elapsed_ms={}",
+                    rows.lines().count().saturating_sub(1),
+                    started.elapsed().as_millis()
+                ),
+                Ok(_) => panic!("unsupported profile query {name}"),
+                Err(error) => eprintln!(
+                    "PROFILE {name} ERROR {error:#} elapsed_ms={}",
+                    started.elapsed().as_millis()
+                ),
+            }
+            if name == "full" {
+                let reference = || {
+                    let db = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+                        .unwrap();
+                    runner.bound_query(&db, Duration::from_secs(60));
+                    install_views(&db, Projection::V2Only).unwrap();
+                    let mut statement = db.prepare(&sql).unwrap();
+                    render_tsv(&mut statement).unwrap()
+                };
+                let candidate = || match runner
+                    .query_with(&sql, Duration::from_secs(8), Projection::V2Only)
+                    .unwrap()
+                    .query
+                {
+                    Query::Rows(rows) => rows,
+                    _ => panic!("unsupported native listing"),
+                };
+                let expected = reference();
+                assert_eq!(candidate(), expected);
+                assert_eq!(
+                    expected.lines().count() - 1,
+                    ids.len(),
+                    "full root-session recall"
+                );
+                let mut old = Vec::new();
+                let mut new = Vec::new();
+                for pass in 0..20 {
+                    let mut measure = |native: bool| {
+                        let start = Instant::now();
+                        let rows = if native { candidate() } else { reference() };
+                        let elapsed = start.elapsed().as_secs_f64() * 1000.0;
+                        assert_eq!(rows, expected, "metadata equivalence on pass {pass}");
+                        if native {
+                            new.push(elapsed)
+                        } else {
+                            old.push(elapsed)
+                        }
+                    };
+                    if pass % 2 == 0 {
+                        measure(false);
+                        measure(true)
+                    } else {
+                        measure(true);
+                        measure(false)
+                    }
+                }
+                for (label, mut samples) in [("reference", old), ("native", new)] {
+                    samples.sort_by(f64::total_cmp);
+                    eprintln!(
+                        "COMPARE {label} n={} p50_ms={:.3} p95_ms={:.3} max_ms={:.3} roots={}",
+                        samples.len(),
+                        samples[samples.len() / 2],
+                        samples[samples.len() * 95 / 100],
+                        samples[samples.len() - 1],
+                        ids.len()
+                    );
+                }
+            }
+        }
+    }
 
     #[derive(Default)]
     struct Recording {
@@ -1326,6 +1484,112 @@ mod tests {
         });
         let runner = DirectDbRunner::new(inner.clone(), "opencode".into());
         (dir, inner, runner)
+    }
+
+    #[test]
+    fn latest_user_metadata_uses_typed_index_without_scanning_assistant_payloads() {
+        let (_dir, inner, runner) = v2_fixture(true);
+        let db = Connection::open(&inner.db).unwrap();
+        db.execute_batch(
+            "CREATE INDEX message_type_seq ON session_message(session_id,type,seq);
+            CREATE INDEX message_seq ON session_message(session_id,seq);
+            BEGIN;",
+        )
+        .unwrap();
+        for seq in 3..503 {
+            db.execute("INSERT INTO session_message VALUES(?1,'root','assistant',?2,?2,?2,?3)",
+                rusqlite::params![format!("tool-{seq}"),seq,r#"{"content":[{"type":"tool","name":"read","state":{"status":"completed","output":"not metadata"}}]}"#]).unwrap();
+        }
+        db.execute_batch(
+            r#"INSERT INTO session_message VALUES
+            ('synthetic','root','synthetic',503,990000,990000,'{"text":"do not count"}'),
+            ('flagged','root','user',504,990001,990001,'{"text":"do not count","synthetic":1}');
+            COMMIT;"#,
+        )
+        .unwrap();
+        install_views(&db, Projection::V2Only).unwrap();
+        let reference = super::super::opencode::global_session_query(5001, false)
+            .replace(
+                "ORDER BY m.time_created DESC, m.id DESC",
+                "ORDER BY m.sort_seq DESC, m.id DESC",
+            )
+            .replace(
+                "ORDER BY m2.time_created DESC, m2.id DESC",
+                "ORDER BY m2.sort_seq DESC, m2.id DESC",
+            );
+        let native = native_user_created_sql(&reference);
+        let mut old = db.prepare(&reference).unwrap();
+        let expected = render_tsv(&mut old).unwrap();
+        let old_steps = old.get_status(rusqlite::StatementStatus::VmStep);
+        let mut new = db.prepare(&native).unwrap();
+        let actual = render_tsv(&mut new).unwrap();
+        let new_steps = new.get_status(rusqlite::StatementStatus::VmStep);
+        assert_eq!(actual, expected);
+        assert!(
+            new_steps * 2 < old_steps,
+            "native={new_steps} compatibility={old_steps}"
+        );
+        let plan = db
+            .prepare(&format!("EXPLAIN QUERY PLAN {native}"))
+            .unwrap()
+            .query_map([], |row| row.get::<_, String>(3))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap()
+            .join("\n");
+        assert!(
+            plan.contains("message_type_seq (session_id=? AND type=?)"),
+            "{plan}"
+        );
+        let records = record_ids(
+            &runner,
+            &super::super::opencode::global_session_query(5001, false),
+        );
+        assert!(records.contains(&"legacy".to_owned()));
+        assert!(records.contains(&"root".to_owned()));
+        assert!(records.contains(&"fork".to_owned()));
+    }
+
+    #[test]
+    fn native_user_metadata_preserves_exact_results_for_all_message_kinds() {
+        for kind in [
+            "user",
+            "synthetic",
+            "assistant",
+            "idle",
+            "shell",
+            "compaction",
+            "system",
+        ] {
+            let (_dir, inner, runner) = v2_fixture(false);
+            let db = Connection::open(&inner.db).unwrap();
+            db.execute("INSERT INTO session_message VALUES('latest','root',?1,20,9000,9500,?2)",
+                rusqlite::params![kind,r#"{"text":"latest","content":[{"type":"tool","name":"question","state":{"status":"pending"}}],"status":"running","time":{"completed":9400}}"#]).unwrap();
+            install_views(&db, Projection::V2Only).unwrap();
+            for oldest_first in [false, true] {
+                let original = super::super::opencode::global_session_query(5001, oldest_first);
+                let reference = original
+                    .replace(
+                        "ORDER BY m.time_created DESC, m.id DESC",
+                        "ORDER BY m.sort_seq DESC, m.id DESC",
+                    )
+                    .replace(
+                        "ORDER BY m2.time_created DESC, m2.id DESC",
+                        "ORDER BY m2.sort_seq DESC, m2.id DESC",
+                    );
+                let expected = render_tsv(&mut db.prepare(&reference).unwrap()).unwrap();
+                let out = runner.run(&db_request(&original)).unwrap();
+                assert_eq!(
+                    out.stdout_text().unwrap(),
+                    expected,
+                    "{kind} oldest_first={oldest_first}"
+                );
+            }
+        }
+        assert_eq!(
+            native_user_created_sql("SELECT count(*) FROM session"),
+            "SELECT count(*) FROM session"
+        );
     }
 
     #[test]
