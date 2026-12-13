@@ -1747,6 +1747,14 @@ fn login_environment(
     values
 }
 
+// Voice reads and deliveries wait for this job. Standard launchd jobs have
+// CPU/I/O limits that can exhaust the unchanged SQLite deadline on full history.
+// Adaptive requires XPC transactions; this bridge is woken by HTTPS, not XPC.
+#[cfg(any(target_os = "macos", test))]
+fn login_plist(label: &str, strings: &str, environment: &str, log: &str) -> String {
+    format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\"><plist version=\"1.0\"><dict><key>Label</key><string>{label}</string><key>ProgramArguments</key><array>{strings}</array><key>EnvironmentVariables</key><dict>{environment}</dict><key>ProcessType</key><string>Interactive</string><key>RunAtLoad</key><true/><key>KeepAlive</key><true/><key>ThrottleInterval</key><integer>15</integer><key>StandardErrorPath</key><string>{}</string></dict></plist>",log)
+}
+
 pub fn install(dir: &Path) -> Result<()> {
     #[cfg(target_os = "macos")]
     {
@@ -1789,7 +1797,12 @@ pub fn install(dir: &Path) -> Result<()> {
                 xml_escape(&value)
             )?;
         }
-        let contents=format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\"><plist version=\"1.0\"><dict><key>Label</key><string>{label}</string><key>ProgramArguments</key><array>{strings}</array><key>EnvironmentVariables</key><dict>{environment}</dict><key>RunAtLoad</key><true/><key>KeepAlive</key><true/><key>ThrottleInterval</key><integer>15</integer><key>StandardErrorPath</key><string>{}</string></dict></plist>",xml_escape(&dir.join("daemon.log").to_string_lossy()));
+        let contents = login_plist(
+            &label,
+            &strings,
+            &environment,
+            &xml_escape(&dir.join("daemon.log").to_string_lossy()),
+        );
         std::fs::create_dir_all(plist.parent().unwrap())?;
         crate::fs_util::write_private_bytes(&plist, contents.as_bytes())?;
         let domain = format!("gui/{}", unsafe { libc::getuid() });

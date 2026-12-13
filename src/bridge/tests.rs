@@ -439,6 +439,21 @@ fn real_runtime_snapshot_audit_without_upload() {
 }
 
 #[test]
+fn login_daemon_has_interactive_resources_for_synchronous_voice_reads() {
+    let xml = login_plist(
+        "test.bridge",
+        "<string>/test/betteragentview</string>",
+        "",
+        "/test/daemon.log",
+    );
+    assert!(xml.contains("<key>ProcessType</key><string>Interactive</string>"));
+    assert!(!xml.contains("<key>Nice</key>"));
+    assert!(!xml.contains("<key>LowPriorityIO</key>"));
+    assert!(xml.contains("<key>KeepAlive</key><true/>"));
+    assert!(xml.contains("<key>ThrottleInterval</key><integer>15</integer>"));
+}
+
+#[test]
 fn login_daemon_retains_shared_v2_discovery_but_not_secrets_or_isolated_profiles() {
     let dir = tempdir().unwrap();
     let service = dir.path().join("runtime/service.json");

@@ -77,9 +77,33 @@ assertion is unchanged. Failures now include elapsed time and provider/render
 timings rather than a generic assertion, so a future failure can distinguish
 provider subprocess startup, query time and rendering. No timeout was loosened.
 
+## launchd resource-limit reproduction
+
+SQL improvements alone did not fix repeated fresh-daemon gate failures. A
+same-binary, same-full-snapshot isolated launchd comparison identified the
+remaining cause. Interactive jobs completed in 5.582 and 4.339 seconds, returning
+all rows (1,588,825 JSON bytes). Standard jobs hit the unchanged query deadlines
+in 18.426 and 22.131 seconds, returning no session rows (171 JSON bytes).
+Child CPU time was respectively 0.864/0.664 and 0.392/0.313 seconds. Order was
+Interactive, Standard, Interactive, Standard. These are two observations per
+policy, not percentile estimates or cold-cache claims.
+
+The test jobs used their own HOME/state and a consistent full APFS snapshot in
+the harness temporary directory. All jobs were booted out after completion.
+The first attempt put its Python harness under Documents; launchd could not
+read it, so those runs were excluded, not counted as performance failures.
+
+The bridge now installs ProcessType=Interactive. Voice reads/replies depend on
+this job responding; Adaptive cannot identify those HTTPS requests as XPC
+transactions. No Nice, CPU limit, query timeout, history window or alert was
+changed. Existing installations need their bridge login item reinstalled.
+Changing only the existing daemon policy and restarting it passed the actual
+installed-to-deployed idle/working/idle/removed gate in 46 seconds. The source
+change and the final installer still require their normal checks.
+
 ## Other checks
 
-- 1,373 library tests passed; 22 opt-in tests were ignored in the normal suite.
+- 1,375 library tests passed; 22 opt-in tests were ignored in the normal suite.
 - Rust 1.75.0 Clippy passed for all targets with warnings denied.
 - The installed bridge release gate and deployed MCP checks remain required
   after merging and installation. The isolated evidence does not replace those
