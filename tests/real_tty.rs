@@ -619,7 +619,9 @@ impl PtyApp {
             }
             assert!(
                 Instant::now() < deadline,
-                "dashboard did not exit after escape"
+                "dashboard did not exit after escape\n--- screen ---\n{}\n--- recent raw ---\n{}",
+                self.parser.screen().contents(),
+                String::from_utf8_lossy(&self.raw[self.raw.len().saturating_sub(4096)..])
             );
             thread::sleep(Duration::from_millis(20));
         };
@@ -2753,6 +2755,10 @@ fn task_project_and_unassessed_idle_are_distinct_in_the_real_dashboard() {
 fn opencode_history_budget_stays_responsive_and_limits_visible_rows() {
     let _serial = serialize_real_tty_test();
     let mut app = PtyApp::spawn_configured(120, 34, |command, home| {
+        command.env(
+            "AGENTVIEW_PERF_LOG",
+            home.path().join("state/agentview/perf.log"),
+        );
         let executable = home.path().join("opencode");
         fs::write(
             &executable,
@@ -2810,9 +2816,12 @@ elif "models" in sys.argv:
     });
     assert!(shown.contains("• bounded history 10"), "{shown}");
     assert!(!shown.contains("• bounded history 0 "), "{shown}");
+    let elapsed = started.elapsed();
     assert!(
-        started.elapsed() < Duration::from_secs(2),
-        "bounded OpenCode history blocked the terminal"
+        elapsed < Duration::from_secs(2),
+        "bounded OpenCode history took {elapsed:?} (limit 2s)\n--- provider and render timings ---\n{}\n--- screen ---\n{shown}",
+        fs::read_to_string(app.home_path().join("state/agentview/perf.log"))
+            .unwrap_or_else(|error| format!("cannot read timing log: {error}"))
     );
     assert_lines_fit(&shown, 120);
 
@@ -3382,10 +3391,33 @@ fn wide_real_tty_exercises_primary_interactions_and_restores_terminal() {
     app.send(CTRL_F);
     app.send(&[0x7f; 21]);
     app.send(b"release-reviewer");
+    // Wait for the edit, then deliberately deschedule the consumer before
+    // Enter. A producer-side sleep in send() is not an acknowledgement: on a
+    // busy runner the filter composer can still be the latest rendered frame.
+    // The predicate below must reject that frame before exit_cleanly sends Esc.
+    app.wait_for("final filter text", |screen| {
+        screen.contains("❯ filter release-reviewer")
+    });
+    let pid = app.child.id() as libc::pid_t;
+    assert_eq!(unsafe { libc::kill(pid, libc::SIGSTOP) }, 0);
+    let mut stopped = 0;
+    assert_eq!(
+        unsafe { libc::waitpid(pid, &mut stopped, libc::WUNTRACED) },
+        pid
+    );
+    assert!(libc::WIFSTOPPED(stopped));
+    let resume = thread::spawn(move || {
+        thread::sleep(Duration::from_millis(300));
+        assert_eq!(unsafe { libc::kill(pid, libc::SIGCONT) }, 0);
+    });
     app.send(ENTER);
     app.wait_for("provider name follows reset", |screen| {
-        screen.contains("release-reviewer") && !screen.contains("reviewer-display-name")
+        screen.lines().any(|line| {
+            line.contains("release-reviewer") && line.contains("Prepared the release notes")
+        }) && !screen.contains("❯ filter")
+            && !screen.contains("reviewer-display-name")
     });
+    resume.join().expect("resume dashboard after delayed Enter");
 
     app.exit_cleanly();
 }
