@@ -1551,6 +1551,14 @@ impl App {
         if self.scope != Scope::All {
             return self
                 .selected_session()
+                .or_else(|| {
+                    self.selected_group().and_then(|group| {
+                        group
+                            .sessions
+                            .first()
+                            .map(|index| &self.snapshot.sessions[*index])
+                    })
+                })
                 .filter(|s| self.scope_allows(&s.cwd))
                 .or_else(|| {
                     self.snapshot
@@ -1558,7 +1566,13 @@ impl App {
                         .iter()
                         .find(|s| self.scope_allows(&s.cwd))
                 })
-                .map(|s| LaunchDirectory::Local(s.cwd.clone()));
+                .map(|s| {
+                    LaunchDirectory::Local(if self.view_mode == ViewMode::Directory {
+                        project_group_path(&s.cwd)
+                    } else {
+                        s.cwd.clone()
+                    })
+                });
         }
         if self.view_mode != ViewMode::Directory {
             return None;
@@ -11624,6 +11638,43 @@ mod tests {
             app.activate(),
             AppAction::Launch { cwd: Some(cwd), .. } if cwd == PathBuf::from("/home/user/code/arca")
         ));
+    }
+
+    #[test]
+    fn scoped_new_sessions_follow_the_selected_directory_header() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path().canonicalize().unwrap();
+        let calendar = root.join("calendar");
+        let worktree = calendar.join(".claude/worktrees/topic");
+        std::fs::create_dir_all(&worktree).unwrap();
+        std::fs::create_dir_all(root.join("personal-crm")).unwrap();
+        for scope in [Scope::All, Scope::Work, Scope::Personal] {
+            let mut first = session("first", SessionState::Completed);
+            first.cwd = root.join("personal-crm");
+            let mut selected = session("calendar", SessionState::Completed);
+            selected.cwd = worktree.clone();
+            let mut app = app_with(vec![first, selected]);
+            app.work_roots = crate::work_view::WorkRoots::new(if scope == Scope::Work {
+                vec![root.clone()]
+            } else {
+                vec![PathBuf::from("/work-only")]
+            });
+            app.set_view_mode(ViewMode::Directory);
+            app.set_scope(scope, None);
+            app.selection = Some(SelectionKey::Group(format!("cwd:{}", calendar.display())));
+
+            assert_eq!(
+                app.launch_directory(),
+                Some(LaunchDirectory::Local(calendar.clone())),
+                "scope {scope:?}"
+            );
+            app.start_new_session(Some('t'));
+            assert!(
+                matches!(app.activate(), AppAction::Launch { cwd: Some(cwd), .. }
+                if cwd == calendar),
+                "scope {scope:?}"
+            );
+        }
     }
 
     #[test]
