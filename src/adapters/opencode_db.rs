@@ -180,7 +180,7 @@ impl DirectDbRunner {
         // V2's chronological order is seq, not the message ID or wall clock.
         let sql = if v2 {
             let sql = if projection == Projection::V2Only {
-                native_user_created_sql(sql)
+                native_metadata_sql(sql)
             } else {
                 sql.to_owned()
             };
@@ -1168,8 +1168,12 @@ fn interrupted(error: &rusqlite::Error) -> bool {
 /// The compatibility message view rebuilds JSON to expose V1's role fields.
 /// Testing that derived role while walking backwards to the latest user reads
 /// every intervening assistant/tool payload. V2 already stores the role in an
-/// indexed column: use it for this exact metadata subquery, retaining synthetic
-/// filtering and sequence order. Never rewrite a mixed or legacy projection.
+/// indexed column: use it for these exact metadata subqueries, retaining
+/// synthetic filtering and sequence order. Never rewrite mixed/legacy queries.
+fn native_metadata_sql(sql: &str) -> String {
+    native_last_and_child_sql(&native_user_created_sql(sql))
+}
+
 fn native_user_created_sql(sql: &str) -> String {
     const VIEW: &str = "(SELECT m.time_created FROM message m WHERE m.session_id = s.id AND json_extract(m.data, '$.role') = 'user' AND COALESCE(json_extract(m.data, '$.synthetic'), 0) = 0 ORDER BY m.time_created DESC, m.id DESC LIMIT 1)";
     const NATIVE: &str = "(SELECT m.time_created FROM main.session_message m WHERE m.session_id = s.id AND m.type = 'user' AND COALESCE(json_extract(m.data, '$.synthetic'), 0) = 0 ORDER BY m.seq DESC, m.id DESC LIMIT 1)";
@@ -1177,6 +1181,27 @@ fn native_user_created_sql(sql: &str) -> String {
         &VIEW.replace("ORDER BY m.time_created DESC", "ORDER BY m.sort_seq DESC"),
         NATIVE,
     )
+}
+
+/// Exact discovery-only replacements. Call only for a V2-only projection.
+fn native_last_and_child_sql(sql: &str) -> String {
+    const LAST: &str = "(SELECT json_object('role', json_extract(m.data, '$.role'), 'created', m.time_created, 'completed', json_extract(m.data, '$.time.completed'), 'midTurn', json_extract(m.data, '$.midTurn'), 'question', EXISTS (SELECT 1 FROM part p WHERE p.message_id = m.id AND json_extract(p.data, '$.tool') = 'question' AND json_extract(p.data, '$.state.status') IN ('pending', 'running'))) FROM message m WHERE m.session_id = s.id ORDER BY m.time_created DESC, m.id DESC LIMIT 1)";
+    const CHILD: &str = "(SELECT MAX(m.time_created) FROM session c JOIN message m ON m.id = (SELECT m2.id FROM message m2 WHERE m2.session_id = c.id ORDER BY m2.time_created DESC, m2.id DESC LIMIT 1) WHERE c.parent_id = s.id AND COALESCE(c.title, '') NOT LIKE 'opencode-memory %' AND (json_extract(m.data, '$.role') = 'user' OR json_extract(m.data, '$.time.completed') IS NULL))";
+    const TYPES: &str = "('user', 'synthetic', 'assistant', 'idle', 'shell', 'compaction')";
+    // An absent shell/compaction status must fall through, not count as done.
+    const COMPLETED: &str = "CASE WHEN m.type='idle' THEN m.time_created WHEN m.type IN ('shell','compaction') AND json_extract(m.data,'$.status') NOT IN ('running','pending') THEN m.time_updated ELSE json_extract(m.data, '$.time.completed') END";
+    let last = format!("(SELECT json_object('role', CASE m.type WHEN 'idle' THEN 'assistant' WHEN 'shell' THEN 'assistant' WHEN 'compaction' THEN 'assistant' WHEN 'synthetic' THEN 'user' ELSE m.type END, 'created', m.time_created, 'completed', {COMPLETED}, 'midTurn', CASE WHEN m.type='assistant' THEN 1 ELSE 0 END, 'question', EXISTS (SELECT 1 FROM json_each(m.data, '$.content') c WHERE m.type='assistant' AND CASE WHEN json_extract(c.value, '$.type')='tool' THEN json_extract(c.value, '$.name') ELSE json_extract(c.value, '$.tool') END = 'question' AND json_extract(c.value, '$.state.status') IN ('pending', 'running'))) FROM main.session_message m WHERE m.session_id = s.id AND m.type IN {TYPES} ORDER BY m.seq DESC, m.id DESC LIMIT 1)");
+    let child = format!("(SELECT MAX(m.time_created) FROM session c JOIN main.session_message m ON m.id = (SELECT m2.id FROM main.session_message m2 WHERE m2.session_id = c.id AND m2.type IN {TYPES} ORDER BY m2.seq DESC, m2.id DESC LIMIT 1) WHERE c.parent_id = s.id AND COALESCE(c.title, '') NOT LIKE 'opencode-memory %' AND (m.type IN ('user','synthetic') OR ({COMPLETED}) IS NULL))");
+    let mut sql = sql.to_owned();
+    for (view, native) in [(LAST, last.as_str()), (CHILD, child.as_str())] {
+        sql = sql.replace(view, native).replace(
+            &view
+                .replace("ORDER BY m.time_created DESC", "ORDER BY m.sort_seq DESC")
+                .replace("ORDER BY m2.time_created DESC", "ORDER BY m2.sort_seq DESC"),
+            native,
+        );
+    }
+    sql
 }
 
 #[cfg(test)]
@@ -1263,11 +1288,16 @@ mod tests {
                 ),
             }
             if name == "full" {
-                let reference = || {
+                let reference = |user_only: bool| {
                     let db = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)
                         .unwrap();
                     runner.bound_query(&db, Duration::from_secs(60));
                     install_views(&db, Projection::V2Only).unwrap();
+                    let sql = if user_only {
+                        native_user_created_sql(&sql)
+                    } else {
+                        sql.clone()
+                    };
                     let mut statement = db.prepare(&sql).unwrap();
                     render_tsv(&mut statement).unwrap()
                 };
@@ -1279,7 +1309,8 @@ mod tests {
                     Query::Rows(rows) => rows,
                     _ => panic!("unsupported native listing"),
                 };
-                let expected = reference();
+                let expected = reference(false);
+                assert_eq!(reference(true), expected);
                 assert_eq!(candidate(), expected);
                 assert_eq!(
                     expected.lines().count() - 1,
@@ -1288,27 +1319,30 @@ mod tests {
                 );
                 let mut old = Vec::new();
                 let mut new = Vec::new();
+                let mut previous = Vec::new();
                 for pass in 0..20 {
-                    let mut measure = |native: bool| {
+                    let mut measure = |variant: usize| {
                         let start = Instant::now();
-                        let rows = if native { candidate() } else { reference() };
+                        let rows = match variant {
+                            0 => reference(false),
+                            1 => reference(true),
+                            _ => candidate(),
+                        };
                         let elapsed = start.elapsed().as_secs_f64() * 1000.0;
                         assert_eq!(rows, expected, "metadata equivalence on pass {pass}");
-                        if native {
-                            new.push(elapsed)
-                        } else {
-                            old.push(elapsed)
+                        match variant {
+                            0 => old.push(elapsed),
+                            1 => previous.push(elapsed),
+                            _ => new.push(elapsed),
                         }
                     };
-                    if pass % 2 == 0 {
-                        measure(false);
-                        measure(true)
-                    } else {
-                        measure(true);
-                        measure(false)
+                    for offset in 0..3 {
+                        measure((pass + offset) % 3);
                     }
                 }
-                for (label, mut samples) in [("reference", old), ("native", new)] {
+                for (label, mut samples) in
+                    [("reference", old), ("user-only", previous), ("native", new)]
+                {
                     samples.sort_by(f64::total_cmp);
                     eprintln!(
                         "COMPARE {label} n={} p50_ms={:.3} p95_ms={:.3} max_ms={:.3} roots={}",
@@ -1517,13 +1551,29 @@ mod tests {
                 "ORDER BY m2.time_created DESC, m2.id DESC",
                 "ORDER BY m2.sort_seq DESC, m2.id DESC",
             );
-        let native = native_user_created_sql(&reference);
+        let native = native_metadata_sql(&reference);
         let mut old = db.prepare(&reference).unwrap();
         let expected = render_tsv(&mut old).unwrap();
         let old_steps = old.get_status(rusqlite::StatementStatus::VmStep);
+        let mut previous = db.prepare(&native_user_created_sql(&reference)).unwrap();
+        assert_eq!(render_tsv(&mut previous).unwrap(), expected);
+        let previous_steps = previous.get_status(rusqlite::StatementStatus::VmStep);
+        // Isolate latest/child rewrites from the already shipped user rewrite.
+        let mut metadata = db.prepare(&native_last_and_child_sql(&reference)).unwrap();
+        assert_eq!(render_tsv(&mut metadata).unwrap(), expected);
+        let metadata_steps = metadata.get_status(rusqlite::StatementStatus::VmStep);
+        assert!(
+            metadata_steps < old_steps,
+            "metadata={metadata_steps} compatibility={old_steps}"
+        );
         let mut new = db.prepare(&native).unwrap();
         let actual = render_tsv(&mut new).unwrap();
         let new_steps = new.get_status(rusqlite::StatementStatus::VmStep);
+        assert!(
+            new_steps < previous_steps,
+            "native={new_steps} previous={previous_steps}"
+        );
+        eprintln!("METADATA VM steps: compatibility={old_steps} user-only={previous_steps} latest-and-child={metadata_steps} all-native={new_steps}");
         assert_eq!(actual, expected);
         assert!(
             new_steps * 2 < old_steps,
@@ -1541,6 +1591,13 @@ mod tests {
             plan.contains("message_type_seq (session_id=? AND type=?)"),
             "{plan}"
         );
+        assert!(plan.contains("message_seq (session_id=?)"), "{plan}");
+        assert!(
+            !plan
+                .lines()
+                .any(|line| line == "SCAN m" || line.starts_with("SCAN m ")),
+            "{plan}"
+        );
         let records = record_ids(
             &runner,
             &super::super::opencode::global_session_query(5001, false),
@@ -1548,6 +1605,71 @@ mod tests {
         assert!(records.contains(&"legacy".to_owned()));
         assert!(records.contains(&"root".to_owned()));
         assert!(records.contains(&"fork".to_owned()));
+    }
+
+    #[test]
+    fn native_latest_and_child_metadata_matches_compatibility_matrix() {
+        let (_dir, inner, _runner) = v2_fixture(false);
+        let db = Connection::open(&inner.db).unwrap();
+        db.execute_batch("CREATE INDEX message_seq ON session_message(session_id,seq);
+            INSERT INTO session_message VALUES ('latest','root','assistant',20,9000,9500,'{}');
+            INSERT INTO session_message VALUES ('child-latest','child','assistant',20,9200,9600,'{}');
+            INSERT INTO session_message VALUES ('ignored-system','root','system',21,99999,99999,'{}');
+            INSERT INTO session_message VALUES ('ignored-child-system','child','system',21,99999,99999,'{}');").unwrap();
+        install_views(&db, Projection::V2Only).unwrap();
+        let original = format!(
+            "{} AND s.id='root'",
+            super::super::opencode::GLOBAL_SESSION_ROWS
+        );
+        let reference = original
+            .replace("ORDER BY m.time_created DESC", "ORDER BY m.sort_seq DESC")
+            .replace("ORDER BY m2.time_created DESC", "ORDER BY m2.sort_seq DESC");
+        let native = native_metadata_sql(&original);
+        assert_eq!(native, native_metadata_sql(&reference));
+        assert!(!native.contains("FROM message"));
+        assert!(!native.contains("FROM part"));
+        for kind in [
+            "user",
+            "synthetic",
+            "assistant",
+            "idle",
+            "shell",
+            "compaction",
+            "system",
+        ] {
+            for status in [None, Some("running"), Some("pending"), Some("completed")] {
+                for completed in [None, Some(9300)] {
+                    for content in [
+                        serde_json::json!([]),
+                        serde_json::json!([{"type":"tool","name":"question","state":{"status":"running"}}]),
+                        serde_json::json!([{"type":"tool","name":"question","state":{"status":"pending"}}]),
+                        serde_json::json!([{"type":"tool","name":"question","state":{"status":"completed"}}]),
+                        serde_json::json!([{"type":"tool","tool":"question","name":"read","state":{"status":"running"}}]),
+                        serde_json::json!([{"type":"text","tool":"question","state":{"status":"running"}}]),
+                        serde_json::json!([{"type":"tool","tool":"question","state":{"status":"running"}}]),
+                        serde_json::json!([{"type":"tool","name":"question"}]),
+                    ] {
+                        let data = serde_json::json!({"status":status,"time":{"completed":completed},"content":content,"role":"wrong","midTurn":99});
+                        db.execute("UPDATE session_message SET type=?1,data=?2 WHERE id IN ('latest','child-latest')", rusqlite::params![kind, data.to_string()]).unwrap();
+                        let expected = render_tsv(&mut db.prepare(&reference).unwrap()).unwrap();
+                        let actual = render_tsv(&mut db.prepare(&native).unwrap()).unwrap();
+                        assert_eq!(actual, expected, "kind={kind} data={data}");
+                    }
+                }
+            }
+        }
+        // Same sequence ties use IDs, never creation time. Memory children do
+        // not contribute, and a missing latest message stays NULL.
+        db.execute_batch(
+            "UPDATE session_v2 SET title='opencode-memory excluded' WHERE id='child';
+            INSERT INTO session_message VALUES ('zz','root','synthetic',20,1,1,'{}');
+            DELETE FROM session_message WHERE session_id='fork';",
+        )
+        .unwrap();
+        assert_eq!(
+            render_tsv(&mut db.prepare(&reference).unwrap()).unwrap(),
+            render_tsv(&mut db.prepare(&native).unwrap()).unwrap()
+        );
     }
 
     #[test]
@@ -1587,7 +1709,7 @@ mod tests {
             }
         }
         assert_eq!(
-            native_user_created_sql("SELECT count(*) FROM session"),
+            native_metadata_sql("SELECT count(*) FROM session"),
             "SELECT count(*) FROM session"
         );
     }
