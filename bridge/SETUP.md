@@ -176,6 +176,24 @@ installation at the existing owner's database.
 
 ## Operator verification
 
+`start_session` accepts absolute paths, `~/` paths and whole known project
+names. The paired Mac resolves names against its own unarchived project
+inventory: exact spelling first, then case-insensitive matches, then whole
+basename aliases with spaces, hyphens and underscores removed. No fuzzy or
+prefix matches. Multiple distinct allowed targets fail with
+`ambiguous_directory`; choose an explicit path. Display-only grouping aliases
+are not launch aliases. Existing explicit unlisted paths still work.
+
+`list_frequent_directories` returns bounded metadata from the paired runtime
+snapshot: paths, basename display names, spoken aliases, snapshot session
+frequency and recency. Use `query` for a project such as Understand. It does
+not fetch previews or assert filesystem existence. Partial snapshots are
+marked. A missing discovery row is not a launch denial. Only the paired Mac
+expands its home and applies canonical-home, symlink, credential-directory
+and existence checks.
+
+See [DIRECTORY-START.md](test/e2e/DIRECTORY-START.md) for the native regression.
+
 The `test/e2e` scripts retain their original prepared-VM paths and deployment
 targets. `cloud-vm.mjs` also loads Playwright from the operator's Understand
 checkout. Inspect and adapt these paths before reuse. `tool-contracts.mjs` writes

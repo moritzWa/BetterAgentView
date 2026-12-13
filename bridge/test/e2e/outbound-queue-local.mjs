@@ -50,7 +50,8 @@ try {
     await writeFile('/tmp/qa-'+path+'.token',token,{mode:0o600});
   }
   await new Promise((resolve,reject)=>server.once('error',reject).listen(31844,'127.0.0.1',resolve));
-  const p=spawn('python3',[fileURLToPath(new URL('./outbound-queue-native.py',import.meta.url))],{stdio:'inherit'});
+  const nativeTest=process.env.BAV_DIRECTORY_TEST==='1'?'directory-start-native.py':'outbound-queue-native.py';
+  const p=spawn('python3',[fileURLToPath(new URL('./'+nativeTest,import.meta.url))],{stdio:'inherit'});
   assert.equal(await new Promise((resolve,reject)=>p.once('error',reject).once('exit',resolve)),0);
 } finally {
   if(server.listening){const closed=new Promise(r=>server.close(r));server.closeAllConnections();await closed;}

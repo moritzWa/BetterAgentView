@@ -77,6 +77,7 @@ export const toolOutputs={
   list_outbound_messages:object({as_of:counter,messages:z.array(queueEntry),next_before_sequence:outboundPageKey.nullable()}),
   message_status:delivery.extend({...queueFields,text:z.string().optional()}),cancel_message:queueChange,edit_queued_message:queueChange,
   hide_session:visibility,unhide_session:visibility,session_visibility_status:visibility,
+  list_frequent_directories:object({directories:z.array(object({path:z.string(),display_name:z.string(),aliases:z.array(z.string()),session_count:counter,last_used_at:counter})),has_more:z.boolean(),partial:z.boolean(),note:z.string()}),
   start_session:enqueue.extend({write_action:z.literal('start_session')}),start_status:start,cancel_start:start,
 } as const;
 export type OutputName=keyof typeof toolOutputs;

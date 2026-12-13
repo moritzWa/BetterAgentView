@@ -30,6 +30,36 @@ async function rpc(name, args) {
 }
 const body = raw => JSON.parse(raw.result.content[0].text);
 
+test('tilde and spoken names reach the paired connector unchanged and retry once', async () => {
+  for (const [index, directory] of ['~/Code/Understand', 'Understand', 'agent view'].entries()) {
+    const operation_id = `start_resolution_${index}`;
+    const args = {operation_id, directory, text:'Directory resolution probe'};
+    const first = body(await rpc('start_session', args));
+    assert.equal(first.enqueued, true);
+    assert.deepEqual(body(await rpc('start_session', args)), first);
+    const lease = await starts.lease(writer);
+    assert.equal(lease.operation_id, operation_id);
+    assert.equal(lease.directory, directory);
+    await starts.ack(writer, {operation_id, status:'failed', reason:index === 0 ? 'ambiguous_directory' : 'not_a_directory'});
+    const status = body(await rpc('start_status', {operation_id}));
+    assert.equal(status.session_id, null);
+    assert.match(status.say_to_owner, index === 0 ? /more than one directory/ : /No existing allowed directory/);
+  }
+});
+
+test('directory discovery uses the paired runtime and does not read history', async () => {
+  const original = gate.runtime;
+  gate.runtime = async source => {
+    assert.equal(source, 'test-device|test-epoch');
+    return {available:true, partial:false, statuses:[{session_id:'understand',directory:'/Users/m/Code/understand',updated_at:12}]};
+  };
+  try {
+    const response = body(await rpc('list_frequent_directories', {query:'Understand'}));
+    assert.equal(response.directories[0].path, '/Users/m/Code/understand');
+    assert.deepEqual(response.directories[0].aliases, ['understand']);
+  } finally { gate.runtime = original; }
+});
+
 test('a queued start has no session id and cannot be described as started', () => {
   const view = startView({status:'queued', session_id:null}, {mac_seen_recently:true});
   assert.equal(view.delivery_state, 'queued');

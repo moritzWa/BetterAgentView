@@ -7,6 +7,231 @@ use std::path::{Path, PathBuf};
 
 const SECRET: &[&str] = &[".ssh", ".gnupg", ".aws", ".kube", ".azure", "Keychains"];
 
+/// Resolve only whole known paths or whole spoken basenames, never fuzzy prefixes.
+/// Display grouping aliases deliberately do not grant launch access.
+pub fn resolve_directory(
+    input: &str,
+    home: &Path,
+    known: impl IntoIterator<Item = PathBuf>,
+) -> std::result::Result<PathBuf, &'static str> {
+    if input.is_empty()
+        || input.chars().any(char::is_control)
+        || input.split('/').any(|part| part == "." || part == "..")
+    {
+        return Err("invalid_directory");
+    }
+    let expanded = if let Some(rest) = input.strip_prefix("~/") {
+        home.join(rest)
+    } else {
+        PathBuf::from(input)
+    };
+    let path_input = expanded.is_absolute();
+    if !path_input && (input.contains('/') || input.starts_with('~')) {
+        return Err("invalid_directory");
+    }
+    let known: std::collections::BTreeSet<PathBuf> = known.into_iter().collect();
+    // Prefer a byte-exact path/name before case folding or spoken aliases.
+    let alias = |s: &str| {
+        s.chars()
+            .filter(|c| !c.is_whitespace() && *c != '-' && *c != '_')
+            .flat_map(char::to_lowercase)
+            .collect::<String>()
+    };
+    for tier in 0..3 {
+        // Preserve explicit, exactly spelled new paths, even if an older known
+        // project differs only in case. canonicalize reveals actual spelling
+        // on case-insensitive filesystems, so a mis-cased input cannot win here.
+        if tier == 1 && path_input {
+            if let (Ok(canonical), Ok(canonical_home)) =
+                (allowed_directory(&expanded, home), home.canonicalize())
+            {
+                if expanded.strip_prefix(home).ok() == canonical.strip_prefix(&canonical_home).ok()
+                {
+                    return Ok(canonical);
+                }
+            }
+        }
+        let mut matches = std::collections::BTreeSet::new();
+        for path in &known {
+            let name = if path_input {
+                path.to_string_lossy()
+            } else {
+                path.file_name().unwrap_or_default().to_string_lossy()
+            };
+            let wanted = if path_input {
+                expanded.to_string_lossy()
+            } else {
+                input.into()
+            };
+            let matched = match tier {
+                0 => name == wanted,
+                1 => name.to_lowercase() == wanted.to_lowercase(),
+                _ => !path_input && !alias(&wanted).is_empty() && alias(&name) == alias(&wanted),
+            };
+            if matched {
+                if let Ok(canonical) = allowed_directory(path, home) {
+                    matches.insert(canonical);
+                }
+            }
+        }
+        if matches.len() > 1 {
+            return Err("ambiguous_directory");
+        }
+        if let Some(path) = matches.into_iter().next() {
+            return Ok(path);
+        }
+    }
+    if path_input {
+        allowed_directory(&expanded, home)
+    } else {
+        Err("not_a_directory")
+    }
+}
+
+#[cfg(test)]
+mod resolution_tests {
+    use super::*;
+
+    #[test]
+    fn canonical_known_projects_tilde_casing_and_spoken_aliases() {
+        let home = tempfile::tempdir().unwrap();
+        let understand = home.path().join("Code/understand");
+        let agentview = home.path().join("Code/agent-view");
+        std::fs::create_dir_all(&understand).unwrap();
+        std::fs::create_dir_all(&agentview).unwrap();
+        let known = vec![understand.clone(), agentview.clone(), understand.clone()];
+        for input in [
+            "~/Code/Understand".to_owned(),
+            understand.display().to_string().to_uppercase(),
+            "Understand".to_owned(),
+            "understand".to_owned(),
+        ] {
+            assert_eq!(
+                resolve_directory(&input, home.path(), known.clone()).unwrap(),
+                understand.canonicalize().unwrap(),
+                "{input}"
+            );
+        }
+        for input in ["agent view", "AGENT_VIEW", "agentview"] {
+            assert_eq!(
+                resolve_directory(input, home.path(), known.clone()).unwrap(),
+                agentview.canonicalize().unwrap()
+            );
+        }
+        // Explicit new projects remain supported, but no fuzzy basename guesses.
+        let fresh = home.path().join("Code/fresh");
+        std::fs::create_dir_all(&fresh).unwrap();
+        assert_eq!(
+            resolve_directory("~/Code/fresh", home.path(), known.clone()).unwrap(),
+            fresh.canonicalize().unwrap()
+        );
+        for input in ["under", "missing", "~/Code/nonexistent"] {
+            assert_eq!(
+                resolve_directory(input, home.path(), known.clone()).unwrap_err(),
+                "not_a_directory"
+            );
+        }
+    }
+
+    #[test]
+    fn exact_matches_win_and_ambiguous_names_are_never_guessed() {
+        let home = tempfile::tempdir().unwrap();
+        let paths = [
+            "Code/understand",
+            "other/understand",
+            "Code/agent-view",
+            "other/agent_view",
+        ];
+        let known: Vec<_> = paths
+            .iter()
+            .map(|p| {
+                let path = home.path().join(p);
+                std::fs::create_dir_all(&path).unwrap();
+                path
+            })
+            .collect();
+        for input in ["understand", "Understand", "agent view"] {
+            assert_eq!(
+                resolve_directory(input, home.path(), known.clone()).unwrap_err(),
+                "ambiguous_directory"
+            );
+        }
+        assert_eq!(
+            resolve_directory("agent-view", home.path(), known.clone()).unwrap(),
+            known[2].canonicalize().unwrap()
+        );
+        assert_eq!(
+            resolve_directory(known[0].to_str().unwrap(), home.path(), known.clone()).unwrap(),
+            known[0].canonicalize().unwrap()
+        );
+        // Case-sensitive filesystems can hold two case-only variants.
+        let capital = home.path().join("Code/Understand");
+        std::fs::create_dir_all(&capital).unwrap();
+        if capital.canonicalize().unwrap() != known[0].canonicalize().unwrap() {
+            assert_eq!(
+                resolve_directory(
+                    capital.to_str().unwrap(),
+                    home.path(),
+                    vec![known[0].clone()]
+                )
+                .unwrap(),
+                capital.canonicalize().unwrap()
+            );
+            let variants = vec![known[0].clone(), capital.clone()];
+            assert_eq!(
+                resolve_directory("~/Code/UNDERSTAND", home.path(), variants.clone()).unwrap_err(),
+                "ambiguous_directory"
+            );
+            assert_eq!(
+                resolve_directory("~/Code/Understand", home.path(), variants).unwrap(),
+                capital.canonicalize().unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn resolution_never_bypasses_home_secret_or_symlink_policy() {
+        let home = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let mut known = vec![outside.path().to_path_buf()];
+        for name in [
+            ".ssh",
+            ".SSH",
+            ".config",
+            "Library",
+            "library",
+            "Code/Keychains",
+        ] {
+            let path = home.path().join(name);
+            std::fs::create_dir_all(&path).unwrap();
+            known.push(path);
+        }
+        #[cfg(unix)]
+        {
+            let link = home.path().join("escape");
+            std::os::unix::fs::symlink(outside.path(), &link).unwrap();
+            known.push(link);
+        }
+        for path in &known {
+            assert!(resolve_directory(path.to_str().unwrap(), home.path(), known.clone()).is_err());
+        }
+        for input in [
+            "~/Code/../.ssh",
+            "~/./Code",
+            "~other/Code",
+            "relative/path",
+            "~/Code/\0bad",
+            "~/",
+        ] {
+            assert!(
+                resolve_directory(input, home.path(), known.clone()).is_err(),
+                "{input}"
+            );
+        }
+        assert!(resolve_directory(home.path().to_str().unwrap(), home.path(), known).is_err());
+    }
+}
+
 /// Canonical directory under the owner's home, or a short reason code.
 pub fn allowed_directory(path: &Path, home: &Path) -> std::result::Result<PathBuf, &'static str> {
     if !path.is_absolute() {
@@ -22,14 +247,22 @@ pub fn allowed_directory(path: &Path, home: &Path) -> std::result::Result<PathBu
         return Err("not_allowed");
     }
     let text = rel.to_string_lossy();
-    if text == "Library" || text.starts_with("Library/") || text.starts_with(".config/") {
+    let lower = text.to_ascii_lowercase();
+    if lower == "library"
+        || lower.starts_with("library/")
+        || lower == ".config"
+        || lower.starts_with(".config/")
+    {
         return Err("not_allowed");
     }
     for component in rel.components() {
         let Some(name) = component.as_os_str().to_str() else {
             return Err("not_allowed");
         };
-        if SECRET.contains(&name) {
+        if SECRET
+            .iter()
+            .any(|secret| secret.eq_ignore_ascii_case(name))
+        {
             return Err("not_allowed");
         }
     }

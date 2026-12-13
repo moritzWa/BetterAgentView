@@ -10,7 +10,9 @@ const DENY = /^\/(etc|private|System|usr|bin|sbin|var|dev|tmp|Library|Applicatio
 export function directoryShape(path) {
   if (typeof path !== 'string' || path.length < 2 || path.length > 1024) throw new SyncError('invalid_directory', 400);
   const trimmed = path.length > 1 ? path.replace(/\/+$/, '') : path;
-  if (!trimmed.startsWith('/') || /[\u0000-\u001f]/.test(trimmed)) throw new SyncError('invalid_directory', 400);
+  // Expansion and known-name lookup belong to the paired Mac, not the cloud.
+  const named = !trimmed.includes('/') && !trimmed.startsWith('~');
+  if ((!trimmed.startsWith('/') && !trimmed.startsWith('~/') && !named) || /[\u0000-\u001f\u007f\\]/.test(trimmed)) throw new SyncError('invalid_directory', 400);
   const parts = trimmed.split('/');
   if (parts.includes('..') || parts.includes('.')) throw new SyncError('invalid_directory', 400);
   if (trimmed === '/' || DENY.test(trimmed)) throw new SyncError('directory_not_allowed', 400);
@@ -132,7 +134,13 @@ export function startView(receipt, freshness = {}) {
       return session_id ? base('started', 'started', 'started') : base('uncertain', 'none', 'uncertain');
     case 'created_not_started':
       return session_id ? base('created_not_started', 'created', 'created_not_started') : base('uncertain', 'none', 'uncertain');
-    case 'failed': return base('failed', 'none', 'failed');
+    case 'failed': {
+      const result = base('failed', 'none', 'failed');
+      if (receipt.reason === 'ambiguous_directory') result.say_to_owner = 'Not started. That project name matches more than one directory. Choose an explicit project path.';
+      if (receipt.reason === 'not_a_directory') result.say_to_owner = 'Not started. No existing allowed directory matched that project path or name.';
+      if (receipt.reason === 'not_allowed') result.say_to_owner = 'Not started. That directory is not allowed.';
+      return result;
+    }
     case 'cancelled': return base('cancelled', 'none', 'cancelled');
     case 'expired': return base('not_started', 'none', 'not_started');
     default: return base('uncertain', 'none', 'uncertain');
