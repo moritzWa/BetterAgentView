@@ -1039,9 +1039,15 @@ pub fn start_once(dir: &Path) -> Result<bool> {
         .as_str()
         .context("invalid start directory")?;
     let text = start["text"].as_str().context("invalid start prompt")?;
-    let allowed = std::env::var_os("HOME")
-        .ok_or("server")
-        .and_then(|home| start::allowed_directory(Path::new(directory), Path::new(&home)));
+    let allowed = std::env::var_os("HOME").ok_or("server").and_then(|home| {
+        let db = source::open(&config.database).map_err(|_| "server")?;
+        let known = source::owner_directories(&db).map_err(|_| "server")?;
+        start::resolve_directory(
+            directory,
+            Path::new(&home),
+            known.into_values().map(PathBuf::from),
+        )
+    });
     if let Err(reason) = &allowed {
         ack_start(
             &config.endpoint,

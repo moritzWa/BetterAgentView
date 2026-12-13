@@ -103,7 +103,8 @@ export const toolInputs = {
     cancel_message: z.object({ ...queuedMessageRef, expected_revision: messageRevision.optional(), confirmed: z.literal(true) }),
     edit_queued_message: z.object({ ...queuedMessageRef, expected_revision: messageRevision, text: z.string().min(1).max(50_000), confirmed: z.literal(true) }),
     hide_session: visibilityInput, unhide_session: visibilityInput.extend({ confirmed: z.literal(true) }), session_visibility_status: z.object({ operation_id: operation }),
-    start_session: z.object({ operation_id: operation, directory: z.string().min(2).max(1024), text: z.string().min(1).max(50_000) }),
+    list_frequent_directories: z.object({ query: z.string().max(100).default(''), limit: z.number().int().min(1).max(50).default(12) }),
+    start_session: z.object({ operation_id: operation, directory: z.string().min(2).max(1024).describe('Absolute path, ~/ path, or whole known project name. Exact matches win; ambiguous case-insensitive names/aliases are refused by the paired Mac.'), text: z.string().min(1).max(50_000) }),
     start_status: z.object({ operation_id: id }), cancel_start: z.object({ operation_id: id, confirmed: z.literal(true) }),
 };
 export const wireSchemas = { RuntimeSnapshot, Message, Session, Batch: BatchShape, ReadContext, CursorPointer, CursorRequest, CheckedRequest, EmptyRequest, ProbeResult, AckRequest, StartAckRequest, VerifyRequest, PairStart, PairToken, ArtifactUpload };
