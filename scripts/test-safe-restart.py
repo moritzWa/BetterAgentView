@@ -108,6 +108,9 @@ class Profile:
         root.mkdir(parents=True, exist_ok=False)
         self.work = root / "work"
         self.work.mkdir()
+        # Match the normal dashboard's private common registry root in both
+        # before/after runs, including the legacy direct-restart baseline.
+        (root / "state/agentview").mkdir(mode=0o700, parents=True)
         self.port = free_port()
         self.registration = root / "service.json"
         self.env = {key: os.environ[key] for key in ("PATH", "LANG", "LC_ALL", "TERM", "TMPDIR")
@@ -319,6 +322,58 @@ def failed_preparation(args, provider_port):
         profile.stop()
 
 
+def crashed_supervisor(args, provider_port):
+    profile = Profile(args.root / "supervisor_crash", args.opencode, args.bav, provider_port, False)
+    try:
+        marker = profile.root / "crash-supervisor-once"
+        marker.touch()
+        calls = profile.root / "safe-cli-calls"
+        wrapper = profile.root / "fixture-opencode"
+        wrapper.write_text("#!/usr/bin/python3\nimport os,pathlib,signal,subprocess,sys\n"
+            + f"code=subprocess.call([{args.opencode!r},*sys.argv[1:]])\n"
+            + "if '--safe' in sys.argv:\n"
+            + f" with open({str(calls)!r},'a') as file: file.write('safe\\n')\n"
+            + f" marker=pathlib.Path({str(marker)!r})\n"
+            + " if code==0 and marker.exists():\n  marker.unlink()\n  os.kill(os.getppid(),signal.SIGKILL)\n"
+            + "sys.exit(code)\n")
+        wrapper.chmod(0o700)
+        profile.binary = str(wrapper)
+        command, pid_file, release = shell_command(profile.work, "supervisor_crash")
+        session = profile.session("supervisor_crash", ("shell", {"command": command, "background": True}))
+        until(lambda: pid_file.exists())
+        child = int(pid_file.read_text())
+        until(lambda: not profile.api("/api/session/active"))
+        original = json.loads(profile.registration.read_text())["pid"]
+        failed = False
+        try:
+            profile.restart()
+        except AssertionError:
+            failed = True
+        assert failed and not marker.exists(), "fixture did not interrupt the disposable supervisor"
+        pending = profile.root / "state/agentview/opencode/restart-safe.json"
+        assert pending.exists()
+        operation = json.loads(pending.read_text())["scope"]["id"]
+        successor = json.loads(profile.registration.read_text())["pid"]
+        assert successor != original
+        os.kill(child, 0)
+        recovered = profile.restart()
+        assert recovered["report"]["pid"] == successor, recovered
+        assert calls.read_text().splitlines() == ["safe"], "successor was restarted again"
+        assert not pending.exists()
+        release.touch()
+        def completed():
+            messages = profile.messages(session)
+            matches = [item for item in messages if item.get("type") == "synthetic" and
+                "COMPLETED_supervisor_crash" in item.get("text", "")]
+            return matches if matches else None
+        assert len(until(completed)) == 1
+        return {"case": "supervisor_crash_after_cli_success", "restart_id": operation,
+            "original_pid": original, "successor_pid": successor, "retained_child_pid": child,
+            "safe_cli_calls": 1, "completion_count": 1}
+    finally:
+        profile.stop()
+
+
 def bench(args, provider_port):
     profile = Profile(args.root / "benchmark", args.opencode, args.bav, provider_port, True)
     try:
@@ -360,7 +415,7 @@ def main():
     parser.add_argument("--root", type=pathlib.Path, required=True)
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--bench-only", action="store_true")
-    parser.add_argument("--case", choices=("all", "native", "codemode", "fetch", "failure"), default="all")
+    parser.add_argument("--case", choices=("all", "native", "codemode", "fetch", "failure", "crash"), default="all")
     parser.add_argument("--bench-samples", type=int, default=7)
     parser.add_argument("--real-data", type=pathlib.Path)
     args = parser.parse_args()
@@ -369,6 +424,7 @@ def main():
     provider = ThreadingHTTPServer(("127.0.0.1", 0), Provider)
     threading.Thread(target=provider.serve_forever, daemon=True).start()
     results = []
+    failure = None
     try:
         if args.bench_only:
             assert args.real_data, "benchmark requires the read-only real metadata snapshot"
@@ -382,13 +438,18 @@ def main():
                 results.append(lost_fetch_scope(args, provider.server_port))
             if args.case in ("all", "failure"):
                 results.append(failed_preparation(args, provider.server_port))
+            if args.case in ("all", "crash"):
+                results.append(crashed_supervisor(args, provider.server_port))
+    except Exception as error:
+        failure = f"{type(error).__name__}: {error}"
+        raise
     finally:
         Provider.release.set()
         for profile in Profile.instances:
             profile.stop()
         provider.shutdown()
         args.output.write_text(json.dumps({"results": results, "provider_calls": len(Provider.calls),
-            "hold_requests": Provider.holds, "external_writes": 0}, indent=2))
+            "hold_requests": Provider.holds, "failure": failure, "external_writes": 0}, indent=2))
     print(args.output.read_text())
 
 
