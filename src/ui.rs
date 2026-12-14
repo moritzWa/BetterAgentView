@@ -584,10 +584,22 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
     for (group_position, group) in groups.iter().enumerate() {
         if group_position > 0 {
             lines.push(Line::default());
+            let parked = |key: &str| {
+                key == crate::app::PAUSED_GROUP_KEY || key == crate::app::SCHEDULED_GROUP_KEY
+            };
+            if parked(&group.key) && !parked(&groups[group_position - 1].key) {
+                lines.extend([Line::default(), Line::default()]);
+            }
         }
         if let Some(heading) = app.section_heading(group) {
+            let width = usize::from(area.width);
+            let label = truncate(&format!("  ── {} ", sanitize_inline(heading)), width);
             lines.push(Line::from(Span::styled(
-                format!("  ── {} ──", sanitize_inline(heading)),
+                format!(
+                    "{}{}",
+                    label,
+                    "─".repeat(width.saturating_sub(display_width(&label)))
+                ),
                 Style::default()
                     .fg(palette().dim)
                     .add_modifier(Modifier::BOLD),
@@ -4678,10 +4690,55 @@ mod tests {
                 .unwrap();
             let rendered = buffer_text(terminal.backend().buffer());
             assert_eq!(rendered.matches("Projects").count(), 1, "{rendered}");
+            let heading = rendered.lines().next().unwrap();
+            assert_eq!(display_width(heading), usize::from(width));
+            assert!(heading.ends_with("────"), "{heading}");
             assert!(!rendered.contains("Empty"), "{rendered}");
             assert!(rendered.find("second").unwrap() < rendered.find("first").unwrap());
             assert_eq!(app.list_row_at(0), None);
             assert!(rendered.lines().nth(1).unwrap().starts_with("❯ "));
+        }
+    }
+
+    #[test]
+    fn parked_sections_have_a_larger_nonselectable_gap_after_projects() {
+        for include_paused in [false, true] {
+            let mut app = App::new(SessionSnapshot {
+                sessions: vec![
+                    session("active", SessionState::Working),
+                    session("paused", SessionState::Completed),
+                    session("scheduled", SessionState::Scheduled),
+                ],
+                ..SessionSnapshot::default()
+            });
+            if include_paused {
+                app.set_paused(std::collections::BTreeMap::from([("paused".into(), 1)]));
+            }
+            let mut terminal = Terminal::new(TestBackend::new(100, 25)).unwrap();
+            terminal
+                .draw(|frame| render_session_list(frame, &app, frame.size()))
+                .unwrap();
+            let rendered = buffer_text(terminal.backend().buffer());
+            let lines: Vec<_> = rendered.lines().collect();
+            let parked = lines
+                .iter()
+                .position(|line| {
+                    line.contains(if include_paused {
+                        "Paused 1"
+                    } else {
+                        "Scheduled 1"
+                    })
+                })
+                .unwrap();
+            for (row, line) in lines.iter().enumerate().take(parked).skip(parked - 3) {
+                assert!(line.trim().is_empty(), "{rendered}");
+                assert_eq!(app.list_row_at(row as u16), None);
+            }
+            assert!(app.list_row_at(parked as u16).is_some());
+            if include_paused {
+                assert!(lines[parked + 1].trim().is_empty());
+                assert!(lines[parked + 2].contains("Scheduled 1"));
+            }
         }
     }
 

@@ -51,7 +51,7 @@ const REFINEMENT_IDLE: Duration = Duration::from_millis(60);
 const HIDDEN_PICKER_LINES_PER_TEXT_RESULT: usize = 2;
 const HIDDEN_PICKER_MAX_LINES: usize =
     HIDDEN_PICKER_PAGE_SIZE * HIDDEN_PICKER_LINES_PER_TEXT_RESULT;
-const PAUSED_GROUP_KEY: &str = "paused";
+pub(crate) const PAUSED_GROUP_KEY: &str = "paused";
 pub const SCHEDULED_GROUP_KEY: &str = "scheduled";
 
 /// Lines the hidden-session picker can fill in a terminal of `height` rows.
