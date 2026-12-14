@@ -55,14 +55,16 @@ def main():
     repeats = int(sys.argv[5]) if len(sys.argv) > 5 else 12
     observed = json.loads(Path(source).read_text())
     h.require(len(observed["sessions"]) >= 3, "need at least three real rows")
-    parent_id = next(s["provider_session_id"] for s in observed["sessions"]
-                     if s.get("raw_state") == "turn interrupted")
+    parent_id = sys.argv[6] if len(sys.argv) > 6 else next(
+        s["provider_session_id"] for s in observed["sessions"]
+        if s.get("raw_state") == "turn interrupted")
     others = [s["provider_session_id"] for s in observed["sessions"] if s["provider_session_id"] != parent_id]
     results = {"real_rows": len(observed["sessions"]), "repeats": repeats,
                "limitations": "Real observed normalized rows; controlled state variants explicitly named. Provider I/O, classifier models and search migration disabled. No shared app install/restart.",
                "cases": {}}
     for case in ("observed", "controlled-live-child", "controlled-failed-child",
-                 "controlled-old-failure", "controlled-hard-question", "controlled-failure-live-sibling"):
+                 "controlled-old-failure", "controlled-hard-question", "controlled-failure-live-sibling",
+                 "controlled-active-parent"):
         fixture = copy.deepcopy(observed)
         rows = {s["provider_session_id"]: s for s in fixture["sessions"]}
         parent, child, sibling = rows[parent_id], rows[others[0]], rows[others[1]]
@@ -83,6 +85,10 @@ def main():
             if case == "controlled-hard-question":
                 parent["raw_state"] = "permission requested"
                 expected = "Needs input"
+            if case == "controlled-active-parent":
+                parent.update(state="working", raw_state="server busy")
+                child.update(state="needs_input", raw_state="turn failed")
+                expected = "Working"
             if case == "controlled-failure-live-sibling":
                 sibling.update(state="working", raw_state="server busy")
                 links.append(dict(child=sibling["provider_session_id"], parent=parent_id))

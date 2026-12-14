@@ -753,7 +753,8 @@ fn failed_subagent_parents_in(db: &Connection, ids: &BTreeSet<String>) -> Result
             AND COALESCE(child.title,'') NOT LIKE 'opencode-memory %'
         )
         SELECT DISTINCT tree.root FROM tree JOIN session_v2 child ON child.id=tree.id
-        WHERE tree.id!=tree.root AND child.idle_outcome='failed' AND child.time_idle>tree.boundary",
+        WHERE tree.id!=tree.root AND child.idle_outcome='failed' AND child.time_idle>tree.boundary
+          AND child.time_idle>=COALESCE(child.time_busy,0)",
     )?;
     let rows = query.query_map([serde_json::to_string(ids)?], |row| row.get::<_, String>(0))?;
     Ok(rows.collect::<std::result::Result<_, _>>()?)
@@ -791,6 +792,12 @@ mod failed_children_tests {
         assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
         db.execute("UPDATE session_v2 SET time_busy=70 WHERE id='root'", [])
             .unwrap();
+        assert!(failed_subagent_parents_in(&db, &roots).unwrap().is_empty());
+        db.execute("UPDATE session_v2 SET time_busy=10 WHERE id='root'", [])
+            .unwrap();
+        db.execute("UPDATE session_v2 SET time_busy=80 WHERE id='leaf'", [])
+            .unwrap();
+        // A newer child turn must not reuse its previous idle failure.
         assert!(failed_subagent_parents_in(&db, &roots).unwrap().is_empty());
     }
 
