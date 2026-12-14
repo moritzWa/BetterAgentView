@@ -2703,9 +2703,6 @@ fn running_shell_entries(listed: &Value) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The marker must lead the real command. Agents usually write
-/// `cd <dir> && AGENTVIEW_SHELL_PURPOSE=service cmd`, so leading `cd` steps
-/// and other env assignments are skipped; anything else ends the search.
 /// `(session, description)` for each Code Mode script in a job listing that is
 /// still running. A restart cancels it like a shell, and it has no command text
 /// to show, so the id stands in.
@@ -2724,26 +2721,84 @@ fn running_codemode_entries(listed: &Value) -> Vec<(String, String)> {
         .collect()
 }
 
+/// Only explicitly marked services are ignored. Allow the small launch prelude
+/// used to replace a preview server, but never skip a build, CI watch or other
+/// real job just because a later command carries the marker.
 fn is_service_shell(command: &str) -> bool {
+    if !command.contains("AGENTVIEW_SHELL_PURPOSE=service") {
+        return false;
+    }
     for segment in command.split("&&") {
-        let mut words = segment.split_whitespace().peekable();
-        if words.peek() == Some(&"cd") {
-            continue;
+        let mut segment = segment.trim();
+        if has_service_launch_marker(segment) {
+            return true;
         }
-        while let Some(word) = words.next() {
-            if word == "AGENTVIEW_SHELL_PURPOSE=service" {
-                return words.peek().is_some();
+        while let Some((setup, rest)) = segment.split_once(';') {
+            if !is_service_launch_setup(setup) {
+                return false;
             }
-            let is_assignment = word.split_once('=').is_some_and(|(name, _)| {
-                !name.is_empty() && name.chars().all(|c| c == '_' || c.is_ascii_alphanumeric())
-            });
-            if !is_assignment {
-                break;
+            segment = rest.trim();
+            if has_service_launch_marker(segment) {
+                return true;
             }
+        }
+        if is_service_launch_setup(segment) {
+            continue;
         }
         return false;
     }
     false
+}
+
+fn has_service_launch_marker(command: &str) -> bool {
+    let mut words = command.split_whitespace().peekable();
+    if words.peek() == Some(&"exec") {
+        words.next();
+    }
+    if words.peek() == Some(&"env") {
+        words.next();
+    }
+    while let Some(word) = words.next() {
+        if word == "AGENTVIEW_SHELL_PURPOSE=service" {
+            return words.peek().is_some();
+        }
+        let is_assignment = word.split_once('=').is_some_and(|(name, _)| {
+            !name.is_empty() && name.chars().all(|c| c == '_' || c.is_ascii_alphanumeric())
+        });
+        if !is_assignment {
+            break;
+        }
+    }
+    false
+}
+
+fn is_service_launch_setup(command: &str) -> bool {
+    let command = command.trim();
+    if let Some(path) = command.strip_prefix("cd ").map(str::trim) {
+        for quote in ['\'', '"'] {
+            if let Some(path) = path.strip_prefix(quote).and_then(|p| p.strip_suffix(quote)) {
+                return !path.is_empty()
+                    && !path.contains([quote, '`', '$', '|', '&', ';', '\n', '(', ')']);
+            }
+        }
+    }
+    // This is deliberately not a shell evaluator. Fail closed on quoting,
+    // substitutions and control operators rather than finding a marker inside
+    // an argument or a conditional branch.
+    if command.contains([
+        '\'', '"', '`', '$', '|', '&', ';', '\n', '(', ')', '#', '<', '>',
+    ]) {
+        return false;
+    }
+    let mut words = command.split_whitespace();
+    match (words.next(), words.next(), words.next(), words.next()) {
+        (Some("cd"), Some(_), None, None) => true,
+        (Some("~/.claude/scripts/machine-ok.sh"), Some("--wait"), None, None) => true,
+        (Some("kill"), Some("-TERM" | "-15"), Some(pid), None) => {
+            !pid.is_empty() && pid.bytes().all(|byte| byte.is_ascii_digit())
+        }
+        _ => false,
+    }
 }
 
 /// Services remain live and inspectable, but do not hold a row as Background.
@@ -4694,6 +4749,9 @@ mod tests {
         assert!(is_service_shell(
             "cd /a && cd b && FOO=1 AGENTVIEW_SHELL_PURPOSE=service npm run dev"
         ));
+        assert!(is_service_shell(
+            "cd '/preview with spaces' && AGENTVIEW_SHELL_PURPOSE=service npm run dev"
+        ));
         assert!(!is_service_shell(
             "cd /a && make build && AGENTVIEW_SHELL_PURPOSE=service serve"
         ));
@@ -4702,9 +4760,34 @@ mod tests {
         assert!(!is_service_shell(
             "AGENTVIEW_SHELL_PURPOSE=task python3 bench.py"
         ));
+        let preview_launch = "kill -TERM 23826; ~/.claude/scripts/machine-ok.sh --wait && AGENTVIEW_SHELL_PURPOSE=service bun run --cwd apps/web-start dev --port 3466 --strictPort";
+        assert!(is_service_shell(preview_launch));
+        assert!(is_service_shell(
+            "AGENTVIEW_SHELL_PURPOSE=service python3 -c 'import app; app.serve()'"
+        ));
+        assert!(is_service_shell(
+            "cd /preview && ~/.claude/scripts/machine-ok.sh --wait && exec env AGENTVIEW_SHELL_PURPOSE=service npm run dev"
+        ));
+        assert!(is_service_shell(
+            "kill -15 23826; AGENTVIEW_SHELL_PURPOSE=service npm run dev"
+        ));
+        for real_job in [
+            "make build && AGENTVIEW_SHELL_PURPOSE=service npm run dev",
+            "gh run watch; AGENTVIEW_SHELL_PURPOSE=service npm run dev",
+            "python3 benchmark.py && AGENTVIEW_SHELL_PURPOSE=service npm run dev",
+            "echo AGENTVIEW_SHELL_PURPOSE=service npm run dev",
+            "echo 'kill -TERM 23826; AGENTVIEW_SHELL_PURPOSE=service npm run dev'",
+            "cd 'preview; AGENTVIEW_SHELL_PURPOSE=service npm run dev'",
+            "kill -TERM $(wait-for-ci); AGENTVIEW_SHELL_PURPOSE=service npm run dev",
+            "~/.claude/scripts/machine-ok.sh --wait && npm run dev",
+        ] {
+            assert!(!is_service_shell(real_job), "{real_job}");
+        }
         let listed = json!([
             {"status":"running","command":"AGENTVIEW_SHELL_PURPOSE=service python3 browser/serve.py","metadata":{"sessionID":"mixed"}},
             {"status":"running","command":"AGENTVIEW_SHELL_PURPOSE=service npm run dev","metadata":{"sessionID":"service_only"}},
+            {"status":"running","command":preview_launch,"metadata":{"sessionID":"preview_only"}},
+            {"status":"running","command":preview_launch,"metadata":{"sessionID":"mixed"}},
             {"status":"running","command":"python3 benchmark.py","metadata":{"sessionID":"mixed","durable":true}},
             {"status":"completed","command":"make","metadata":{"sessionID":"finished"}}
         ]);
@@ -4713,7 +4796,7 @@ mod tests {
             vec![("mixed".into(), "python3 benchmark.py".into())]
         );
         // Service classification never changes the registry / inspection data.
-        assert_eq!(listed.as_array().unwrap().len(), 4);
+        assert_eq!(listed.as_array().unwrap().len(), 6);
     }
 
     #[test]
