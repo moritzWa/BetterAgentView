@@ -195,7 +195,7 @@ class Terminal:
         return [i for i, line in enumerate(self.screen.display) if pattern.fullmatch(line)]
 
     def section(self, label):
-        return any(line.strip() == "── " + label + " ──" for line in self.screen.display)
+        return any(line.strip().strip("─").strip() == label for line in self.screen.display)
 
     def wait(self, predicate, description):
         deadline = time.monotonic() + self.timeout
@@ -348,6 +348,14 @@ def layout(binary, fixture_bytes, sessions, labels, height, args, result):
         result["new_path_reload_ms"] = (time.perf_counter_ns() - start) / 1e6
         require(terminal.selected() == before, "Reload changed selected row")
         require(not terminal.section("UI Empty"), "Empty section must be absent")
+        for label in ("UI First", "UI Second"):
+            row, line = next((i, line) for i, line in enumerate(terminal.screen.display)
+                             if line.strip().strip("─").strip() == label)
+            left = len(line) - len(line.lstrip("─"))
+            right = len(line) - len(line.rstrip("─"))
+            require(abs(left - right) <= 1, "Section heading is not centered")
+            require(not terminal.screen.display[row + 1].strip(),
+                    "Section heading needs one blank line below")
         require(terminal.heading_rows(labels[second]) and terminal.heading_rows(labels[first]),
                 "Configured directory headings not visible")
         require(terminal.heading_rows(labels[second])[0] < terminal.heading_rows(labels[first])[0],
@@ -437,6 +445,12 @@ def shelves(binary, fixture_bytes, sessions, labels, height, args, result):
         directories = [row for label in labels.values() for row in terminal.heading_rows(label)]
         paused_row = terminal.heading_rows("Paused")[0]
         require(directories and max(directories) < paused_row, "Paused must follow directories")
+        require(terminal.screen.display[paused_row - 1].strip() == "─" * 158,
+                "Paused needs a full-width divider directly above")
+        require(not terminal.screen.display[paused_row - 2].strip(),
+                "Divider needs one blank row above")
+        require(terminal.screen.display[paused_row - 3].strip(),
+                "Old oversized gap remains above Paused")
         if any(scheduled(s) for s in sessions):
             terminal.wait(lambda: terminal.heading_rows("Scheduled"), "real deferred shelf")
             require(paused_row < terminal.heading_rows("Scheduled")[0],
@@ -536,7 +550,7 @@ def scope_filtering(binary, fixture_bytes, sessions, labels, height, args, resul
             # The shared section must still own whichever mixed directory is
             # allowed, rather than privacy filtering replacing the section map.
             mixed_row = next(i for i, line in enumerate(terminal.screen.display)
-                             if line.strip() == "── UI Mixed ──")
+                             if line.strip().strip("─").strip() == "UI Mixed")
             for cwd in {work, personal} & expected:
                 require(mixed_row < terminal.heading_rows(labels[cwd])[0],
                         "Allowed mixed-section directory lost its heading")

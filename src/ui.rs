@@ -588,22 +588,32 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
                 key == crate::app::PAUSED_GROUP_KEY || key == crate::app::SCHEDULED_GROUP_KEY
             };
             if parked(&group.key) && !parked(&groups[group_position - 1].key) {
-                lines.extend([Line::default(), Line::default()]);
+                lines.push(Line::from(Span::styled(
+                    format!(
+                        "  {}",
+                        "─".repeat(usize::from(area.width).saturating_sub(2))
+                    ),
+                    Style::default().fg(palette().dim),
+                )));
             }
         }
         if let Some(heading) = app.section_heading(group) {
             let width = usize::from(area.width);
-            let label = truncate(&format!("  ── {} ", sanitize_inline(heading)), width);
+            let label = truncate(&format!(" {} ", sanitize_inline(heading)), width);
+            let remaining = width.saturating_sub(display_width(&label));
+            let left = remaining / 2;
             lines.push(Line::from(Span::styled(
                 format!(
-                    "{}{}",
+                    "{}{}{}",
+                    "─".repeat(left),
                     label,
-                    "─".repeat(width.saturating_sub(display_width(&label)))
+                    "─".repeat(remaining - left)
                 ),
                 Style::default()
                     .fg(palette().dim)
                     .add_modifier(Modifier::BOLD),
             )));
+            lines.push(Line::default());
         }
         let is_selected =
             selection_visible && app.selection == Some(SelectionKey::Group(group.key.clone()));
@@ -4693,15 +4703,21 @@ mod tests {
             let heading = rendered.lines().next().unwrap();
             assert_eq!(display_width(heading), usize::from(width));
             assert!(heading.ends_with("────"), "{heading}");
+            let left = heading.chars().take_while(|c| *c == '─').count();
+            let right = heading.chars().rev().take_while(|c| *c == '─').count();
+            assert!(left <= right);
+            assert!(right - left <= 1);
             assert!(!rendered.contains("Empty"), "{rendered}");
             assert!(rendered.find("second").unwrap() < rendered.find("first").unwrap());
             assert_eq!(app.list_row_at(0), None);
-            assert!(rendered.lines().nth(1).unwrap().starts_with("❯ "));
+            assert!(rendered.lines().nth(1).unwrap().trim().is_empty());
+            assert_eq!(app.list_row_at(1), None);
+            assert!(rendered.lines().nth(2).unwrap().starts_with("❯ "));
         }
     }
 
     #[test]
-    fn parked_sections_have_a_larger_nonselectable_gap_after_projects() {
+    fn parked_sections_have_a_compact_nonselectable_divider_after_projects() {
         for include_paused in [false, true] {
             let mut app = App::new(SessionSnapshot {
                 sessions: vec![
@@ -4730,8 +4746,10 @@ mod tests {
                     })
                 })
                 .unwrap();
-            for (row, line) in lines.iter().enumerate().take(parked).skip(parked - 3) {
-                assert!(line.trim().is_empty(), "{rendered}");
+            assert_eq!(lines[parked - 1].trim(), "─".repeat(98));
+            assert!(lines[parked - 2].trim().is_empty());
+            assert!(!lines[parked - 3].trim().is_empty());
+            for row in parked - 2..parked {
                 assert_eq!(app.list_row_at(row as u16), None);
             }
             assert!(app.list_row_at(parked as u16).is_some());
