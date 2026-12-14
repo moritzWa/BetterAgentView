@@ -31,6 +31,8 @@ use crate::domain::SessionState;
 #[path = "opencode_handoff.rs"]
 mod handoff;
 pub use handoff::HandoffReport;
+#[path = "opencode_restart.rs"]
+mod restart;
 
 const RECORD_VERSION: u32 = 1;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -216,6 +218,7 @@ type BlockedPromptSnapshot = (Instant, BTreeSet<String>, BTreeSet<String>);
 /// Reconnectable controller for one agentview-owned authenticated OpenCode server.
 pub struct OpenCodeSupervisor {
     executable: String,
+    include_temporary: bool,
     state_dir: PathBuf,
     record_path: PathBuf,
     lock_path: PathBuf,
@@ -266,13 +269,22 @@ impl OpenCodeSupervisor {
         Ok(api_env_is_v2())
     }
     pub fn host(executable: impl Into<String>) -> Result<Self> {
-        Self::with_state_dir(executable, default_state_dir()?)
+        let directory = default_state_dir()?;
+        // Direct `opencode restart` bypasses dashboard initialization. Secure
+        // the common registry root before creating the supervisor child.
+        ensure_private_directory(
+            directory
+                .parent()
+                .context("supervisor state has no parent")?,
+        )?;
+        Self::with_state_dir(executable, directory)
     }
 
     pub fn with_state_dir(executable: impl Into<String>, state_dir: PathBuf) -> Result<Self> {
         ensure_private_directory(&state_dir)?;
         let supervisor = Self {
             executable: executable.into(),
+            include_temporary: false,
             record_path: state_dir.join("server.json"),
             lock_path: state_dir.join("server.lock"),
             state_dir,
@@ -282,6 +294,13 @@ impl OpenCodeSupervisor {
         };
         supervisor.discover_v2_service()?;
         Ok(supervisor)
+    }
+
+    /// Match the dashboard's explicit temporary-directory visibility opt-in
+    /// when selecting owners for a restart recovery notice.
+    pub fn with_temporary_sessions(mut self, include: bool) -> Self {
+        self.include_temporary = include;
+        self
     }
 
     /// Opt-in registration discovery. A supplied registration is authoritative:
@@ -1617,9 +1636,18 @@ impl OpenCodeSupervisor {
     /// again.
     pub fn restart_server(&self) -> Result<OpenCodeRestartReport> {
         let _lock = StateLock::acquire(&self.lock_path)?;
+        let previous = self.live_record_locked()?;
+        // V2 owns terminal handoff, durable job reconciliation and admission.
+        // Never fall back to the legacy SIGTERM path if that contract is absent.
+        if previous
+            .as_ref()
+            .is_some_and(|record| record.api == ApiVersion::V2)
+            || self.state_dir.join(restart::PENDING).exists()
+        {
+            return self.restart_v2_locked(previous);
+        }
         let pending_path = self.state_dir.join(RESTART_PENDING_FILE);
         let mut pending = load_pending_turns(&pending_path)?;
-        let previous = self.live_record_locked()?;
         let mut report = OpenCodeRestartReport::default();
         if let Some(record) = &previous {
             let (interrupted, awaiting_input) = self.interrupted_turns(record)?;
@@ -1695,10 +1723,12 @@ impl OpenCodeSupervisor {
         let pending_path = self.state_dir.join(RESTART_PENDING_FILE);
         let mut unresumed = Vec::new();
         for turn in pending {
-            if record.api == ApiVersion::V2 && service_file_env().is_some() && !turn.shells_only {
+            if record.api == ApiVersion::V2 && service_file_env().is_some() {
                 // Managed V2 boot already resumes durable execution claims,
-                // including children and interrupted tools. Injecting another
-                // `continue` leaves a duplicate steer queued behind that turn.
+                // including children, jobs and interrupted tools. Old pending
+                // shell-only records must not race native recovery either.
+                // Injecting `continue` leaves a duplicate steer queued behind
+                // that turn and guesses that every shell was lost.
                 report.resumed.push(turn.id);
                 continue;
             }
