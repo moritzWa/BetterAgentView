@@ -230,6 +230,9 @@ pub struct OpenCodeSupervisor {
     /// Pending questions and permission requests per folder, so the list and
     /// the activity probe of one refresh ask each folder's Location once.
     blocked_recent: Mutex<BTreeMap<PathBuf, BlockedPromptSnapshot>>,
+    /// Runtime Job evidence can be newer than terminal rows after a failed
+    /// SQLite publication. Share one global, payload-small subagent request.
+    subagent_jobs_recent: Mutex<Option<(u32, Instant, Value)>>,
 }
 
 /// How far `/tui/select-session` can move one attached TUI.
@@ -291,6 +294,7 @@ impl OpenCodeSupervisor {
             client_targeting: Mutex::new(None),
             recent_list: Mutex::new(None),
             blocked_recent: Mutex::new(BTreeMap::new()),
+            subagent_jobs_recent: Mutex::new(None),
         };
         supervisor.discover_v2_service()?;
         Ok(supervisor)
@@ -703,9 +707,11 @@ impl OpenCodeSupervisor {
         let busy_parents =
             crate::adapters::opencode_db::subagent_parents(&self.executable, &running_now);
         let failed_parents = if record.api == ApiVersion::V2 {
+            let jobs = self.subagent_jobs(&record).unwrap_or_else(|_| json!([]));
             crate::adapters::opencode_db::failed_subagent_parents(
                 &self.executable,
                 &record.sessions.keys().cloned().collect(),
+                &subagent_job_errors(&jobs),
             )
         } else {
             BTreeSet::new()
@@ -717,7 +723,6 @@ impl OpenCodeSupervisor {
                 let statuses = statuses_by_directory.get(&owned.cwd)?;
                 let mut state = state_from_statuses(statuses, &owned.id);
                 let mut raw_state = MANAGED_RAW_STATE;
-                let mut turn_boundary = None;
                 if record.api == ApiVersion::V2 {
                     let session = sessions_by_directory
                         .get(&owned.cwd)?
@@ -730,10 +735,6 @@ impl OpenCodeSupervisor {
                     {
                         return None;
                     }
-                    // Renames and settings update time.updated too. The turn
-                    // boundaries, not metadata writes, determine whether a
-                    // parent's later progress has handled a child failure.
-                    turn_boundary = session_activity_boundary(session);
                     if permissions.contains(&owned.id) {
                         (state, raw_state) = (SessionState::NeedsInput, "permission requested");
                     } else if questions.contains(&owned.id) {
@@ -760,9 +761,6 @@ impl OpenCodeSupervisor {
                     state_while_subagent_runs(state, raw_state, busy_parents.contains(&owned.id));
                 let mut snapshot = self.snapshot_with_state(&record, owned, state);
                 snapshot.raw_state = raw_state;
-                if let Some(boundary) = turn_boundary {
-                    snapshot.updated_at_ms = boundary;
-                }
                 Some(snapshot)
             })
             .collect())
@@ -1493,6 +1491,24 @@ impl OpenCodeSupervisor {
                 );
         }
         (asked, permitted)
+    }
+
+    fn subagent_jobs(&self, record: &ServerRecord) -> Result<Value> {
+        let mut cache = self
+            .subagent_jobs_recent
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        if let Some((pid, at, jobs)) = cache.as_ref() {
+            if *pid == record.pid && at.elapsed() < Duration::from_millis(2500) {
+                return Ok(jobs.clone());
+            }
+        }
+        // All statuses are necessary: a newer running generation supersedes
+        // an older runtime error, while stale durable running evidence must
+        // not overwrite a completed error of the same generation.
+        let jobs = self.request_json(record, "GET", "/experimental/job?kind=subagent", None)?;
+        *cache = Some((record.pid, Instant::now(), jobs.clone()));
+        Ok(jobs)
     }
 
     /// The live server's pid, which changes when the server restarts.
@@ -2656,27 +2672,69 @@ fn state_while_subagent_runs(
     }
 }
 
+pub(crate) fn subagent_job_errors(listed: &Value) -> Value {
+    let mut latest = BTreeMap::<&str, &Value>::new();
+    for job in listed
+        .get("data")
+        .unwrap_or(listed)
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        if job["kind"] != "subagent" {
+            continue;
+        }
+        let Some(child) = job["childSessionID"].as_str() else {
+            continue;
+        };
+        let Some(started) = job.pointer("/time/started").and_then(Value::as_u64) else {
+            continue;
+        };
+        let generation = (
+            started,
+            job.pointer("/time/completed")
+                .and_then(Value::as_u64)
+                .unwrap_or(0),
+        );
+        if latest.get(child).map_or(true, |previous| {
+            generation
+                > (
+                    previous
+                        .pointer("/time/started")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(0),
+                    previous
+                        .pointer("/time/completed")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(0),
+                )
+        }) {
+            latest.insert(child, job);
+        }
+    }
+    let errors: BTreeMap<_, _> = latest
+        .into_iter()
+        .filter_map(|(child, job)| {
+            if job["status"] != "error" {
+                return None;
+            }
+            let parent = job["sessionID"].as_str()?;
+            let started = job.pointer("/time/started")?.as_u64()?;
+            let completed = job.pointer("/time/completed")?.as_u64()?;
+            (completed >= started).then(|| {
+                (
+                    child.to_owned(),
+                    json!({"parent":parent,"started":started,"completed":completed}),
+                )
+            })
+        })
+        .collect();
+    json!(errors)
+}
+
 /// How long after its last write a session may show a turn as started but
 /// not ended, before that is more than the server closing the turn.
 const TURN_CLOSE_GRACE_MS: u64 = 15_000;
-
-#[test]
-fn activity_ignores_metadata_renames_and_tracks_new_turns() {
-    let mut session = serde_json::json!({"time": {"busy": 10, "idle": 20, "updated": 30}});
-    assert_eq!(session_activity_boundary(&session), Some(20));
-    session["time"]["updated"] = 100.into();
-    assert_eq!(session_activity_boundary(&session), Some(20));
-    session["time"]["busy"] = 110.into();
-    assert_eq!(session_activity_boundary(&session), Some(110));
-    assert_eq!(session_activity_boundary(&serde_json::json!({})), None);
-}
-
-fn session_activity_boundary(session: &Value) -> Option<u64> {
-    ["busy", "idle"]
-        .iter()
-        .filter_map(|kind| session["time"][*kind].as_u64())
-        .max()
-}
 
 /// The server marks a session busy when a turn starts and idle when it ends.
 /// A turn it stopped without ending it (a full disk, a crash) leaves the
@@ -4645,6 +4703,89 @@ pub(crate) fn start_test_server(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn runtime_errors_win_over_stale_running_rows_but_not_newer_generations() {
+        let running = serde_json::json!({"kind":"subagent","id":"child","sessionID":"parent","childSessionID":"child","status":"running","time":{"started":10}});
+        let mut failed = running.clone();
+        failed["status"] = "error".into();
+        failed["time"]["completed"] = 20.into();
+        for jobs in [
+            serde_json::json!([running, failed]),
+            serde_json::json!([failed, running]),
+        ] {
+            assert_eq!(super::subagent_job_errors(&jobs)["child"]["completed"], 20);
+        }
+        let mut newer = running.clone();
+        newer["time"]["started"] = 30.into();
+        assert_eq!(
+            super::subagent_job_errors(&serde_json::json!([failed, newer])),
+            serde_json::json!({})
+        );
+    }
+
+    #[test]
+    fn subagent_job_overlay_uses_one_cached_global_request_not_per_session_requests() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream
+                .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+                .unwrap();
+            let mut header = Vec::new();
+            while !header.ends_with(b"\r\n\r\n") {
+                let mut byte = [0];
+                stream.read_exact(&mut byte).unwrap();
+                header.push(byte[0]);
+            }
+            assert!(String::from_utf8(header)
+                .unwrap()
+                .starts_with("GET /api/experimental/job?kind=subagent "));
+            let body = r#"{"data":[]}"#;
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            )
+            .unwrap();
+        });
+        let directory = tempfile::tempdir().unwrap();
+        let supervisor =
+            super::OpenCodeSupervisor::with_state_dir("opencode", directory.path().join("state"))
+                .unwrap();
+        let mut record = super::ServerRecord {
+            api: super::ApiVersion::V2,
+            version: 1,
+            pid: std::process::id(),
+            process_start_token: String::new(),
+            process_cmdline: vec![],
+            executable: "opencode".into(),
+            port,
+            username: "opencode".into(),
+            password: "test-only".into(),
+            created_at_ms: 0,
+            sessions: Default::default(),
+        };
+        assert_eq!(
+            supervisor.subagent_jobs(&record).unwrap(),
+            serde_json::json!([])
+        );
+        server.join().unwrap();
+        // The only listener is gone: these calls must reuse the same result.
+        for _ in 0..10 {
+            assert_eq!(
+                supervisor.subagent_jobs(&record).unwrap(),
+                serde_json::json!([])
+            );
+        }
+        record.pid += 1;
+        assert!(
+            supervisor.subagent_jobs(&record).is_err(),
+            "never reuse evidence across a server replacement"
+        );
+    }
     #[test]
     fn socket_timeout_is_explained_and_still_classified() {
         let mut timeouts = vec![

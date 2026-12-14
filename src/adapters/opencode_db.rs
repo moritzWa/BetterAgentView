@@ -730,37 +730,126 @@ pub(crate) fn subagent_root_by_id(
 pub(crate) fn failed_subagent_parents(
     executable: &str,
     ids: &BTreeSet<String>,
+    jobs: &serde_json::Value,
 ) -> BTreeSet<String> {
     if cfg!(test) || ids.is_empty() {
         return BTreeSet::new();
     }
     open_history(executable)
-        .and_then(|db| failed_subagent_parents_in(&db, ids).ok())
+        .and_then(|db| failed_subagent_parents_in(&db, ids, jobs).ok())
         .unwrap_or_default()
 }
 
-fn failed_subagent_parents_in(db: &Connection, ids: &BTreeSet<String>) -> Result<BTreeSet<String>> {
+fn failed_subagent_parents_in(
+    db: &Connection,
+    ids: &BTreeSet<String>,
+    jobs: &serde_json::Value,
+) -> Result<BTreeSet<String>> {
     let mut query = db.prepare(
         "WITH RECURSIVE tree(root,id,boundary,path,failed) AS (
           SELECT id,id,MAX(COALESCE(time_busy,0),COALESCE(time_idle,0)),json_array(id),0
           FROM session_v2 WHERE id IN (SELECT value FROM json_each(?1))
+            AND COALESCE(title,'') NOT LIKE 'opencode-memory %'
+            AND COALESCE(json_type(metadata,'$.report'),'')!='false'
+            AND substr(id,1,8)!='ses_aut_'
+            AND NOT (COALESCE(json_extract(metadata,'$.codemodeAgent.childID'),'')=id
+              AND COALESCE(json_type(metadata,'$.codemodeAgent.structured'),'') IN ('true','false'))
           UNION ALL
           SELECT tree.root,child.id,MAX(tree.boundary,COALESCE(child.time_busy,0),COALESCE(child.time_idle,0)),json_insert(tree.path,'$[#]',child.id),
-            child.idle_outcome='failed' AND child.time_idle>tree.boundary AND child.time_idle>=COALESCE(child.time_busy,0)
+            (child.idle_outcome='failed' AND child.time_idle>tree.boundary AND child.time_idle>=COALESCE(child.time_busy,0))
+            OR (json_extract(?2,'$.'||json_quote(child.id)||'.parent')=child.parent_id
+              AND json_extract(?2,'$.'||json_quote(child.id)||'.completed')>tree.boundary
+              AND json_extract(?2,'$.'||json_quote(child.id)||'.completed')>=MAX(COALESCE(child.time_busy,0),COALESCE(child.time_idle,0)))
           FROM tree JOIN session_v2 child ON child.parent_id=tree.id
           WHERE NOT EXISTS(SELECT 1 FROM json_each(tree.path) WHERE value=child.id)
             AND child.time_archived IS NULL
             AND COALESCE(child.title,'') NOT LIKE 'opencode-memory %'
+            AND COALESCE(json_type(child.metadata,'$.report'),'')!='false'
+            AND substr(child.id,1,8)!='ses_aut_'
+            AND NOT (COALESCE(json_extract(child.metadata,'$.codemodeAgent.childID'),'')=child.id
+              AND COALESCE(json_type(child.metadata,'$.codemodeAgent.structured'),'') IN ('true','false'))
         )
         SELECT DISTINCT root FROM tree WHERE failed",
     )?;
-    let rows = query.query_map([serde_json::to_string(ids)?], |row| row.get::<_, String>(0))?;
+    let rows = query.query_map(
+        [serde_json::to_string(ids)?, serde_json::to_string(jobs)?],
+        |row| row.get::<_, String>(0),
+    )?;
     Ok(rows.collect::<std::result::Result<_, _>>()?)
 }
 
 #[cfg(test)]
 mod failed_children_tests {
     use super::*;
+
+    #[test]
+    fn runtime_job_failure_survives_missing_terminal_publication_but_not_a_new_generation() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch("CREATE TABLE session_v2(id TEXT PRIMARY KEY,parent_id TEXT,title TEXT,time_busy INTEGER,time_idle INTEGER,time_archived INTEGER,idle_outcome TEXT,metadata TEXT);
+          INSERT INTO session_v2 VALUES
+          ('parent',NULL,'strategy',1797270000000,1797270100000,NULL,'succeeded',NULL),
+          ('review','parent','Review',1797270462606,NULL,NULL,NULL,NULL);").unwrap();
+        let roots = BTreeSet::from(["parent".to_owned()]);
+        // Actual captured Job.Info shape and timing, anonymized identifiers.
+        let failed = serde_json::json!({"kind":"subagent","id":"review","sessionID":"parent","childSessionID":"review","status":"error","time":{"started":1797270462602u64,"completed":1797270511615u64},"agent":"General","description":"Review"});
+        let mut stale = failed.clone();
+        stale["status"] = "running".into();
+        stale["time"].as_object_mut().unwrap().remove("completed");
+        let errors =
+            crate::opencode_supervisor::subagent_job_errors(&serde_json::json!([failed, stale]));
+        assert_eq!(
+            failed_subagent_parents_in(&db, &roots, &errors).unwrap(),
+            roots
+        );
+        db.execute(
+            "UPDATE session_v2 SET time_busy=1797272098305 WHERE id='review'",
+            [],
+        )
+        .unwrap();
+        assert!(failed_subagent_parents_in(&db, &roots, &errors)
+            .unwrap()
+            .is_empty());
+        db.execute("UPDATE session_v2 SET time_busy=1797270462606,time_idle=1797272393291,idle_outcome='succeeded' WHERE id='review'", []).unwrap();
+        assert!(failed_subagent_parents_in(&db, &roots, &errors)
+            .unwrap()
+            .is_empty());
+        db.execute(
+            "UPDATE session_v2 SET time_idle=NULL,idle_outcome=NULL WHERE id='review'",
+            [],
+        )
+        .unwrap();
+        for metadata in [
+            r#"{"report":false}"#,
+            r#"{"codemodeAgent":{"childID":"review","structured":true}}"#,
+        ] {
+            db.execute(
+                "UPDATE session_v2 SET metadata=?1 WHERE id='review'",
+                [metadata],
+            )
+            .unwrap();
+            assert!(failed_subagent_parents_in(&db, &roots, &errors)
+                .unwrap()
+                .is_empty());
+        }
+        // An inherited parent's marker is not quiet ownership of this child.
+        db.execute(
+            "UPDATE session_v2 SET metadata=?1 WHERE id='review'",
+            [r#"{"codemodeAgent":{"childID":"someone-else","structured":true}}"#],
+        )
+        .unwrap();
+        assert_eq!(
+            failed_subagent_parents_in(&db, &roots, &errors).unwrap(),
+            roots
+        );
+        db.execute(
+            "UPDATE session_v2 SET time_busy=1797273000000 WHERE id='parent'",
+            [],
+        )
+        .unwrap();
+        assert!(failed_subagent_parents_in(&db, &roots, &errors)
+            .unwrap()
+            .is_empty());
+    }
 
     #[test]
     fn failures_expire_after_an_ancestor_handles_them() {
@@ -771,42 +860,74 @@ mod failed_children_tests {
              ('root',NULL,'task',10,20,NULL,'succeeded'),
              ('child','root','review',21,30,NULL,'failed'),
              ('memory','root','opencode-memory update',21,40,NULL,'failed'),
-             ('leaf','child','review details',31,50,NULL,'failed');",
+             ('leaf','child','review details',31,50,NULL,'failed');
+             ALTER TABLE session_v2 ADD COLUMN metadata TEXT;
+             INSERT INTO session_v2 VALUES('ses_aut_review','root','Normal-looking evaluation',21,90,NULL,'failed',NULL);",
         ).unwrap();
         let roots = BTreeSet::from(["root".to_owned()]);
-        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        assert_eq!(
+            failed_subagent_parents_in(&db, &roots, &serde_json::json!({})).unwrap(),
+            roots
+        );
+        db.execute(
+            "UPDATE session_v2 SET metadata=?1 WHERE id='child'",
+            [r#"{"report":false}"#],
+        )
+        .unwrap();
+        assert!(failed_subagent_parents_in(&db, &roots, &serde_json::json!({})).unwrap().is_empty(),"normal title with report:false hides its failed subtree, memory and automation forks stay quiet too");
+        db.execute("UPDATE session_v2 SET metadata=NULL WHERE id='child'", [])
+            .unwrap();
         db.execute("UPDATE session_v2 SET time_idle=55 WHERE id='child'", [])
             .unwrap();
         // The child's own failure still needs handling by root.
-        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        assert_eq!(
+            failed_subagent_parents_in(&db, &roots, &serde_json::json!({})).unwrap(),
+            roots
+        );
         db.execute(
             "UPDATE session_v2 SET idle_outcome='succeeded' WHERE id='child'",
             [],
         )
         .unwrap();
-        assert!(failed_subagent_parents_in(&db, &roots).unwrap().is_empty());
+        assert!(
+            failed_subagent_parents_in(&db, &roots, &serde_json::json!({}))
+                .unwrap()
+                .is_empty()
+        );
         db.execute("UPDATE session_v2 SET time_idle=60 WHERE id='leaf'", [])
             .unwrap();
-        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        assert_eq!(
+            failed_subagent_parents_in(&db, &roots, &serde_json::json!({})).unwrap(),
+            roots
+        );
         db.execute("UPDATE session_v2 SET time_busy=70 WHERE id='root'", [])
             .unwrap();
-        assert!(failed_subagent_parents_in(&db, &roots).unwrap().is_empty());
+        assert!(
+            failed_subagent_parents_in(&db, &roots, &serde_json::json!({}))
+                .unwrap()
+                .is_empty()
+        );
         db.execute("UPDATE session_v2 SET time_busy=10 WHERE id='root'", [])
             .unwrap();
         db.execute("UPDATE session_v2 SET time_busy=80 WHERE id='leaf'", [])
             .unwrap();
         // A newer child turn must not reuse its previous idle failure.
-        assert!(failed_subagent_parents_in(&db, &roots).unwrap().is_empty());
+        assert!(
+            failed_subagent_parents_in(&db, &roots, &serde_json::json!({}))
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]
     fn deep_trees_keep_full_recall_and_cycles_terminate() {
         let db = Connection::open_in_memory().unwrap();
         db.execute_batch("CREATE TABLE session_v2(id TEXT PRIMARY KEY,parent_id TEXT,title TEXT,time_busy INTEGER,time_idle INTEGER,time_archived INTEGER,idle_outcome TEXT);
-                          CREATE INDEX parent_idx ON session_v2(parent_id);").unwrap();
+                          CREATE INDEX parent_idx ON session_v2(parent_id);
+                          ALTER TABLE session_v2 ADD COLUMN metadata TEXT;").unwrap();
         for depth in 0..100 {
             db.execute(
-                "INSERT INTO session_v2 VALUES(?1,?2,'review',0,?3,NULL,?4)",
+                "INSERT INTO session_v2(id,parent_id,title,time_busy,time_idle,time_archived,idle_outcome) VALUES(?1,?2,'review',0,?3,NULL,?4)",
                 rusqlite::params![
                     depth.to_string(),
                     (depth > 0).then(|| (depth - 1).to_string()),
@@ -817,13 +938,23 @@ mod failed_children_tests {
             .unwrap();
         }
         let roots = BTreeSet::from(["0".to_owned()]);
-        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        assert_eq!(
+            failed_subagent_parents_in(&db, &roots, &serde_json::json!({})).unwrap(),
+            roots
+        );
         db.execute("UPDATE session_v2 SET parent_id='99' WHERE id='0'", [])
             .unwrap();
-        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        assert_eq!(
+            failed_subagent_parents_in(&db, &roots, &serde_json::json!({})).unwrap(),
+            roots
+        );
         db.execute("UPDATE session_v2 SET time_archived=100 WHERE id='50'", [])
             .unwrap();
-        assert!(failed_subagent_parents_in(&db, &roots).unwrap().is_empty());
+        assert!(
+            failed_subagent_parents_in(&db, &roots, &serde_json::json!({}))
+                .unwrap()
+                .is_empty()
+        );
     }
 }
 

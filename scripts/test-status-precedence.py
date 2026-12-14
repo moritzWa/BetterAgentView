@@ -19,7 +19,8 @@ spec.loader.exec_module(h)
 
 def replay(binary, fixture, links, parent_id, expected, repeats):
     parent = next(s for s in fixture["sessions"] if s["provider_session_id"] == parent_id)
-    labels = {s["cwd"]: "Status replay" for s in fixture["sessions"]}
+    labels = {cwd: f"Status replay {index + 1}" for index, cwd in
+              enumerate(sorted({s["cwd"] for s in fixture["sessions"]}))}
     initial, navigation, rss = [], [], []
     evidence = None
     for _ in range(repeats):
@@ -64,10 +65,11 @@ def main():
                "cases": {}}
     for case in ("observed", "controlled-live-child", "controlled-failed-child",
                  "controlled-old-failure", "controlled-hard-question", "controlled-failure-live-sibling",
-                 "controlled-active-parent"):
+                 "controlled-active-parent", "captured-job-error-parent"):
         fixture = copy.deepcopy(observed)
         rows = {s["provider_session_id"]: s for s in fixture["sessions"]}
-        parent, child, sibling = rows[parent_id], rows[others[0]], rows[others[1]]
+        case_parent_id = sys.argv[7] if case == "captured-job-error-parent" and len(sys.argv) > 7 else parent_id
+        parent, child, sibling = rows[case_parent_id], rows[others[0]], rows[others[1]]
         links = []
         expected = "Died"
         if case != "observed":
@@ -89,13 +91,20 @@ def main():
                 parent.update(state="working", raw_state="server busy")
                 child.update(state="needs_input", raw_state="turn failed")
                 expected = "Working"
+            if case == "captured-job-error-parent":
+                # The production SQL/Job.Info pipeline is covered by the Rust
+                # missing-terminal-publication regression. Replay its resulting
+                # native-parent state without inventing a visible child row.
+                parent.update(state="needs_input", raw_state="child turn failed", summary="Still under review")
+                links = []
+                expected = "Child failed"
             if case == "controlled-failure-live-sibling":
                 sibling.update(state="working", raw_state="server busy")
                 links.append(dict(child=sibling["provider_session_id"], parent=parent_id))
                 expected = "Waiting"
         results["cases"][case] = {
-            "baseline": replay(baseline, fixture, links, parent_id, None, repeats),
-            "candidate": replay(candidate, fixture, links, parent_id, expected, repeats),
+            "baseline": replay(baseline, fixture, links, case_parent_id, None, repeats),
+            "candidate": replay(candidate, fixture, links, case_parent_id, expected, repeats),
         }
     Path(output).write_text(json.dumps(results, indent=2))
     print(json.dumps({name: {build: {k: v for k, v in data.items() if k != "rendered"}

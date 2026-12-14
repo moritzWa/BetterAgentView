@@ -15,6 +15,8 @@ use crate::usage::Pace;
 
 const TURN_DIED_SUMMARY: &str =
     "Turn lost by the server, nothing is working on it. Send a message to continue.";
+const CHILD_FAILED_SUMMARY: &str =
+    "A subagent failed. Review the error or send a message to continue.";
 const MIN_DASHBOARD_WIDTH: u16 = 32;
 const MIN_DASHBOARD_HEIGHT: u16 = 8;
 
@@ -1175,6 +1177,7 @@ fn render_tree_session_row(
         None if queued.is_some() => queued.unwrap_or_default(),
         None if waiting => children_summary.as_str(),
         None if session.turn_died() => TURN_DIED_SUMMARY,
+        None if session.raw_state.as_deref() == Some("child turn failed") => CHILD_FAILED_SUMMARY,
         None => session.summary.as_str(),
     };
     let age = format_age(session.age(SystemTime::now()));
@@ -4917,6 +4920,28 @@ mod tests {
         child.raw_state = Some("background: wake-later Mon 10:00".into());
         children.observe(&parent, &child);
         assert_eq!(children, ChildActivity::default());
+    }
+
+    #[test]
+    fn a_native_child_failure_does_not_keep_the_old_under_review_preview() {
+        let mut parent = session("manager", SessionState::NeedsInput);
+        parent.raw_state = Some("child turn failed".into());
+        parent.summary = "Still under review".into();
+        let row = render_session_row(
+            &parent,
+            ViewMode::Directory,
+            160,
+            false,
+            false,
+            true,
+            None,
+            0,
+        );
+        let text: String = row.spans.iter().map(|span| span.content.as_ref()).collect();
+        assert!(text.contains("Child failed"), "{text}");
+        assert!(text.contains("A subagent failed"), "{text}");
+        assert!(!text.contains("under review"), "{text}");
+        assert!(!text.contains("Needs input"), "{text}");
     }
 
     #[test]
