@@ -533,7 +533,7 @@ fn validate_resumable(entry: &Entry, session: &Value, messages: &Value) -> Resul
     Ok(())
 }
 
-fn new_input_id() -> Result<String> {
+pub(super) fn new_input_id() -> Result<String> {
     let mut bytes = [0u8; 16];
     getrandom::getrandom(&mut bytes)
         .map_err(|e| anyhow::anyhow!("cannot allocate handoff input ID: {e}"))?;
@@ -545,7 +545,7 @@ fn new_input_id() -> Result<String> {
     Ok(id)
 }
 
-fn read_private<T: serde::de::DeserializeOwned>(path: &Path) -> Result<Option<T>> {
+pub(super) fn read_private<T: serde::de::DeserializeOwned>(path: &Path) -> Result<Option<T>> {
     let mut options = OpenOptions::new();
     options.read(true);
     #[cfg(unix)]
@@ -569,7 +569,7 @@ fn read_private<T: serde::de::DeserializeOwned>(path: &Path) -> Result<Option<T>
     )?))
 }
 
-fn write_private<T: Serialize>(path: &Path, value: &T) -> Result<()> {
+pub(super) fn write_private<T: Serialize>(path: &Path, value: &T) -> Result<()> {
     let temp = path.with_extension(format!("tmp-{}-{}", std::process::id(), new_input_id()?));
     let mut options = OpenOptions::new();
     options.create_new(true).write(true);

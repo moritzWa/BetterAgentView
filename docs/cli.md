@@ -482,16 +482,40 @@ betteragentview opencode restart --when-idle --wait-timeout 120
 ```
 
 It polls until no top-level session has a running turn and no session has a
-running background shell, then restarts. A shell dies with the server and is
-not restarted, so a session whose turn ended on a shell it waits for counts as
-busy. A durable background shell, which a current OpenCode server marks in its
-shell listing, keeps running through the restart and does not count. The session named by `CLAUDE_CODE_SESSION_ID` is not waited for, since
+running background shell, then restarts. An idle turn can still own a running
+job, so it counts as busy. A durable background shell does not count.
+The session named by `CLAUDE_CODE_SESSION_ID` is not waited for, since
 the agent that runs the command is itself mid-turn. Its own shells are also
 excluded, so do not use this exception while that session has other scripts
 running. After `--wait-timeout` seconds (default 600), it cancels the restart
 with a nonzero exit code and leaves the server and scripts running.
 
-Before stopping the server it records every top-level session with a running
+For a registered V2 service, betteragentview uses OpenCode's strict planned
+handoff. Both the CLI and running server must support this contract. An old
+build or failed handoff stops the restart, not the server. There is no fallback
+to a destructive signal. Upgrading an older server first requires a separately
+planned idle or drained restart. Installing a new CLI alone is not enough.
+
+Supported shells and Code Mode scripts keep running through handoff. Native
+recovery delivers their results. For jobs that cannot resume, OpenCode admits
+one durable notice per session and restart. The notice asks the agent to check
+results and external status before trying again. It does not replay tools.
+
+betteragentview snapshots eligible owners before handoff: a running turn or
+running job is required. Hidden, archived, manually stopped, and prompt-blocked
+sessions receive no new lost-job wake. Idle sessions without jobs are excluded.
+Temporary-directory visibility follows `--include-temp` and paused rows. These
+filters govern new lost-job notices, not existing native execution claims or
+surviving job results. Hiding a row does not cancel its work.
+
+The source process identity and restart scope are saved before the CLI runs.
+Retrying after a supervisor crash adopts a replacement that already started.
+OpenCode owns durable admission and continuation; betteragentview sends no
+extra `continue` prompt. The replacement keeps the authenticated endpoint, so
+attached OpenCode windows reconnect.
+
+Legacy V1 servers use the older continuation journal. Before stopping the
+server it records every top-level session with a running
 turn, in any directory used in the last three days. The new server listens on
 the same port with the same credentials, so open OpenCode windows reconnect by
 themselves. Each recorded session then gets a `continue` prompt using the agent
@@ -500,11 +524,6 @@ resuming their parent restarts them. Sessions that were waiting on a question
 or permission prompt are listed rather than resumed, since that prompt does not
 survive the restart and only you can answer it. If the restart fails partway,
 running the command again resumes the sessions it recorded.
-For a registered V2 managed service, OpenCode itself resumes durable execution
-claims at boot and displays a restart notice. betteragentview does not inject an
-additional `continue`, which would queue duplicate work behind native recovery.
-Native recovery also owns interrupted tools, child execution, and background
-shell notices; idle owners of long-lived shells are not woken just for a restart.
 
 After reboot, open betteragentview: interactive startup recovers unfinished turns
 without opening a session or typing `continue`. This is not a login item;

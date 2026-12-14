@@ -1643,7 +1643,15 @@ fn run_opencode_command(command: &OpenCodeCommand, cli: &Cli) -> Result<()> {
         } => {
             #[cfg(any(target_os = "linux", target_os = "macos"))]
             {
-                let supervisor = OpenCodeSupervisor::host(cli.opencode_bin.clone())?;
+                let roots = agentview::hidden::temporary_roots();
+                let supervisor = OpenCodeSupervisor::host(cli.opencode_bin.clone())?
+                    .with_temporary_sessions(
+                        cli.include_temp
+                            || cli
+                                .cwd
+                                .as_ref()
+                                .is_some_and(|cwd| agentview::hidden::is_under_any(cwd, &roots)),
+                    );
                 if *when_idle {
                     let caller = std::env::var("CLAUDE_CODE_SESSION_ID").ok();
                     let still_running = supervisor.wait_until_idle(
