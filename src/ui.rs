@@ -4844,7 +4844,7 @@ mod tests {
     }
 
     #[test]
-    fn a_parent_the_model_judged_to_ask_still_reads_waiting_while_children_run() {
+    fn a_positive_human_blocker_keeps_priority_over_working_children() {
         let children = ChildActivity {
             working: 3,
             needs_input: 0,
@@ -4852,6 +4852,7 @@ mod tests {
         };
         let row_text = |raw_state: &str| {
             let mut item = session("manager", SessionState::NeedsInput);
+            item.summary = "I need your approval to deploy.".into();
             item.raw_state = Some(raw_state.into());
             render_tree_session_row(
                 &item,
@@ -4873,10 +4874,19 @@ mod tests {
             .collect::<String>()
         };
         let soft = row_text(crate::turn_classifier::ASKED_IN_MESSAGE);
-        assert!(soft.contains("Waiting      · 3 working"), "{soft}");
+        assert!(soft.contains("Needs input"), "{soft}");
+        assert!(!soft.contains("Waiting"), "{soft}");
+        let held = row_text("background: CI");
+        assert!(held.contains("Needs input"), "{held}");
+        assert!(!held.contains("Waiting"), "{held}");
         let hard = row_text("question asked");
         assert!(hard.contains("Needs input"), "{hard}");
-        for raw in ["turn interrupted", "turn failed", "child turn failed"] {
+        for raw in [
+            "turn interrupted",
+            "turn failed",
+            "child turn failed",
+            crate::turn_classifier::UNFINISHED_TURN,
+        ] {
             let text = row_text(raw);
             assert!(text.contains("Waiting      · 3 working"), "{text}");
             assert!(!text.contains("Died"), "{text}");

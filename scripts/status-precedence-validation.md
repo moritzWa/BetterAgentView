@@ -7,7 +7,7 @@ PR #131 (fix(status): reconcile live work and child failures), issue #130.
 The isolated tests pass. The shared dashboard was not installed or restarted.
 This is not proof of live server authority or a repaired production session.
 
-The Rust source matches functional commit `f389208`.
+The full-run measurements below use functional commit `f389208`.
 Baseline: `981a9e6`. Both binaries ran in the same headless Linux aarch64 QEMU VM
 with 2 vCPUs and 4 GiB RAM. Both used Rust 1.98.1, the dev profile,
 `CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0`, and `-j 2`.
@@ -15,6 +15,16 @@ The exact baseline binary was built earlier in a Linux container and transferred
 without rebuilding. Its hash was checked in both environments.
 
 ## Correctness
+
+### Approval review correction
+
+Review found that an approval classified while idle could be hidden by later
+background work or a working child. The prior test covered only a hold that
+existed before classification. The correction removes `ASKED_IN_MESSAGE` from
+`soft_attention`; it adds no classifier or prose heuristic. Positive blocker
+verdicts now keep priority in either order. Targeted logic tests and a matched
+approval/child PTY replay are pending the existing serial VM slot. The earlier
+full-run numbers below do not certify this follow-up change.
 
 - Library tests: **1,396 passed, 21 ignored**, no failures.
 - Eight real-row scenarios, 24 launches per build per scenario: **384 PTY launches**.
@@ -29,8 +39,9 @@ without rebuilding. Its hash was checked in both environments.
 - Normal-looking report:false forks, automation runs, memory housekeeping, and
   valid Code Mode ownership markers remain quiet. Inherited markers do not
   suppress unrelated children. A 100-level tree and a cycle retain full recall.
-- Current parent work, native question/permission prompts, and explicit human
-  approval requests keep their precedence. Resume remains an explicit user action.
+- Current parent work and native question/permission prompts keep precedence.
+  The approval-ordering limit is described above. Resume remains an explicit
+  user action.
 
 ## Matched PTY timings
 

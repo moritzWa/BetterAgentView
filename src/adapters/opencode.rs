@@ -3063,12 +3063,12 @@ mod tests {
     }
 
     #[test]
-    fn a_live_job_overrides_historical_failure_or_prose_but_not_native_questions() {
+    fn a_live_job_overrides_unclear_or_failed_turns_but_not_human_blockers() {
         let mut session = agent_session_from_managed(&ManagedOpenCodeSession {
             id: "ses_precedence".into(),
             cwd: PathBuf::from("/work"),
             title: "task".into(),
-            summary: String::new(),
+            summary: "I need your approval to deploy.".into(),
             state: SessionState::NeedsInput,
             raw_state: "turn failed",
             server_pid: 1,
@@ -3082,6 +3082,7 @@ mod tests {
             "child turn failed",
             "turn interrupted",
             crate::turn_classifier::ASKED_IN_MESSAGE,
+            "background: CI",
             crate::turn_classifier::UNFINISHED_TURN,
             "question asked",
             "permission requested",
@@ -3091,13 +3092,22 @@ mod tests {
             apply_hold(&mut session, "shell: real live job");
             assert_eq!(
                 session.state,
-                if matches!(raw, "question asked" | "permission requested") {
+                if matches!(
+                    raw,
+                    "question asked"
+                        | "permission requested"
+                        | crate::turn_classifier::ASKED_IN_MESSAGE
+                        | "background: CI"
+                ) {
                     SessionState::NeedsInput
                 } else {
                     SessionState::Working
                 },
                 "{raw}"
             );
+            if session.state == SessionState::NeedsInput {
+                assert_eq!(session.raw_state.as_deref(), Some(raw));
+            }
         }
     }
 

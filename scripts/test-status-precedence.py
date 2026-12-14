@@ -97,7 +97,9 @@ def main():
                "cases": {}}
     for case in ("observed", "controlled-live-child", "controlled-failed-child",
                  "controlled-old-failure", "controlled-hard-question", "controlled-failure-live-sibling",
-                 "controlled-active-parent", "captured-job-error-parent"):
+                 "controlled-active-parent", "captured-job-error-parent", "controlled-approval-with-live-child"):
+        if len(sys.argv) > 8 and case not in sys.argv[8:]:
+            continue
         fixture = copy.deepcopy(observed)
         rows = {s["provider_session_id"]: s for s in fixture["sessions"]}
         case_parent_id = sys.argv[7] if case == "captured-job-error-parent" and len(sys.argv) > 7 else parent_id
@@ -118,6 +120,10 @@ def main():
                 expected = "Task done"
             if case == "controlled-hard-question":
                 parent["raw_state"] = "permission requested"
+                expected = "Needs input"
+            if case == "controlled-approval-with-live-child":
+                parent.update(state="needs_input", raw_state="asked in last message",
+                              summary="I need your approval to deploy.")
                 expected = "Needs input"
             if case == "controlled-active-parent":
                 parent.update(state="working", raw_state="server busy")

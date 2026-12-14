@@ -287,7 +287,6 @@ impl AgentSession {
                         | "turn failed"
                         | "child turn failed"
                         | TURN_DIED_RAW_STATE
-                        | crate::turn_classifier::ASKED_IN_MESSAGE
                         | crate::turn_classifier::UNFINISHED_TURN
                 )
             )

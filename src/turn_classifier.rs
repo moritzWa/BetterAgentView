@@ -28,8 +28,8 @@ use crate::completion::{DEFAULT_MODEL, ENDPOINT};
 /// Bound background traffic while filling missing or invalidated verdicts.
 const MAX_IN_FLIGHT: usize = 4;
 /// `raw_state` of a session the model, rather than the provider, judged to be
-/// asking. Unlike a permission or question prompt it is a soft call, so a
-/// manager whose sub-sessions are still running reads as waiting on them.
+/// asking. A positive human-blocker verdict keeps priority over independent
+/// background work and children, just like a native question or permission.
 pub const ASKED_IN_MESSAGE: &str = "asked in last message";
 pub const UNFINISHED_TURN: &str = "unfinished last turn";
 
@@ -541,6 +541,28 @@ mod tests {
         );
         apply_verdict(&mut session, Verdict::NeedsInput);
         assert_eq!(session.state, SessionState::NeedsInput);
+    }
+
+    #[test]
+    fn an_approval_verdict_before_or_during_a_hold_remains_a_human_blocker() {
+        for (state, raw) in [
+            (SessionState::Completed, "managed_server"),
+            (SessionState::Working, "background: CI"),
+        ] {
+            let mut session = idle(
+                "approval-order",
+                state,
+                raw,
+                "I need your approval to deploy.",
+            );
+            apply_verdict(&mut session, Verdict::NeedsInput);
+            assert_eq!(session.state, SessionState::NeedsInput);
+            assert!(
+                !session.soft_attention(),
+                "{state:?}: {:?}",
+                session.raw_state
+            );
+        }
     }
 
     #[test]
