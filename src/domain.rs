@@ -268,6 +268,30 @@ mod optional_system_time_millis {
 pub const TURN_DIED_RAW_STATE: &str = "turn interrupted";
 
 impl AgentSession {
+    /// Execution failures are not questions for the user. Keep their provider
+    /// state for compatibility, but distinguish them wherever attention is shown.
+    pub fn turn_failed(&self) -> bool {
+        self.state == SessionState::NeedsInput
+            && matches!(
+                self.raw_state.as_deref(),
+                Some("turn failed" | "child turn failed" | TURN_DIED_RAW_STATE)
+            )
+    }
+
+    pub fn soft_attention(&self) -> bool {
+        self.state == SessionState::NeedsInput
+            && matches!(
+                self.raw_state.as_deref(),
+                Some(
+                    "waiting at prompt"
+                        | "turn failed"
+                        | "child turn failed"
+                        | TURN_DIED_RAW_STATE
+                        | crate::turn_classifier::UNFINISHED_TURN
+                )
+            )
+    }
+
     /// The server lost the turn: the row looks busy in a client that never saw
     /// it end, but no work is happening and it waits for a new message.
     pub fn turn_died(&self) -> bool {
