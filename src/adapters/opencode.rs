@@ -557,7 +557,12 @@ impl ProviderController for OpenCodeController {
         let owned = self.require_owned(session)?;
         // A failed turn is continued by sending the next message; a pending
         // question or permission is answered in OpenCode itself.
-        if owned.state == SessionState::NeedsInput && owned.raw_state != "turn failed" {
+        if owned.state == SessionState::NeedsInput
+            && !matches!(
+                owned.raw_state,
+                "turn failed" | "child turn failed" | crate::domain::TURN_DIED_RAW_STATE
+            )
+        {
             bail!("the managed OpenCode session needs provider-native recovery");
         }
         self.supervisor
@@ -2560,7 +2565,12 @@ fn grant_managed_capabilities(session: &mut AgentSession, managed: &ManagedOpenC
         | SessionState::Scheduled => {
             session.capabilities.insert(Capability::Reply);
         }
-        SessionState::NeedsInput if managed.raw_state == "turn failed" => {
+        SessionState::NeedsInput
+            if matches!(
+                managed.raw_state,
+                "turn failed" | "child turn failed" | crate::domain::TURN_DIED_RAW_STATE
+            ) =>
+        {
             session.capabilities.insert(Capability::Reply);
         }
         SessionState::NeedsInput | SessionState::Unknown => {}
@@ -2862,9 +2872,13 @@ mod tests {
             grant_managed_capabilities(&mut session, managed);
             session.capabilities
         };
-        assert!(
-            granted(&managed(SessionState::NeedsInput, "turn failed")).contains(&Capability::Reply)
-        );
+        for raw in [
+            "turn failed",
+            "child turn failed",
+            crate::domain::TURN_DIED_RAW_STATE,
+        ] {
+            assert!(granted(&managed(SessionState::NeedsInput, raw)).contains(&Capability::Reply));
+        }
         assert!(
             !granted(&managed(SessionState::NeedsInput, "question asked"))
                 .contains(&Capability::Reply)

@@ -702,10 +702,14 @@ impl OpenCodeSupervisor {
         }
         let busy_parents =
             crate::adapters::opencode_db::subagent_parents(&self.executable, &running_now);
-        let failed_parents = crate::adapters::opencode_db::failed_subagent_parents(
-            &self.executable,
-            &record.sessions.keys().cloned().collect(),
-        );
+        let failed_parents = if record.api == ApiVersion::V2 {
+            crate::adapters::opencode_db::failed_subagent_parents(
+                &self.executable,
+                &record.sessions.keys().cloned().collect(),
+            )
+        } else {
+            BTreeSet::new()
+        };
         Ok(record
             .sessions
             .values()

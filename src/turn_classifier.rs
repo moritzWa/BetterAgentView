@@ -342,8 +342,7 @@ fn apply_verdict(session: &mut AgentSession, verdict: Verdict) {
         }
     }
     session.state = match (verdict, is_held) {
-        (Verdict::NeedsInput, false) => SessionState::NeedsInput,
-        (Verdict::NeedsInput, true) if session.is_scheduled() => SessionState::NeedsInput,
+        (Verdict::NeedsInput, _) => SessionState::NeedsInput,
         (_, true) if session.is_scheduled() => SessionState::Scheduled,
         (_, true) => SessionState::Working,
         (Verdict::ProjectDone, false) if session.wake.is_none() => SessionState::ProjectDone,
@@ -890,7 +889,7 @@ mod tests {
     }
 
     #[test]
-    fn live_background_work_outweighs_a_prose_question_but_not_a_native_prompt() {
+    fn a_background_hold_does_not_hide_a_question_but_a_running_turn_is_left_alone() {
         let asked = Arc::new(AtomicUsize::new(0));
         let counter = Arc::clone(&asked);
         let classifier = TurnClassifier::new(
@@ -928,7 +927,7 @@ mod tests {
         assert_eq!(
             states,
             [
-                SessionState::Working,
+                SessionState::NeedsInput,
                 SessionState::Working,
                 SessionState::Working
             ]

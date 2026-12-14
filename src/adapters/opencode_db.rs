@@ -741,20 +741,18 @@ pub(crate) fn failed_subagent_parents(
 
 fn failed_subagent_parents_in(db: &Connection, ids: &BTreeSet<String>) -> Result<BTreeSet<String>> {
     let mut query = db.prepare(
-        "WITH RECURSIVE tree(root,id,boundary,path) AS (
-          SELECT id,id,MAX(COALESCE(time_busy,0),COALESCE(time_idle,0)),json_array(id)
+        "WITH RECURSIVE tree(root,id,boundary,path,failed) AS (
+          SELECT id,id,MAX(COALESCE(time_busy,0),COALESCE(time_idle,0)),json_array(id),0
           FROM session_v2 WHERE id IN (SELECT value FROM json_each(?1))
           UNION ALL
-          SELECT tree.root,child.id,MAX(tree.boundary,COALESCE(parent.time_busy,0),COALESCE(parent.time_idle,0)),json_insert(tree.path,'$[#]',child.id)
-          FROM tree JOIN session_v2 parent ON parent.id=tree.id
-          JOIN session_v2 child ON child.parent_id=tree.id
+          SELECT tree.root,child.id,MAX(tree.boundary,COALESCE(child.time_busy,0),COALESCE(child.time_idle,0)),json_insert(tree.path,'$[#]',child.id),
+            child.idle_outcome='failed' AND child.time_idle>tree.boundary AND child.time_idle>=COALESCE(child.time_busy,0)
+          FROM tree JOIN session_v2 child ON child.parent_id=tree.id
           WHERE NOT EXISTS(SELECT 1 FROM json_each(tree.path) WHERE value=child.id)
             AND child.time_archived IS NULL
             AND COALESCE(child.title,'') NOT LIKE 'opencode-memory %'
         )
-        SELECT DISTINCT tree.root FROM tree JOIN session_v2 child ON child.id=tree.id
-        WHERE tree.id!=tree.root AND child.idle_outcome='failed' AND child.time_idle>tree.boundary
-          AND child.time_idle>=COALESCE(child.time_busy,0)",
+        SELECT DISTINCT root FROM tree WHERE failed",
     )?;
     let rows = query.query_map([serde_json::to_string(ids)?], |row| row.get::<_, String>(0))?;
     Ok(rows.collect::<std::result::Result<_, _>>()?)
