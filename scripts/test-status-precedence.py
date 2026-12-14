@@ -6,10 +6,15 @@ The unchanged observed rows and controlled variants are recorded separately.
 Private snapshots and rendered evidence must not be committed.
 """
 import copy
+import fcntl
 import importlib.util
 import json
+import os
 from pathlib import Path
+import signal
+import struct
 import sys
+import termios
 import time
 
 spec = importlib.util.spec_from_file_location("sections", Path(__file__).with_name("test-sections-ui.py"))
@@ -42,13 +47,40 @@ def replay(binary, fixture, links, parent_id, expected, repeats):
             terminal.wait(lambda: terminal.selected() != before, "one arrow changes selection")
             navigation.append((time.perf_counter_ns() - start) / 1e6)
             h.require(len(terminal.screen.display) == 80, "constant terminal geometry")
+            chosen = terminal.selected()
+            for height in (81, 80):
+                sequence = terminal.read_sequence
+                terminal.screen.resize(lines=height, columns=160)
+                fcntl.ioctl(terminal.master, termios.TIOCSWINSZ, struct.pack("HHHH", height, 160, 0, 0))
+                os.killpg(terminal.process.pid, signal.SIGWINCH)
+                terminal.wait(lambda: terminal.read_sequence > sequence and terminal.selected() == chosen,
+                              "resize preserves selected row")
+                h.require(len(terminal.screen.display) == height, "expected resize geometry")
             status = Path(f"/proc/{terminal.process.pid}/status").read_text()
             rss.append(int(next(line.split()[1] for line in status.splitlines() if line.startswith("VmHWM:"))))
             evidence = terminal.text()
         finally:
             terminal.close()
     return dict(initial=h.summary(initial), navigation=h.summary(navigation),
-                max_rss_kib=max(rss), rendered=evidence)
+                max_rss_kib=max(rss), geometry_cursor_checks=2 * repeats, rendered=evidence)
+
+
+def compare(baseline, candidate, fixture, links, parent_id, expected, repeats):
+    builds = dict(baseline=(baseline, None), candidate=(candidate, expected))
+    samples = {name: [] for name in builds}
+    # Adjacent matched samples reduce drift from unrelated host load. Alternate
+    # which build runs first rather than measuring long single-build blocks.
+    for iteration in range(repeats):
+        for name in (("baseline", "candidate") if iteration % 2 == 0 else ("candidate", "baseline")):
+            binary, label = builds[name]
+            samples[name].append(replay(binary, fixture, links, parent_id, label, 1))
+    return {name: dict(
+        initial=h.summary([value for sample in data for value in sample["initial"]["samples_ms"]]),
+        navigation=h.summary([value for sample in data for value in sample["navigation"]["samples_ms"]]),
+        max_rss_kib=max(sample["max_rss_kib"] for sample in data),
+        geometry_cursor_checks=sum(sample["geometry_cursor_checks"] for sample in data),
+        rendered=data[-1]["rendered"],
+    ) for name, data in samples.items()}
 
 
 def main():
@@ -102,10 +134,7 @@ def main():
                 sibling.update(state="working", raw_state="server busy")
                 links.append(dict(child=sibling["provider_session_id"], parent=parent_id))
                 expected = "Waiting"
-        results["cases"][case] = {
-            "baseline": replay(baseline, fixture, links, case_parent_id, None, repeats),
-            "candidate": replay(candidate, fixture, links, case_parent_id, expected, repeats),
-        }
+        results["cases"][case] = compare(baseline, candidate, fixture, links, case_parent_id, expected, repeats)
     Path(output).write_text(json.dumps(results, indent=2))
     print(json.dumps({name: {build: {k: v for k, v in data.items() if k != "rendered"}
                               for build, data in builds.items()}
