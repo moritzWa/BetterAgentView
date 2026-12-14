@@ -725,6 +725,103 @@ pub(crate) fn subagent_root_by_id(
     root_by_id(&db, ids)
 }
 
+/// Only failures newer than every ancestor's latest turn boundary remain
+/// unhandled. Query the owned trees, not the entire transcript or job history.
+pub(crate) fn failed_subagent_parents(
+    executable: &str,
+    ids: &BTreeSet<String>,
+) -> BTreeSet<String> {
+    if cfg!(test) || ids.is_empty() {
+        return BTreeSet::new();
+    }
+    open_history(executable)
+        .and_then(|db| failed_subagent_parents_in(&db, ids).ok())
+        .unwrap_or_default()
+}
+
+fn failed_subagent_parents_in(db: &Connection, ids: &BTreeSet<String>) -> Result<BTreeSet<String>> {
+    let mut query = db.prepare(
+        "WITH RECURSIVE tree(root,id,boundary,path) AS (
+          SELECT id,id,MAX(COALESCE(time_busy,0),COALESCE(time_idle,0)),json_array(id)
+          FROM session_v2 WHERE id IN (SELECT value FROM json_each(?1))
+          UNION ALL
+          SELECT tree.root,child.id,MAX(tree.boundary,COALESCE(parent.time_busy,0),COALESCE(parent.time_idle,0)),json_insert(tree.path,'$[#]',child.id)
+          FROM tree JOIN session_v2 parent ON parent.id=tree.id
+          JOIN session_v2 child ON child.parent_id=tree.id
+          WHERE NOT EXISTS(SELECT 1 FROM json_each(tree.path) WHERE value=child.id)
+            AND child.time_archived IS NULL
+            AND COALESCE(child.title,'') NOT LIKE 'opencode-memory %'
+        )
+        SELECT DISTINCT tree.root FROM tree JOIN session_v2 child ON child.id=tree.id
+        WHERE tree.id!=tree.root AND child.idle_outcome='failed' AND child.time_idle>tree.boundary",
+    )?;
+    let rows = query.query_map([serde_json::to_string(ids)?], |row| row.get::<_, String>(0))?;
+    Ok(rows.collect::<std::result::Result<_, _>>()?)
+}
+
+#[cfg(test)]
+mod failed_children_tests {
+    use super::*;
+
+    #[test]
+    fn failures_expire_after_an_ancestor_handles_them() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(
+            "CREATE TABLE session_v2(id TEXT PRIMARY KEY,parent_id TEXT,title TEXT,time_busy INTEGER,time_idle INTEGER,time_archived INTEGER,idle_outcome TEXT);
+             INSERT INTO session_v2 VALUES
+             ('root',NULL,'task',10,20,NULL,'succeeded'),
+             ('child','root','review',21,30,NULL,'failed'),
+             ('memory','root','opencode-memory update',21,40,NULL,'failed'),
+             ('leaf','child','review details',31,50,NULL,'failed');",
+        ).unwrap();
+        let roots = BTreeSet::from(["root".to_owned()]);
+        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        db.execute("UPDATE session_v2 SET time_idle=55 WHERE id='child'", [])
+            .unwrap();
+        // The child's own failure still needs handling by root.
+        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        db.execute(
+            "UPDATE session_v2 SET idle_outcome='succeeded' WHERE id='child'",
+            [],
+        )
+        .unwrap();
+        assert!(failed_subagent_parents_in(&db, &roots).unwrap().is_empty());
+        db.execute("UPDATE session_v2 SET time_idle=60 WHERE id='leaf'", [])
+            .unwrap();
+        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        db.execute("UPDATE session_v2 SET time_busy=70 WHERE id='root'", [])
+            .unwrap();
+        assert!(failed_subagent_parents_in(&db, &roots).unwrap().is_empty());
+    }
+
+    #[test]
+    fn deep_trees_keep_full_recall_and_cycles_terminate() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch("CREATE TABLE session_v2(id TEXT PRIMARY KEY,parent_id TEXT,title TEXT,time_busy INTEGER,time_idle INTEGER,time_archived INTEGER,idle_outcome TEXT);
+                          CREATE INDEX parent_idx ON session_v2(parent_id);").unwrap();
+        for depth in 0..100 {
+            db.execute(
+                "INSERT INTO session_v2 VALUES(?1,?2,'review',0,?3,NULL,?4)",
+                rusqlite::params![
+                    depth.to_string(),
+                    (depth > 0).then(|| (depth - 1).to_string()),
+                    depth,
+                    if depth == 99 { "failed" } else { "succeeded" }
+                ],
+            )
+            .unwrap();
+        }
+        let roots = BTreeSet::from(["0".to_owned()]);
+        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        db.execute("UPDATE session_v2 SET parent_id='99' WHERE id='0'", [])
+            .unwrap();
+        assert_eq!(failed_subagent_parents_in(&db, &roots).unwrap(), roots);
+        db.execute("UPDATE session_v2 SET time_archived=100 WHERE id='50'", [])
+            .unwrap();
+        assert!(failed_subagent_parents_in(&db, &roots).unwrap().is_empty());
+    }
+}
+
 /// The V2 server's session rows for `ids`, read from the database the server
 /// writes, shaped like `GET /api/session` rows (id, title, time.updated,
 /// time.archived, outcome, location). The server lists its whole history in pages of

@@ -996,6 +996,7 @@ fn render_session_row(
 struct ChildActivity {
     working: usize,
     needs_input: usize,
+    failed: usize,
 }
 
 impl ChildActivity {
@@ -1005,15 +1006,31 @@ impl ChildActivity {
             let Some(index) = group.sessions.get(below) else {
                 continue;
             };
-            match app.snapshot.sessions[*index].state {
-                SessionState::Working if !app.snapshot.sessions[*index].is_scheduled() => {
-                    activity.working += 1
-                }
-                SessionState::NeedsInput => activity.needs_input += 1,
-                _ => {}
-            }
+            activity.observe(
+                &app.snapshot.sessions[group.sessions[position]],
+                &app.snapshot.sessions[*index],
+            );
         }
         activity
+    }
+
+    fn observe(&mut self, parent: &AgentSession, child: &AgentSession) {
+        match child.state {
+            SessionState::Working if !child.is_scheduled() => self.working += 1,
+            SessionState::NeedsInput if child.turn_failed() => {
+                // A parent that has spoken since the failure may have handled
+                // it. Unknown/old child timestamps must not poison every turn.
+                if child
+                    .updated_at
+                    .zip(parent.updated_at)
+                    .is_some_and(|(child, parent)| child > parent)
+                {
+                    self.failed += 1;
+                }
+            }
+            SessionState::NeedsInput => self.needs_input += 1,
+            _ => {}
+        }
     }
 
     fn summary(self) -> String {
@@ -1027,6 +1044,9 @@ impl ChildActivity {
                 self.needs_input,
                 if self.needs_input == 1 { "s" } else { "" }
             ));
+        }
+        if self.failed > 0 {
+            parts.push(format!("{} failed", self.failed));
         }
         parts.join(" · ")
     }
@@ -1047,13 +1067,7 @@ fn render_tree_session_row(
     scheduled_section: bool,
     reminder_column: bool,
 ) -> Line<'static> {
-    let soft_ask = session.state == SessionState::NeedsInput
-        && matches!(
-            session.raw_state.as_deref(),
-            Some(
-                crate::turn_classifier::ASKED_IN_MESSAGE | crate::turn_classifier::UNFINISHED_TURN
-            )
-        );
+    let soft_ask = session.soft_attention();
     let waiting = view_mode == ViewMode::Directory
         && (soft_ask
             || session.is_scheduled()
@@ -1062,7 +1076,10 @@ fn render_tree_session_row(
                 SessionState::Working | SessionState::NeedsInput
             ))
         && children != ChildActivity::default();
-    let shown_state = if waiting {
+    let child_failed = waiting && children.working == 0 && children.failed > 0;
+    let shown_state = if child_failed {
+        SessionState::NeedsInput
+    } else if waiting {
         SessionState::Working
     } else {
         session.state
@@ -1140,8 +1157,16 @@ fn render_tree_session_row(
         (true, None) if queued.is_some() => "Queued",
         (true, Some(_)) if session.is_scheduled() && !waiting => "Scheduled",
         (true, Some(_)) => "Background",
+        (true, None) if child_failed => "Child failed",
         (true, None) if waiting => "Waiting",
         (true, None) if session.turn_died() => "Died",
+        (true, None) if session.raw_state.as_deref() == Some("child turn failed") => "Child failed",
+        (true, None) if session.turn_failed() => "Failed",
+        (true, None)
+            if session.raw_state.as_deref() == Some(crate::turn_classifier::UNFINISHED_TURN) =>
+        {
+            "Unfinished"
+        }
         (true, None) => short_state(session.state),
     };
     let children_summary = children.summary();
@@ -4820,6 +4845,7 @@ mod tests {
         let children = ChildActivity {
             working: 3,
             needs_input: 0,
+            failed: 0,
         };
         let row_text = |raw_state: &str| {
             let mut item = session("manager", SessionState::NeedsInput);
@@ -4847,6 +4873,50 @@ mod tests {
         assert!(soft.contains("Waiting      · 3 working"), "{soft}");
         let hard = row_text("question asked");
         assert!(hard.contains("Needs input"), "{hard}");
+        for raw in ["turn interrupted", "turn failed", "child turn failed"] {
+            let text = row_text(raw);
+            assert!(text.contains("Waiting      · 3 working"), "{text}");
+            assert!(!text.contains("Died"), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_new_failed_child_is_visible_until_the_parent_updates() {
+        let mut parent = session("manager", SessionState::TaskDone);
+        let mut child = session("review", SessionState::NeedsInput);
+        parent.updated_at = Some(SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(10));
+        child.updated_at = Some(SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(20));
+        child.raw_state = Some("turn failed".into());
+        let mut children = ChildActivity::default();
+        children.observe(&parent, &child);
+        assert_eq!(children.failed, 1);
+        let row = render_tree_session_row(
+            &parent,
+            ViewMode::Directory,
+            120,
+            false,
+            false,
+            true,
+            None,
+            0,
+            children,
+            None,
+            false,
+            false,
+        );
+        let text: String = row.spans.iter().map(|span| span.content.as_ref()).collect();
+        assert!(text.contains("Child failed · 1 failed"), "{text}");
+        parent.updated_at = child.updated_at;
+        let mut children = ChildActivity::default();
+        children.observe(&parent, &child);
+        assert_eq!(children.failed, 0);
+        child.updated_at = None;
+        children.observe(&parent, &child);
+        assert_eq!(children.failed, 0);
+        child.state = SessionState::Scheduled;
+        child.raw_state = Some("background: wake-later Mon 10:00".into());
+        children.observe(&parent, &child);
+        assert_eq!(children, ChildActivity::default());
     }
 
     #[test]
@@ -4854,6 +4924,7 @@ mod tests {
         let children = ChildActivity {
             working: 2,
             needs_input: 1,
+            failed: 0,
         };
         let row_text = |state, view_mode| {
             let item = session("manager", state);

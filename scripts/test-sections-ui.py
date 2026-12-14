@@ -77,7 +77,7 @@ def atomic_json(path, value):
 
 class Terminal:
     def __init__(self, binary, fixture_bytes, labels, height, timeout, pinned=None, sections_config=None,
-                 work_roots=None):
+                 work_roots=None, parent_links=None):
         self.temp = tempfile.TemporaryDirectory(prefix="agentview-sections-ui-")
         self.home = Path(self.temp.name)
         self.labels = labels
@@ -87,6 +87,10 @@ class Terminal:
         self.state = self.home / "state/agentview"
         self.config.mkdir(parents=True, mode=0o700)
         self.state.mkdir(parents=True, mode=0o700)
+        if parent_links:
+            (self.state / "opencode").mkdir()
+            (self.state / "opencode/session-parents.jsonl").write_text(
+                "".join(json.dumps(link) + "\n" for link in parent_links))
         self.sections = self.config / "sections.json"
         if sections_config is not None:
             atomic_json(self.sections, sections_config)

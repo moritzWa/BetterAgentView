@@ -2396,7 +2396,14 @@ fn apply_hold(session: &mut AgentSession, reason: &str) {
     if session.state == SessionState::Working {
         return;
     }
-    if session.state == SessionState::NeedsInput
+    if session.state == SessionState::NeedsInput && !session.soft_attention() {
+        return;
+    }
+    // A future reminder is not live execution and cannot hide a new failure
+    // or a question in the reply. Preserve the existing explicit defer of a
+    // lost turn or an otherwise empty prompt.
+    if reason.starts_with("wake-later ")
+        && session.state == SessionState::NeedsInput
         && !matches!(
             session.raw_state.as_deref(),
             Some("waiting at prompt" | "turn interrupted")
@@ -3039,6 +3046,45 @@ mod tests {
         assert_eq!(sessions[0].state, SessionState::Working);
         apply_hold(&mut sessions[2], "wake-later Sat 07:00: Check traffic");
         assert_eq!(sessions[2].state, SessionState::NeedsInput);
+    }
+
+    #[test]
+    fn a_live_job_overrides_historical_failure_or_prose_but_not_native_questions() {
+        let mut session = agent_session_from_managed(&ManagedOpenCodeSession {
+            id: "ses_precedence".into(),
+            cwd: PathBuf::from("/work"),
+            title: "task".into(),
+            summary: String::new(),
+            state: SessionState::NeedsInput,
+            raw_state: "turn failed",
+            server_pid: 1,
+            created_at_ms: 0,
+            updated_at_ms: 0,
+            last_user_ms: 0,
+            tail: String::new(),
+        });
+        for raw in [
+            "turn failed",
+            "child turn failed",
+            "turn interrupted",
+            crate::turn_classifier::ASKED_IN_MESSAGE,
+            crate::turn_classifier::UNFINISHED_TURN,
+            "question asked",
+            "permission requested",
+        ] {
+            session.state = SessionState::NeedsInput;
+            session.raw_state = Some(raw.into());
+            apply_hold(&mut session, "shell: real live job");
+            assert_eq!(
+                session.state,
+                if matches!(raw, "question asked" | "permission requested") {
+                    SessionState::NeedsInput
+                } else {
+                    SessionState::Working
+                },
+                "{raw}"
+            );
+        }
     }
 
     #[cfg(unix)]

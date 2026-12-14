@@ -702,6 +702,10 @@ impl OpenCodeSupervisor {
         }
         let busy_parents =
             crate::adapters::opencode_db::subagent_parents(&self.executable, &running_now);
+        let failed_parents = crate::adapters::opencode_db::failed_subagent_parents(
+            &self.executable,
+            &record.sessions.keys().cloned().collect(),
+        );
         Ok(record
             .sessions
             .values()
@@ -709,6 +713,7 @@ impl OpenCodeSupervisor {
                 let statuses = statuses_by_directory.get(&owned.cwd)?;
                 let mut state = state_from_statuses(statuses, &owned.id);
                 let mut raw_state = MANAGED_RAW_STATE;
+                let mut turn_boundary = None;
                 if record.api == ApiVersion::V2 {
                     let session = sessions_by_directory
                         .get(&owned.cwd)?
@@ -721,10 +726,19 @@ impl OpenCodeSupervisor {
                     {
                         return None;
                     }
+                    // Renames and settings update time.updated too. The turn
+                    // boundaries, not metadata writes, determine whether a
+                    // parent's later progress has handled a child failure.
+                    turn_boundary = session_activity_boundary(session);
                     if permissions.contains(&owned.id) {
                         (state, raw_state) = (SessionState::NeedsInput, "permission requested");
                     } else if questions.contains(&owned.id) {
                         (state, raw_state) = (SessionState::NeedsInput, "question asked");
+                    } else if state == SessionState::Completed
+                        && !busy_parents.contains(&owned.id)
+                        && failed_parents.contains(&owned.id)
+                    {
+                        (state, raw_state) = (SessionState::NeedsInput, "child turn failed");
                     } else if state == SessionState::Completed
                         && !busy_parents.contains(&owned.id)
                         && session["outcome"] == "failed"
@@ -742,6 +756,9 @@ impl OpenCodeSupervisor {
                     state_while_subagent_runs(state, raw_state, busy_parents.contains(&owned.id));
                 let mut snapshot = self.snapshot_with_state(&record, owned, state);
                 snapshot.raw_state = raw_state;
+                if let Some(boundary) = turn_boundary {
+                    snapshot.updated_at_ms = boundary;
+                }
                 Some(snapshot)
             })
             .collect())
@@ -2638,6 +2655,24 @@ fn state_while_subagent_runs(
 /// How long after its last write a session may show a turn as started but
 /// not ended, before that is more than the server closing the turn.
 const TURN_CLOSE_GRACE_MS: u64 = 15_000;
+
+#[test]
+fn activity_ignores_metadata_renames_and_tracks_new_turns() {
+    let mut session = serde_json::json!({"time": {"busy": 10, "idle": 20, "updated": 30}});
+    assert_eq!(session_activity_boundary(&session), Some(20));
+    session["time"]["updated"] = 100.into();
+    assert_eq!(session_activity_boundary(&session), Some(20));
+    session["time"]["busy"] = 110.into();
+    assert_eq!(session_activity_boundary(&session), Some(110));
+    assert_eq!(session_activity_boundary(&serde_json::json!({})), None);
+}
+
+fn session_activity_boundary(session: &Value) -> Option<u64> {
+    ["busy", "idle"]
+        .iter()
+        .filter_map(|kind| session["time"][*kind].as_u64())
+        .max()
+}
 
 /// The server marks a session busy when a turn starts and idle when it ends.
 /// A turn it stopped without ending it (a full disk, a crash) leaves the
