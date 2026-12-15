@@ -20,7 +20,7 @@
 //!   ~/.cua/sandboxes/.checkpoints/.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc};
@@ -504,6 +504,7 @@ pub struct DockerSocket(pub PathBuf);
 #[cfg(unix)]
 impl DockerSocket {
     fn get(&self, path: &str) -> Result<serde_json::Value, String> {
+        use std::io::Write;
         use std::os::unix::net::UnixStream;
         let mut stream = UnixStream::connect(&self.0).map_err(|error| error.to_string())?;
         stream
@@ -2523,6 +2524,6 @@ pub(crate) fn sample_report() -> Report {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 #[path = "vm_disk_tests.rs"]
 mod tests;
