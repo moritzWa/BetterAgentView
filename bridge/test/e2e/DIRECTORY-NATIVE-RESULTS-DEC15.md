@@ -3,8 +3,9 @@
 ## Environment and scope
 
 Own headless Linux arm64 QEMU Space, Ubuntu 24.04, Node 24.21, PostgreSQL
-16.16, Rust 1.98.1 and native OpenCode 2.4.1. No paid model, owner credential,
-shared server, installed bridge or deployment was used. The model and Durable
+16.16, Rust 1.98.1 and native OpenCode 2.4.1. The local native/replay checks
+used no paid model, owner credential, shared server, installed bridge or
+deployment. The separate deployed smoke is recorded below. The local model and Durable
 Object storage were deterministic local fixtures. SQL transactions, native
 OpenCode history, connector publication, claims and admission were real.
 
@@ -225,6 +226,53 @@ refresh benchmark.
 | Private filesystem manifest | `10dac9d94f6e5fc38413c1cc3c194775bdf378f77b83fb921bb65655ed387a0d` |
 
 Raw data, manifest, full benchmark answers and native logs remain private in
-the task's scratch artifacts, not this repository. This evidence does not
-establish the installed bridge gate, deployed HTTPS MCP, ChatGPT output or
-macOS Keychain behavior; those remain separate rollout checks.
+the task's scratch artifacts, not this repository. The local evidence above
+does not establish installed bridge, macOS Keychain or ChatGPT behavior.
+
+## Final deployed OpenCode MCP smoke
+
+Worker `8a1cf7b4-b89e-4e48-99bc-365719157037`, deployed from `48babfe`, passed
+the isolated real-client smoke. A native OpenCode 2.4.1 runner connected to its
+remote HTTPS MCP endpoint using a short-lived fixture-source grant. Its native
+receiver ran separately, with a different port, config, state and history DB.
+The model was deterministic and local; no paid provider or production-owner
+grant was used. The final run made **35 actual remote tool calls in 35 separate
+runner sessions** and verified:
+
+- Session lookup, history read, canonical Understand catalog and a genuinely
+  hidden-only project's catalog, both complete without session previews.
+- Send and duplicate receipt, accepted delivery, and exactly one matching
+  prompt in the separate receiver's native history after two delivery passes.
+- Nine start forms: `code/understand`, `Code/understand`, `understand`,
+  `~/Code/understand`, canonical absolute path, tilde and absolute casing
+  variants, `Understand`, and the spoken `agent view` alias. Each start was
+  submitted twice and processed twice, producing one canonical native session
+  and exactly one matching prompt.
+- Traversal rejection returned structured `write_action=start_session`,
+  `error=invalid_directory` and `delivery_state=not_sent`.
+
+Two earlier full attempts reached the successful start checks but exposed
+fixture-only bugs in the final assertion and cleanup: the extractor discarded
+`tool.error` when content was empty, then over-unwrapped a structured error and
+lost its sibling action; DELETE 204 was initially parsed as JSON. These harness
+bugs were corrected without changing production code. The third full run
+passed, and logs from all three attempts were retained.
+
+All receiver sessions from every attempt were deleted through the native API
+and their tombstones synced; the receiver DB had **zero session rows** after
+cleanup. Both native services exited. The guest credential file was removed.
+The parent revoked the fixture grant, removed cloud fixture rows, and verified
+the primary source was unchanged. Only the owned test VM was stopped and
+deleted after host archive validation; no shared service was restarted.
+
+The private archive contains the final results, all three logs, exact smoke
+script and a consistent runner-history backup with 105 genuine native tool
+parts across the three attempts. SQLite integrity and the final 35-call receipt
+were checked after copying it to the host. SHA-256:
+
+- Final smoke script: `c5b34fe816886d7ad40f1f411a792a84d5fc2a96aa603c7b9f65b16a784ec742`
+- Private evidence archive: `803bc3ff4e14aceea3729b0b7e1468e11d67cbface11dfe4aecac321457c785b`
+
+This verifies OpenCode remote-MCP delivery, not ChatGPT's spoken output or
+macOS Keychain. Installed-bridge release gates remain separate deployment
+evidence and were not bypassed by this fixture.
