@@ -103,6 +103,17 @@ enum Commands {
     Update,
     /// Check provider, Docker, and target availability without changing them.
     Doctor,
+    /// Host disk used by each local Cua sandbox: bytes, growth, warnings and
+    /// what is safe to clean. Read-only; cleanup is confirmed in the dashboard (/vms).
+    Vms {
+        /// Print the report as JSON.
+        #[arg(long)]
+        json: bool,
+        /// Scan this many times in one process and print each scan's time
+        /// (measures the incremental cost the dashboard pays).
+        #[arg(long, hide = true, default_value_t = 1)]
+        repeat: u32,
+    },
     /// Voice Mode: talk to your sessions. Start a call with ctrl+k in the dashboard.
     Voice {
         /// Read an API key from stdin, check it, and keep it (see --provider).
@@ -801,6 +812,23 @@ fn main() -> Result<()> {
                         agentview::voice::config::DEFAULT_PORT,
                     );
                 }
+            }
+            Commands::Vms { json, repeat } => {
+                let paths = agentview::vm_disk::Paths::from_env()
+                    .ok_or_else(|| anyhow::anyhow!("HOME is not set"))?;
+                let mut scanner = agentview::vm_disk::Scanner::new(paths);
+                // The dashboard records growth samples; a one-off look does not.
+                let mut report = scanner.run(false);
+                for run in 1..*repeat {
+                    eprintln!("scan {run}: {} ms", report.scan_ms);
+                    report = scanner.run(false);
+                }
+                if *json {
+                    println!("{}", serde_json::to_string_pretty(&report)?);
+                } else {
+                    print!("{}", agentview::vm_disk::render_text(&report));
+                }
+                return Ok(());
             }
             Commands::Doctor => {
                 let provider_bins = vec![

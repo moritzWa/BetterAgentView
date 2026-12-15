@@ -83,6 +83,7 @@ const DASHBOARD_COMMANDS: &[&str] = &[
     "/filter",
     "/migrate",
     "/usage",
+    "/vms",
     "/voice",
 ];
 
@@ -90,14 +91,20 @@ const DASHBOARD_COMMANDS: &[&str] = &[
 pub enum Overlay {
     None,
     Help,
-    Tour { slide: usize },
+    Tour {
+        slide: usize,
+    },
     Usage,
+    /// Host disk used by local Cua sandboxes, with safe cleanup.
+    VmDisk,
     Peek,
     HarnessPicker,
     ModelPicker,
     HiddenPicker,
     DirectoryPicker,
-    MigrationTargetPicker { session_id: String },
+    MigrationTargetPicker {
+        session_id: String,
+    },
     Composer(ComposerMode),
     Confirm(ConfirmTarget),
 }
@@ -340,6 +347,14 @@ pub enum AppAction {
     PasteImage,
     /// Load the locally hidden registry into the restore picker.
     BrowseHidden,
+    /// Measure Cua sandbox disk usage now instead of at the next interval.
+    VmDiskRescan,
+    /// Run a cleanup the user reviewed and confirmed; the watcher rechecks it
+    /// against a fresh scan first.
+    VmDiskCleanup {
+        id: String,
+        expected: crate::vm_disk::CleanupCandidate,
+    },
     /// Bring back the sessions the last hide removed from the list.
     UndoHide,
     /// Remove one ID from the local hidden registry and reveal its row.
@@ -957,6 +972,14 @@ pub struct App {
     pub usage_history: BTreeMap<String, crate::usage_history::History>,
     /// The agent-bouncer queue, when that tool is installed.
     pub queue: Option<crate::queue::Queue>,
+    /// Latest Cua sandbox disk measurement, from the background watcher.
+    pub vm_disk: Option<Arc<crate::vm_disk::Report>>,
+    /// Selected row in the VM disk view: sandboxes first, then cleanups.
+    pub vm_disk_cursor: usize,
+    /// The selected cleanup's exact paths are shown and await y.
+    pub vm_disk_confirm: bool,
+    /// A cleanup the watcher is running.
+    pub vm_disk_busy: Option<String>,
     /// The Voice Mode call, for the status bar.
     pub voice: crate::voice::PanelStatus,
     /// Show the Voice Mode shortcut in the footer: nobody has used it yet.
@@ -1131,6 +1154,10 @@ impl App {
             usage: Vec::new(),
             usage_history: BTreeMap::new(),
             queue: None,
+            vm_disk: None,
+            vm_disk_cursor: 0,
+            vm_disk_confirm: false,
+            vm_disk_busy: None,
             voice: crate::voice::PanelStatus::idle(),
             voice_hint: false,
             tour_return: Overlay::None,
@@ -1607,6 +1634,7 @@ impl App {
                 self.overlay = Overlay::None;
                 AppAction::None
             }
+            Overlay::VmDisk => self.vm_disk_key(crossterm::event::KeyCode::Enter),
             Overlay::Tour { .. } => {
                 self.tour_step(true);
                 AppAction::None
@@ -5979,6 +6007,14 @@ impl App {
                 self.notice = None;
                 self.overlay = Overlay::Usage;
             }
+            "/vms" | "/disk" => {
+                self.notice = None;
+                self.overlay = Overlay::VmDisk;
+                self.vm_disk_confirm = false;
+                if self.vm_disk.is_none() {
+                    return AppAction::VmDiskRescan;
+                }
+            }
             "/filter" => {
                 self.set_filter(argument);
                 self.set_notice(if argument.is_empty() {
@@ -6843,6 +6879,76 @@ fn snippet_around(text: &str, start: usize, len: usize, width: usize) -> String 
         snippet.push_str(&after);
     }
     snippet
+}
+
+impl App {
+    /// Rows the VM disk view can select: sandboxes, then cleanups.
+    pub fn vm_disk_rows(&self) -> (usize, usize) {
+        self.vm_disk
+            .as_ref()
+            .map_or((0, 0), |report| (report.vms.len(), report.cleanup.len()))
+    }
+
+    pub fn vm_disk_selected_cleanup(&self) -> Option<&crate::vm_disk::CleanupCandidate> {
+        let report = self.vm_disk.as_ref()?;
+        self.vm_disk_cursor
+            .checked_sub(report.vms.len())
+            .and_then(|index| report.cleanup.get(index))
+    }
+
+    /// A fresh report keeps the same row selected where it can.
+    pub fn set_vm_disk(&mut self, report: Arc<crate::vm_disk::Report>) {
+        let rows = report.vms.len() + report.cleanup.len();
+        self.vm_disk = Some(report);
+        if self.vm_disk_cursor >= rows {
+            self.vm_disk_cursor = rows.saturating_sub(1);
+        }
+        if self.vm_disk_confirm && self.vm_disk_selected_cleanup().is_none() {
+            self.vm_disk_confirm = false;
+        }
+    }
+
+    pub fn vm_disk_key(&mut self, code: crossterm::event::KeyCode) -> AppAction {
+        use crossterm::event::KeyCode;
+        if self.vm_disk_confirm {
+            self.vm_disk_confirm = false;
+            if matches!(code, KeyCode::Char('y') | KeyCode::Char('Y')) {
+                if let Some(candidate) = self.vm_disk_selected_cleanup().cloned() {
+                    self.vm_disk_busy = Some(candidate.title.clone());
+                    return AppAction::VmDiskCleanup {
+                        id: candidate.id.clone(),
+                        expected: candidate,
+                    };
+                }
+            }
+            return AppAction::None;
+        }
+        let (vms, cleanups) = self.vm_disk_rows();
+        let rows = vms + cleanups;
+        match code {
+            KeyCode::Esc | KeyCode::Char('q') => self.overlay = Overlay::None,
+            KeyCode::Up => self.vm_disk_cursor = self.vm_disk_cursor.saturating_sub(1),
+            KeyCode::Down if self.vm_disk_cursor + 1 < rows => self.vm_disk_cursor += 1,
+            KeyCode::PageUp => self.vm_disk_cursor = self.vm_disk_cursor.saturating_sub(10),
+            KeyCode::PageDown => {
+                self.vm_disk_cursor = (self.vm_disk_cursor + 10).min(rows.saturating_sub(1))
+            }
+            KeyCode::Home => self.vm_disk_cursor = 0,
+            KeyCode::End => self.vm_disk_cursor = rows.saturating_sub(1),
+            // Jump between the sandbox list and the cleanups below it.
+            KeyCode::Tab if cleanups > 0 => {
+                self.vm_disk_cursor = if self.vm_disk_cursor >= vms { 0 } else { vms }
+            }
+            KeyCode::Enter if self.vm_disk_busy.is_none() => {
+                if self.vm_disk_selected_cleanup().is_some() {
+                    self.vm_disk_confirm = true;
+                }
+            }
+            KeyCode::Char('r') => return AppAction::VmDiskRescan,
+            _ => {}
+        }
+        AppAction::None
+    }
 }
 
 #[cfg(test)]
