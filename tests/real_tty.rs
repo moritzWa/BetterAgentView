@@ -56,7 +56,10 @@ fn a_fresh_launch_guides_setup_before_showing_an_empty_dashboard() {
     assert!(!screen.contains("Describe a task"));
     app.send(b"s\r");
     let screen = app.wait_for("first launch shows the tour", |s| {
-        s.contains("Welcome to BetterAgentView") && s.contains("tour 1/4")
+        // A read can end after the title/footer but before the body arrives.
+        s.contains("Welcome to BetterAgentView")
+            && s.contains("tour 1/4")
+            && s.contains("One list for every coding agent")
     });
     assert!(screen.contains("One list for every coding agent"));
     app.send(b"\x1b[C");

@@ -15,9 +15,11 @@ pub fn resolve_directory(
     known: impl IntoIterator<Item = PathBuf>,
 ) -> std::result::Result<PathBuf, &'static str> {
     if input.is_empty()
-        || input.contains('\\')
+        || (cfg!(unix) && input.contains('\\'))
         || input.chars().any(char::is_control)
-        || input.split('/').any(|part| part == "." || part == "..")
+        || input
+            .split(|c| c == '/' || (cfg!(windows) && c == '\\'))
+            .any(|part| part == "." || part == "..")
     {
         return Err("invalid_directory");
     }
@@ -212,7 +214,9 @@ mod resolution_tests {
             ".ssh",
             ".SSH",
             ".config",
+            ".config/subdir",
             "Library",
+            "Library/subdir",
             "library",
             "Code/Keychains",
         ] {
@@ -262,6 +266,29 @@ mod resolution_tests {
             nested.canonicalize().unwrap()
         );
     }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_absolute_paths_remain_native_and_backslash_traversal_is_rejected() {
+        let home = tempfile::tempdir().unwrap();
+        let project = home.path().join("Code/understand");
+        std::fs::create_dir_all(&project).unwrap();
+        assert_eq!(
+            resolve_directory(
+                project.to_str().unwrap(),
+                home.path(),
+                vec![project.clone()]
+            )
+            .unwrap(),
+            project.canonicalize().unwrap()
+        );
+        for input in ["Code\\..\\.ssh", "Code\\.\\understand"] {
+            assert_eq!(
+                resolve_directory(input, home.path(), vec![project.clone()]).unwrap_err(),
+                "invalid_directory"
+            );
+        }
+    }
 }
 
 /// Canonical directory under the owner's home, or a short reason code.
@@ -279,7 +306,11 @@ pub fn allowed_directory(path: &Path, home: &Path) -> std::result::Result<PathBu
         return Err("not_allowed");
     }
     let text = rel.to_string_lossy();
-    let lower = text.to_ascii_lowercase();
+    let lower = if cfg!(windows) {
+        text.replace('\\', "/").to_ascii_lowercase()
+    } else {
+        text.to_ascii_lowercase()
+    };
     if lower == "library"
         || lower.starts_with("library/")
         || lower == ".config"

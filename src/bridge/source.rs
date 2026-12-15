@@ -146,6 +146,11 @@ pub(super) fn project_catalog(
             let mut aliases = vec![name.clone(), name.replace(['-', '_'], " ")];
             if let Ok(relative) = path.strip_prefix(&canonical_home) {
                 let relative = relative.to_string_lossy();
+                let relative = if cfg!(windows) {
+                    relative.replace('\\', "/")
+                } else {
+                    relative.into_owned()
+                };
                 aliases.extend([relative.to_string(), format!("~/{relative}")]);
             }
             aliases.sort();
