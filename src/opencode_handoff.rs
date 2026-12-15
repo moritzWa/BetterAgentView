@@ -201,7 +201,7 @@ impl OpenCodeSupervisor {
                 .input_id
                 .as_deref()
                 .context("selected handoff root has no durable input ID")?;
-            if root.accepted || self.handoff_input_exists(&record, &entry.id, input)? {
+            if root.accepted || self.handoff_input_exists(&record, &entry.id, input, "continue")? {
                 ledger
                     .handoffs
                     .get_mut(handoff_id)
@@ -332,11 +332,12 @@ impl OpenCodeSupervisor {
         Ok(messages)
     }
 
-    fn handoff_input_exists(
+    pub(super) fn handoff_input_exists(
         &self,
         record: &ServerRecord,
         session: &str,
         input: &str,
+        text: &str,
     ) -> Result<bool> {
         let route = format!(
             "/session/{}/message/{}",
@@ -345,10 +346,7 @@ impl OpenCodeSupervisor {
         );
         match self.request_json(record, "GET", &route, None) {
             Ok(message) => {
-                if message["id"] != input
-                    || message["type"] != "user"
-                    || message["text"] != "continue"
-                {
+                if message["id"] != input || message["type"] != "user" || message["text"] != text {
                     bail!("handoff continuation ID collides with different input");
                 }
                 return Ok(true);
@@ -371,7 +369,7 @@ impl OpenCodeSupervisor {
         {
             if item["id"] == input {
                 if item["type"] != "user"
-                    || item.pointer("/payload/text").and_then(Value::as_str) != Some("continue")
+                    || item.pointer("/payload/text").and_then(Value::as_str) != Some(text)
                 {
                     bail!("handoff inbox ID collides with different input");
                 }

@@ -501,16 +501,72 @@ impl OpenCodeSupervisor {
         // cannot prove that a provider/model will eventually succeed, but it
         // does prove which exact session this server created.
         save_record(&self.record_path, &record)?;
-        let path = with_directory_query(&format!("/session/{id}/prompt_async"), cwd);
-        let prompt_accepted = self
-            .request_empty(&record, "POST", &path, Some(&prompt_body))
-            .is_ok();
+        // Retries can wait out a stalled server for many seconds; nobody else
+        // should wait on the state lock meanwhile.
+        drop(_lock);
+        let mut prompt_body = prompt_body;
+        let input_id = if record.api == ApiVersion::V2 {
+            let input_id = handoff::new_input_id()?;
+            prompt_body["id"] = json!(input_id);
+            Some(input_id)
+        } else {
+            None
+        };
+        let prompt_accepted =
+            self.admit_launch_prompt(&record, &id, cwd, &prompt_body, input_id.as_deref(), prompt);
         let session =
             self.session_snapshot(&record, record.sessions.get(&id).expect("inserted session"))?;
         Ok(LaunchReport {
             session,
             prompt_accepted,
         })
+    }
+
+    /// Sends the first prompt of a new session. A server stalled for longer
+    /// than the HTTP timeout cancels the request without storing the message,
+    /// which used to leave an empty session. A V2 prompt carries its own input
+    /// ID, so a timed-out attempt is checked for and retried without risking a
+    /// duplicate message.
+    fn admit_launch_prompt(
+        &self,
+        record: &ServerRecord,
+        id: &str,
+        cwd: &Path,
+        body: &Value,
+        input_id: Option<&str>,
+        prompt: &str,
+    ) -> bool {
+        const ATTEMPTS: u64 = 4;
+        let path = with_directory_query(&format!("/session/{id}/prompt_async"), cwd);
+        for attempt in 1..=ATTEMPTS {
+            let error = match self.request_empty(record, "POST", &path, Some(body)) {
+                Ok(()) => return true,
+                Err(error) => error,
+            };
+            crate::perf!(
+                "launch-prompt-failed",
+                "session={id} attempt={attempt} error={error:#}"
+            );
+            let Some(input_id) = input_id else {
+                return false;
+            };
+            let client_error = error
+                .downcast_ref::<HttpStatusError>()
+                .is_some_and(|status| (400..500).contains(&status.status) && status.status != 408);
+            if client_error {
+                return false;
+            }
+            if self
+                .handoff_input_exists(record, id, input_id, prompt)
+                .unwrap_or(false)
+            {
+                return true;
+            }
+            if attempt < ATTEMPTS {
+                thread::sleep(Duration::from_secs(attempt));
+            }
+        }
+        false
     }
 
     /// [`Self::list`], unless it answered less than `max_age` ago. For the
@@ -5246,6 +5302,92 @@ mod tests {
             "OC | Other session"
         ));
         assert!(super::tui_shows_title("", "OpenCode"));
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn launch_prompt_is_retried_with_its_input_id_after_a_dropped_request() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let thread = std::thread::spawn(move || {
+            let mut posts = Vec::new();
+            loop {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+                    .unwrap();
+                let mut bytes = Vec::new();
+                while !bytes.ends_with(b"\r\n\r\n") {
+                    let mut byte = [0];
+                    stream.read_exact(&mut byte).unwrap();
+                    bytes.push(byte[0]);
+                }
+                let header = String::from_utf8(bytes.clone()).unwrap();
+                let length = header
+                    .lines()
+                    .find_map(|l| l.strip_prefix("Content-Length: "))
+                    .unwrap()
+                    .parse::<usize>()
+                    .unwrap();
+                let mut body = vec![0; length];
+                stream.read_exact(&mut body).unwrap();
+                let request = header.lines().next().unwrap().to_owned();
+                let (status, response) = if request.starts_with("POST /api/session/ses_a/prompt ") {
+                    posts.push(serde_json::from_slice::<serde_json::Value>(&body).unwrap());
+                    if posts.len() == 1 {
+                        // The stalled server cancels the request unanswered.
+                        continue;
+                    }
+                    ("200 OK", "{\"data\":{}}")
+                } else if request.contains("/message/") {
+                    ("404 Not Found", "{}")
+                } else if request.contains("/inbox") {
+                    ("200 OK", "{\"data\":[]}")
+                } else {
+                    panic!("unexpected request {request}");
+                };
+                write!(
+                    stream,
+                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{response}",
+                    response.len()
+                )
+                .unwrap();
+                if posts.len() == 2 {
+                    return posts;
+                }
+            }
+        });
+        let dir = tempfile::tempdir().unwrap();
+        let supervisor =
+            super::OpenCodeSupervisor::with_state_dir("opencode", dir.path().join("state"))
+                .unwrap();
+        let record = super::ServerRecord {
+            api: super::ApiVersion::V2,
+            version: 1,
+            pid: std::process::id(),
+            process_start_token: String::new(),
+            process_cmdline: vec![],
+            executable: "opencode".into(),
+            port,
+            username: "opencode".into(),
+            password: "secret".into(),
+            created_at_ms: 0,
+            sessions: Default::default(),
+        };
+        let body = serde_json::json!({"parts":[{"type":"text","text":"hello"}],"id":"msg_abc"});
+        assert!(supervisor.admit_launch_prompt(
+            &record,
+            "ses_a",
+            std::path::Path::new("/work"),
+            &body,
+            Some("msg_abc"),
+            "hello"
+        ));
+        let posts = thread.join().unwrap();
+        assert_eq!(posts.len(), 2);
+        assert_eq!(posts[0], posts[1]);
+        assert_eq!(posts[1]["id"], "msg_abc");
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]
