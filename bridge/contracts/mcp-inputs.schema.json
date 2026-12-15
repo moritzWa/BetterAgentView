@@ -547,7 +547,7 @@
         "type": "string",
         "minLength": 2,
         "maxLength": 1024,
-        "description": "Absolute path, ~/ path, or whole known project name. Exact matches win; ambiguous case-insensitive names/aliases are refused by the paired Mac."
+        "description": "Absolute path, ~/ path, home-relative path (code/understand), or whole known project name. Case-insensitive known matches resolve canonically; ambiguous matches are refused. Look up list_frequent_directories(query) before asking the owner for a path."
       },
       "text": {
         "type": "string",

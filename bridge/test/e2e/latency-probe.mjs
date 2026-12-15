@@ -53,7 +53,7 @@ async function call(name, args) {
   return {ms: r.ms, ttfb: r.ttfb, bytes: r.bytes, payload_chars: payload.length, tokens: countTokens(payload), error: result?.isError ? payload : null, value, cf: r.headers.get('cf-ray')?.split('-')[1] ?? null, phases: parseTiming(r.headers.get('server-timing'))};
 }
 const pct = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
-const stat = xs => ({n: xs.length, min: Math.min(...xs), p50: pct(xs, .5), p90: pct(xs, .9), max: Math.max(...xs)});
+const stat = xs => ({n: xs.length, min: Math.min(...xs), p50: pct(xs, .5), p90: pct(xs, .9), p95: pct(xs, .95), max: Math.max(...xs)});
 const phaseMedians = rs => { const names = new Set(rs.flatMap(r => Object.keys(r.phases ?? {}).filter(n => typeof r.phases[n] === 'number'))); return names.size ? Object.fromEntries([...names].map(n => [n, pct(rs.map(r => r.phases?.[n]).filter(n => typeof n === 'number'), .5)])) : null; };
 const fresh = v => v ? {history_fresh: v.history_fresh, history_age_ms: v.history_age_ms, mac_seen_recently: v.mac_seen_recently, retry_after_ms: v.retry_after_ms, server_timing: v.timing_ms, digest_timing: v.digest?.timing} : {};
 
@@ -113,6 +113,7 @@ async function generalProbe() {
 
   const plan = {
     mac_presence: () => call('mac_presence', {}),
+    list_frequent_directories: () => call('list_frequent_directories', {query: 'understand'}),
     list_visible_sessions: () => call('list_visible_sessions', {}),
     list_sessions_active: () => call('list_sessions', {status: 'active'}),
     list_sessions_default: () => call('list_sessions', {}),

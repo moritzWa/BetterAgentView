@@ -176,23 +176,38 @@ installation at the existing owner's database.
 
 ## Operator verification
 
-`start_session` accepts absolute paths, `~/` paths and whole known project
-names. The paired Mac resolves names against its own unarchived project
+`start_session` accepts absolute paths, `~/` paths, home-relative paths such
+as `code/understand` or `Code/understand`, and whole known project names.
+Home-relative paths are anchored to the paired Mac's home, never its working
+directory. They are not arbitrary suffix searches. The paired Mac resolves
+names against its own unarchived project
 inventory: exact spelling first, then case-insensitive matches, then whole
 basename aliases with spaces, hyphens and underscores removed. No fuzzy or
 prefix matches. Multiple distinct allowed targets fail with
 `ambiguous_directory`; choose an explicit path. Display-only grouping aliases
 are not launch aliases. Existing explicit unlisted paths still work.
 
-`list_frequent_directories` returns bounded metadata from the paired runtime
-snapshot: paths, basename display names, spoken aliases, snapshot session
-frequency and recency. Use `query` for a project such as Understand. It does
-not fetch previews or assert filesystem existence. Partial snapshots are
-marked. A missing discovery row is not a launch denial. Only the paired Mac
+`list_frequent_directories` returns bounded metadata from all unarchived
+paired-native sessions, including hidden, paused and scheduled projects:
+canonical paths, basename display names, spoken and home-relative aliases,
+session frequency and recency (not launch counts). Use `query` for a project
+such as Understand. It reads two Durable Object metadata keys, not session
+buckets, history joins or previews. The Mac canonicalizes and security-checks
+each distinct directory before publication; launch rechecks existence and policy.
+Catalogs are capped at 1,000 projects and 80 KB, with `partial` marking truncation.
+Legacy connectors explicitly return partial visible-snapshot results, with
+historical lookup recovery guidance. A missing discovery row is not a launch
+denial. On a bad or ambiguous start, look up the project before asking the owner
+for a path. Transport retries preserve arguments and operation IDs; a corrected
+directory needs a new operation ID. Only the paired Mac
 expands its home and applies canonical-home, symlink, credential-directory
 and existence checks.
 
 See [DIRECTORY-START.md](test/e2e/DIRECTORY-START.md) for the native regression.
+Deploy the Worker before installing a connector that publishes the optional
+project catalog. Older Workers intentionally reject unknown snapshot fields.
+An old connector on the new Worker remains supported and clears a prior catalog
+instead of presenting stale comprehensive results after rollback.
 
 The `test/e2e` scripts retain their original prepared-VM paths and deployment
 targets. `cloud-vm.mjs` also loads Playwright from the operator's Understand

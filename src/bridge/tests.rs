@@ -6,6 +6,122 @@ use source::{Capture, Message};
 use tempfile::tempdir;
 
 #[test]
+fn single_session_probes_do_not_touch_catalog_tables_or_filesystem() {
+    let db = Connection::open_in_memory().unwrap();
+    let absent = Path::new("/this-home-does-not-exist");
+    assert!(
+        runtime::project_catalog_for_snapshot(Some("one"), &db, absent)
+            .unwrap()
+            .is_none()
+    );
+    assert!(runtime::project_catalog_for_snapshot(None, &db, absent).is_err());
+}
+
+#[test]
+fn runtime_rollback_removes_extensions_newest_first_and_without_owner_view() {
+    let mut payload = json!({"available":true,"statuses":[],"owner_view":{},"project_catalog":{}});
+    assert!(drop_runtime_extension(&mut payload));
+    assert!(payload.get("project_catalog").is_none());
+    assert!(payload.get("owner_view").is_some());
+    assert!(drop_runtime_extension(&mut payload));
+    assert_eq!(payload, json!({"available":true,"statuses":[]}));
+    assert!(!drop_runtime_extension(&mut payload));
+    let mut catalog_only = json!({"project_catalog":{}});
+    assert!(drop_runtime_extension(&mut catalog_only));
+    assert!(!drop_runtime_extension(&mut catalog_only));
+}
+
+#[test]
+fn project_catalog_reads_all_unarchived_metadata_and_canonicalizes_aliases() {
+    let home = tempdir().unwrap();
+    let db = Connection::open_in_memory().unwrap();
+    db.execute_batch("CREATE TABLE session_v2(id TEXT PRIMARY KEY,directory TEXT,time_updated INTEGER,time_archived INTEGER);
+        CREATE TABLE session(id TEXT PRIMARY KEY,directory TEXT,time_updated INTEGER,time_archived INTEGER);").unwrap();
+    let project = home.path().join("Code/understand");
+    let hidden = home.path().join("Code/hidden-only");
+    let secret = home.path().join(".ssh");
+    for path in [&project, &hidden, &secret] {
+        std::fs::create_dir_all(path).unwrap();
+    }
+    for (id, path, updated, archived) in [
+        ("live", &project, 10, None),
+        ("paused", &project, 30, None),
+        ("scheduled", &project, 20, None),
+        ("hidden", &hidden, 40, None),
+        ("archived", &hidden, 100, Some(100)),
+        ("secret", &secret, 200, None),
+    ] {
+        db.execute(
+            "INSERT INTO session_v2 VALUES (?1,?2,?3,?4)",
+            rusqlite::params![id, path.to_str(), updated, archived],
+        )
+        .unwrap();
+    }
+    // Legacy rows do not double-count a migrated session.
+    db.execute(
+        "INSERT INTO session VALUES ('live',?1,500,NULL)",
+        [project.to_str()],
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO session VALUES ('legacy',?1,50,NULL)",
+        [hidden.to_str()],
+    )
+    .unwrap();
+    #[cfg(unix)]
+    {
+        let alias = home.path().join("alias");
+        std::os::unix::fs::symlink(&project, &alias).unwrap();
+        db.execute(
+            "INSERT INTO session_v2 VALUES ('alias',?1,60,NULL)",
+            [alias.to_str()],
+        )
+        .unwrap();
+    }
+    let catalog = source::project_catalog(&db, home.path()).unwrap();
+    assert!(!catalog.partial);
+    assert_eq!(catalog.directories.len(), 2);
+    let first = &catalog.directories[0];
+    assert_eq!(
+        first.path,
+        project.canonicalize().unwrap().to_string_lossy()
+    );
+    assert_eq!(first.session_count, if cfg!(unix) { 4 } else { 3 });
+    assert_eq!(first.last_used_at, if cfg!(unix) { 60 } else { 30 });
+    for alias in ["understand", "Code/understand", "~/Code/understand"] {
+        assert!(first.aliases.iter().any(|a| a == alias));
+    }
+    assert_eq!(catalog.directories[1].session_count, 2);
+    assert_eq!(catalog.directories[1].last_used_at, 50);
+}
+
+#[test]
+fn project_catalog_bounds_metadata_without_silently_claiming_full_coverage() {
+    let home = tempdir().unwrap();
+    let db = Connection::open_in_memory().unwrap();
+    db.execute_batch("CREATE TABLE session_v2(id TEXT,directory TEXT,time_updated INTEGER,time_archived INTEGER);").unwrap();
+    let root = home
+        .path()
+        .join("Code")
+        .join("long-project-root-".repeat(10));
+    for i in 0..200 {
+        let path = root.join(format!("project-{i:03}-{}", "long-name".repeat(8)));
+        std::fs::create_dir_all(&path).unwrap();
+        db.execute(
+            "INSERT INTO session_v2 VALUES (?1,?2,?3,NULL)",
+            rusqlite::params![format!("session-{i}"), path.to_str(), i],
+        )
+        .unwrap();
+    }
+    let catalog = source::project_catalog(&db, home.path()).unwrap();
+    assert!(catalog.partial);
+    assert!(!catalog.directories.is_empty());
+    assert!(catalog.directories.len() < 200);
+    assert!(serde_json::to_vec(&catalog.directories).unwrap().len() <= 80_002);
+    assert_eq!(catalog.directories[0].last_used_at, 199);
+}
+
+#[test]
 fn visibility_delivery_uses_local_registry_and_replays_only_the_receipt() {
     use contract::AckStatus::{Accepted, Failed};
     let temp = tempdir().unwrap();
