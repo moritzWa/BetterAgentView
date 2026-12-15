@@ -2648,9 +2648,9 @@ fn completed_history_is_visible_by_default_and_stays_responsive() {
     let screen = app.wait_for("default bounded completed history", |screen| {
         screen.contains("Idle")
             && screen.contains("completed-session-0000")
-            && screen.contains("completed-session-0022")
-            && screen.contains("Show 23 more · 977 hidden")
-            && !screen.contains("completed-session-0023")
+            && screen.contains("completed-session-0023")
+            && screen.contains("Show 24 more · 976 hidden")
+            && !screen.contains("completed-session-0024")
             && !screen.contains("loading provider sessions")
     });
 
@@ -2672,7 +2672,7 @@ fn completed_history_is_visible_by_default_and_stays_responsive() {
     app.screen();
     let output_before = app.raw.len();
     let navigation_started = Instant::now();
-    let mut navigation = DOWN.repeat(208);
+    let mut navigation = DOWN.repeat(216);
     navigation.extend_from_slice(b" ");
     app.send(&navigation);
     app.wait_for("coalesced completed-history arrow burst", |screen| {
@@ -2683,11 +2683,11 @@ fn completed_history_is_visible_by_default_and_stays_responsive() {
     let navigation_bytes = app.raw.len() - output_before;
     assert!(
         navigation_elapsed < Duration::from_millis(750),
-        "208 queued arrows took {navigation_elapsed:?} with 1,000 completed sessions"
+        "216 queued arrows took {navigation_elapsed:?} with 1,000 completed sessions"
     );
     assert!(
         navigation_bytes < 24 * 1024,
-        "208 queued arrows emitted {navigation_bytes} bytes instead of coalescing frames"
+        "216 queued arrows emitted {navigation_bytes} bytes instead of coalescing frames"
     );
     // Fixture mode answers Peek from the fixture summary without provider I/O.
     // Wait for that asynchronous answer, then close Peek with exactly one
@@ -2710,7 +2710,7 @@ fn completed_history_is_visible_by_default_and_stays_responsive() {
     app.wait_for("in-dashboard completed history restore", |screen| {
         screen.contains("Idle")
             && screen.contains("completed-session-0000")
-            && screen.contains("Show 23 more · 977 hidden")
+            && screen.contains("Show 24 more · 976 hidden")
     });
     app.exit_cleanly();
 }

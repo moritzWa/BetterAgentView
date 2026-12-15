@@ -178,7 +178,7 @@ fn dashboard_layout(app: &App, area: Rect) -> std::rc::Rc<[Rect]> {
             .min(area.height.saturating_sub(5)),
         _ => 3,
     };
-    let header_height = header_height(area.height, usage_row_count(&app.usage))
+    let header_height = header_height(area.height, usage_row_count(&app.usage), app.usage_expanded)
         + u16::from(app.update_available.is_some());
     let queue_height = if app.overlay == Overlay::None {
         let spare = area
@@ -402,6 +402,9 @@ fn queue_panel_height(app: &App, spare: u16) -> u16 {
     let Some(queue) = app.queue.as_ref().filter(|queue| !queue.is_idle()) else {
         return 0;
     };
+    if !app.queue_expanded {
+        return u16::from(spare >= 1);
+    }
     let fixed = QUEUE_PANEL_FIXED_LINES;
     if spare <= fixed {
         return 0;
@@ -421,24 +424,45 @@ fn render_queue_panel(frame: &mut Frame<'_>, app: &App, area: Rect) {
         return;
     };
     let fixed = QUEUE_PANEL_FIXED_LINES;
-    if area.height <= fixed {
-        return;
-    }
     let now = crate::queue::now_ms();
     let dim = Style::default().fg(palette().dim);
     let attention = Style::default().fg(palette().attention);
     let jobs = queue.running.len() + queue.waiting.len();
-    let rows = usize::from(area.height - fixed);
-    let mut heading = vec![Span::styled(
-        "Heavy jobs",
-        Style::default().add_modifier(Modifier::BOLD),
-    )];
+    let chevron = if app.queue_expanded { "▾ " } else { "▸ " };
+    let mut heading = vec![
+        Span::styled(chevron, dim),
+        Span::styled("Heavy jobs", Style::default().add_modifier(Modifier::BOLD)),
+    ];
+    if !app.queue_expanded {
+        let mut counts = Vec::new();
+        if !queue.running.is_empty() {
+            counts.push(format!("{} running", queue.running.len()));
+        }
+        if !queue.waiting.is_empty() {
+            counts.push(format!("{} waiting", queue.waiting.len()));
+        }
+        if !counts.is_empty() {
+            heading.push(Span::styled(format!(" · {}", counts.join(" · ")), dim));
+        }
+    }
     if let Some(estimate) = queue.est_free_ms {
         heading.push(Span::styled(
             format!(" · all clear in {}", crate::queue::clear_in_text(estimate)),
             dim,
         ));
     }
+    if !app.queue_expanded {
+        frame.render_widget(
+            Paragraph::new(Line::from(heading))
+                .style(Style::default().bg(palette().bg).fg(palette().fg)),
+            area,
+        );
+        return;
+    }
+    if area.height <= fixed {
+        return;
+    }
+    let rows = usize::from(area.height - fixed);
     let mut lines = vec![Line::default(), Line::from(heading)];
 
     let shown = if jobs > rows {
@@ -1921,11 +1945,66 @@ const MAX_USAGE_ROWS: usize = 6;
 
 /// Title, one row per subscription, and a spare line above the session list.
 /// Two subscriptions keep the old 4-line header. Each further one adds a row.
-pub fn header_height(terminal_height: u16, usage_rows: usize) -> u16 {
+/// Collapsed, the table is one summary row.
+pub fn header_height(terminal_height: u16, usage_rows: usize, expanded: bool) -> u16 {
     if terminal_height < 16 {
         return 2;
     }
+    if !expanded {
+        return 3;
+    }
     2 + usage_rows.clamp(2, MAX_USAGE_ROWS + 1) as u16
+}
+
+/// A part of the dashboard that opens and closes when clicked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Panel {
+    Usage,
+    Queue,
+}
+
+/// The panel under a click, if any.
+pub fn panel_at(app: &App, area: Rect, column: u16, row: u16) -> Option<Panel> {
+    if app.overlay != Overlay::None
+        || area.width < MIN_DASHBOARD_WIDTH
+        || area.height < MIN_DASHBOARD_HEIGHT
+    {
+        return None;
+    }
+    let chunks = dashboard_layout(app, area);
+    let inside = |rect: Rect| {
+        rect.height > 0
+            && column >= rect.x
+            && column < rect.right()
+            && row >= rect.y
+            && row < rect.bottom()
+    };
+    if inside(chunks[0]) && chunks[0].height > 2 {
+        Some(Panel::Usage)
+    } else if inside(chunks[2]) {
+        Some(Panel::Queue)
+    } else {
+        None
+    }
+}
+
+/// The one row shown while the subscription table is closed.
+fn usage_summary_row(usages: &[crate::usage::Usage], now: u64, width: usize) -> Option<String> {
+    let text = match usage_total(usages, now) {
+        Some((used, _)) => format!("{:<7} week {used:>3.0}% used", "total"),
+        None => usage_header_rows(usages, now, width).into_iter().next()?,
+    };
+    let more = if usages.len() > 1 || usage_total(usages, now).is_some() {
+        "   ▸ click for each subscription"
+    } else {
+        ""
+    };
+    let full = format!("{text}{more}");
+    Some(if display_width(&full) <= width {
+        full
+    } else {
+        truncate(&text, width)
+    })
 }
 
 /// Two concise subscription rows; very short terminals keep only the title.
@@ -1936,6 +2015,26 @@ fn render_usage(frame: &mut Frame<'_>, app: &App, area: Rect) {
     let indent = if area.width >= 70 { 9 } else { 0 };
     let width = area.width.saturating_sub(indent);
     let now = crate::usage::now();
+    if !app.usage_expanded {
+        let Some(text) = usage_summary_row(&app.usage, now, usize::from(width)) else {
+            return;
+        };
+        let needs_login = app.usage.iter().any(|usage| usage.login_command.is_some());
+        frame.render_widget(
+            Paragraph::new(text).style(Style::default().bg(palette().bg).fg(if needs_login {
+                palette().attention
+            } else {
+                palette().dim
+            })),
+            Rect {
+                x: area.x + indent,
+                y: area.y + 1,
+                width,
+                height: 1,
+            },
+        );
+        return;
+    }
     for (row, text) in usage_header_rows(&app.usage, now, usize::from(width))
         .into_iter()
         .enumerate()
@@ -5857,7 +5956,7 @@ mod tests {
         terminal.draw(|frame| render(frame, &app)).unwrap();
         let rendered = buffer_text(terminal.backend().buffer());
 
-        assert!(!rendered.lines().take(4).any(|line| line.contains(project)));
+        assert!(!rendered.lines().take(3).any(|line| line.contains(project)));
         assert!(rendered.contains(project));
         assert!(!rendered.contains(".claude/worktrees"));
     }
@@ -5917,6 +6016,8 @@ mod tests {
             }],
         };
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         app.usage = vec![usage("claude", 100.0), usage("codex", 4.0)];
         let header = |width| {
             let mut terminal = Terminal::new(TestBackend::new(width, 24)).unwrap();
@@ -5946,6 +6047,8 @@ mod tests {
     fn header_shows_all_rate_windows_on_two_lines_without_session_counts() {
         let now = crate::usage::now();
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         app.usage = vec!["claude", "codex"]
             .into_iter()
             .map(|provider| crate::usage::Usage {
@@ -5995,6 +6098,8 @@ mod tests {
     #[test]
     fn usage_table_aligns_weekly_windows_when_codex_has_no_hourly_window() {
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         let window = |label, percent| crate::usage::Window {
             label,
             percent,
@@ -6116,6 +6221,8 @@ mod tests {
             resets_at: Some(now + 3 * 86_400 + 12 * 3_600),
         };
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         app.usage = [
             ("claude", 20.0),
             ("claude2", 100.0),
@@ -6219,11 +6326,13 @@ mod tests {
         assert_eq!(rows.len(), 5, "{rows:?}");
         assert!(rows[3].starts_with("codex"), "{rows:?}");
         assert!(rows[4].starts_with("total"), "{rows:?}");
-        assert_eq!(header_height(40, 3), 5);
-        assert_eq!(header_height(40, 4), 6);
-        assert_eq!(header_height(40, 1), 4);
+        assert_eq!(header_height(40, 3, true), 5);
+        assert_eq!(header_height(40, 4, true), 6);
+        assert_eq!(header_height(40, 1, true), 4);
 
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         app.usage = usages.to_vec();
         let mut terminal = Terminal::new(TestBackend::new(120, 24)).unwrap();
         terminal.draw(|frame| render(frame, &app)).unwrap();
@@ -6304,6 +6413,8 @@ mod tests {
     #[test]
     fn expired_login_stays_visible_in_header_and_popup_until_usage_recovers() {
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         app.usage = vec![
             crate::usage::Usage {
                 provider: "claude",
@@ -6577,6 +6688,7 @@ mod tests {
             }],
         );
         app.start_new_session(None);
+        app.usage_expanded = true;
         app.open_model_picker();
         app.set_available_models(
             Provider::Pi,
@@ -6940,6 +7052,8 @@ mod tests {
     #[test]
     fn the_job_panel_sits_above_the_composer_and_lists_every_job() {
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         let mut queue = busy_queue();
         queue.est_free_ms = Some(190_000);
         app.queue = Some(queue);
@@ -6980,6 +7094,8 @@ mod tests {
             job("cargo-c", 908)
         );
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         app.queue = crate::queue::Queue::parse(json.as_bytes());
         let mut terminal = Terminal::new(TestBackend::new(110, 30)).unwrap();
         terminal.draw(|frame| render(frame, &app)).unwrap();
@@ -7000,6 +7116,8 @@ mod tests {
     #[test]
     fn a_long_queue_is_cut_to_what_fits_and_says_how_many_more() {
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         let mut queue = busy_queue();
         let job = queue.waiting[0].clone();
         queue.waiting = vec![job; 9];
@@ -7017,6 +7135,8 @@ mod tests {
     #[test]
     fn unlabeled_commands_show_what_they_run_in_the_width_there_is() {
         let mut app = App::new(SessionSnapshot::default());
+        app.usage_expanded = true;
+        app.queue_expanded = true;
         let mut queue = busy_queue();
         let mut running = queue.running[0].clone();
         running.label = None;
@@ -7075,5 +7195,71 @@ mod tests {
             output.push('\n');
         }
         output
+    }
+
+    fn four_subscriptions() -> Vec<crate::usage::Usage> {
+        let now = crate::usage::now();
+        ["claude", "claude2", "claude3", "codex"]
+            .map(|provider| crate::usage::Usage {
+                provider,
+                login_command: None,
+                windows: vec![crate::usage::Window {
+                    label: "week",
+                    percent: 53.0,
+                    resets_at: Some(now + 3 * 86_400),
+                }],
+            })
+            .to_vec()
+    }
+
+    #[test]
+    fn subscriptions_start_as_one_total_row_and_open_on_click() {
+        let mut app = App::new(SessionSnapshot::default());
+        app.usage = four_subscriptions();
+        let area = Rect::new(0, 0, 110, 30);
+        let mut terminal = Terminal::new(TestBackend::new(110, 30)).unwrap();
+
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let closed = buffer_text(terminal.backend().buffer());
+        assert!(closed.contains("total   week  53% used"), "{closed}");
+        assert!(!closed.contains("claude2"), "{closed}");
+        assert_eq!(header_height(30, 5, false), 3);
+        assert_eq!(panel_at(&app, area, 20, 1), Some(Panel::Usage));
+        assert_eq!(panel_at(&app, area, 20, 12), None);
+
+        app.usage_expanded = true;
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let open = buffer_text(terminal.backend().buffer());
+        assert!(open.contains("claude2"), "{open}");
+        assert!(open.contains("codex"), "{open}");
+        assert_eq!(panel_at(&app, area, 20, 3), Some(Panel::Usage));
+    }
+
+    #[test]
+    fn heavy_jobs_start_as_one_summary_line_and_open_on_click() {
+        let mut app = App::new(SessionSnapshot::default());
+        let mut queue = busy_queue();
+        queue.est_free_ms = Some(190_000);
+        app.queue = Some(queue);
+        let area = Rect::new(0, 0, 110, 30);
+        let mut terminal = Terminal::new(TestBackend::new(110, 30)).unwrap();
+
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let closed = buffer_text(terminal.backend().buffer());
+        let lines: Vec<&str> = closed.lines().collect();
+        let heading = lines
+            .iter()
+            .position(|line| line.contains("Heavy jobs"))
+            .expect(&closed);
+        assert!(lines[heading].contains("all clear in ~3m"), "{closed}");
+        assert!(lines[heading].contains("running"), "{closed}");
+        assert!(!closed.contains("Running  "), "{closed}");
+        assert_eq!(panel_at(&app, area, 5, heading as u16), Some(Panel::Queue));
+
+        app.queue_expanded = true;
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let open = buffer_text(terminal.backend().buffer());
+        assert!(open.contains("Running"), "{open}");
+        assert!(open.contains("cargo test"), "{open}");
     }
 }

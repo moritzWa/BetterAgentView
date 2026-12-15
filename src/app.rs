@@ -772,6 +772,10 @@ fn picker_label_haystack(record: &HiddenSessionRecord, cwd: Option<&Path>) -> St
 #[derive(Debug)]
 pub struct App {
     pub update_available: Option<String>,
+    /// The subscription table is open. Closed, the header shows one total row.
+    pub usage_expanded: bool,
+    /// The heavy-job list is open. Closed, the panel is a single summary line.
+    pub queue_expanded: bool,
     pub scope: crate::work_view::Scope,
     pub work_roots: crate::work_view::WorkRoots,
     directory_groups: crate::directory_groups::DirectoryGroups,
@@ -1000,6 +1004,8 @@ impl App {
             .unwrap_or(0);
         let mut app = Self {
             update_available: None,
+            usage_expanded: false,
+            queue_expanded: false,
             scope: crate::work_view::Scope::All,
             work_roots: Default::default(),
             directory_groups: Default::default(),
