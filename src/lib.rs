@@ -45,6 +45,7 @@ pub mod ui;
 pub mod update_check;
 pub mod usage;
 pub mod usage_history;
+pub mod vm_disk;
 pub mod voice;
 pub mod work_view;
 
