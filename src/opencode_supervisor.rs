@@ -563,7 +563,7 @@ impl OpenCodeSupervisor {
                 return true;
             }
             if attempt < ATTEMPTS {
-                thread::sleep(Duration::from_secs(attempt));
+                std::thread::sleep(Duration::from_secs(attempt));
             }
         }
         false
