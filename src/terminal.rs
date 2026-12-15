@@ -1102,8 +1102,11 @@ pub fn run_dashboard(
         } else {
             None
         };
-    // Cua sandbox disk use, measured on its own low-priority thread.
-    let vm_disk_watcher = if control.provider_io_enabled() {
+    // Cua sandbox disk use, measured on its own low-priority thread. Local
+    // files only, so a fixture can opt in with AGENTVIEW_VM_DISK=1.
+    let vm_disk_watcher = if control.provider_io_enabled()
+        || std::env::var_os("AGENTVIEW_VM_DISK").is_some_and(|value| value == "1")
+    {
         crate::vm_disk::VmDiskWatcher::spawn()
     } else {
         None
