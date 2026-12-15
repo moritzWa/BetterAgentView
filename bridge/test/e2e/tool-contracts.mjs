@@ -11,12 +11,15 @@ const base='https://agentvoice-private.moritzw.workers.dev',owner='wallawitsch@g
 const device='contracts_'+randomUUID().replaceAll('-',''),epoch=randomUUID().replaceAll('-','');
 const reader=randomBytes(32).toString('base64url');let writer,db,timer,refreshChain=Promise.resolve(),failedRefresh;
 const source=[owner,device,epoch],ids=[0,1,2].map(i=>'ses_'+device+'_'+i);
+const directoryBaseline=process.env.DIRECTORY_BASELINE==='1';
+const project_catalog={partial:false,directories:[{path:'/Users/m/Code/understand',aliases:['understand','Code/understand','~/Code/understand'],session_count:5,last_used_at:123},
+ ...['hidden','paused','scheduled'].map(name=>({path:'/Users/m/Code/'+name,aliases:[name,'Code/'+name,'~/Code/'+name],session_count:1,last_used_at:100}))]};
 let statuses=ids.map((session_id,i)=>({session_id,status:['needs_you','working','done'][i],reason:i===0?'reply':null,updated_at:100-i,can_message:true,last_user_message_id:null,attention_assessed:true,top_level:true,last_user_ms:Date.now()-i,directory:i<2?'/fixtures/project-alpha':'/fixtures/project-beta'}));
 async function post(path,token,body){
  const response=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{authorization:`Bearer ${token}`}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(35_000)});
  if(!response.ok)throw new Error(`Fixture HTTP ${response.status} at ${path}`);return response.json();
 }
-const refresh=()=>refreshChain=refreshChain.then(async()=>{await post('/v1/connector/checked',writer,{});await post('/v1/connector/runtime',writer,{available:true,partial:false,truncated:false,statuses});});
+const refresh=()=>refreshChain=refreshChain.then(async()=>{await post('/v1/connector/checked',writer,{});await post('/v1/connector/runtime',writer,{available:true,partial:false,truncated:false,statuses,...(!directoryBaseline?{project_catalog}:{})});});
 async function rpc(name,args,allowError=false){
  if(failedRefresh)throw failedRefresh;
  const response=await fetch(base+'/mcp',{method:'POST',headers:{authorization:`Bearer ${reader}`,'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}}),signal:AbortSignal.timeout(40_000)});
@@ -52,8 +55,34 @@ try{
  assert.equal((await rpc('cancel_message',{operation_id:offlineSend,confirmed:true})).status,'cancelled');
  assert.equal((await rpc('cancel_start',{operation_id:offlineStart,confirmed:true})).status,'cancelled');
  console.log('PASS production offline send and start saved; follow-up status agrees.');
+ // Cloud-only requests on this disposable source cannot reach the owner's Mac.
+ // Each accepted request is cancelled before a connector ever leases it.
+ for(const [i,directory] of ['code/understand','Code/understand','understand','~/Code/understand','/Users/m/Code/understand'].entries()) {
+  const operation_id='directory_contract_'+device+'_'+i;
+  if(directoryBaseline&&i<2) {
+   const error=await rpc('start_session',{operation_id,directory,text:'Cloud-only directory shape probe. Never execute.'},true);
+   assert.equal(error.isError,true);assert.match(error.content[0].text,/invalid_directory|usable directory/);
+  } else {
+   assert.equal((await rpc('start_session',{operation_id,directory,text:'Cloud-only directory shape probe. Never execute.'})).enqueued,true);
+   const saved=await rpc('start_status',{operation_id});assert.equal(saved.directory,directory);
+   assert.equal((await rpc('cancel_start',{operation_id,confirmed:true})).status,'cancelled');
+  }
+ }
+ for(const directory of ['Code/../etc','~/Code/../.ssh','/etc','~someone/Code']) {
+  const error=await rpc('start_session',{operation_id:'directory_reject_'+device,directory,text:'Do not create a start.'},true);
+  assert.equal(error.isError,true);
+ }
+ console.log(directoryBaseline?'PASS deployed baseline reproduces relative-path rejection; tilde/name/absolute accepted':'PASS deployed MCP accepts all five directory forms; traversal/system paths rejected');
  statuses[0].last_user_message_id=messages[6].id;
  await refresh();timer=setInterval(()=>{refresh().catch(error=>{failedRefresh=error;});},1500);
+ if(!directoryBaseline) {
+  const projects=await rpc('list_frequent_directories',{query:'UNDERSTAND'});
+  assert.equal(projects.partial,false);assert.equal(projects.directories[0].path,'/Users/m/Code/understand');
+  assert.equal(projects.directories[0].session_count,5);assert.equal(projects.directories[0].last_used_at,123);
+  assert.ok(projects.directories[0].aliases.includes('~/Code/understand'));
+  for(const query of ['hidden','paused','scheduled']) assert.equal((await rpc('list_frequent_directories',{query})).directories.length,1);
+  console.log('PASS deployed metadata-only canonical catalog includes off-list projects and usage');
+ }
  const seen=[];let after=0;
  for(let i=0;i<10;i++){const page=await rpc('read_session',{session_id:ids[0],after,limit:5});if(page.no_newer_messages){assert.deepEqual(page.messages,[]);break;}seen.push(...page.messages.map(m=>m.message_order));after=page.next_after;}
  assert.deepEqual(seen,[1,2,3,4,5,6,7,8]);console.log('PASS deployed forward pagination has no skipped inputs and never substitutes old replies');

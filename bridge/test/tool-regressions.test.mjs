@@ -13,7 +13,7 @@ import {application} from '../private/worker.mjs';
 
 let db,store,outbox,reader,writer,readOnly;const activity=[];let onActivity;
 let runtime={available:true,partial:false,checked_at:0,statuses:[]};
-const gate={activity:async(source,wait,kind)=>{activity.push({source,wait,kind});if(onActivity)await onActivity();return {source_checked_at:Date.now(),mac_seen_recently:true};},runtime:async()=>runtime,signal:async()=>{},signalReceipt:async()=>{},waitReceipt:async()=>{}};
+const gate={activity:async(source,wait,kind)=>{activity.push({source,wait,kind});if(onActivity)await onActivity();return {source_checked_at:Date.now(),mac_seen_recently:true};},runtime:async()=>runtime,directories:async()=>runtime,signal:async()=>{},signalReceipt:async()=>{},waitReceipt:async()=>{}};
 before(async()=>{
  db=new PGlite();await db.exec(await readFile(new URL('../sync/schema.sql',import.meta.url),'utf8'));await db.exec(await readFile(new URL('../private/schema.sql',import.meta.url),'utf8'));
  store=new SyncStore(db);outbox=new Outbox(db,gate);
@@ -107,6 +107,17 @@ test('a project absent from owner review can be resolved by historical directory
  } finally {
   runtime={available:true,partial:false,checked_at:0,statuses:[]};
  }
+});
+
+test('MCP directory discovery uses metadata without fetching previews or the visible inventory',async()=>{
+ runtime={available:true,partial:true,statuses:[],project_catalog:{partial:false,directories:[{path:'/Users/fixture/Code/hidden',aliases:['hidden','Code/hidden','~/Code/hidden'],session_count:7,last_used_at:123}]}};
+ const original=gate.runtime;gate.runtime=async()=>{throw new Error('directory lookup fetched inventory');};
+ try {
+  const projects=await rpc('list_frequent_directories',{query:'CODE/HIDDEN'},readOnly);
+  assert.equal(projects.partial,false);assert.equal(projects.directories[0].path,'/Users/fixture/Code/hidden');
+  assert.equal(projects.directories[0].session_count,7);assert.equal(projects.directories[0].last_used_at,123);
+  assert.equal(JSON.stringify(projects).includes('recent_messages'),false);
+ } finally {gate.runtime=original;runtime={available:true,partial:false,checked_at:0,statuses:[]};}
 });
 
 test('large forward and backward pages never skip a message under the response budget',async()=>{

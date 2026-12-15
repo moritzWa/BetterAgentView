@@ -15,20 +15,25 @@ pub fn resolve_directory(
     known: impl IntoIterator<Item = PathBuf>,
 ) -> std::result::Result<PathBuf, &'static str> {
     if input.is_empty()
+        || input.contains('\\')
         || input.chars().any(char::is_control)
         || input.split('/').any(|part| part == "." || part == "..")
     {
         return Err("invalid_directory");
     }
+    if input.starts_with('~') && !input.starts_with("~/") {
+        return Err("invalid_directory");
+    }
     let expanded = if let Some(rest) = input.strip_prefix("~/") {
         home.join(rest)
+    } else if !Path::new(input).is_absolute() && input.contains('/') {
+        // Slash-containing shorthand is relative to the paired owner's home,
+        // never the bridge process CWD and never an arbitrary suffix match.
+        home.join(input)
     } else {
         PathBuf::from(input)
     };
     let path_input = expanded.is_absolute();
-    if !path_input && (input.contains('/') || input.starts_with('~')) {
-        return Err("invalid_directory");
-    }
     let known: std::collections::BTreeSet<PathBuf> = known.into_iter().collect();
     // Prefer a byte-exact path/name before case folding or spoken aliases.
     let alias = |s: &str| {
@@ -101,6 +106,11 @@ mod resolution_tests {
         std::fs::create_dir_all(&agentview).unwrap();
         let known = vec![understand.clone(), agentview.clone(), understand.clone()];
         for input in [
+            "code/understand".to_owned(),
+            "Code/understand".to_owned(),
+            "CODE/UNDERSTAND".to_owned(),
+            "~/Code/understand".to_owned(),
+            understand.display().to_string(),
             "~/Code/Understand".to_owned(),
             understand.display().to_string().to_uppercase(),
             "Understand".to_owned(),
@@ -131,6 +141,10 @@ mod resolution_tests {
                 "not_a_directory"
             );
         }
+        assert_eq!(
+            resolve_directory("Code/fresh", home.path(), known).unwrap(),
+            fresh.canonicalize().unwrap()
+        );
     }
 
     #[test]
@@ -216,6 +230,9 @@ mod resolution_tests {
             assert!(resolve_directory(path.to_str().unwrap(), home.path(), known.clone()).is_err());
         }
         for input in [
+            "Code/../.ssh",
+            "Code/./bad",
+            "Code/\\bad",
             "~/Code/../.ssh",
             "~/./Code",
             "~other/Code",
@@ -229,6 +246,21 @@ mod resolution_tests {
             );
         }
         assert!(resolve_directory(home.path().to_str().unwrap(), home.path(), known).is_err());
+    }
+
+    #[test]
+    fn relative_paths_are_home_anchored_not_suffix_or_cwd_guesses() {
+        let home = tempfile::tempdir().unwrap();
+        let nested = home.path().join("other/code/understand");
+        std::fs::create_dir_all(&nested).unwrap();
+        assert_eq!(
+            resolve_directory("code/understand", home.path(), vec![nested.clone()]).unwrap_err(),
+            "not_a_directory"
+        );
+        assert_eq!(
+            resolve_directory("understand", home.path(), vec![nested.clone()]).unwrap(),
+            nested.canonicalize().unwrap()
+        );
     }
 }
 

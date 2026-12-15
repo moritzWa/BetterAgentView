@@ -650,6 +650,20 @@ fn answer_probe(
     }
 }
 
+fn drop_runtime_extension(payload: &mut Value) -> bool {
+    // Roll back newest first: the prior Worker supports owner_view but not
+    // project_catalog. Preserve owner review until even that field is rejected.
+    for field in ["project_catalog", "owner_view"] {
+        if payload
+            .as_object_mut()
+            .is_some_and(|p| p.remove(field).is_some())
+        {
+            return true;
+        }
+    }
+    false
+}
+
 fn publish_runtime(dir: &Path, config: &Config, credential: &str) -> Result<()> {
     // The poll thread and the sync loop both publish. If the other one is mid-publish,
     // its result is the one the phone needs, so this call has nothing to add.
@@ -684,33 +698,24 @@ fn publish_runtime(dir: &Path, config: &Config, credential: &str) -> Result<()> 
         );
     }
     let _upload_span = crate::perf_log::span("bridge-runtime-upload");
-    let published = http::request::<contract::OkResponse>(
-        &config.endpoint,
-        contract::ROUTE_RUNTIME,
-        Some(credential),
-        Some(&payload),
-        35,
-    );
-    let (published, native_only_retry) = match published {
-        // An older Worker rejects the new field. Keep native sync running,
-        // but never send a desktop capture as a backwards-compatibility path.
-        Err(error)
-            if error.to_string() == "bridge HTTP 400 invalid_runtime_snapshot"
-                && payload.get("owner_view").is_some() =>
-        {
-            payload.as_object_mut().unwrap().remove("owner_view");
-            (
-                http::request::<contract::OkResponse>(
-                    &config.endpoint,
-                    contract::ROUTE_RUNTIME,
-                    Some(credential),
-                    Some(&payload),
-                    35,
-                ),
-                true,
-            )
+    let mut native_only_retry = false;
+    let published = loop {
+        let result = http::request::<contract::OkResponse>(
+            &config.endpoint,
+            contract::ROUTE_RUNTIME,
+            Some(credential),
+            Some(&payload),
+            35,
+        );
+        match result {
+            Err(ref error)
+                if error.to_string() == "bridge HTTP 400 invalid_runtime_snapshot"
+                    && drop_runtime_extension(&mut payload) =>
+            {
+                native_only_retry = true;
+            }
+            other => break other,
         }
-        other => (other, false),
     };
     crate::perf_log::event(
         "bridge-owner-view-upload",

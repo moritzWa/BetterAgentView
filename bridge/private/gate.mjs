@@ -115,6 +115,13 @@ export class WakeGate {
       return Response.json({available,partial,truncated,checked_at,statuses:keys.flatMap(k=>JSON.parse(stored.get(k)??'[]')),
         ...(owner?{owner_view:owner.snapshot,owner_stored_at:owner.stored_at,owner_retained:owner.retained}:{})});
     }
+    if(path==='/project-directories-read') {
+      // No session buckets, owner rows or previews on the lightweight path.
+      const source=p.source,metaKey='runtime_meta:'+source,catalogKey='project_catalog:'+source;
+      const stored=await s.get([metaKey,catalogKey]);
+      return Response.json({available:stored.get(metaKey)?.available??false,
+        ...(stored.get(catalogKey)?{project_catalog:stored.get(catalogKey)}:{})});
+    }
     if(path==='/call-log') {
       // Durations and counts only. One key per UTC hour keeps each value far below
       // the 128 KiB limit; hours older than the retention window are dropped as the
@@ -180,9 +187,12 @@ export class WakeGate {
       for(const status of statuses)buckets[runtimeBucket(status.session_id)].push(status);
       const metaKey='runtime_meta:'+source,keys=buckets.map((_,i)=>'runtime:'+source+':'+i);
       const usable=available&&!partial;
-      const old=await s.get(usable?keys:[...keys,metaKey]);
+      const catalogKey='project_catalog:'+source;
+      const old=await s.get([...keys,catalogKey,...(usable?[]:[metaKey])]);
       const changed={[metaKey]:{available,partial,truncated,checked_at:now},['runtime_checked:'+source]:now,['last_seen:'+source]:now,
         [ownerCurrentKey(source)]:owner?now:null};
+      const catalog=p.snapshot.project_catalog??null;
+      if(JSON.stringify(catalog)!==JSON.stringify(old.get(catalogKey)??null))changed[catalogKey]=catalog;
       if(owner)changed[ownerKey(source)]={snapshot:owner,stored_at:now};
       // Partial writes are still visible to readers, but neither reset nor
       // erase the last usable publication for the watchdog. Save the old
@@ -264,7 +274,9 @@ export function gateClient(namespace,key) {
     inspect:token_hash=>call('/inspect',{token_hash}),checked:(token_hash,meta={})=>call('/checked',{token_hash,...meta}),
     presence:source=>call('/presence-read',{source}),changes:source=>call('/changes',{source}),
     activity:(source,wait=false,kind='history',opts={})=>call('/activity',{source,wait,kind,...opts}),
-    runtime:source=>call('/runtime-read',{source}),setRuntime:(token_hash,snapshot)=>call('/runtime-write',{token_hash,snapshot}),
+    runtime:source=>call('/runtime-read',{source}),
+    directories:async source=>{const catalog=await call('/project-directories-read',{source});return catalog.project_catalog?catalog:call('/runtime-read',{source});},
+    setRuntime:(token_hash,snapshot)=>call('/runtime-write',{token_hash,snapshot}),
     signalReceipt:(source,operation_id)=>call('/receipt-signal',{source,operation_id}),waitReceipt:(source,operation_id)=>call('/receipt-wait',{source,operation_id}),rate:key=>call('/rate',{key}),logCall:record=>call('/call-log',{record}),callLog:(hours=24)=>call('/call-log-read',{hours}),
     probe:(source,session_id,{max_wait=3000}={})=>call('/probe',{source,session_id,max_wait}),probeWrite:(token_hash,result)=>call('/probe-write',{token_hash,result})};
 }

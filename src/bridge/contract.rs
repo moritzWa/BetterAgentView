@@ -626,6 +626,9 @@ pub struct RuntimeSnapshot {
     pub partial: bool,
 
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_catalog: Option<ProjectCatalog>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub snapshot_trace: Option<SnapshotTrace>,
 
     pub statuses: Vec<RuntimeStatus>,
@@ -768,6 +771,26 @@ pub struct OwnerSession {
     pub session_id: String,
 
     pub title: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectCatalog {
+    pub directories: Vec<ProjectDirectory>,
+
+    pub partial: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectDirectory {
+    pub aliases: Vec<String>,
+
+    pub last_used_at: i64,
+
+    pub path: String,
+
+    pub session_count: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

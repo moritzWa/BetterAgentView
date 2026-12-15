@@ -104,6 +104,7 @@ fn build(config: &Config, only: Option<&str>) -> Result<Snapshot> {
         .is_none()
     {
         return Ok(Snapshot {
+            project_catalog: None,
             dashboard: None,
             owner_view: None,
             snapshot_trace: None,
@@ -283,7 +284,17 @@ fn build(config: &Config, only: Option<&str>) -> Result<Snapshot> {
     let truncated = count_truncated || keep < statuses.len();
     partial |= statuses.iter().skip(keep).any(|s| s.status != Status::Done);
     statuses.truncate(keep);
+    let project_catalog = std::env::var_os("HOME").and_then(|home| {
+        match project_catalog_for_snapshot(only, &db, std::path::Path::new(&home)) {
+            Ok(catalog) => catalog,
+            Err(error) => {
+                super::log_unavailable("project-catalog", &error);
+                None
+            }
+        }
+    });
     Ok(Snapshot {
+        project_catalog,
         dashboard: None,
         owner_view,
         snapshot_trace: None,
@@ -292,6 +303,17 @@ fn build(config: &Config, only: Option<&str>) -> Result<Snapshot> {
         truncated,
         statuses,
     })
+}
+
+pub(super) fn project_catalog_for_snapshot(
+    only: Option<&str>,
+    db: &rusqlite::Connection,
+    home: &std::path::Path,
+) -> Result<Option<super::contract::ProjectCatalog>> {
+    if only.is_some() {
+        return Ok(None); // Session probes must never scan all project history.
+    }
+    super::source::project_catalog(db, home).map(Some)
 }
 
 fn build_owner_view(

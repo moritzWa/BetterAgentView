@@ -30,7 +30,9 @@ export const SnapshotTrace=z.object({read_at:counter,read_source:z.enum(['deskto
 export const OwnerScope=z.enum(['paired_owner']).meta({id:'OwnerScope'});
 export const OwnerSession=DashboardSession.omit({group_key:true,listed:true}).meta({id:'OwnerSession'});
 export const OwnerView=z.object({scope:OwnerScope,version:z.literal(1),capture_id:id,captured_at:counter,partial:z.boolean(),sessions:z.array(OwnerSession).max(1000)}).strict().meta({id:'OwnerView'});
-export const RuntimeSnapshot=z.object({available:z.boolean(),partial:z.boolean(),truncated:z.boolean().default(false),statuses:z.array(RuntimeStatus).max(limits.snapshotStatuses),dashboard:DashboardSnapshot.optional(),snapshot_trace:SnapshotTrace.optional(),owner_view:OwnerView.optional()}).strict().meta({id:'RuntimeSnapshot'});
+export const ProjectDirectory=z.object({path:z.string().min(1).max(4096),aliases:z.array(z.string().max(4096)).max(6),session_count:counter,last_used_at:counter}).strict().meta({id:'ProjectDirectory'});
+export const ProjectCatalog=z.object({directories:z.array(ProjectDirectory).max(1000),partial:z.boolean()}).strict().meta({id:'ProjectCatalog'});
+export const RuntimeSnapshot=z.object({available:z.boolean(),partial:z.boolean(),truncated:z.boolean().default(false),statuses:z.array(RuntimeStatus).max(limits.snapshotStatuses),dashboard:DashboardSnapshot.optional(),snapshot_trace:SnapshotTrace.optional(),owner_view:OwnerView.optional(),project_catalog:ProjectCatalog.optional()}).strict().meta({id:'RuntimeSnapshot'});
 export type RuntimeStatus=z.output<typeof RuntimeStatus>;
 export type RuntimeSnapshot=z.output<typeof RuntimeSnapshot>;
 export const ObservedRuntimeSnapshot=RuntimeSnapshot.extend({checked_at:counter.nullable().default(null)}).strip().meta({id:'ObservedRuntimeSnapshot'});
@@ -105,7 +107,7 @@ export const toolInputs={
   edit_queued_message:z.object({...queuedMessageRef,expected_revision:messageRevision,text:z.string().min(1).max(50_000),confirmed:z.literal(true)}),
   hide_session:visibilityInput,unhide_session:visibilityInput.extend({confirmed:z.literal(true)}),session_visibility_status:z.object({operation_id:operation}),
   list_frequent_directories:z.object({query:z.string().max(100).default(''),limit:z.number().int().min(1).max(50).default(12)}),
-  start_session:z.object({operation_id:operation,directory:z.string().min(2).max(1024).describe('Absolute path, ~/ path, or whole known project name. Exact matches win; ambiguous case-insensitive names/aliases are refused by the paired Mac.'),text:z.string().min(1).max(50_000)}),
+  start_session:z.object({operation_id:operation,directory:z.string().min(2).max(1024).describe('Absolute path, ~/ path, home-relative path (code/understand), or whole known project name. Case-insensitive known matches resolve canonically; ambiguous matches are refused. Look up list_frequent_directories(query) before asking the owner for a path.'),text:z.string().min(1).max(50_000)}),
   start_status:z.object({operation_id:id}),cancel_start:z.object({operation_id:id,confirmed:z.literal(true)}),
 } as const;
 export type ToolName=keyof typeof toolInputs;

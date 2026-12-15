@@ -268,6 +268,12 @@ test('unchanged runtime history is not rewritten on every heartbeat; receipt wak
   await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-initial,4); // Native metadata, two clocks, and the owner-current marker.
   statuses[0].status='needs_you';const before=memory.writes;
   await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-before,5); // Exactly one changed native status bucket.
+  snapshot.project_catalog={directories:[{path:'/Users/fixture/Code/test',aliases:['test'],session_count:1,last_used_at:1}],partial:false};
+  await gate.setRuntime(hash,snapshot);const withCatalog=memory.writes;
+  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-withCatalog,4,'unchanged catalog is not rewritten on heartbeat');
+  delete snapshot.project_catalog;const rollback=memory.writes;
+  await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-rollback,5,'rollback clears the catalog exactly once');
+  const cleared=memory.writes;await gate.setRuntime(hash,snapshot);assert.equal(memory.writes-cleared,4);
   assert.equal((await gate.runtime(source)).statuses.length,1000);
   await gate.signalReceipt(source,'operation_before_wait');
   assert.equal((await gate.waitReceipt(source,'operation_before_wait')).signalled,true);

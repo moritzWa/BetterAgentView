@@ -47,9 +47,9 @@ test('tilde and spoken names reach the paired connector unchanged and retry once
   }
 });
 
-test('directory discovery uses the paired runtime and does not read history', async () => {
-  const original = gate.runtime;
-  gate.runtime = async source => {
+test('directory discovery uses paired project metadata and does not read history', async () => {
+  const original = gate.directories;
+  gate.directories = async source => {
     assert.equal(source, 'test-device|test-epoch');
     return {available:true, partial:false, statuses:[{session_id:'understand',directory:'/Users/m/Code/understand',updated_at:12}]};
   };
@@ -57,7 +57,7 @@ test('directory discovery uses the paired runtime and does not read history', as
     const response = body(await rpc('list_frequent_directories', {query:'Understand'}));
     assert.equal(response.directories[0].path, '/Users/m/Code/understand');
     assert.deepEqual(response.directories[0].aliases, ['understand']);
-  } finally { gate.runtime = original; }
+  } finally { gate.directories = original; }
 });
 
 test('a queued start has no session id and cannot be described as started', () => {
@@ -84,7 +84,7 @@ test('a queued start has no session id and cannot be described as started', () =
 
 test('cloud path checks reject traversal and system roots before a row exists', () => {
   assert.equal(directoryShape('/Users/m/Code/agentview/'), '/Users/m/Code/agentview');
-  for (const path of ['relative/dir', '/Users/m/../etc', '/etc', '/etc/passwd', '/', '/System/Library', '/tmp/work', 'C:\\Users\\m']) {
+  for (const path of ['relative/../dir', '/Users/m/../etc', '/etc', '/etc/passwd', '/', '/System/Library', '/tmp/work', 'C:\\Users\\m']) {
     assert.throws(() => directoryShape(path), /invalid_directory|directory_not_allowed/, path);
   }
 });

@@ -106,6 +106,83 @@ pub(super) fn owner_directories(db: &Connection) -> Result<BTreeMap<String, Stri
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
+/// Full paired project metadata, independent of dashboard visibility or the
+/// runtime session cap. Read only session rows, never messages or previews.
+pub(super) fn project_catalog(
+    db: &Connection,
+    home: &std::path::Path,
+) -> Result<super::contract::ProjectCatalog> {
+    let mut sql = "SELECT directory, count(*), max(time_updated) FROM (SELECT id, directory, time_updated FROM session_v2 WHERE time_archived IS NULL".to_owned();
+    if has_table(db, "session")? {
+        sql.push_str(" UNION ALL SELECT id, directory, time_updated FROM main.session WHERE time_archived IS NULL AND id NOT IN (SELECT id FROM session_v2)");
+    }
+    sql.push_str(") WHERE directory IS NOT NULL GROUP BY directory");
+    let mut statement = db.prepare(&sql)?;
+    let rows = statement.query_map([], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, i64>(1)?,
+            r.get::<_, i64>(2)?,
+        ))
+    })?;
+    let mut projects = BTreeMap::<std::path::PathBuf, (i64, i64)>::new();
+    for row in rows {
+        let (path, count, updated) = row?;
+        if let Ok(canonical) = super::start::allowed_directory(std::path::Path::new(&path), home) {
+            let entry = projects.entry(canonical).or_default();
+            entry.0 += count;
+            entry.1 = entry.1.max(updated);
+        }
+    }
+    let canonical_home = home.canonicalize()?;
+    let mut directories = projects
+        .into_iter()
+        .map(|(path, (session_count, last_used_at))| {
+            let name = path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned();
+            let mut aliases = vec![name.clone(), name.replace(['-', '_'], " ")];
+            if let Ok(relative) = path.strip_prefix(&canonical_home) {
+                let relative = relative.to_string_lossy();
+                aliases.extend([relative.to_string(), format!("~/{relative}")]);
+            }
+            aliases.sort();
+            aliases.dedup();
+            super::contract::ProjectDirectory {
+                path: path.to_string_lossy().into_owned(),
+                aliases,
+                session_count,
+                last_used_at,
+            }
+        })
+        .collect::<Vec<_>>();
+    directories.sort_by(|a, b| {
+        b.session_count
+            .cmp(&a.session_count)
+            .then_with(|| b.last_used_at.cmp(&a.last_used_at))
+            .then_with(|| a.path.cmp(&b.path))
+    });
+    // One Durable Object value must fit below 128 KiB. Also reserve this
+    // independent catalog within runtime's existing transport budget.
+    let mut bytes = 0;
+    let keep = directories
+        .iter()
+        .take(1000)
+        .take_while(|row| {
+            bytes += serde_json::to_vec(row).map_or(100_001, |v| v.len() + 1);
+            bytes <= 80_000
+        })
+        .count();
+    let partial = keep < directories.len();
+    directories.truncate(keep);
+    Ok(super::contract::ProjectCatalog {
+        directories,
+        partial,
+    })
+}
+
 /// Native sessions whose event watermark equals the one already synced. One
 /// bulk read replaces four lookups per session, which dominated a cold pass over
 /// thousands of sessions. A session missing from the answer simply takes the

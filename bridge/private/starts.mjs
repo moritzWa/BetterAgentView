@@ -11,8 +11,7 @@ export function directoryShape(path) {
   if (typeof path !== 'string' || path.length < 2 || path.length > 1024) throw new SyncError('invalid_directory', 400);
   const trimmed = path.length > 1 ? path.replace(/\/+$/, '') : path;
   // Expansion and known-name lookup belong to the paired Mac, not the cloud.
-  const named = !trimmed.includes('/') && !trimmed.startsWith('~');
-  if ((!trimmed.startsWith('/') && !trimmed.startsWith('~/') && !named) || /[\u0000-\u001f\u007f\\]/.test(trimmed)) throw new SyncError('invalid_directory', 400);
+  if ((trimmed.startsWith('~') && !trimmed.startsWith('~/')) || /[\u0000-\u001f\u007f\\]/.test(trimmed)) throw new SyncError('invalid_directory', 400);
   const parts = trimmed.split('/');
   if (parts.includes('..') || parts.includes('.')) throw new SyncError('invalid_directory', 400);
   if (trimmed === '/' || DENY.test(trimmed)) throw new SyncError('directory_not_allowed', 400);
@@ -136,8 +135,8 @@ export function startView(receipt, freshness = {}) {
       return session_id ? base('created_not_started', 'created', 'created_not_started') : base('uncertain', 'none', 'uncertain');
     case 'failed': {
       const result = base('failed', 'none', 'failed');
-      if (receipt.reason === 'ambiguous_directory') result.say_to_owner = 'Not started. That project name matches more than one directory. Choose an explicit project path.';
-      if (receipt.reason === 'not_a_directory') result.say_to_owner = 'Not started. No existing allowed directory matched that project path or name.';
+      if (receipt.reason === 'ambiguous_directory') result.say_to_owner = 'Not started. That project name matches more than one directory. Use list_frequent_directories with the project query, then choose an explicit path; ask the owner only if the intended project remains unclear.';
+      if (receipt.reason === 'not_a_directory') result.say_to_owner = 'Not started. No existing allowed directory matched that project path or name. Use list_frequent_directories with the project query to look up its canonical path before asking the owner.';
       if (receipt.reason === 'not_allowed') result.say_to_owner = 'Not started. That directory is not allowed.';
       return result;
     }

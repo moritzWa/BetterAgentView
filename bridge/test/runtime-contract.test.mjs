@@ -20,3 +20,11 @@ test('older connectors remain compatible while unknown fields still fail closed'
   assert.equal(RuntimeSnapshot.safeParse(snapshot({...status,completion:'invented'})).success,false);
   assert.equal(RuntimeSnapshot.safeParse(snapshot({...status,private_tool_output:'never accept'})).success,false);
 });
+
+test('optional canonical project catalog supports rollout and rollback without changing status contracts',()=>{
+  const project_catalog={directories:[{path:'/Users/m/Code/understand',aliases:['understand','Code/understand','~/Code/understand'],session_count:3,last_used_at:123}],partial:false};
+  assert.deepEqual(RuntimeSnapshot.parse({...snapshot(status),project_catalog}).project_catalog,project_catalog);
+  assert.equal(RuntimeSnapshot.parse(snapshot(status)).project_catalog,undefined);
+  assert.equal(RuntimeSnapshot.safeParse({...snapshot(status),project_catalog:{...project_catalog,preview:'private'}}).success,false);
+  assert.equal(RuntimeSnapshot.safeParse({...snapshot(status),project_catalog:{directories:Array(1001).fill(project_catalog.directories[0]),partial:false}}).success,false);
+});
