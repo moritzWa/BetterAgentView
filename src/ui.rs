@@ -72,6 +72,9 @@ pub fn render(frame: &mut Frame<'_>, app: &App) {
         render_migration_target_picker(frame, app, area);
     } else if app.overlay == Overlay::Usage {
         render_usage_popup(frame, app, area);
+    } else if app.overlay == Overlay::VmDisk {
+        fade_background(frame, area);
+        render_vm_disk_popup(frame, app, area);
     } else if let Overlay::Tour { slide } = app.overlay {
         fade_background(frame, area);
         render_tour(frame, slide, area);
@@ -2283,6 +2286,315 @@ fn usage_header_rows(usages: &[crate::usage::Usage], now: u64, width: usize) -> 
     Vec::new()
 }
 
+fn pad(text: &str, width: usize) -> String {
+    let text = truncate(text, width);
+    let fill = width.saturating_sub(display_width(&text));
+    format!("{text}{}", " ".repeat(fill))
+}
+
+fn pad_left(text: &str, width: usize) -> String {
+    let text = truncate(text, width);
+    let fill = width.saturating_sub(display_width(&text));
+    format!("{}{text}", " ".repeat(fill))
+}
+
+/// The /vms view: host disk per Cua sandbox, shared bases, warnings and the
+/// few cleanups that are safe. A fixed-size popup so rows never jump.
+fn render_vm_disk_popup(frame: &mut Frame<'_>, app: &App, area: Rect) {
+    use crate::vm_disk::{format_bytes, format_growth};
+    let popup_width = area.width.saturating_sub(4).clamp(40, 118);
+    let popup_height = area.height.saturating_sub(2).clamp(8, 46);
+    let popup = Rect::new(
+        area.x + area.width.saturating_sub(popup_width) / 2,
+        area.y + area.height.saturating_sub(popup_height) / 2,
+        popup_width.min(area.width),
+        popup_height.min(area.height),
+    );
+    let inner_width = popup.width.saturating_sub(4) as usize;
+    let inner_height = popup.height.saturating_sub(2) as usize;
+    let dim = Style::default().fg(palette().dim);
+    let bold = Style::default()
+        .fg(palette().fg)
+        .add_modifier(Modifier::BOLD);
+    let warn = Style::default().fg(palette().attention);
+    let mut lines: Vec<Line<'static>> = Vec::new();
+    let Some(report) = app.vm_disk.as_ref() else {
+        lines.push(Line::styled(
+            "measuring Cua sandboxes in the background…",
+            dim,
+        ));
+        render_vm_disk_frame(frame, popup, lines);
+        return;
+    };
+    let now = crate::vm_disk::now();
+    let free = match (report.host_free, report.host_total) {
+        (Some(free), Some(total)) => format!(
+            " · host {} free of {}",
+            format_bytes(free),
+            format_bytes(total)
+        ),
+        _ => String::new(),
+    };
+    lines.push(Line::from(vec![
+        Span::styled(
+            format!("VM storage {}", format_bytes(report.total_bytes)),
+            bold,
+        ),
+        Span::styled(
+            format!(
+                " · day {} · week {}{free} · measured {}",
+                format_growth(report.growth_day),
+                format_growth(report.growth_week),
+                crate::vm_disk::age_text(now.saturating_sub(report.scanned_at))
+            ),
+            dim,
+        ),
+    ]));
+
+    if app.vm_disk_confirm {
+        if let Some(candidate) = app.vm_disk_selected_cleanup() {
+            let verb = match &candidate.action {
+                crate::vm_disk::CleanupAction::RemoveFiles => "deletes these files".to_owned(),
+                crate::vm_disk::CleanupAction::TruncateFiles => {
+                    "empties these logs (the files stay)".to_owned()
+                }
+                crate::vm_disk::CleanupAction::RemoveDirectories => {
+                    "deletes these folders and everything in them".to_owned()
+                }
+                crate::vm_disk::CleanupAction::Cua(arguments) => {
+                    format!(
+                        "runs: cua {} (Cua's own preview below)",
+                        arguments.join(" ")
+                    )
+                }
+            };
+            lines.push(Line::default());
+            lines.push(Line::styled(truncate(&candidate.title, inner_width), bold));
+            lines.push(Line::styled(
+                truncate(
+                    &format!("{verb}, {} in all:", format_bytes(candidate.bytes)),
+                    inner_width,
+                ),
+                warn,
+            ));
+            let room = inner_height.saturating_sub(lines.len() + 2).max(1);
+            for (index, item) in candidate.items.iter().enumerate() {
+                if index + 1 == room && candidate.items.len() > room {
+                    lines.push(Line::styled(
+                        format!("… and {} more", candidate.items.len() - index),
+                        dim,
+                    ));
+                    break;
+                }
+                lines.push(Line::from(vec![
+                    Span::styled(pad_left(&format_bytes(item.bytes), 9), dim),
+                    Span::raw("  "),
+                    Span::raw(truncate(
+                        &item.path.display().to_string(),
+                        inner_width.saturating_sub(11),
+                    )),
+                ]));
+            }
+            lines.push(Line::default());
+            lines.push(Line::styled(
+                "y does exactly this · any other key cancels",
+                warn,
+            ));
+        }
+        render_vm_disk_frame(frame, popup, lines);
+        return;
+    }
+
+    for warning in report.warnings.iter().take(4) {
+        lines.push(Line::styled(
+            truncate(&format!("! {}", warning.text), inner_width),
+            warn,
+        ));
+    }
+    if let Some(busy) = &app.vm_disk_busy {
+        lines.push(Line::styled(
+            truncate(&format!("cleaning: {busy}…"), inner_width),
+            dim,
+        ));
+    }
+    lines.push(Line::default());
+    // Narrow terminals drop the week and owner columns before the name.
+    let wide = inner_width >= 100;
+    let status_width = if wide { 24 } else { 12 };
+    let runtime_width = 7;
+    let number_width = 9;
+    let numbers = if wide { 3 } else { 2 };
+    let fixed_columns = runtime_width + status_width + number_width * numbers + numbers + 2;
+    let name_width = inner_width
+        .saturating_sub(fixed_columns + if wide { 22 } else { 0 })
+        .clamp(12, 30);
+    let owner_width = if wide {
+        inner_width.saturating_sub(name_width + fixed_columns + 1)
+    } else {
+        0
+    };
+    let columns = |cells: [&str; 7]| {
+        let [name, runtime, status, bytes, day, week, owner] = cells;
+        let mut row = format!(
+            "{} {} {} {} {}",
+            pad(name, name_width),
+            pad(runtime, runtime_width),
+            pad(status, status_width),
+            pad_left(bytes, number_width),
+            pad_left(day, number_width),
+        );
+        if wide {
+            row.push_str(&format!(
+                " {} {}",
+                pad_left(week, number_width),
+                pad(owner, owner_width)
+            ));
+        }
+        truncate(&row, inner_width)
+    };
+    lines.push(Line::styled(
+        columns([
+            "sandbox", "runtime", "status", "on disk", "day", "week", "owner",
+        ]),
+        dim,
+    ));
+    let shared_rows = report.shared.len().min(3);
+    let cleanup_rows = report.cleanup.len().max(1);
+    // Detail line, then the shared and cleanup sections with their headers.
+    let fixed = lines.len() + 1 + 2 + shared_rows + 2 + cleanup_rows;
+    let vm_room = inner_height.saturating_sub(fixed).max(1);
+    let cursor = app.vm_disk_cursor;
+    let in_vms = cursor < report.vms.len();
+    let first = if in_vms && cursor >= vm_room {
+        cursor + 1 - vm_room
+    } else {
+        0
+    };
+    for (index, vm) in report.vms.iter().enumerate().skip(first).take(vm_room) {
+        let owner = match (&vm.owner, vm.profiles.is_empty()) {
+            (Some(owner), true) => owner.clone(),
+            (Some(owner), false) => format!("{owner} · {}", vm.profiles.join(",")),
+            (None, false) => vm.profiles.join(","),
+            (None, true) => String::new(),
+        };
+        let row = columns([
+            &vm.name,
+            &vm.runtime,
+            &vm.status,
+            &crate::vm_disk::vm_bytes_label(vm),
+            &format_growth(vm.growth_day),
+            &format_growth(vm.growth_week),
+            &owner,
+        ]);
+        lines.push(styled_line(vec![Span::raw(row)], index == cursor));
+    }
+    let detail = if in_vms {
+        let vm = &report.vms[cursor];
+        let mut parts = Vec::new();
+        if vm.host_bytes > 0 {
+            let b = vm.breakdown;
+            parts.push(format!(
+                "disk {} · checkpoints {} · logs {} · other {}",
+                format_bytes(b.disk),
+                format_bytes(b.checkpoints),
+                format_bytes(b.logs),
+                format_bytes(b.other)
+            ));
+        }
+        if let Some(bytes) = vm.runtime_disk_bytes {
+            parts.push(format!(
+                "{} inside the Linux runtime disk",
+                format_bytes(bytes)
+            ));
+        }
+        if vm.clone_shared_bytes > 0 {
+            parts.push(format!(
+                "+{} clone blocks shared",
+                format_bytes(vm.clone_shared_bytes)
+            ));
+        }
+        if let Some(base) = &vm.base {
+            parts.push(base.clone());
+        }
+        if let Some(at) = vm.last_used {
+            parts.push(format!(
+                "used {}",
+                crate::vm_disk::age_text(now.saturating_sub(at))
+            ));
+        }
+        if let Some(reason) = &vm.protected {
+            parts.push(format!("protected: {reason}"));
+        }
+        if let Some(note) = &vm.note {
+            parts.push(note.clone());
+        }
+        parts.join(" · ")
+    } else {
+        String::new()
+    };
+    lines.push(Line::styled(
+        truncate(&format!("  {detail}"), inner_width),
+        dim,
+    ));
+    lines.push(Line::default());
+    lines.push(Line::styled(
+        format!(
+            "shared, counted once · Cua logs {}",
+            format_bytes(report.logs_bytes)
+        ),
+        dim,
+    ));
+    for shared in report.shared.iter().take(shared_rows) {
+        lines.push(Line::raw(truncate(
+            &format!(
+                "{} {}  {}",
+                pad(&shared.label, name_width + runtime_width + status_width + 2),
+                pad_left(&format_bytes(shared.bytes), number_width),
+                crate::vm_disk::used_by_text(shared)
+            ),
+            inner_width,
+        )));
+    }
+    lines.push(Line::default());
+    lines.push(Line::styled(
+        "safe cleanup · enter shows the exact paths first",
+        dim,
+    ));
+    if report.cleanup.is_empty() {
+        lines.push(Line::styled("nothing safe to clean right now", dim));
+    }
+    for (index, candidate) in report.cleanup.iter().enumerate() {
+        lines.push(styled_line(
+            vec![Span::raw(truncate(
+                &format!(
+                    "{} {}",
+                    pad_left(&format_bytes(candidate.bytes), number_width),
+                    candidate.title
+                ),
+                inner_width,
+            ))],
+            report.vms.len() + index == cursor,
+        ));
+    }
+    render_vm_disk_frame(frame, popup, lines);
+}
+
+fn render_vm_disk_frame(frame: &mut Frame<'_>, popup: Rect, lines: Vec<Line<'static>>) {
+    frame.render_widget(Clear, popup);
+    frame.render_widget(
+        Paragraph::new(lines)
+            .block(
+                Block::default()
+                    .title(" vm disk ")
+                    .borders(Borders::ALL)
+                    .border_style(Style::default().fg(palette().accent))
+                    .padding(Padding::new(1, 1, 0, 0)),
+            )
+            .style(Style::default().bg(palette().bg).fg(palette().fg)),
+        popup,
+    );
+}
+
 fn render_usage_popup(frame: &mut Frame<'_>, app: &App, area: Rect) {
     render_usage_popup_at(frame, app, area, crate::usage::now());
 }
@@ -2580,6 +2892,10 @@ fn contextual_footer(app: &App, width: u16) -> String {
         Overlay::Peek => "enter to send · esc to close".into(),
         Overlay::Help => "? to close help · esc also closes".into(),
         Overlay::Usage => "any key to close".into(),
+        Overlay::VmDisk if app.vm_disk_confirm => "y confirms · any other key cancels".into(),
+        Overlay::VmDisk => {
+            "↑/↓ select · tab to cleanups · enter review · r rescan · esc close".into()
+        }
         Overlay::Tour { .. } => "←/→ slides · esc to skip".into(),
         Overlay::None if matches!(app.selection, Some(SelectionKey::ShowMore(_))) => {
             if width >= 55 {
@@ -2814,6 +3130,7 @@ fn help_sections(app: &App) -> Vec<HelpSection> {
             ("/login", "open native setup"),
             ("/migrate", "copy selected to another harness"),
             ("/usage", "subscription limits and resets"),
+            ("/vms", "Cua VM disk use and safe cleanup"),
         ],
     });
     sections
@@ -6424,6 +6741,46 @@ mod tests {
         assert!(text.contains("0m ago"), "{text}");
         assert!(text.contains("not saved"), "{text}");
         assert!(!text.contains('█'), "{text}");
+    }
+
+    #[test]
+    fn vm_disk_popup_lists_sandboxes_warnings_and_confirms_exact_paths() {
+        let mut app = App::new(SessionSnapshot::default());
+        app.overlay = Overlay::VmDisk;
+        let mut terminal = Terminal::new(TestBackend::new(120, 30)).unwrap();
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        assert!(buffer_text(terminal.backend().buffer()).contains("measuring"));
+
+        app.set_vm_disk(std::sync::Arc::new(crate::vm_disk::sample_report()));
+        for (width, height) in [(20, 8), (60, 16), (1, 1)] {
+            let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
+            terminal.draw(|frame| render(frame, &app)).unwrap();
+        }
+        for (width, height) in [(120, 30), (80, 24)] {
+            let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
+            terminal.draw(|frame| render(frame, &app)).unwrap();
+            let text = buffer_text(terminal.backend().buffer());
+            assert!(text.contains("VM storage 40.0 GB"), "{text}");
+            assert!(text.contains("host disk low"), "{text}");
+            assert!(text.contains("mac-for-desktop-testing"), "{text}");
+            assert!(text.contains("delete Cua's rotated old logs"), "{text}");
+        }
+        let mut terminal = Terminal::new(TestBackend::new(120, 30)).unwrap();
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let text = buffer_text(terminal.backend().buffer());
+        assert!(text.contains("agent-7 · linkedin"), "{text}");
+        assert!(text.contains("disk 25.0 GB"), "selected row detail: {text}");
+
+        app.vm_disk_cursor = 3;
+        app.vm_disk_confirm = true;
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let text = buffer_text(terminal.backend().buffer());
+        assert!(text.contains("/Users/x/.cua/logs/daemon.log.1"), "{text}");
+        assert!(
+            text.contains("deletes these files, 10.0 MB in all"),
+            "{text}"
+        );
+        assert!(text.contains("y does exactly this"), "{text}");
     }
 
     #[test]

@@ -1102,6 +1102,13 @@ pub fn run_dashboard(
         } else {
             None
         };
+    // Cua sandbox disk use, measured on its own low-priority thread.
+    let vm_disk_watcher = if control.provider_io_enabled() {
+        crate::vm_disk::VmDiskWatcher::spawn()
+    } else {
+        None
+    };
+    let mut vm_disk_noticed: HashSet<String> = HashSet::new();
     let voice = voice_host
         .as_ref()
         .map(|host| crate::voice::VoiceService::new(host.clone()));
@@ -1719,6 +1726,36 @@ pub fn run_dashboard(
                 }
             }
         }
+        for update in vm_disk_watcher
+            .as_ref()
+            .map(crate::vm_disk::VmDiskWatcher::take_updates)
+            .unwrap_or_default()
+        {
+            match update {
+                crate::vm_disk::Update::Report(report) => {
+                    // An urgent warning is said once per run, in the footer.
+                    if let Some(warning) = report
+                        .warnings
+                        .iter()
+                        .find(|warning| warning.urgent && !vm_disk_noticed.contains(&warning.key))
+                    {
+                        vm_disk_noticed.insert(warning.key.clone());
+                        app.set_notice(format!("{} · /vms for details", warning.text));
+                    }
+                    app.set_vm_disk(report);
+                }
+                crate::vm_disk::Update::Cleaned { title, result } => {
+                    app.vm_disk_busy = None;
+                    app.set_notice(match result {
+                        Ok(freed) => {
+                            format!("freed {}: {title}", crate::vm_disk::format_bytes(freed))
+                        }
+                        Err(error) => format!("cleanup not run: {error}"),
+                    });
+                }
+            }
+            needs_draw = true;
+        }
         if let Some(queue) = queue_watcher
             .as_ref()
             .and_then(crate::queue::QueueWatcher::take_latest)
@@ -2060,6 +2097,21 @@ pub fn run_dashboard(
                                         app.start_voice_key(provider);
                                         app.set_notice(format!("{error:#}"));
                                     }
+                                }
+                                ActionEffect::default()
+                            }
+                            AppAction::VmDiskRescan => {
+                                match &vm_disk_watcher {
+                                    Some(watcher) => watcher.send(crate::vm_disk::Command::Rescan),
+                                    None => app.set_notice("no local Cua sandboxes to measure"),
+                                }
+                                ActionEffect::default()
+                            }
+                            AppAction::VmDiskCleanup { id, expected } => {
+                                match &vm_disk_watcher {
+                                    Some(watcher) => watcher
+                                        .send(crate::vm_disk::Command::Cleanup { id, expected }),
+                                    None => app.vm_disk_busy = None,
                                 }
                                 ActionEffect::default()
                             }
@@ -3387,6 +3439,13 @@ fn handle_key(app: &mut App, key: KeyEvent) -> AppAction {
         app.overlay = Overlay::None;
         return AppAction::None;
     }
+    if app.overlay == Overlay::VmDisk {
+        if key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('c') {
+            app.overlay = Overlay::None;
+            return AppAction::None;
+        }
+        return app.vm_disk_key(key.code);
+    }
     if matches!(app.overlay, Overlay::Tour { .. }) {
         match key.code {
             KeyCode::Right | KeyCode::Enter | KeyCode::Char(' ' | 'l' | 'n') => app.tour_step(true),
@@ -4308,6 +4367,8 @@ fn handle_action_legacy<T: DashboardTerminal, C: DashboardControl>(
         | AppAction::ScheduleVisibility { .. }
         | AppAction::SetSortKeys { .. }
         | AppAction::BrowseHidden
+        | AppAction::VmDiskRescan
+        | AppAction::VmDiskCleanup { .. }
         | AppAction::UndoHide
         | AppAction::ToggleVoice
         | AppAction::SaveVoiceKey { .. }
@@ -6739,6 +6800,53 @@ mod tests {
         handle_key(&mut app, key(KeyCode::Enter));
         assert_eq!(app.overlay, Overlay::Usage);
 
+        assert_eq!(handle_key(&mut app, key(KeyCode::Esc)), AppAction::None);
+        assert_eq!(app.overlay, Overlay::None);
+        assert!(!app.should_quit);
+    }
+
+    #[test]
+    fn vms_command_opens_the_view_and_cleanup_needs_review_then_y() {
+        let mut app = app();
+        for character in "/vms".chars() {
+            handle_key(&mut app, key(KeyCode::Char(character)));
+        }
+        assert_eq!(
+            handle_key(&mut app, key(KeyCode::Enter)),
+            AppAction::VmDiskRescan
+        );
+        assert_eq!(app.overlay, Overlay::VmDisk);
+        let report = std::sync::Arc::new(crate::vm_disk::sample_report());
+        app.set_vm_disk(report.clone());
+
+        // Enter on a sandbox row does nothing destructive.
+        assert_eq!(handle_key(&mut app, key(KeyCode::Enter)), AppAction::None);
+        assert!(!app.vm_disk_confirm);
+        // Tab jumps to the cleanups; Enter only shows the exact paths.
+        handle_key(&mut app, key(KeyCode::Tab));
+        assert_eq!(app.vm_disk_cursor, 3);
+        assert_eq!(handle_key(&mut app, key(KeyCode::Enter)), AppAction::None);
+        assert!(app.vm_disk_confirm);
+        // Any key but y cancels.
+        assert_eq!(handle_key(&mut app, key(KeyCode::Enter)), AppAction::None);
+        assert!(!app.vm_disk_confirm);
+        assert_eq!(app.overlay, Overlay::VmDisk);
+        handle_key(&mut app, key(KeyCode::Enter));
+        assert_eq!(
+            handle_key(&mut app, key(KeyCode::Char('y'))),
+            AppAction::VmDiskCleanup {
+                id: "rotated-logs".into(),
+                expected: report.cleanup[0].clone(),
+            }
+        );
+        assert!(app.vm_disk_busy.is_some());
+        // While it runs, Enter cannot start another.
+        handle_key(&mut app, key(KeyCode::Enter));
+        assert!(!app.vm_disk_confirm);
+        assert_eq!(
+            handle_key(&mut app, key(KeyCode::Char('r'))),
+            AppAction::VmDiskRescan
+        );
         assert_eq!(handle_key(&mut app, key(KeyCode::Esc)), AppAction::None);
         assert_eq!(app.overlay, Overlay::None);
         assert!(!app.should_quit);
