@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {frequentDirectories} from '../private/directories.mjs';
 import {directoryShape} from '../private/starts.mjs';
 import {WakeGate,gateClient} from '../private/gate.mjs';
+import {WakeGate as PreviousWakeGate} from './compat/previous/private/gate.mjs';
+import {Timing,timedGate} from '../private/timing.mjs';
 
 test('project discovery is metadata-only, bounded, deduplicated and searchable without casing', () => {
   const rows = [
@@ -63,4 +65,48 @@ test('catalog survives durable storage, lightweight reads avoid session buckets,
   const fallback=await gate.directories('device|epoch');
   assert.equal(fallback.project_catalog,undefined);
   assert.equal(frequentDirectories(fallback).partial,true);
+});
+
+test('timed directory reads fall back against the frozen previous Durable Object', async () => {
+  const source='fixture|epoch',requests=[];
+  const status={session_id:'one',directory:'/Users/fixture/Code/project',updated_at:123};
+  const map=new Map([['runtime_meta:'+source,{available:true,partial:false}],['runtime:'+source+':0',JSON.stringify([status])]]);
+  const storage={get:async key=>Array.isArray(key)?new Map(key.filter(k=>map.has(k)).map(k=>[k,structuredClone(map.get(k))])):structuredClone(map.get(key))};
+  const object=new PreviousWakeGate({storage});
+  const binding={idFromName:x=>x,get:()=>({fetch:async(url,init)=>{
+    const response=await object.fetch(new Request(url,init));
+    requests.push([new URL(url).pathname,response.status]);
+    return response;
+  }})};
+  const timing=new Timing(),gate=timedGate(gateClient(binding,'owner'),timing);
+  const runtime=await gate.directories(source);
+  assert.deepEqual(requests,[['/project-directories-read',401],['/runtime-read',200]]);
+  assert.deepEqual(runtime.statuses,[status]);
+  const result=frequentDirectories(runtime);
+  assert.equal(result.partial,true);
+  assert.equal(result.directories[0].path,status.directory);
+  assert.equal(timing.phases.get('gate').n,1);
+});
+
+test('directory route compatibility fallback is restricted and preserves failures', async () => {
+  const source='fixture|epoch';
+  for (const [metadataStatus,runtimeStatus] of [[404,200],[500,200],[401,503],[404,401]]) {
+    const requests=[];
+    const binding={idFromName:x=>x,get:()=>({fetch:async(url,init)=>{
+      const path=new URL(url).pathname;
+      requests.push([path,JSON.parse(init.body)]);
+      const status=path==='/project-directories-read'?metadataStatus:runtimeStatus;
+      if(status===404)return new Response('Not Found',{status});
+      return Response.json(status===200?{available:true,statuses:[]}:{error:'fixture_failure'},{status});
+    }})};
+    const gate=timedGate(gateClient(binding,'owner'),new Timing());
+    if(metadataStatus===404&&runtimeStatus===200) {
+      assert.deepEqual(await gate.directories(source),{available:true,statuses:[]});
+    } else {
+      await assert.rejects(gate.directories(source),error=>error.status===(metadataStatus===500?500:runtimeStatus));
+    }
+    assert.deepEqual(requests,metadataStatus===500
+      ?[['/project-directories-read',{source}]]
+      :[['/project-directories-read',{source}],['/runtime-read',{source}]]);
+  }
 });

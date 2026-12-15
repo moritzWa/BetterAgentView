@@ -267,7 +267,8 @@ export function gateClient(namespace,key) {
   const stub=namespace.get(namespace.idFromName(key));
   const call=async(path,p)=>{
     const response=await stub.fetch(`https://internal${path}`,{method:'POST',body:JSON.stringify(p)});
-    const body=await response.json();if(!response.ok)throw Object.assign(new Error('unauthorized'),{status:response.status});return body;
+    if(!response.ok)throw Object.assign(new Error('unauthorized'),{status:response.status});
+    return response.json();
   };
   return {enroll:p=>call('/enroll',p),revoke:token_hash=>call('/revoke',{token_hash}),signal:source=>call('/signal',{source}),
     clear:(source,generation)=>call('/clear',{source,generation}),poll:token_hash=>call('/poll',{token_hash}),
@@ -275,7 +276,16 @@ export function gateClient(namespace,key) {
     presence:source=>call('/presence-read',{source}),changes:source=>call('/changes',{source}),
     activity:(source,wait=false,kind='history',opts={})=>call('/activity',{source,wait,kind,...opts}),
     runtime:source=>call('/runtime-read',{source}),
-    directories:async source=>{const catalog=await call('/project-directories-read',{source});return catalog.project_catalog?catalog:call('/runtime-read',{source});},
+    directories:async source=>{
+      let catalog;
+      try { catalog=await call('/project-directories-read',{source}); }
+      catch(error) {
+        // Older DO code lacks this read route and falls through to its token
+        // guard (401), or reports 404. Keep the existing read path usable.
+        if(error.status!==401&&error.status!==404)throw error;
+      }
+      return catalog?.project_catalog?catalog:call('/runtime-read',{source});
+    },
     setRuntime:(token_hash,snapshot)=>call('/runtime-write',{token_hash,snapshot}),
     signalReceipt:(source,operation_id)=>call('/receipt-signal',{source,operation_id}),waitReceipt:(source,operation_id)=>call('/receipt-wait',{source,operation_id}),rate:key=>call('/rate',{key}),logCall:record=>call('/call-log',{record}),callLog:(hours=24)=>call('/call-log-read',{hours}),
     probe:(source,session_id,{max_wait=3000}={})=>call('/probe',{source,session_id,max_wait}),probeWrite:(token_hash,result)=>call('/probe-write',{token_hash,result})};

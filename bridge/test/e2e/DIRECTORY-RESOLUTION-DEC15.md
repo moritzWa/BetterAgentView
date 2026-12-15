@@ -66,3 +66,58 @@ distinct historical paths still exist (45 directories) and their canonical
 targets, instead of reviving deleted worktrees in the replay.
 Space replay remaps the owner's home and uses an isolated filesystem;
 it is not a test of macOS filesystem latency or a full OpenCode server benchmark.
+
+## Initial rollout verification
+
+PR #133 merged as `dcdcd8a` after all three PR workflows passed. The Worker
+deployed as `eb356628-f22b-4735-8272-7c52e463ac53`; its required installed-bridge
+gate passed in 44 s. The normal installer then installed native `dcdcd8a` and
+passed its gate in 51 s. The running bridge executable matched installed inode
+1365773421 and SHA-256
+`c971a68ec2d116b51cb7dd63b69c01b450a38cf8cd94f674018429289cbf03c6`.
+The shared OpenCode server retained PID 13577 and port 49218. Its December 9
+startup time did not change. Maintenance's readiness watcher was stopped
+through a peer handshake before either live gate.
+
+The deployed isolated-source contract test accepted all five requested forms,
+rejected traversal/system paths and returned the canonical off-list catalog
+with exact usage metadata. Temporary grants and test rows were removed.
+A read-only check against the actual paired Mac returned
+`/Users/m/Code/understand`, aliases `understand`, `Code/understand` and
+`~/Code/understand`, 328 unarchived sessions and `partial=false`.
+
+One initial catalog call returned `operation_failed` during rollout. The full
+contract rerun then passed without code changes, and 12 subsequent live catalog
+samples had no errors. The original exception was not captured, so its cause
+is not established. A separate local reproduction did confirm a version-skew
+gap: the new Worker client receives 401 from an old Durable Object that lacks
+the new metadata route, while the old runtime-read route still works. The
+compatibility follow-up falls back only on metadata-route 401/404, marks the
+legacy catalog partial, and still propagates other errors and fallback failures.
+It also preserves status on a plain-text 404 before attempting JSON parsing.
+
+The follow-up passed all 216 bridge tests and the build/typecheck on the host.
+In the own Linux Space, the exact two changed files passed 18 directory/latency
+tests. Full 7,946-row metadata replays before and after the real new/previous
+Durable Object calls returned identical answers for all 157 inputs and exact
+recall/count/recency for all 38 projects. The old-object fallback made no cache
+writes; the new object's two-key route returned the unchanged complete catalog.
+Truncated catalogs stayed partial, and an old connector cleared stale catalog
+data rather than returning it as complete. Thirty process-local timing samples
+gave new-object p50/p95/max 0.093/0.175/0.358 ms and old-object fallback
+1.637/2.320/3.911 ms. These do not include production network latency.
+
+## Live HTTP samples after installation
+
+Same harness and queries, 12 alternating samples per route, 50 ms gap:
+
+| Route | p50 | p95 | Max | Errors |
+| --- | ---: | ---: | ---: | ---: |
+| mac_presence | 198 ms | 240 ms | 240 ms | 0 |
+| list_frequent_directories(query=understand) | 207 ms | 364 ms | 364 ms | 0 |
+
+These were different live inventory/load windows, not a controlled code
+comparison. Control latency rose 70 ms; catalog latency rose 66 ms. The database
+connection median rose from 32 to 73 ms. The catalog gate phase fell from 18 to
+5 ms and the tool phase stayed about 29 ms. Use the paired frozen-metadata
+native replay in `DIRECTORY-NATIVE-RESULTS-DEC15.md` for the controlled comparison.

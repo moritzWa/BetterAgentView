@@ -71,6 +71,37 @@ Remote fixture binaries assert the deployed endpoint and exact isolated fixture
 source identity before reading the short-lived fixture credential. They were
 rebuilt from this same final source, but deployed calls remain a separate check.
 
+## Mixed Durable Object version followup
+
+The Worker-only missing-route fallback was staged into the same isolated VM.
+`node --test test/directories.test.mjs test/latency.test.mjs` passed **18/18**
+tests in **2.978 s**, including actual frozen previous Durable Object code and
+`timedGate`, plain-text 404 handling, restricted 401/404 fallback, and propagation
+of other errors and failed fallback reads. Tested file SHA-256 values:
+
+- `gate.mjs`: `3c7231086f5a7700e58556a8b6a1b6a1419d0d590ecbcebd75c4858f781f5534`
+- `directories.test.mjs`: `9b5b84e8c52c1b7c71e235a20b28db7ce8fe9b9f3a22e066dcf9c874d73f9e28`
+
+The complete 7,946-row metadata replay was run before and after real new/old
+Durable Object method calls. All 157 native answers matched; 38/38 canonical
+projects retained exact counts and recency, `partial=false`, and all 38 relative
+forms resolved. The previous object returned 401 for the new route, then 200
+for `/runtime-read`; its 1,000-row legacy snapshot was explicitly partial.
+Fallback performed no writes and left the full cached catalog unchanged. The
+new object subsequently returned all 38 entries using its two-key read. A
+truncated catalog remained partial; an old-connector write cleared the stale
+catalog and returned to partial legacy discovery.
+
+Process-local Durable Object fixture timings, 30 alternating samples:
+
+| Path | p50 / p95 / max, ms |
+| --- | ---: |
+| New object metadata read | 0.093 / 0.175 / 0.358 |
+| Previous object compatibility fallback | 1.637 / 2.320 / 3.911 |
+
+These are not production network timings or proof of the initial rollout
+error's cause. The replay and full answers remain private task artifacts.
+
 ## Earlier native MCP pipeline
 
 Run the instructions in `DIRECTORY-START.md`, copying the current
