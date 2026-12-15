@@ -12,10 +12,66 @@ The initial own gVisor Space could not install dependencies because its shared
 container-engine disk was full. Guest `df` concealed that limit. The independent
 QEMU disk allowed testing without deleting or restarting anyone else's resources.
 
-The candidate production files matched `aacf1ba`; only the Space copy of the
-Keychain lookup was replaced with a loopback-only fixture token reader.
+The initial candidate production files matched `aacf1ba`. The final rerun
+includes the later Windows path-policy and alias-separator corrections plus
+the complete-frame PTY wait fix. Only the Space copy of the Keychain lookup
+was replaced with a loopback-only fixture token reader.
 
-## Native MCP pipeline
+## Latest-source validation
+
+The final staged source archive SHA-256 was
+`656b4a12da1283d5d12f9c644889ff3c31c02bb64b4a0a20898f10e3d7d0c510`.
+Native directory regression passed again in **5.125 s**, with the same 13
+successful starts, 11 native failures, two traversal rejections and all three
+off-list catalog checks described below.
+
+The exact latest `tests/real_tty.rs` test
+`a_fresh_launch_guides_setup_before_showing_an_empty_dashboard` passed **five
+consecutive times** using the real native Linux PTY. Each run used:
+
+```sh
+CARGO_BUILD_JOBS=2 CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --test real_tty \
+  a_fresh_launch_guides_setup_before_showing_an_empty_dashboard -- --exact --nocapture
+```
+
+This exercises real terminal rendering and full-body arrival, not a mocked
+screen. It is Linux coverage of the shared race fix, not a macOS/Windows test.
+
+The final paired metadata benchmark used the **unchanged baseline**, export,
+manifest and 157-input workload. All existing-form answers matched. Catalog
+recall/count/recency remained exact for all **38 projects**, `partial=false`,
+and all 38 home-relative forms resolved. Eight measured warm passes:
+
+| Input | Samples per version | Baseline p50 / p95 / max, ms | Final candidate |
+| --- | ---: | ---: | ---: |
+| Absolute | 304 | 5.475 / 6.879 / 9.312 | 5.472 / 6.852 / 10.747 |
+| Tilde | 304 | 5.480 / 6.961 / 8.926 | 5.501 / 6.729 / 10.353 |
+| Basename | 304 | 5.473 / 6.791 / 9.235 | 5.478 / 6.809 / 8.721 |
+| Casing | 304 | 5.538 / 6.769 / 10.035 | 5.529 / 6.866 / 9.316 |
+| No match | 16 | 6.780 / 7.416 / 7.416 | 6.751 / 7.434 / 7.434 |
+| Supplemental ambiguity | 8 | 5.572 / 5.826 / 5.826 | 5.489 / 5.802 / 5.802 |
+
+Final new-only catalog construction: **3.541 / 3.662 / 3.758 ms**
+(`p50 / p95 / max`, 30 samples). The paired comparison still shows no material
+existing-path regression. Lower absolute timings than the earlier run reflect
+different host contention, not a claimed cross-run optimization.
+
+| Final artifact | SHA-256 |
+| --- | --- |
+| Local-fixture bav | `7e59452a2feb8d7de95200f3c5c3de8742b8d46334e50ae8bc7fe17eb5266cb2` |
+| Local start-probe | `d15635370c9750f5b48cd796a043b42df24878c6157f40c04772b7793d9a4de6` |
+| Paired benchmark binary | `b315ec058d7f85868bd43760441838061729fe3fa8073e2de55be0b1a3bf8aa1` |
+| Candidate resolver | `cfb2070494cc885bacc698793bf76fc6058a0be31894afa8ab3cf4de74af2e58` |
+| Candidate metadata source | `b3a446f71ed4e055c31002ef32de062aeeb73996ddf5e52e94a932bf6b5949a2` |
+| Latest real-PTY test source | `acab025048168fd710cd565403810cebbe7d06c650c7bd87f4b7a1c06cf99b69` |
+| Prepared remote-fixture bav | `c7d9df07f717bbd19492099c2a9aea972008f53ea970ad60418f980bef5bd092` |
+| Prepared remote start-probe | `b509d7384ae221407208915f49ddb222dd3e353e9487383b5181774cb8aa27d7` |
+
+Remote fixture binaries assert the deployed endpoint and exact isolated fixture
+source identity before reading the short-lived fixture credential. They were
+rebuilt from this same final source, but deployed calls remain a separate check.
+
+## Earlier native MCP pipeline
 
 Run the instructions in `DIRECTORY-START.md`, copying the current
 `directory-start-native.py` and `start-probe.rs` into the disposable checkout.
@@ -48,7 +104,7 @@ Two consecutive runs passed, taking **7.999 s and 8.376 s**. Each checked:
 An initial fixture failure was caused by registry files created without mode
 0600. The harness now sets umask 0077. No production change was needed.
 
-## Rollback
+## Earlier rollback
 
 The same candidate native connector was run against the frozen `dd40bd6` Worker
 code and local PostgreSQL. The prior Worker rejected the first catalog-bearing
@@ -64,7 +120,7 @@ For this direction, stage the baseline Worker under `/tmp/baseline`, reuse the
 candidate fixture runner and Python harness, and set
 `BAV_DIRECTORY_ROLLBACK_TEST=1`. Do not alter the baseline production modules.
 
-## Full metadata performance replay
+## Earlier full metadata performance replay
 
 All **6,910 V2 and 1,036 legacy metadata rows** came from one consistent read-only
 export. No messages were exported. A read-only filesystem manifest preserved
@@ -122,7 +178,7 @@ tails up to 209 ms; those raw results were retained, not treated as a clean
 before/after comparison. Warm replay is not a cold filesystem or full dashboard
 refresh benchmark.
 
-## SHA-256 evidence
+## Earlier SHA-256 evidence
 
 | Artifact | SHA-256 |
 | --- | --- |
