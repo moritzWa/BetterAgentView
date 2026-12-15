@@ -403,7 +403,7 @@ fn queue_panel_height(app: &App, spare: u16) -> u16 {
         return 0;
     };
     if !app.queue_expanded {
-        return u16::from(spare >= 1);
+        return 0;
     }
     let fixed = QUEUE_PANEL_FIXED_LINES;
     if spare <= fixed {
@@ -428,36 +428,15 @@ fn render_queue_panel(frame: &mut Frame<'_>, app: &App, area: Rect) {
     let dim = Style::default().fg(palette().dim);
     let attention = Style::default().fg(palette().attention);
     let jobs = queue.running.len() + queue.waiting.len();
-    let chevron = if app.queue_expanded { "▾ " } else { "▸ " };
-    let mut heading = vec![
-        Span::styled(chevron, dim),
-        Span::styled("Heavy jobs", Style::default().add_modifier(Modifier::BOLD)),
-    ];
-    if !app.queue_expanded {
-        let mut counts = Vec::new();
-        if !queue.running.is_empty() {
-            counts.push(format!("{} running", queue.running.len()));
-        }
-        if !queue.waiting.is_empty() {
-            counts.push(format!("{} waiting", queue.waiting.len()));
-        }
-        if !counts.is_empty() {
-            heading.push(Span::styled(format!(" · {}", counts.join(" · ")), dim));
-        }
-    }
+    let mut heading = vec![Span::styled(
+        "Heavy jobs",
+        Style::default().add_modifier(Modifier::BOLD),
+    )];
     if let Some(estimate) = queue.est_free_ms {
         heading.push(Span::styled(
             format!(" · all clear in {}", crate::queue::clear_in_text(estimate)),
             dim,
         ));
-    }
-    if !app.queue_expanded {
-        frame.render_widget(
-            Paragraph::new(Line::from(heading))
-                .style(Style::default().bg(palette().bg).fg(palette().fg)),
-            area,
-        );
-        return;
     }
     if area.height <= fixed {
         return;
@@ -1980,7 +1959,9 @@ pub fn panel_at(app: &App, area: Rect, column: u16, row: u16) -> Option<Panel> {
             && row < rect.bottom()
     };
     if inside(chunks[0]) && chunks[0].height > 2 {
-        Some(Panel::Usage)
+        let on_jobs = queue_summary(app, header_content(app, chunks[0]))
+            .is_some_and(|(rect, _)| row == rect.y && column + 1 >= rect.x);
+        Some(if on_jobs { Panel::Queue } else { Panel::Usage })
     } else if inside(chunks[2]) {
         Some(Panel::Queue)
     } else {
@@ -1991,20 +1972,59 @@ pub fn panel_at(app: &App, area: Rect, column: u16, row: u16) -> Option<Panel> {
 /// The one row shown while the subscription table is closed.
 fn usage_summary_row(usages: &[crate::usage::Usage], now: u64, width: usize) -> Option<String> {
     let text = match usage_total(usages, now) {
-        Some((used, _)) => format!("{:<7} week {used:>3.0}% used", "total"),
+        Some((used, _)) => format!("{used:.0}% subscriptions used"),
         None => usage_header_rows(usages, now, width).into_iter().next()?,
     };
-    let more = if usages.len() > 1 || usage_total(usages, now).is_some() {
-        "   ▸ click for each subscription"
+    Some(truncate(&text, width))
+}
+
+/// The header without its update-notice line.
+fn header_content(app: &App, header: Rect) -> Rect {
+    Rect {
+        height: header
+            .height
+            .saturating_sub(u16::from(app.update_available.is_some())),
+        ..header
+    }
+}
+
+/// Heavy-job count and estimate, right-aligned on the header, and where it sits.
+/// Closed, it shares the usage row; with the usage table open it moves up to
+/// the title row so it does not sit on a subscription.
+fn queue_summary(app: &App, header: Rect) -> Option<(Rect, String)> {
+    let queue = app.queue.as_ref().filter(|queue| !queue.is_idle())?;
+    if header.height <= 2 {
+        return None;
+    }
+    let jobs = queue.running.len() + queue.waiting.len();
+    let indent = if header.width >= 70 { 9 } else { 0 };
+    let (y, reserved) = if app.usage_expanded {
+        (header.y, 48)
     } else {
-        ""
+        (header.y + 1, 24)
     };
-    let full = format!("{text}{more}");
-    Some(if display_width(&full) <= width {
-        full
-    } else {
-        truncate(&text, width)
-    })
+    let full = match queue.est_free_ms {
+        Some(estimate) => format!(
+            "Heavy jobs: {jobs} · clear in {}",
+            crate::queue::clear_in_text(estimate)
+        ),
+        None => format!("Heavy jobs: {jobs}"),
+    };
+    [full, format!("Jobs: {jobs}")]
+        .into_iter()
+        .find_map(|text| {
+            let width = display_width(&text) as u16;
+            let x = header.right().checked_sub(width + 1)?;
+            (x >= header.x + indent + reserved + 2).then_some((
+                Rect {
+                    x,
+                    y,
+                    width,
+                    height: 1,
+                },
+                text,
+            ))
+        })
 }
 
 /// Two concise subscription rows; very short terminals keep only the title.
@@ -2015,6 +2035,12 @@ fn render_usage(frame: &mut Frame<'_>, app: &App, area: Rect) {
     let indent = if area.width >= 70 { 9 } else { 0 };
     let width = area.width.saturating_sub(indent);
     let now = crate::usage::now();
+    if let Some((rect, text)) = queue_summary(app, area) {
+        frame.render_widget(
+            Paragraph::new(text).style(Style::default().bg(palette().bg).fg(palette().dim)),
+            rect,
+        );
+    }
     if !app.usage_expanded {
         let Some(text) = usage_summary_row(&app.usage, now, usize::from(width)) else {
             return;
@@ -7221,7 +7247,7 @@ mod tests {
 
         terminal.draw(|frame| render(frame, &app)).unwrap();
         let closed = buffer_text(terminal.backend().buffer());
-        assert!(closed.contains("total   week  53% used"), "{closed}");
+        assert!(closed.contains("53% subscriptions used"), "{closed}");
         assert!(!closed.contains("claude2"), "{closed}");
         assert_eq!(header_height(30, 5, false), 3);
         assert_eq!(panel_at(&app, area, 20, 1), Some(Panel::Usage));
@@ -7249,12 +7275,14 @@ mod tests {
         let lines: Vec<&str> = closed.lines().collect();
         let heading = lines
             .iter()
-            .position(|line| line.contains("Heavy jobs"))
+            .position(|line| line.contains("Heavy jobs: "))
             .expect(&closed);
-        assert!(lines[heading].contains("all clear in ~3m"), "{closed}");
-        assert!(lines[heading].contains("running"), "{closed}");
+        assert_eq!(heading, 1, "{closed}");
+        assert!(lines[heading].contains("clear in ~3m"), "{closed}");
         assert!(!closed.contains("Running  "), "{closed}");
-        assert_eq!(panel_at(&app, area, 5, heading as u16), Some(Panel::Queue));
+        let (rect, _) = queue_summary(&app, header_content(&app, Rect::new(0, 0, 110, 3))).unwrap();
+        assert_eq!(panel_at(&app, area, rect.x, 1), Some(Panel::Queue));
+        assert_eq!(panel_at(&app, area, 20, 1), Some(Panel::Usage));
 
         app.queue_expanded = true;
         terminal.draw(|frame| render(frame, &app)).unwrap();

@@ -57,6 +57,8 @@ pub const SLIDES: &[Slide] = &[
             "",
             "`Ctrl+G` or `Cmd+P` searches every session by name or by words from the chat.",
             "",
+            "Click the subscription total at the top to see every account, and the heavy jobs count beside it to see the queue. Click again to close.",
+            "",
             "`?` lists all shortcuts. `/tour` shows this tour again.",
         ],
         diagram: &[],
