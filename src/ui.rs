@@ -52,8 +52,8 @@ pub fn render(frame: &mut Frame<'_>, app: &App) {
     let chunks = dashboard_layout(app, area);
 
     render_header(frame, app, chunks[0]);
-    render_session_list(frame, app, chunks[1]);
-    render_queue_panel(frame, app, chunks[2]);
+    render_queue_panel(frame, app, chunks[1]);
+    render_session_list(frame, app, chunks[2]);
     render_bottom_panel(frame, app, chunks[3]);
     render_footer(frame, app, chunks[4]);
 
@@ -195,8 +195,8 @@ fn dashboard_layout(app: &App, area: Rect) -> std::rc::Rc<[Rect]> {
         .direction(Direction::Vertical)
         .constraints([
             Constraint::Length(header_height),
-            Constraint::Min(1),
             Constraint::Length(queue_height),
+            Constraint::Min(1),
             Constraint::Length(composer_height),
             Constraint::Length(1),
         ])
@@ -400,7 +400,7 @@ const TIME_WIDTH: usize = 6;
 const STATE_LABEL_WIDTH: usize = 12;
 const QUEUE_PANEL_JOB_ROWS: usize = 8;
 
-/// A blank line, a heading and one row per job, as many as `spare` lines allow.
+/// A heading, one row per job, as many as `spare` lines allow, and a blank line.
 fn queue_panel_height(app: &App, spare: u16) -> u16 {
     let Some(queue) = app.queue.as_ref().filter(|queue| !queue.is_idle()) else {
         return 0;
@@ -419,7 +419,7 @@ fn queue_panel_height(app: &App, spare: u16) -> u16 {
     fixed + rows as u16
 }
 
-/// A blank line and the heading.
+/// The heading and the blank line under the list.
 const QUEUE_PANEL_FIXED_LINES: u16 = 2;
 
 fn render_queue_panel(frame: &mut Frame<'_>, app: &App, area: Rect) {
@@ -445,7 +445,7 @@ fn render_queue_panel(frame: &mut Frame<'_>, app: &App, area: Rect) {
         return;
     }
     let rows = usize::from(area.height - fixed);
-    let mut lines = vec![Line::default(), Line::from(heading)];
+    let mut lines = vec![Line::from(heading)];
 
     let shown = if jobs > rows {
         rows.saturating_sub(1)
@@ -520,6 +520,7 @@ fn render_queue_panel(frame: &mut Frame<'_>, app: &App, area: Rect) {
             dim,
         )));
     }
+    lines.push(Line::default());
     frame.render_widget(
         Paragraph::new(lines).style(Style::default().bg(palette().bg).fg(palette().fg)),
         area,
@@ -1965,7 +1966,7 @@ pub fn panel_at(app: &App, area: Rect, column: u16, row: u16) -> Option<Panel> {
         let on_jobs = queue_summary(app, header_content(app, chunks[0]))
             .is_some_and(|(rect, _)| row == rect.y && column + 1 >= rect.x);
         Some(if on_jobs { Panel::Queue } else { Panel::Usage })
-    } else if inside(chunks[2]) {
+    } else if inside(chunks[1]) {
         Some(Panel::Queue)
     } else {
         None
@@ -7433,7 +7434,7 @@ mod tests {
     }
 
     #[test]
-    fn the_job_panel_sits_above_the_composer_and_lists_every_job() {
+    fn the_job_panel_opens_under_the_header_and_lists_every_job() {
         let mut app = App::new(SessionSnapshot::default());
         app.usage_expanded = true;
         app.queue_expanded = true;
@@ -7450,7 +7451,9 @@ mod tests {
         let running = rendered.find("Running").expect(&rendered);
         let waiting = rendered.find("Waiting").expect(&rendered);
         let composer = rendered.find("describe a task").expect(&rendered);
-        assert!(running < waiting && waiting < composer, "{rendered}");
+        let list = rendered.find("No sessions").unwrap_or(composer);
+        assert!(running < waiting && waiting < list, "{rendered}");
+        assert!(list <= composer, "{rendered}");
         assert!(rendered.contains("cargo test"), "{rendered}");
         assert!(rendered.contains("e2e"), "{rendered}");
         assert!(!rendered.contains("swap"), "{rendered}");
