@@ -1334,7 +1334,8 @@ impl OpenCodeSupervisor {
     }
 
     /// [`Self::running_shells`], and the folders among `directories` that
-    /// hold at least one of those shells.
+    /// hold at least one of those shells. Running Code Mode scripts count as
+    /// shells here, so a turn that ended on one does not show as done.
     pub fn running_shells_in(
         &self,
         directories: &BTreeSet<PathBuf>,
@@ -1363,6 +1364,15 @@ impl OpenCodeSupervisor {
             for (session, command) in attention_shell_entries(&listed) {
                 holding.insert(directory.clone());
                 shells.entry(session).or_insert(command);
+            }
+        }
+        // Code Mode scripts are server jobs, not shells, and are listed
+        // globally. A failed listing must not hide the shells found above.
+        if let Ok(listed) =
+            self.request_json(&record, "GET", "/experimental/job?kind=codemode", None)
+        {
+            for (session, description) in running_codemode_entries(&listed) {
+                shells.entry(session).or_insert(description);
             }
         }
         let ids = shells.keys().cloned().collect();
