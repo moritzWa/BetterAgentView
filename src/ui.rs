@@ -1094,7 +1094,16 @@ fn render_tree_session_row(
         session.state
     };
     let symbol = state_symbol(shown_state, live_animation_visible);
-    let symbol_style = Style::default().fg(state_color(shown_state));
+    // Yellow means the user has to act. An unclear last turn is only a
+    // possible question, so it stays dim.
+    let unfinished = !waiting
+        && session.state == SessionState::NeedsInput
+        && session.raw_state.as_deref() == Some(crate::turn_classifier::UNFINISHED_TURN);
+    let symbol_style = Style::default().fg(if unfinished {
+        palette().dim
+    } else {
+        state_color(shown_state)
+    });
     // Provider identity is primary row information when the list mixes
     // providers. Keep the complete names of every built-in provider visible
     // instead of requiring users to decode the old C@H/X@D-style marker.
@@ -5334,6 +5343,43 @@ mod tests {
             assert!(text.contains("Waiting      · 3 working"), "{text}");
             assert!(!text.contains("Died"), "{text}");
         }
+    }
+
+    #[test]
+    fn unfinished_is_dim_while_a_real_question_stays_yellow() {
+        let label_color = |raw_state: &str| {
+            let mut item = session("manager", SessionState::NeedsInput);
+            item.raw_state = Some(raw_state.into());
+            let row = render_tree_session_row(
+                &item,
+                ViewMode::Directory,
+                120,
+                true,
+                false,
+                true,
+                None,
+                0,
+                ChildActivity::default(),
+                None,
+                false,
+                false,
+            );
+            row.spans
+                .iter()
+                .find(|span| {
+                    span.content.contains("Unfinished") || span.content.contains("Needs input")
+                })
+                .and_then(|span| span.style.fg)
+        };
+        assert_eq!(
+            label_color(crate::turn_classifier::UNFINISHED_TURN),
+            Some(palette().dim)
+        );
+        assert_eq!(label_color("question asked"), Some(palette().attention));
+        assert_eq!(
+            label_color(crate::turn_classifier::ASKED_IN_MESSAGE),
+            Some(palette().attention)
+        );
     }
 
     #[test]

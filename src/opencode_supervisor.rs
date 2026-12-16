@@ -1366,19 +1366,28 @@ impl OpenCodeSupervisor {
                 shells.entry(session).or_insert(command);
             }
         }
-        // Code Mode scripts are server jobs, not shells, and are listed
-        // globally. A failed listing must not hide the shells found above.
-        if let Ok(listed) =
-            self.request_json(&record, "GET", "/experimental/job?kind=codemode", None)
-        {
-            for (session, description) in running_codemode_entries(&listed) {
-                shells.entry(session).or_insert(description);
-            }
+        // A failed listing must not hide the shells found above.
+        for (session, description) in self.running_jobs(&record) {
+            shells.entry(session).or_insert(description);
         }
         let ids = shells.keys().cloned().collect();
         let roots = crate::adapters::opencode_db::subagent_root_by_id(&self.executable, &ids);
         copy_shells_to_parents(&mut shells, &roots);
         Ok((shells, holding))
+    }
+
+    /// Server jobs other than shells and subagents that are still running, by
+    /// the session that started them. The status display and the restart guard
+    /// both read this one list, so they cannot disagree about what is running.
+    /// Empty when the listing fails.
+    fn running_jobs(&self, record: &ServerRecord) -> Vec<(String, String)> {
+        let Ok(listed) = self.request_json(record, "GET", "/experimental/job", None) else {
+            return Vec::new();
+        };
+        for kind in unrecognized_job_kinds(&listed) {
+            crate::perf!("unknown-job-kind", "kind={kind}");
+        }
+        running_job_entries(&listed)
     }
 
     /// Up to six live shells belonging to this session. Output is only a recent
@@ -2045,15 +2054,12 @@ impl OpenCodeSupervisor {
                     .push(command);
             }
         }
-        // Code Mode scripts are server jobs, not shells, and are listed globally.
-        if let Ok(listed) = self.request_json(record, "GET", "/experimental/job", None) {
-            for (session, command) in running_codemode_entries(&listed) {
-                shells
-                    .entry(session)
-                    .or_insert_with(|| (PathBuf::from("/"), Vec::new()))
-                    .1
-                    .push(command);
-            }
+        for (session, command) in self.running_jobs(record) {
+            shells
+                .entry(session)
+                .or_insert_with(|| (PathBuf::from("/"), Vec::new()))
+                .1
+                .push(command);
         }
         shells
     }
@@ -2866,21 +2872,45 @@ fn running_shell_entries(listed: &Value) -> Vec<(String, String)> {
         .collect()
 }
 
-/// `(session, description)` for each Code Mode script in a job listing that is
-/// still running. A restart cancels it like a shell, and it has no command text
-/// to show, so the id stands in.
-fn running_codemode_entries(listed: &Value) -> Vec<(String, String)> {
+/// Job kinds Agent View has reviewed. Shells are listed per directory with
+/// their service marker, and subagents are counted through their child
+/// sessions, so neither is read from the job list.
+const SHELL_JOB_KIND: &str = "shell";
+const SUBAGENT_JOB_KIND: &str = "subagent";
+const CODE_MODE_JOB_KIND: &str = "codemode";
+
+/// `(session, description)` for each running server job that is not a shell or
+/// a subagent. A new job kind holds its session too: showing live work as done
+/// is worse than showing a finished job as background. A restart cancels these
+/// like shells, and they have no command text to show, so the id stands in.
+fn running_job_entries(listed: &Value) -> Vec<(String, String)> {
     listed
         .as_array()
         .into_iter()
         .flatten()
-        .filter(|job| job["kind"] == "codemode" && job["status"] == "running")
+        .filter(|job| job["status"] == "running")
+        .filter(|job| job["kind"] != SHELL_JOB_KIND && job["kind"] != SUBAGENT_JOB_KIND)
         .filter_map(|job| {
-            Some((
-                job["sessionID"].as_str()?.to_owned(),
-                format!("Code Mode script {}", job["id"].as_str()?),
-            ))
+            let id = job["id"].as_str()?;
+            let description = match job["kind"].as_str()? {
+                CODE_MODE_JOB_KIND => format!("Code Mode script {id}"),
+                kind => format!("{kind} job {id}"),
+            };
+            Some((job["sessionID"].as_str()?.to_owned(), description))
         })
+        .collect()
+}
+
+/// Kinds in a job listing that nobody has reviewed. They still hold their
+/// session; the log line says a new kind needs a decision.
+fn unrecognized_job_kinds(listed: &Value) -> BTreeSet<String> {
+    listed
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|job| job["kind"].as_str())
+        .filter(|kind| ![SHELL_JOB_KIND, SUBAGENT_JOB_KIND, CODE_MODE_JOB_KIND].contains(kind))
+        .map(str::to_owned)
         .collect()
 }
 
@@ -5075,10 +5105,46 @@ mod tests {
             {"kind": "codemode", "id": "cm_d", "status": "running"},
         ]);
         assert_eq!(
-            super::running_codemode_entries(&listed),
+            super::running_job_entries(&listed),
             [("ses_a".to_string(), "Code Mode script cm_a".to_string())]
         );
-        assert!(super::running_codemode_entries(&serde_json::json!({})).is_empty());
+        assert!(super::running_job_entries(&serde_json::json!({})).is_empty());
+    }
+
+    #[test]
+    fn a_running_job_of_an_unreviewed_kind_still_holds_its_session() {
+        let listed = serde_json::json!([
+            {"kind": "browser", "id": "br_a", "sessionID": "ses_a", "status": "running"},
+            {"kind": "subagent", "id": "sa_b", "sessionID": "ses_b", "status": "running"},
+            {"kind": "browser", "id": "br_c", "sessionID": "ses_c", "status": "completed"},
+        ]);
+        assert_eq!(
+            super::running_job_entries(&listed),
+            [("ses_a".to_string(), "browser job br_a".to_string())]
+        );
+        assert_eq!(
+            super::unrecognized_job_kinds(&listed),
+            ["browser".to_string()].into()
+        );
+    }
+
+    /// Contract with the live server: every job kind it reports is one Agent
+    /// View has reviewed. Run by hand after an OpenCode upgrade; it needs a
+    /// running server with a Code Mode script, shell or subagent to be useful.
+    #[test]
+    #[ignore = "needs a live OpenCode server"]
+    fn live_server_reports_only_reviewed_job_kinds() {
+        let supervisor =
+            super::OpenCodeSupervisor::host(std::env::var("OPENCODE_BIN").unwrap()).unwrap();
+        let record = supervisor.live_record().unwrap().expect("live server");
+        let listed = supervisor
+            .request_json(&record, "GET", "/experimental/job", None)
+            .unwrap();
+        assert!(
+            super::unrecognized_job_kinds(&listed).is_empty(),
+            "{:?}",
+            super::unrecognized_job_kinds(&listed)
+        );
     }
 
     #[test]
