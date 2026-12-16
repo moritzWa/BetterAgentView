@@ -85,6 +85,7 @@ struct Refreshed {
     last_user_ms: Option<u64>,
     server_updated_ms: u64,
     activity_ms: u64,
+    failure_summary_checked: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -110,9 +111,17 @@ struct OwnedSession {
     /// The closing sentences of the latest assistant message.
     #[serde(default)]
     tail: String,
+    /// Legacy summaries skipped errors without text. Refresh only failed
+    /// sessions once on upgrade, not every idle session on every refresh.
+    #[serde(default)]
+    failure_summary_checked: bool,
 }
 
 pub const MANAGED_RAW_STATE: &str = "managed_server";
+
+#[cfg(test)]
+#[path = "opencode_failure_replay.rs"]
+mod failure_replay;
 
 /// The session OpenCode created, and whether it accepted the initial prompt.
 pub struct LaunchReport {
@@ -495,6 +504,7 @@ impl OpenCodeSupervisor {
                 server_updated_ms: 0,
                 last_user_ms: now,
                 tail: String::new(),
+                failure_summary_checked: false,
             },
         );
         // Persist ownership before starting the turn. A 2xx async acceptance
@@ -660,6 +670,7 @@ impl OpenCodeSupervisor {
             if owned.server_updated_ms != 0
                 && server_updated_ms <= owned.server_updated_ms
                 && title == owned.title
+                && !needs_failure_summary_refresh(owned, sessions)
             {
                 continue;
             }
@@ -688,6 +699,7 @@ impl OpenCodeSupervisor {
                     last_user_ms,
                     server_updated_ms,
                     activity_ms,
+                    failure_summary_checked: native_failure_was_read(messages.as_ref()),
                 },
             );
         }
@@ -706,6 +718,7 @@ impl OpenCodeSupervisor {
                         last_user_ms,
                         server_updated_ms,
                         activity_ms,
+                        failure_summary_checked,
                     } = found;
                     let Some(owned) = current.sessions.get_mut(&id) else {
                         continue;
@@ -732,6 +745,7 @@ impl OpenCodeSupervisor {
                         activity_ms.max(owned.updated_at_ms)
                     };
                     owned.server_updated_ms = server_updated_ms;
+                    owned.failure_summary_checked |= failure_summary_checked;
                 }
                 save_record(&self.record_path, &current)?;
                 record = current;
@@ -3759,6 +3773,9 @@ pub(crate) fn render_messages(value: &Value) -> Result<String> {
         if !text.trim().is_empty() {
             transcript.push(format!("{}: {}", capitalize(role), text.trim()));
         }
+        if let Some(failure) = assistant_failure_text(message) {
+            transcript.push(failure);
+        }
     }
     let transcript = if transcript.is_empty() {
         "No text messages are available in this managed OpenCode session.".into()
@@ -3866,6 +3883,60 @@ fn message_text(message: &Value) -> String {
         .join("\n")
 }
 
+fn needs_failure_summary_refresh(owned: &OwnedSession, sessions: &Value) -> bool {
+    !owned.failure_summary_checked
+        && sessions.as_array().is_some_and(|rows| {
+            rows.iter()
+                .any(|row| row["id"] == owned.id && row["outcome"] == "failed")
+        })
+}
+
+fn native_failure_was_read(messages: Option<&Value>) -> bool {
+    messages.and_then(Value::as_array).is_some_and(|rows| {
+        rows.iter()
+            .any(|message| assistant_failure_text(message).is_some())
+    })
+}
+
+/// Native failures may contain no assistant text. Read only the public error
+/// type/message, never the provider response body, headers or encrypted content.
+/// This is diagnostic evidence, not permission to retry a tool or a turn.
+fn assistant_failure_text(message: &Value) -> Option<String> {
+    if message.pointer("/info/role").and_then(Value::as_str) != Some("assistant") {
+        return None;
+    }
+    let error = message.pointer("/info/error").filter(|e| e.is_object())?;
+    let kind = error
+        .get("type")
+        .or_else(|| error.get("name"))
+        .and_then(Value::as_str);
+    let detail = error
+        .get("message")
+        .or_else(|| error.pointer("/data/message"))
+        .and_then(Value::as_str);
+    let bounded = |text: &str, max: usize| {
+        let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+        let mut excerpt = text.chars().take(max).collect::<String>();
+        if text.chars().count() > max {
+            excerpt.push('…');
+        }
+        excerpt
+    };
+    let kind = kind
+        .map(|text| bounded(text, 80))
+        .filter(|text| !text.is_empty());
+    let detail = detail
+        .map(|text| bounded(text, 512))
+        .filter(|text| !text.is_empty());
+    Some(format!(
+        "Turn failed{}{}",
+        kind.map(|kind| format!(" ({kind})")).unwrap_or_default(),
+        detail
+            .map(|detail| format!(": {detail}"))
+            .unwrap_or_default()
+    ))
+}
+
 /// The text of the newest assistant message that has any, on one line.
 fn latest_assistant_text(value: &Value) -> Option<String> {
     value
@@ -3875,7 +3946,7 @@ fn latest_assistant_text(value: &Value) -> Option<String> {
             message.pointer("/info/role").and_then(Value::as_str) == Some("assistant")
         })
         .filter_map(|message| {
-            let text = message_text(message);
+            let text = assistant_failure_text(message).unwrap_or_else(|| message_text(message));
             let text = text.trim();
             (!text.is_empty()).then(|| text.split_whitespace().collect::<Vec<_>>().join(" "))
         })
@@ -4107,6 +4178,7 @@ fn add_owned(
             server_updated_ms: 0,
             last_user_ms: 0,
             tail: String::new(),
+            failure_summary_checked: false,
         },
     );
     Ok(true)
@@ -4823,6 +4895,7 @@ pub(crate) fn start_test_server(
                     server_updated_ms: 0,
                     last_user_ms: 0,
                     tail: String::new(),
+                    failure_summary_checked: false,
                 };
                 ((*id).to_owned(), session)
             })
@@ -5765,6 +5838,86 @@ mod tests {
     }
 
     #[test]
+    fn provider_failure_survives_v2_normalization_and_replaces_stale_watcher_text() {
+        let native = json!({"data":[
+            {"type":"assistant","time":{"created":2},"finish":"error",
+             "error":{"type":"provider.invalid-request","status":200,
+               "message":"misalignment_policy_violation: Potentially unintended activity.",
+               "response":{"body":"PRIVATE RESPONSE","headers":{"authorization":"SECRET"}}},
+             "content":[{"type":"reasoning","text":"PRIVATE REASONING"}]},
+            {"type":"assistant","time":{"created":1},
+             "content":[{"type":"text","text":"Watching CI; merge and deployment continue automatically."}]}
+        ]});
+        let normalized = normalize_v2_response("/api/session/s/message", native).unwrap();
+        let failure = "Turn failed (provider.invalid-request): misalignment_policy_violation: Potentially unintended activity.";
+        let transcript = render_messages(&normalized).unwrap();
+        assert!(transcript.ends_with(failure));
+        assert!(!transcript.contains("PRIVATE"));
+        assert!(!transcript.contains("SECRET"));
+        assert_eq!(latest_assistant_text(&normalized).as_deref(), Some(failure));
+        assert_eq!(
+            latest_assistant_summary(&normalized).as_deref(),
+            Some(failure)
+        );
+        assert_eq!(latest_assistant_tail(&normalized).as_deref(), Some(failure));
+
+        let mut recovered = normalized.as_array().unwrap().clone();
+        recovered.push(json!({"info":{"role":"assistant"},"parts":[{"type":"text","text":"Deployment verified."}]}));
+        assert_eq!(
+            latest_assistant_text(&json!(recovered)).as_deref(),
+            Some("Deployment verified.")
+        );
+    }
+
+    #[test]
+    fn native_error_details_are_bounded_and_v1_errors_remain_readable() {
+        let message = json!({"info":{"role":"assistant","error":{"name":"APIError","data":{"message":format!("bad\n{}", "é".repeat(2000)),"responseBody":"SECRET"}}},"parts":[]});
+        let failure = assistant_failure_text(&message).unwrap();
+        assert!(failure.starts_with("Turn failed (APIError): bad é"));
+        assert!(failure.ends_with('…'));
+        assert!(!failure.contains('\n'));
+        assert!(failure.chars().count() < 620);
+        assert!(!failure.contains("SECRET"));
+        assert!(assistant_failure_text(
+            &json!({"info":{"role":"user","error":{"message":"not provider evidence"}}})
+        )
+        .is_none());
+        assert!(
+            assistant_failure_text(&json!({"info":{"role":"assistant","error":null}})).is_none()
+        );
+    }
+
+    #[test]
+    fn legacy_failure_summary_refresh_is_once_only_and_does_not_scan_successful_history() {
+        let mut owned: OwnedSession = serde_json::from_value(json!({
+            "id":"failed","cwd":"/work","title":"task","summary":"Watching CI",
+            "createdAtMs":1,"updatedAtMs":2,"serverUpdatedMs":2
+        }))
+        .unwrap();
+        let failed = json!([{"id":"failed","outcome":"failed"}]);
+        assert!(needs_failure_summary_refresh(&owned, &failed));
+        assert!(!needs_failure_summary_refresh(
+            &owned,
+            &json!([{"id":"failed","outcome":"completed"}])
+        ));
+        assert!(!needs_failure_summary_refresh(
+            &owned,
+            &json!([{"id":"other","outcome":"failed"}])
+        ));
+        // A timed-out GET yields None. Old timestamps must not prevent a
+        // later read-only retry from recovering the missing failure evidence.
+        owned.failure_summary_checked |= native_failure_was_read(None);
+        assert!(needs_failure_summary_refresh(&owned, &failed));
+        owned.failure_summary_checked |= native_failure_was_read(Some(&json!([])));
+        assert!(needs_failure_summary_refresh(&owned, &failed));
+        let messages = json!([{"info":{"role":"assistant","error":{"type":"provider.invalid-request","message":"blocked"}},"parts":[]}]);
+        owned.failure_summary_checked |= native_failure_was_read(Some(&messages));
+        let saved = serde_json::to_value(&owned).unwrap();
+        let loaded = serde_json::from_value(saved).unwrap();
+        assert!(!needs_failure_summary_refresh(&loaded, &failed));
+    }
+
+    #[test]
     fn activity_time_skips_model_switches_and_reads_completion_times() {
         let messages = json!([
             {"info":{"role":"user","time":{"created":1_000}},"parts":[]},
@@ -5922,6 +6075,7 @@ mod tests {
                     server_updated_ms: 0,
                     last_user_ms: 0,
                     tail: String::new(),
+                    failure_summary_checked: false,
                 },
             )]),
         };
@@ -5940,6 +6094,7 @@ mod tests {
             server_updated_ms: 0,
             last_user_ms: 0,
             tail: String::new(),
+            failure_summary_checked: false,
         };
         let record = ServerRecord {
             api: ApiVersion::V1,
