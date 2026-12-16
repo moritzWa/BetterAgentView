@@ -21,13 +21,16 @@ export async function reviewTurns(db,p,ids) {
  for(const row of rows){const turn=byId.get(row.session_id)??{};turn[row.role]=row;byId.set(row.session_id,turn);}
  return byId;
 }
-export function reviewTurn(entry,turn={}) {
+export function reviewTurn(entry,turn={},includeOther=false) {
  const {row,urgent}=entry,{user,assistant}=turn;
  const reply=assistant&&(!user||Number(assistant.message_order)>Number(user.message_order))?assistant:null;
+ // A misleading Needs Input label must not turn an explicit passive waiter
+ // into an owner decision. Keep this narrow; a confirmed native blocker wins.
+ const passive=reply&&/(?:^|\n)\s*(?:watching|monitoring)\b[^\n]*\b(?:nothing (?:is )?needed from you|no (?:action|input) (?:is )?(?:needed|required)(?: from you)?)\b[.!]?\s*$/i.test(reply.text_tail??'');
  // A heartbeat, renaming a session, or a metadata-only edit must not reopen the turn.
  const key=createHash('sha256').update(JSON.stringify([row.session_id,user?.message_id,user?.content_hash,
    reply?.message_id,reply?.content_hash])).digest('base64url').slice(0,22);
  const preview=m=>m?readableExcerpt(m,600):null;
  return {...entry,owner_ms:Number(user?.created_at)||0,review_key:key,user:preview(user),agent:preview(reply),
-  deferral:entry.deferral??(!urgent&&((user&&!reply)||(['idle','unknown'].includes(row.category)&&!reply))?'not_ready':null)};
+  deferral:entry.deferral??(!includeOther&&!urgent&&passive?'monitors':!includeOther&&!urgent&&((user&&!reply)||(['idle','unknown'].includes(row.category)&&!reply))?'not_ready':null)};
 }

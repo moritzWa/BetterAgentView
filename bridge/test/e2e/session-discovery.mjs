@@ -19,7 +19,7 @@ async function post(path,token,body){
 }
 const publish=captured_at=>post('/v1/connector/runtime',writer,{available:true,partial:false,truncated:false,statuses,
  owner_view:{scope:'paired_owner',version:1,capture_id:'owner:'+device,captured_at,partial:false,
-  sessions:[row(LIVE,'idle','/fixtures/live'),row(PAUSED,'paused','/Users/m')].map(({group_key,listed,...rest})=>rest)}});
+  sessions:[row(LIVE,'task_done','/fixtures/live'),row(PAUSED,'paused','/Users/m')].map(({group_key,listed,...rest})=>rest)}});
 const refresh=()=>refreshChain=refreshChain.then(async()=>{await post('/v1/connector/checked',writer,{});await publish(Date.now());});
 async function rpc(name,args){
  if(failedRefresh)throw failedRefresh;

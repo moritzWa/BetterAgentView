@@ -601,16 +601,7 @@
                 "type": "string"
               },
               "status": {
-                "type": "string",
-                "enum": [
-                  "needs_input",
-                  "working",
-                  "task_done",
-                  "project_done",
-                  "idle",
-                  "ready_for_review",
-                  "unknown"
-                ]
+                "$ref": "#/definitions/DashboardCategory"
               },
               "directory": {
                 "type": "string"
@@ -882,6 +873,20 @@
       }
     ],
     "definitions": {
+      "DashboardCategory": {
+        "type": "string",
+        "enum": [
+          "needs_input",
+          "working",
+          "task_done",
+          "project_done",
+          "idle",
+          "ready_for_review",
+          "scheduled",
+          "paused",
+          "unknown"
+        ]
+      },
       "DeliveryStatus": {
         "type": "string",
         "enum": [
