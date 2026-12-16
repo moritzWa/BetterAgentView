@@ -18,7 +18,7 @@ test('MCP counts use only owner view membership, not 381 old done turns',()=>{
   assert.equal(result.counts.project_done,1);
   assert.equal(result.counts.idle,1);
   assert.deepEqual(result.owner_view,ownerCapture(dashboard));
-  assert.deepEqual(result.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project','opencode:host:idle']);
+  assert.deepEqual(result.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project']);
 });
 test('missing or invalid owner scope/version never falls back to desktop or history',()=>{
   for(const owner_view of [undefined,{...runtime.owner_view,scope:'desktop'},{...runtime.owner_view,version:2},dashboard]) {
@@ -27,7 +27,7 @@ test('missing or invalid owner scope/version never falls back to desktop or hist
   }
   for(const r of [{...runtime,owner_view:{...runtime.owner_view,partial:true}},runtime]) {
     const result=visibleView(r,{mac_seen_recently:true},140001);
-    assert.equal(result.exact,false);assert.equal(result.review_ids.length,4);
+    assert.equal(result.exact,false);assert.equal(result.review_ids.length,3);
   }
 });
 test('persisted and late legacy writes cannot feed or refresh the paired-owner view',async t=>{
@@ -72,7 +72,7 @@ test('persisted and late legacy writes cannot feed or refresh the paired-owner v
   assert(!JSON.stringify(map.get('runtime_meta:'+source)).includes(legacy.sessions[0].title));
   assert.equal(saved.statuses[0].status,'working');
   assert.equal((await gate.runtime('d|other-epoch')).owner_view,undefined);
-  assert.equal(visibleView(saved,{mac_seen_recently:true}).review_ids.length,4,'a retained owner view stays reviewable, marked stale');
+  assert.equal(visibleView(saved,{mac_seen_recently:true}).review_ids.length,3,'a retained owner view stays reviewable, marked stale');
   for(const [args,total] of [[{},5],[{directory:'/work'},4]]) {
     const pending=list(args);
     await new Promise(resolve=>setImmediate(resolve));
@@ -89,11 +89,11 @@ test('persisted and late legacy writes cannot feed or refresh the paired-owner v
   const empty=await list({});
   assert.equal(empty.snapshot_state,'fresh');assert.deepEqual(empty.counts,{total:0});assert.deepEqual(empty.directories,[]);
 });
-test('only fresh stalled/decision Working rows join the review queue, after completed work',()=>{
-  for(const extra of [{health:'potentially_stalled'},{reason:'question'}]) {
+test('only fresh confirmed Working blockers join the review queue, before completed work',()=>{
+  for(const extra of [{health:'failed'},{reason:'question'},{reason:'approval'},{reason:'failed'}]) {
     const r={...runtime,statuses:[{session_id:'working',...extra}]};
-    assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project','opencode:host:working','opencode:host:idle']);
-    assert.deepEqual(visibleView({...r,partial:true},{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project','opencode:host:idle']);
+    assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:working','opencode:host:task','opencode:host:project']);
+    assert.deepEqual(visibleView({...r,partial:true},{mac_seen_recently:true},100001).review_ids,['opencode:host:needs','opencode:host:task','opencode:host:project']);
   }
   assert.match(REVIEW_RULES,/Never infer permission to send, hide or close/);
 });
@@ -174,14 +174,14 @@ test('directory grouping matches actual UI directory headers, counts, membership
   const work=result.directories.find(d=>d.path==='/work');
   assert.deepEqual(work.sessions.map(s=>s.category),['needs_input','task_done','idle']);
   assert.deepEqual(work.working.map(s=>s.id),['opencode:host:working']);
-  assert.deepEqual(work.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:idle']);
+  assert.deepEqual(work.review_ids,['opencode:host:needs','opencode:host:task']);
   assert.equal(work.sessions.find(s=>s.session_id==='task').directory,'/work/.claude/worktrees/feature');
 });
 test('directory selection intersects the owner view without broadening its membership',()=>{
   for(const directory of ['cwd:/work','/work']) {
     const r=visibleView({...runtime,...observedOwner(directoryDashboard)},{mac_seen_recently:true},100001,{directory});
     assert.equal(r.directories.length,1);assert.equal(r.counts.total,4);
-    assert.deepEqual(r.review_ids,['opencode:host:needs','opencode:host:task','opencode:host:idle']);
+    assert.deepEqual(r.review_ids,['opencode:host:needs','opencode:host:task']);
     assert.deepEqual(r.directories[0].working.map(s=>s.id),['opencode:host:working']);
   }
   const filtered={...directoryDashboard,sessions:directoryDashboard.sessions.filter(s=>s.session_id==='needs')};
@@ -189,9 +189,9 @@ test('directory selection intersects the owner view without broadening its membe
   const missing=visibleView(runtime,{mac_seen_recently:true},100001,{directory:'/not-visible'});
   assert.deepEqual(missing.directories,[]);assert.equal(missing.counts.total,0);assert.equal(missing.directory_found,false);
 });
-test('a fresh stalled Working row is reviewed only in its selected directory',()=>{
-  const r={...runtime,statuses:[{session_id:'working',health:'potentially_stalled'}]};
-  assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001,{directory:'/work'}).directories[0].review_ids,['opencode:host:needs','opencode:host:task','opencode:host:working','opencode:host:idle']);
+test('a fresh failed Working row is reviewed only in its selected directory',()=>{
+  const r={...runtime,statuses:[{session_id:'working',health:'failed'}]};
+  assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001,{directory:'/work'}).directories[0].review_ids,['opencode:host:needs','opencode:host:working','opencode:host:task']);
   assert.deepEqual(visibleView(r,{mac_seen_recently:true},100001,{directory:'/other'}).directories[0].review_ids,['opencode:host:project']);
 });
 
@@ -228,7 +228,7 @@ test('voice response keeps UI membership and ordering without duplicate IDs, zer
  assert.equal(work.sessions[0].agent,'Deployed and verified.');
  assert(!JSON.stringify(result).includes('review_ids'));
  const stalled=voiceView(visibleView({...runtime,statuses:[{session_id:'working',health:'potentially_stalled'}]},{mac_seen_recently:true},100001));
- assert.equal(stalled.directories.find(d=>d.path==='/work').working[0].review,true);
+ assert.equal(stalled.directories.find(d=>d.path==='/work').working[0].review,undefined);
  const missing=voiceView(visibleView({...runtime,owner_view:undefined},{},100001));
  assert.equal(missing.counts,null);assert.deepEqual(missing.directories,[]);assert.match(missing.warning,/unavailable/);
  const stale=voiceView(visibleView(runtime,{mac_seen_recently:true},140001));

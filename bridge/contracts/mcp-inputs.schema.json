@@ -34,6 +34,11 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
+      "include_other_sessions": {
+        "default": false,
+        "description": "Only when explicitly requested: include working, idle, scheduled, paused, workers and monitors. Never enable automatically on exhaustion.",
+        "type": "boolean"
+      },
       "reviewed_keys": {
         "default": [],
         "description": "Cumulative review_key values of turns already presented or skipped. A new reply gets a new key.",
@@ -53,7 +58,7 @@
       },
       "reviewed_ids": {
         "default": [],
-        "description": "Skip these sessions even if they have new replies; for ordinary review use reviewed_keys instead.",
+        "description": "Cumulative exact candidate.id values explicitly skipped as whole sessions, including future replies. Preserve all earlier IDs; for ordinary turn review use reviewed_keys instead.",
         "maxItems": 1000,
         "type": "array",
         "items": {

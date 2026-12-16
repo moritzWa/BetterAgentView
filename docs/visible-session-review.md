@@ -111,8 +111,9 @@ not by `list_sessions(query="dating", view="all")`).
 
 Review queues and name lookups now have separate contracts:
 
-- Review (`list_visible_sessions`, `next_visible_session`, `list_sessions` without
-  `query`) keeps Paused and Scheduled out. `list_sessions` reports how many in
+- Review keeps Paused and Scheduled out unless explicitly requested. The visible
+  review tools also admit a fresh confirmed native blocker requiring owner input.
+  `list_sessions` without `query` reports excluded sessions in
   `off_list`, and its `counts` / `counts_complete` describe the live inventory only.
 - `list_sessions(view="all")` adds Paused and Scheduled owner-snapshot rows.
 - `list_sessions(query)` and `session_brief(query)` also search the owner's own
@@ -173,24 +174,32 @@ Keep the exact directory filter, or omit it for the whole paired-owner view.
 Carry each presented or skipped turn’s `review_key` in `reviewed_keys` on the next
 or list call. Merely fetching a candidate does not acknowledge it. Reply content
 or message identity changes the key; a heartbeat or title edit does not. The
-client carries these keys across the walk. `reviewed_ids` is a whole-session skip,
-including future replies. There is no persistent seen state across unrelated chats.
+client carries the cumulative keys across the walk. `reviewed_ids` is a cumulative
+whole-session skip, including future replies. Never replace earlier IDs with only
+the last ID. Actions use the exact returned `candidate.id`, not a title-derived
+or reconstructed ID. There is no persistent seen state across unrelated chats.
 
-Fresh native questions, approvals and confirmed failures come first. Within
-that group and then among ordinary ready rows, newest owner outbound comes
+Fresh native questions, approvals and confirmed failures come first, then
+Needs Input decisions, then Done work (`task_done`, `project_done` and
+`ready_for_review`). Within each status tier, newest owner outbound comes
 first across projects. The clock is the creation time of the latest visible
 owner-role message, never reply time, session update time or last-open time.
 Known harness and peer envelopes are excluded. An unmarked automated prompt
 stored as an ordinary user message cannot be distinguished by this mirror.
 Never-messaged or unsynced sessions follow dated ones in their tier. Equal times
-use dashboard status priority, then stable session ID. A possible stall alone
+use stable session ID. A possible stall alone
 does not outrank a confirmed blocker or override owner recency.
 
-Idle/unknown rows need a visible reply. A superseded reply from before the latest
-owner prompt is not context for that prompt. Routine working rows, workers,
-passive monitors, unsupported providers and outbox holds are deferred. Existing
-fresh native exceptions can raise workers and monitors. Scheduled, Paused and
-hidden sessions never enter the queue. A scoped exhaustion or directory miss
+Idle/unknown rows are excluded even when they have a visible reply. A superseded
+reply from before the latest owner prompt is not context for that prompt. Routine
+working rows, workers and passive monitors are deferred. Only fresh native
+questions, approvals or confirmed failures can raise these deferred rows; a
+generic reply reason or possible stall cannot. Scheduled and Paused are excluded
+unless a fresh confirmed blocker requires owner attention.
+When explicitly requested, `include_other_sessions=true` expands the next queue
+to these statuses, workers and monitors. Unsupported providers, hidden sessions
+and outbox holds remain excluded. On exhaustion, stop instead of enabling the
+opt-in or falling through to working sessions. A scoped exhaustion or directory miss
 says nothing about any other project. No review action grants permission to send,
 hide, archive or close.
 

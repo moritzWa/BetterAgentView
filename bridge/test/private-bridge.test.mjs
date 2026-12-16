@@ -322,7 +322,7 @@ test('stale sends require confirmation, cancellation unblocks the queue and expi
 
 // Exercise the deployed route shape, including connector auth and validation,
 // gate storage, MCP auth, and the history mirror, without a production account.
-test('connector upload to MCP review excludes idle inventory until an answer is available',async()=>{
+test('connector upload excludes answered idle inventory until explicitly requested or Done',async()=>{
   const object=new WakeGate({storage:storage()});
   const isolatedNamespace={idFromName:x=>x,get:()=>({fetch:(url,init)=>object.fetch(new Request(url,init))})};
   const isolatedEnv={...env,GATE:isolatedNamespace};
@@ -349,8 +349,15 @@ test('connector upload to MCP review excludes idle inventory until an answer is 
   await post('/v1/connector/checked',writerToken,{});
   await post('/v1/connector/runtime',writerToken,{available:true,partial:false,statuses:[],
     owner_view:ownerCapture({captured_at:Date.now(),sessions:[...workers,diagram,paper]})});
+  assert.equal((await rpc('next_visible_session',{})).state,'exhausted');
+  assert.equal((await rpc('list_visible_sessions',{})).counts.total,0);
+  const opted=await rpc('next_visible_session',{include_other_sessions:true,reviewed_ids:[...workers,paper].map(s=>s.id)});
+  assert.equal(opted.candidate.id,diagram.id);assert.equal(opted.candidate.status,'idle');
+  diagram.category='task_done';
+  await post('/v1/connector/runtime',writerToken,{available:true,partial:false,statuses:[],
+    owner_view:ownerCapture({captured_at:Date.now(),sessions:[...workers,diagram,paper]})});
   const first=await rpc('next_visible_session',{});
-  assert.equal(first.candidate.id,diagram.id);assert.equal(first.candidate.status,'idle');
+  assert.equal(first.candidate.id,diagram.id);assert.equal(first.candidate.status,'task_done');
   const brief=await rpc('session_brief',{session_id:first.candidate.id});
   assert.equal(brief.session.title,diagram.title);assert.equal(brief.transcript[0].text,'Penguin canary visible text');
   assert.equal(first.candidate.agent,'Diagram ready.');

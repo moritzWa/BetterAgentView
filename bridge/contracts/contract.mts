@@ -90,7 +90,7 @@ export const outboundPageKey=z.string().regex(/^[1-9][0-9]{0,18}$/);
 const reviewedKeys=z.array(z.string().min(1).max(4096)).max(1000).default([]).describe('Cumulative review_key values of turns already presented or skipped. A new reply gets a new key.');
 export const toolInputs={
   list_visible_sessions:z.object({reviewed_keys:reviewedKeys,inventory:z.boolean().default(false).describe('Use only for explicit full visible inventory or dashboard counts.'),directory:z.string().min(1).max(4100).optional(),include_scheduled_and_paused:z.boolean().default(false)}),
-  next_visible_session:z.object({reviewed_keys:reviewedKeys,directory:z.string().min(1).max(4100).optional().describe("Exact directory path from list_visible_sessions. Omit for whole-dashboard review."),reviewed_ids:z.array(id).max(1000).default([]).describe("Skip these sessions even if they have new replies; for ordinary review use reviewed_keys instead.")}),
+  next_visible_session:z.object({include_other_sessions:z.boolean().default(false).describe('Only when explicitly requested: include working, idle, scheduled, paused, workers and monitors. Never enable automatically on exhaustion.'),reviewed_keys:reviewedKeys,directory:z.string().min(1).max(4100).optional().describe("Exact directory path from list_visible_sessions. Omit for whole-dashboard review."),reviewed_ids:z.array(id).max(1000).default([]).describe("Cumulative exact candidate.id values explicitly skipped as whole sessions, including future replies. Preserve all earlier IDs; for ordinary turn review use reviewed_keys instead.")}),
   list_artifacts:z.object({session_id:id}),
   preview_artifact:z.object({artifact_id:id}),
   mac_presence:z.object({}),snapshot_diagnostics:z.object({}),new_since_last_check:z.object({}),

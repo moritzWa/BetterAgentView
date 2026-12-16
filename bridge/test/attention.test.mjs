@@ -315,7 +315,7 @@ test('voice next applies live priority and carries exact IDs through a refreshed
  } finally {runtime=old;}
 });
 
-test('review includes answered idle projects and defers workers without a decision',async()=>{
+test('voice review stops after decisions and Done, with explicit opt-in for other sessions',async()=>{
  const old=runtime;
  try {
   const fixture=JSON.parse(await readFile(new URL('./fixtures/dashboard.json',import.meta.url)));
@@ -344,17 +344,13 @@ test('review includes answered idle projects and defers workers without a decisi
   assert.equal(scoped.state,'exhausted');assert.equal(scoped.directory,diagram.directory_path);
   assert.equal(scoped.coverage.deferred.workers,6);
   const reviewList=await rpc('list_visible_sessions',{});
-  assert.deepEqual(reviewList.directories.flatMap(d=>d.sessions).map(s=>s.id),[stopped,diagram,owner,task].map(r=>r.id));
+  assert.deepEqual(reviewList.directories.flatMap(d=>d.sessions).map(s=>s.id),[stopped,owner,task].map(r=>r.id));
   const reviewed_ids=[];
-  for(const expected of [stopped,diagram,owner,task]) {
+  for(const expected of [stopped,owner,task]) {
    const next=await rpc('next_visible_session',{reviewed_ids});
    assert.equal(next.state,'ready');assert.equal(next.directory,null);
    assert.equal(next.candidate.id,expected.id);assert.equal(next.candidate.directory,expected.directory_path);
-   assert.equal(next.coverage.reviewed,reviewed_ids.length);assert.equal(next.coverage.remaining,4-reviewed_ids.length);
-   if(expected===diagram) {
-    const brief=await rpc('session_brief',{session_id:next.candidate.id});
-    assert.equal(brief.session.dashboard_status,'idle');assert.equal(brief.transcript.at(-1).text,'The remaining runs need review.');
-   }
+   assert.equal(next.coverage.reviewed,reviewed_ids.length);assert.equal(next.coverage.remaining,3-reviewed_ids.length);
    reviewed_ids.push(expected.id);
    // Status and order changes do not reselect acknowledged IDs.
    capture.sessions=capture.sessions.map(s=>s.id===expected.id?{...s,category:'needs_input'}:s);
@@ -363,6 +359,30 @@ test('review includes answered idle projects and defers workers without a decisi
   const end=await rpc('next_visible_session',{reviewed_ids:[...reviewed_ids,diagram.id,'opencode:host:no-longer-visible']});
   assert.equal(end.state,'exhausted');assert.equal(end.candidate,null);
   assert.equal(end.coverage.reviewed,4);assert.equal(end.coverage.remaining,0);assert.equal(end.coverage.deferred.monitors,1);assert.equal(end.coverage.deferred.workers,6);
+  // Exhaustion must not silently widen the default review. Explicit widening can
+  // visit every supported status, preserving cumulative exact candidate IDs.
+  const expanded=[...reviewed_ids];
+  const remaining=new Set([diagram,paper,...workers,monitor,working,...hiddenShelves].map(s=>s.id));
+  while(remaining.size){
+   const next=await rpc('next_visible_session',{reviewed_ids:expanded,include_other_sessions:true});
+   assert.equal(next.state,'ready');assert(remaining.delete(next.candidate.id),next.candidate.id);
+   expanded.push(next.candidate.id);
+  }
+  assert.equal((await rpc('next_visible_session',{reviewed_ids:expanded,include_other_sessions:true})).state,'exhausted');
+  runtime.statuses=[status(working.session_id,{reason:'reply'}),status(stopped.session_id,{health:'potentially_stalled'})];
+  assert.equal((await rpc('next_visible_session',{reviewed_ids})).state,'exhausted','reply and possible stall are not confirmed blockers');
+  runtime.statuses=[status(workers[0].session_id,{reason:'approval'})];
+  runtime.checked_at=Date.now()-60_000;
+  assert.equal((await rpc('next_visible_session',{reviewed_ids})).state,'exhausted','stale native blockers cannot raise deferred sessions');
+  runtime.checked_at=Date.now();
+  for(const shelf of hiddenShelves){
+   runtime.statuses=[status(shelf.session_id,{reason:'question'})];
+   assert.equal((await rpc('next_visible_session',{reviewed_ids})).candidate.id,shelf.id,'only a fresh confirmed blocker can raise a shelved session by default');
+   runtime.checked_at=Date.now()-60_000;
+   assert.equal((await rpc('next_visible_session',{reviewed_ids})).state,'exhausted');
+   runtime.checked_at=Date.now();
+  }
+  runtime.statuses=[status(workers[0].session_id,{reason:'approval'})];
   // No deferral changes visibility; a fresh, real decision raises even a worker.
   runtime.statuses[0].reason='approval';
   assert.equal((await rpc('next_visible_session',{reviewed_ids})).candidate.id,workers[0].id);
@@ -563,6 +583,27 @@ test('a runtime-only wait ignores stale history and a short cap bounds the wait'
  let t=Date.now();await g.activity(source,true,'runtime',{max_wait:4000});assert(Date.now()-t<500,'fresh runtime must not wait for stale history');
  values.set(`runtime_checked:${source}`,Date.now()-60_000);
  t=Date.now();await g.activity(source,true,'runtime',{max_wait:300});const took=Date.now()-t;assert(took>=250&&took<1500,'stale runtime waits only up to the cap, took '+took);
+});
+
+test('voice review prioritizes Needs Input over newer Done and preserves exact action targets',async()=>{
+ const old=runtime;
+ try {
+  const directory='/review/decisions',now=Date.now();
+  const row=(session_id,category)=>({session_id,id:'opencode:host:'+session_id,title:'Same spoken title',category,provider:'OpenCode',directory,directory_id:'cwd:'+directory,directory_path:directory,directory_label:directory});
+  const decision=row('older-decision','needs_input'),done=row('newer-completion','task_done'),monitor=row('misclassified-waiter','needs_input');
+  for(const [r,at] of [[decision,now-10000],[done,now]])await seed(r.session_id,r.title,[{...turn(1,'user','Work on this.'),created_at:at},{...turn(2,'assistant',r===decision?'Choose A or B?':'Completed and verified.'),created_at:at+1}]);
+  await seed(monitor.session_id,monitor.title,[turn(1,'user','Watch the deploy.'),turn(2,'assistant','Watching the deploy; it reports by itself, nothing needed from you.')]);
+  runtime={available:true,partial:false,checked_at:now,statuses:[],...observedOwner({captured_at:now,sessions:[monitor,done,decision]})};
+  const first=await rpc('next_visible_session',{directory});assert.equal(first.candidate.id,decision.id);
+  const second=await rpc('next_visible_session',{directory,reviewed_keys:[first.candidate.review_key]});assert.equal(second.candidate.id,done.id);
+  const end=await rpc('next_visible_session',{directory,reviewed_keys:[first.candidate.review_key,second.candidate.review_key]});assert.equal(end.state,'exhausted');assert.equal(end.coverage.deferred.monitors,1);
+  runtime.statuses=[status(monitor.session_id,{reason:'question'})];
+  assert.equal((await rpc('next_visible_session',{directory})).candidate.id,monitor.id,'a fresh confirmed blocker overrides passive wording');
+  runtime.statuses=[];
+  await store.apply(writer,{version:1,batch_id:'monitor-now-needs-decision',session_id:monitor.session_id,kind:'delta',from:100,through:110,session:{title:monitor.title,archived:false,deleted:false,visible_before:null},messages:[turn(2,'assistant','Watching the checks, nothing needed from you.\n\nChoose A or B?')],delete_ids:[]});
+  assert.equal((await rpc('next_visible_session',{directory,reviewed_ids:[decision.id,done.id]})).candidate.id,monitor.id,'earlier passive wording cannot hide a later owner decision');
+  assert.match(SERVER_INSTRUCTIONS,/On exhausted, stop/);assert.match(SERVER_INSTRUCTIONS,/cumulative reviewed_ids/);assert.match(SERVER_INSTRUCTIONS,/exact returned candidate.id/);
+ } finally {runtime=old;}
 });
 
 test('owner outbound C B A beats reversed reply chronology; review keys only suppress unchanged items',async()=>{
