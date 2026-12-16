@@ -414,6 +414,7 @@ fn owned(entry: &Entry, messages: &Value) -> OwnedSession {
         server_updated_ms: 0,
         last_user_ms: 0,
         tail: String::new(),
+        failure_summary_checked: false,
     }
 }
 

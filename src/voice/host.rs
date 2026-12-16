@@ -284,8 +284,8 @@ fn needs_you_because(session: &AgentSession) -> Option<String> {
             Some(crate::turn_classifier::UNFINISHED_TURN) => {
                 "its turn stopped without a completed result; review it or send a message to resume"
             }
-            Some("turn failed") => {
-                "its last turn failed; send it a message such as \"continue\" to retry it"
+            Some("turn failed" | "child turn failed") => {
+                "its last turn failed; inspect the native error and existing job results before resuming authorized work; do not automatically retry policy blocks or uncertain writes"
             }
             Some("question asked") => {
                 "it asked a question in OpenCode and waits for the answer there"
@@ -1139,5 +1139,18 @@ mod tests {
         );
         assert_eq!(search_words("the a of"), Vec::<String>::new());
         assert_eq!(search_words("pilot, pilot!"), ["pilot"]);
+    }
+
+    #[test]
+    fn failed_turn_guidance_does_not_prescribe_blind_continuation() {
+        for raw in ["turn failed", "child turn failed"] {
+            let row = external_row("ses_failed", SessionState::NeedsInput, Some(raw));
+            let why = needs_you_because(&row).unwrap();
+            assert!(why.contains("inspect the native error and existing job results"));
+            assert!(why.contains("authorized work"));
+            assert!(why.contains("do not automatically retry policy blocks or uncertain writes"));
+            assert!(!why.contains("\"continue\""));
+            assert!(!why.contains("developer's answer"));
+        }
     }
 }

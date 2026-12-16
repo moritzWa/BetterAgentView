@@ -25,7 +25,7 @@ pub(super) fn project(session: &AgentSession) -> RuntimeStatus {
         Some(match session.raw_state.as_deref() {
             Some("permission requested") => Reason::Approval,
             Some("question asked") => Reason::Question,
-            Some("turn failed") => Reason::Failed,
+            _ if session.turn_failed() => Reason::Failed,
             _ => Reason::Reply,
         })
     } else {

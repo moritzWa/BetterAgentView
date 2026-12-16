@@ -519,6 +519,17 @@ fn runtime_projection_includes_requested_directory_but_never_chat_or_tool_payloa
     assert_eq!(status["directory"], "PRIVATE_PATH");
     assert!(!status.to_string().contains("PRIVATE_TOOL_OUTPUT"));
     assert!(!status.to_string().contains("PRIVATE_TITLE"));
+    for raw in [
+        "turn failed",
+        "child turn failed",
+        crate::domain::TURN_DIED_RAW_STATE,
+    ] {
+        session.raw_state = Some(raw.into());
+        let failed = runtime::project(&session);
+        assert_eq!(failed.reason, Some(contract::Reason::Failed), "{raw}");
+        assert_eq!(failed.health, contract::Health::Failed, "{raw}");
+        assert!(failed.can_message, "manual continuation remains available");
+    }
     session.state = SessionState::Working;
     session.raw_state = None;
     assert_eq!(
