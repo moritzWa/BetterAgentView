@@ -86,6 +86,19 @@ private-bridge pass.
 
 ## Investigating a detail lookup
 
+For `list_visible_sessions` or `next_visible_session` failures, correlate
+`bridge_mcp_read_received` and `bridge_mcp_read_outcome` by `request_id` in
+Workers Logs. The same ID is returned as `X-Request-Id`, in structured read
+errors, and in `/v1/timings`. Audit events contain no arguments or session text.
+An arrival without an outcome identifies a request that reached the Worker;
+an absent completed timing record alone does not establish non-arrival.
+Review reads have a 12-second total server budget, including teardown, and at
+most one transient retry with a fresh connection and authorization check.
+Timeout/unavailable errors carry the failed action and retry guidance, never
+an invented candidate or an exhausted queue. The initial body read is bounded
+separately by size and time. See
+[the incident evidence and limits](test/e2e/REVIEW-READ-RESILIENCE.md).
+
 For a reported detail-lookup failure, first compare the client's exact tool and
 arguments with `/v1/timings`. HTTP 200 alone is not success: inspect `error`,
 `lookup_state`, `history_state`, and `message_count`. A successful brief reports
