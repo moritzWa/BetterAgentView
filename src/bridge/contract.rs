@@ -5,6 +5,7 @@ pub const BATCH_CHUNK: usize = 400;
 pub const BATCH_MESSAGES: usize = 500;
 pub const SNAPSHOT_STATUSES: usize = 1000;
 pub const ARTIFACT_BYTES: usize = 512000;
+pub const ROUTE_REMINDER_PAGE: &str = "/v1/connector/reminders";
 pub const ROUTE_RUNTIME: &str = "/v1/connector/runtime";
 pub const ROUTE_CHECKED: &str = "/v1/connector/checked";
 pub const ROUTE_POLL: &str = "/v1/connector/poll";
@@ -67,6 +68,8 @@ pub struct BridgeContracts {
     pub read_context: ReadContext,
 
     pub receipt_response: ReceiptResponse,
+
+    pub reminder_page: ReminderPage,
 
     pub runtime_snapshot: RuntimeSnapshot,
 
@@ -339,6 +342,9 @@ pub struct VisibilityLease {
 
     pub operation_id: String,
 
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub schedule: Option<ScheduleRequest>,
+
     pub session_id: String,
 }
 
@@ -347,7 +353,39 @@ pub struct VisibilityLease {
 pub enum VisibilityAction {
     Hide,
 
+    Schedule,
+
     Unhide,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScheduleRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub due_at: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration_seconds: Option<i64>,
+
+    pub kind: Kind,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reminder_id: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Cancel,
+
+    Keep,
+
+    Reminder,
+
+    Snooze,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -614,6 +652,42 @@ pub enum DeliveryStatus {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct ReminderPage {
+    pub capture_id: String,
+
+    pub captured_at: i64,
+
+    pub complete: bool,
+
+    pub page: i64,
+
+    pub reminders: Vec<SessionReminder>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SessionReminder {
+    pub deferred: bool,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deferred_at_ms: Option<i64>,
+
+    pub due_at: String,
+
+    pub reminder_id: String,
+
+    pub session_id: String,
+
+    pub status: String,
+
+    pub text: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text_truncated: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct RuntimeSnapshot {
     pub available: bool,
 
@@ -627,6 +701,9 @@ pub struct RuntimeSnapshot {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub project_catalog: Option<ProjectCatalog>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reminders: Option<ReminderSnapshot>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snapshot_trace: Option<SnapshotTrace>,
@@ -791,6 +868,21 @@ pub struct ProjectDirectory {
     pub path: String,
 
     pub session_count: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReminderSnapshot {
+    pub available: bool,
+
+    pub captured_at: i64,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+
+    pub partial: bool,
+
+    pub reminders: Vec<SessionReminder>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

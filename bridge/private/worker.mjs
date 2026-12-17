@@ -3,7 +3,7 @@ import { openDatabase } from './database.mjs';
 import { gateClient } from './gate.mjs';
 import { Outbox } from './outbox.mjs';
 import { Starts } from './starts.mjs';
-import { isEnqueueTool, privateMcp } from './mcp.mjs';
+import { isEnqueueTool, isScheduleTool, privateMcp } from './mcp.mjs';
 import { Timing } from './timing.mjs';
 import {ReadTrace,tracedReads} from './read-trace.mjs';
 import { SyncStore } from '../sync/store.mjs';
@@ -11,8 +11,9 @@ import { privateHandler } from '../sync/http.mjs';
 import { digest, SyncError } from '../sync/projection.mjs';
 import { RuntimeSnapshot } from './runtime.mjs';
 import {publishArtifact} from './artifacts.mjs';
-import {CheckedRequest,EmptyRequest,ProbeResult,AckRequest,StartAckRequest,routes,toolInputs} from '../contracts/contract.mjs';
+import {ReminderPage,CheckedRequest,EmptyRequest,ProbeResult,AckRequest,StartAckRequest,routes,toolInputs} from '../contracts/contract.mjs';
 import {responseByRoute} from '../contracts/responses.mjs';
+import {ReadBudget,reviewRead,reviewReadError,transientReadError,readTimedOut,boundedCleanup,REVIEW_READ_MS} from './read-budget.mjs';
 export { WakeGate } from './gate.mjs';
 
 const AUTH_PATHS=new Set(['/register','/authorize','/token','/revoke','/pair/start','/pair/token','/pair','/consent','/auth/google/callback']);
@@ -21,21 +22,24 @@ async function wire(schema,request,code='invalid_connector_request') {
   if(!parsed.success)throw new SyncError(code,400);
   return parsed.data;
 }
-async function bounded(request,limit) {
+async function bounded(request,limit,timeout=0) {
   if(!request.body)return request;
   const reader=request.body.getReader(),chunks=[];let n=0;
+  let timer;
+  const deadline=timeout?new Promise((_,reject)=>{timer=setTimeout(()=>reject(new SyncError('request_body_timeout',408)),timeout);}):null;
   try {
-    for(;;) { const {done,value}=await reader.read();if(done)break;n+=value.length;
-      if(n>limit){await reader.cancel();throw new SyncError('request_too_large',413);}chunks.push(value); }
-  } finally {reader.releaseLock();}
+    for(;;) { const {done,value}=await (deadline?Promise.race([reader.read(),deadline]):reader.read());if(done)break;n+=value.length;
+      if(n>limit)throw new SyncError('request_too_large',413);chunks.push(value); }
+  } catch(error){reader.cancel().catch(()=>{});throw error;}
+  finally {clearTimeout(timer);reader.releaseLock();}
   const bytes=new Uint8Array(n);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
   return new Request(request.url,{method:request.method,headers:request.headers,body:bytes});
 }
 // Never copy client-supplied names, IDs, arguments, headers, or response bodies into the audit.
-const writeTools=new Set(['send_session_message','start_session','hide_session','unhide_session','cancel_message','edit_queued_message','cancel_start']);
+const writeTools=new Set(['send_session_message','start_session','hide_session','unhide_session','snooze_session','set_session_reminder','cancel_session_reminder','unsnooze_session','cancel_message','edit_queued_message','cancel_start']);
 const writeErrors=new Set([
   'unauthorized','write_permission_required','device_disconnected','session_not_found','start_not_found',
-  'invalid_message','invalid_edit_text','message_reference_required','invalid_start','invalid_directory','invalid_read_context','invalid_visibility_request',
+  'invalid_message','invalid_edit_text','message_reference_required','invalid_start','invalid_directory','invalid_read_context','invalid_visibility_request','invalid_schedule_request',
   'directory_not_allowed','operation_id_conflict','context_changed_re_read_and_confirm',
   'history_changed_re_read_and_confirm','cannot_cancel_admitted_or_inflight_message','operation_failed',
 ]);
@@ -58,15 +62,15 @@ async function writeOutcome(response,tool,args) {
   if(rpc?.result?.isError&&!toolInputs[tool].safeParse(args).success)return 'invalid_arguments';
   return 'mcp_rejected_before_handler';
 }
-export function application({database=openDatabase,writeLog=record=>console.info(record),readLog=record=>console.info(record)}={}) {
-  const app={async fetch(request,env,envelope,defer,readTrace) {
+export function application({database=openDatabase,writeLog=record=>console.info(record),reviewReadMs=REVIEW_READ_MS,readLog=record=>console.info(record)}={}) {
+  const app={async fetch(request,env,envelope,defer,budget,readTrace) {
     const url=new URL(request.url),path=url.pathname;
     if(path==='/health')return json({ok:true,private:true});
     if(path==='/oauth/test-callback')return html('<h1>Authorization callback received</h1><p>The integration test can finish exchanging its one-use code. You can close this tab.</p>');
     if(!env.ISSUER || url.origin!==env.ISSUER || !env.GATE) return json({error:'not_configured'},503);
-    const gate=gateClient(env.GATE,OWNER);
+    const rawGate=gateClient(env.GATE,OWNER),gate=budget?budget.wrap(rawGate,'gate'):rawGate;
     const authHeader=request.headers.get('authorization')??'',token=authHeader.startsWith('Bearer ')?authHeader.slice(7):'';
-    let db;
+    let db,connected,closeConnection,removeCleanup;
     try {
       if(Number(request.headers.get('content-length')??0)>1_000_000)throw new SyncError('request_too_large',413);
       if(path.startsWith('/.well-known/'))return await new OwnerAuth(null,env).handle(request)??json({error:'not_found'},404);
@@ -114,28 +118,46 @@ export function application({database=openDatabase,writeLog=record=>console.info
       if(!env.DATABASE_URL)throw new SyncError('not_configured',503);
       const timing=new Timing();
       if(readTrace)readTrace.stage='database_connect';
-      db=await timing.time('connect',()=>database(env.DATABASE_URL));
+      if(budget)budget.phase='connect';
+      const connection=timing.time('connect',()=>database(env.DATABASE_URL,{reviewRead:Boolean(budget)}));
+      let closing;
+      closeConnection=()=>closing??=connection.then(value=>value.close());
+      if(budget)removeCleanup=budget.onExpire(()=>{
+        const cleanup=boundedCleanup(closeConnection());
+        defer?.(cleanup);
+        return cleanup;
+      });
+      connected=await connection;
+      db=budget?budget.wrap(connected,'database'):connected;
+      budget?.check();
       const auth=await new OwnerAuth(db,env,{gate}).handle(request);if(auth)return auth;
       const store=new SyncStore(db),outbox=new Outbox(db,gate),starts=new Starts(db,gate);
       if(path==='/v1/timings' && request.method==='GET') {
         await store.authenticate(token,'read');
         return json(await gate.callLog(Math.min(336,Math.max(1,Number(url.searchParams.get('hours'))||24))));
       }
+      if(path===routes.reminderPage && request.method==='POST') {
+        request=await bounded(request,96000);
+        await store.authenticate(token,'sync');
+        const page=await wire(ReminderPage,request,'invalid_reminder_page');
+        if(new TextEncoder().encode(JSON.stringify(page)).length>96000)throw new SyncError('invalid_reminder_page',413);
+        return json(await gate.setReminders(await digest(token),page));
+      }
       if(path==='/mcp') {
         if(readTrace)readTrace.stage='authentication';
         const principal=await timing.time('auth',()=>store.authenticate(token,'read'));
         if(readTrace){try{readTrace.bind(principal,envelope.params?.arguments);}catch{readTrace.fields.diagnostic_error=true;}readTrace.stage='freshness';}
         const tool=envelope?.method==='tools/call'?envelope.params?.name:null;
-        const queueWrite=isEnqueueTool(tool)||tool==='cancel_message'||tool==='edit_queued_message';
+        const queueWrite=isEnqueueTool(tool)||isScheduleTool(tool)||tool==='cancel_message'||tool==='edit_queued_message';
         const initialPresence=queueWrite?undefined:await timing.time('touch',()=>gate.activity(`${principal.device_id}|${principal.database_epoch}`));
         if(readTrace)readTrace.stage='dispatch';
-        return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer,readTrace});
+        return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer,readBudget:budget,readTrace});
       }
       if(path===routes.lease && request.method==='POST') {
         await wire(EmptyRequest,request);
         const principal=await store.authenticate(token,'sync'),value=await gate.inspect(await digest(token));
         // Old connectors must never interpret a registry operation as a prompt.
-        const message=await outbox.lease(principal,url.searchParams.get('session_visibility')==='1');
+        const message=await outbox.lease(principal,url.searchParams.get('session_visibility')==='1',url.searchParams.get('session_scheduling')==='1');
         if(!message)await gate.clear(`${principal.device_id}|${principal.database_epoch}`,value.generation);
         if(message?.action)return json({message:null,visibility:message});
         return json({message});
@@ -162,6 +184,7 @@ export function application({database=openDatabase,writeLog=record=>console.info
       }
       return await privateHandler(store)(request);
     } catch(e) {
+      if(budget&&(readTimedOut(e)||transientReadError(e)))throw e;
       if(e instanceof SyncError){const response=json({error:e.code},e.status);if(e.status===401)response.headers.set('WWW-Authenticate',`Bearer resource_metadata="${env.ISSUER}/.well-known/oauth-protected-resource/mcp"`);return response;}
       if(e?.status===401)return json({error:'unauthorized'},401);
       // Static class/code only. Never log the message, stack, URL, token or SQL.
@@ -169,42 +192,87 @@ export function application({database=openDatabase,writeLog=record=>console.info
       const code=/^[A-Z0-9_]{1,60}$/.test(String(e?.code??''))?String(e.code):'UNKNOWN';
       console.error('bridge_request_failed',name,code);
       return json({error:'request_failed'},500); // Deliberately no SQL, token or body logging.
-    } finally { try{await db?.close();}catch{console.error('bridge_db_close_failed');} }
+    } finally {
+      // Never let a websocket close swallow a fully computed MCP response.
+      // Production adapter has its own bounded close; the outer read deadline
+      // also covers injected adapters and server/transport teardown.
+      try{if(budget&&!budget.expired)budget.phase='cleanup';await closeConnection?.();}catch{console.error('bridge_db_close_failed');}
+      finally{removeCleanup?.();}
+    }
   }};
   return {async fetch(request,env,ctx) {
     const url=new URL(request.url),started=Date.now();
+    if(url.pathname==='/mcp'&&request.method==='POST'){
+      try{request=await bounded(request,1_000_000,Math.min(reviewReadMs,3000));}
+      catch(error){return json({error:error instanceof SyncError?error.code:'invalid_request'},error instanceof SyncError?error.status:400);}
+    }
     // Which tool a call named, from the JSON-RPC envelope only; never its arguments.
     const envelope=url.pathname==='/mcp'&&request.method==='POST'&&Number(request.headers.get('content-length')??0)<=1_000_000
       ?await request.clone().json().catch(()=>null):null;
     const tool=envelope?.method==='tools/call'&&writeTools.has(envelope.params?.name)?envelope.params.name:null;
     const audit=tool?{request_id:crypto.randomUUID(),tool}:null;
-    const readTrace=envelope?.method==='tools/call'&&tracedReads.has(envelope.params?.name)?new ReadTrace(envelope.params.name):null;
-    if(readTrace)readLog({event:'bridge_mcp_read_received',request_id:readTrace.request_id,tool:readTrace.tool,at_ms:started});
     if(audit)writeLog({event:'bridge_mcp_write_received',...audit,at_ms:started});
+    const readTool=envelope?.method==='tools/call'&&reviewRead(envelope.params?.name)?envelope.params.name:null;
+    const readTrace=envelope?.method==='tools/call'&&(tracedReads.has(envelope.params?.name)||readTool)?new ReadTrace(envelope.params.name):null;
+    const readAudit=readTool?{request_id:readTrace.request_id,tool:readTool}:null;
+    const budget=readTool?new ReadBudget(reviewReadMs-(Date.now()-started)):null;
+    if(budget)budget.requestId=readAudit.request_id;
+    if(readAudit)writeLog({event:'bridge_mcp_read_received',...readAudit,at_ms:started});
+    else if(readTrace)readLog({event:'bridge_mcp_read_received',request_id:readTrace.request_id,tool:readTrace.tool,at_ms:started});
     let response;
-    try { response=await app.fetch(request,env,envelope,ctx?.waitUntil?.bind(ctx),readTrace); }
+    try {
+      const execute=async()=>{
+        if(budget)budget.retryError=null;
+        readTrace?.beginAttempt();
+        const value=await app.fetch(budget?request.clone():request,env,envelope,ctx?.waitUntil?.bind(ctx),budget,readTrace);
+        if(budget?.retryError)throw budget.retryError;
+        return value;
+      };
+      response=budget?await budget.run(async()=>{
+        try{return await execute();}catch(error){
+          if(!transientReadError(error))throw error;
+          if(readTrace){readTrace.fields.failure_stage=readTrace.stage;readTrace.fields.error_code='review_read_unavailable';}
+          budget.check();
+          return execute(); // Fresh connection and authentication, never partial results.
+        }
+      }):await execute();
+    }
     catch(error) {
+      if(readAudit&&(readTimedOut(error)||transientReadError(error))){
+        if(readTrace){readTrace.fields.failure_stage=['request','connect','database','gate','cleanup'].includes(error.phase)?error.phase:readTrace.stage;readTrace.fields.error_class=readTimedOut(error)?'timeout':'transient';readTrace.fields.error_code=readTimedOut(error)?'review_read_timeout':'review_read_unavailable';}
+        response=reviewReadError(envelope.id,readTool,readTimedOut(error)?'review_read_timeout':'review_read_unavailable',readAudit.request_id);
+        response.headers.set('Server-Timing',`error;desc="${readTimedOut(error)?'review_read_timeout':'review_read_unavailable'}"`);
+      } else {
       if(audit)writeLog({event:'bridge_mcp_write_outcome',...audit,at_ms:Date.now(),reason:'worker_exception'});
       if(readTrace)readLog({event:'bridge_mcp_read_outcome',request_id:readTrace.request_id,tool:readTrace.tool,at_ms:Date.now(),failure_stage:readTrace.stage,result_state:'worker_exception'});
       throw error;
+      }
     }
+    if(readAudit&&response.status>=500){
+      response=reviewReadError(envelope.id,readTool,'review_read_failed',readAudit.request_id);
+      response.headers.set('Server-Timing','error;desc="review_read_failed"');
+    }
+    if(readAudit)response.headers.set('X-Request-Id',readAudit.request_id);
+    if(readAudit)writeLog({event:'bridge_mcp_read_outcome',...readAudit,at_ms:Date.now(),ms:Date.now()-started,http_status:response.status,
+      phase:budget.phase,reason:timingNote(response,'error')??(response.ok?'returned':'http_rejected')});
     if(audit)writeLog({event:'bridge_mcp_write_outcome',...audit,at_ms:Date.now(),http_status:response.status,
       reason:await writeOutcome(response,tool,envelope.params.arguments)});
     const schema=responseByRoute[url.pathname];
     if(readTrace) {
       response.headers.set('X-BAV-Request-ID',readTrace.request_id);
+      response.headers.set('X-Request-Id',readTrace.request_id);
       // SDK argument validation happens before a registered handler is entered.
       if(readTrace.stage==='dispatch'&&!toolInputs[readTrace.tool].safeParse(envelope.params?.arguments).success){readTrace.fields.failure_stage='input_validation';readTrace.fields.error_code='invalid_arguments';}
     }
     // Authenticated MCP calls only: they are the ones that carry Server-Timing.
-    const logTimings=envelope&&env.GATE&&response.headers.has('server-timing');
+    const logTimings=envelope&&env.GATE&&response.headers.has('server-timing')&&(!readTrace||readTrace.scope!==undefined);
     if(logTimings||readTrace) {
       const header=response.headers.get('server-timing')??'',note=name=>header.match(new RegExp(`${name};desc="([^"]*)"`))?.[1]??null;
       const name=envelope.params?.name;
       const tool=typeof name==='string'&&Object.hasOwn(toolInputs,name)?name:null;
       const snapshotState=note('visible_snapshot_state'),snapshotAge=note('visible_snapshot_age_ms'),reviewState=note('review_state');
       const record={t:started,ms:Date.now()-started,method:rpcMethods.has(envelope.method)?envelope.method:null,
-        tool,status:response.status,
+        tool,status:response.status,...(readAudit?{phase:budget.phase}:{}),
         result_chars:Number(note('result_chars'))||null,error:note('error'),
         ...(snapshotState?{snapshot_state:snapshotState,snapshot_age_ms:snapshotAge===null?null:Number(snapshotAge)}:{}),
         ...(reviewState?{review_state:reviewState}:{}),
@@ -217,7 +285,7 @@ export function application({database=openDatabase,writeLog=record=>console.info
       const copy=readTrace?response.clone():null;
       const persist=async()=>{
         const detail=readTrace?await readTrace.outcome(copy):{};
-        if(readTrace)readLog({...record,...detail,event:'bridge_mcp_read_outcome',at_ms:Date.now()});
+        if(readTrace)readLog({...record,...detail,event:readAudit?'bridge_mcp_read_fingerprint':'bridge_mcp_read_outcome',at_ms:Date.now()});
         if(logTimings)try{await gateClient(env.GATE,OWNER).logCall({...record,...detail});}
         catch {console.warn('bridge_mcp_trace_persist_failed',{...(readTrace?{request_id:readTrace.request_id}:{}),tool});}
       };

@@ -19,7 +19,10 @@ async function readVisibleView({db,gate,principal,timing},options) {
     const rows=view.directories.flatMap(d=>[...d.sessions,...d.working]);
     const inventory=options.inventory===true||options.include_scheduled_and_paused===true;
     const load=()=>reviewTurns(db,principal,view.review_plan.filter(e=>!e.deferral).map(e=>e.row.session_id));
-    const [actions,turns]=await Promise.all([reviewActions(db,principal,rows,view.owner_view,now),inventory?null:(timing?timing.time('review_turns',load):load())]);
+    // A newer owner capture alone cannot retire an applied snooze hold: its
+    // independent reminder read may have lost a race with the backend lock.
+    const scheduleObservedAt=runtime.owner_retained===false&&runtime.reminders?.available&&!runtime.reminders.partial?runtime.reminders.captured_at:0;
+    const [actions,turns]=await Promise.all([reviewActions(db,principal,rows,view.owner_view,now,scheduleObservedAt),inventory?null:(timing?timing.time('review_turns',load):load())]);
     view.actions=actions;
     if(turns)view.review_plan=view.review_plan.map(e=>reviewTurn(e,turns.get(e.row.session_id),options.include_other_sessions)).sort((a,b)=>Number(!!b.urgent)-Number(!!a.urgent)||a.priority-b.priority||b.owner_ms-a.owner_ms||(a.row.id<b.row.id?-1:a.row.id>b.row.id?1:0));
   }
@@ -116,9 +119,16 @@ export function visibleView(runtime,freshness={},now=Date.now(),{directory,inclu
     for(const s of rows){result[s.category]++;result.total++;}
     return result;
   };
-  const scoped=owner.sessions.filter(s=>!directory||s.directory_id===directory||s.directory_path===directory);
   const native=new Map((runtime.statuses??[]).map(s=>[s.session_id,s]));
-  const selected=scoped.filter(s=>include_other_sessions||include_scheduled_and_paused||!['scheduled','paused'].includes(s.category)||s.category==='paused'&&confirmedBlocker(native.get(s.session_id),native_status_fresh));
+  // The durable backend can defer a session while its jobs still run. Native
+  // working/failure status must not make that snooze leak into default review.
+  const snoozed=new Set((runtime.reminders?.reminders??[]).filter(r=>{
+    const status=native.get(r.session_id.replace(/^opencode:host:/,''));
+    return r.status==='pending'&&r.deferred&&Date.parse(r.due_at)>now&&
+      (r.deferred_at_ms==null||!status||status.last_user_ms<=r.deferred_at_ms);
+  }).map(r=>r.session_id));
+  const scoped=owner.sessions.filter(s=>!directory||s.directory_id===directory||s.directory_path===directory);
+  const selected=scoped.filter(s=>include_other_sessions||include_scheduled_and_paused||(!snoozed.has(s.id)&&(!['scheduled','paused'].includes(s.category)||s.category==='paused'&&confirmedBlocker(native.get(s.session_id),native_status_fresh))));
   const counts=count(selected);
   const review_plan=reviewPlan(selected,runtime.statuses??[],native_status_fresh,{include_other_sessions});
   const review_ids=[],review_ids_by_directory=new Map();

@@ -101,3 +101,36 @@ test('wire fingerprint hashes UTF-8 bytes, and an unreadable response is explici
  assert.equal(record.wire_sha256,hash(wire));assert.equal(record.text_bytes,Buffer.byteLength('雪🙂'));
  assert.equal((await trace.outcome(new Response('not JSON'))).failure_stage,'response_encoding');
 });
+
+test('one retry shares the existing budget request ID and does not leave a failed final trace',async()=>{
+ const events=[],audit=[],pending=[];let attempts=0;
+ const namespace={idFromName:x=>x,get:()=>({fetch:async url=>new URL(url).pathname==='/runtime-read'?Response.json(await gate.runtime()):Response.json({mac_seen_recently:true})})};
+ const app=application({reviewReadMs:5000,writeLog:r=>audit.push(r),readLog:r=>events.push(r),database:async()=>{
+  if(++attempts===1)throw Object.assign(new Error(canary),{code:'ECONNRESET'});
+  return {query:(...a)=>db.query(...a),transaction:fn=>db.transaction(fn),close:async()=>{}};
+ }});
+ const response=await app.fetch(req('next_visible_session',{}),{ISSUER:'https://trace.invalid',DATABASE_URL:'fixture',GATE:namespace},{waitUntil:p=>pending.push(p)});
+ const result=await response.json();assert(!result.result.isError);await Promise.all(pending);
+ assert.equal(attempts,2);assert.equal(audit.length,2);assert.equal(events.length,1);
+ const fingerprint=events[0];assert.equal(fingerprint.event,'bridge_mcp_read_fingerprint');
+ assert.equal(response.headers.get('X-Request-Id'),response.headers.get('X-BAV-Request-ID'));
+ assert.equal(fingerprint.request_id,result.result._meta.bav_request_id);assert.equal(fingerprint.request_id,audit[0].request_id);
+ assert.equal(fingerprint.attempts,2);assert.equal(fingerprint.previous_failure_stage,'database_connect');
+ assert.equal(fingerprint.result_state,'success');assert.equal(fingerprint.failure_stage,undefined);assert.equal(fingerprint.error_code,undefined);
+});
+
+test('a deadline during teardown reports cleanup rather than a completed handler as the failure stage',{timeout:5000},async()=>{
+ let enteredClose,releaseClose;
+ const entered=new Promise(resolve=>{enteredClose=resolve;}),closing=new Promise(resolve=>{releaseClose=resolve;});
+ const events=[],pending=[];
+ const namespace={idFromName:x=>x,get:()=>({fetch:async url=>new URL(url).pathname==='/runtime-read'?Response.json(await gate.runtime()):Response.json({mac_seen_recently:true})})};
+ const app=application({reviewReadMs:500,writeLog:()=>{},readLog:r=>events.push(r),database:async()=>({query:(...a)=>db.query(...a),transaction:fn=>db.transaction(fn),close:()=>{enteredClose();return closing;}})});
+ try {
+  const work=app.fetch(req('next_visible_session',{}),{ISSUER:'https://trace.invalid',DATABASE_URL:'fixture',GATE:namespace},{waitUntil:p=>pending.push(p)});
+  await entered;
+  const response=await work,rpc=await response.json();releaseClose();await Promise.all(pending);
+  assert.equal(JSON.parse(rpc.result.content[0].text).error,'review_read_timeout');
+  assert.equal(events[0].failure_stage,'cleanup');assert.equal(events[0].error_class,'timeout');
+  assert.equal(events[0].request_id,rpc.result._meta.bav_request_id);assert.equal(events[0].request_id,response.headers.get('X-Request-Id'));
+ } finally {releaseClose();}
+});

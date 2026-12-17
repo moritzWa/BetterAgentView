@@ -26,6 +26,53 @@ for local checks. Do not commit credentials, local Wrangler state or journals.
 
 ## Later Worker updates
 
+### Reminder and snooze controls
+
+MCP uses the native `~/.claude/scripts/wake-later.py` store, lock, hold files and
+delivery runner. It does not install a second scheduler. The helper must already
+be installed on the paired Mac. Scheduling currently supports exact
+`opencode:host:ses_...` sessions in the paired native database only.
+
+| Tool | Meaning |
+| --- | --- |
+| `snooze_session` | Save a wake instruction and defer default owner review until due. Running jobs continue. A new owner message clears the native defer. |
+| `set_session_reminder` | Save a wake instruction without shelving the session. An existing snooze is preserved. |
+| `list_session_reminders` | Read the latest paired native snapshot, including exact reminder IDs, due offsets, lifecycle and defer state. Stale, partial and unavailable are explicit. |
+| `cancel_session_reminder` | Cancel one exact reminder on one exact session. Other reminders remain. |
+| `unsnooze_session` | Clear session defers; retain reminders. Does not unhide or clear the independent Paused display preference. |
+| `schedule_operation_status` | Check an earlier schedule command. Applied means locally saved, not that a wake has fired. |
+| `hide_session` / `unhide_session` | Change the independent persistent hidden registry, not scheduling or execution. |
+
+Creation takes exactly one of an offset-bearing RFC3339 `due_at` or positive
+`duration_seconds`, plus the wake instruction in `text`. Durations are anchored
+at the first cloud save. Pass `reminder_id` to either timed tool to edit an
+existing pending reminder. Resolve date-specific timezones before sending an
+absolute timestamp; timezone-less wall times are rejected.
+
+A creation receipt reserves an exact `reminder_id`, even while queued. Use that
+ID to cancel the queued creation without waiting for the Mac. The reserved ID
+does not prove the Mac has created the reminder.
+
+Mutations require the owner's explicit instruction and the existing
+`messages:send` grant. Reuse the same operation ID and identical arguments on
+retry. Native receipts are stored atomically in the existing reminder record,
+so a lost ACK cannot duplicate or replay an old change over a newer one.
+Queued is not applied; failed confirmation does not prove nothing changed.
+Read the reminder snapshot before issuing a replacement after an uncertain
+outcome. Pausing is a separate persistent native display preference with no wake time;
+it does not stop provider execution and is never used to implement snooze, hide or a reminder. No history is deleted.
+
+Deploy the additive Worker before installing the new connector. Only connectors
+advertising `session_scheduling=1` lease schedule commands; older connectors
+cannot interpret them as prompts. The native helper delivers due reminders via
+its existing runner and can deliver late after sleep or connectivity loss.
+
+Full reminder metadata uses byte-bounded pages, separate from core runtime
+publication. Listing cursors bind to the captured content and filters; follow
+`next_cursor` until null, including after an empty filtered page. The runtime
+review overlay carries only shelf metadata for the captured owner sessions.
+Reminder-list upload failures must not block fresh statuses or owner snapshots.
+
 Use Node 24, Cloudflare access to the **existing account**, and this directory:
 
 ```console
@@ -86,9 +133,24 @@ private-bridge pass.
 
 ## Investigating a detail lookup
 
+For `list_visible_sessions` or `next_visible_session` failures, correlate
+`bridge_mcp_read_received` and `bridge_mcp_read_outcome` by `request_id` in
+Workers Logs. The same ID is returned as `X-Request-Id`, in structured read
+errors, and in `/v1/timings`. Audit events contain no arguments or session text.
+An arrival without an outcome identifies a request that reached the Worker;
+an absent completed timing record alone does not establish non-arrival.
+Review reads have a 12-second total server budget, including teardown, and at
+most one transient retry with a fresh connection and authorization check.
+Timeout/unavailable errors carry the failed action and retry guidance, never
+an invented candidate or an exhausted queue. The initial body read is bounded
+separately by size and time. See
+[the incident evidence and limits](test/e2e/REVIEW-READ-RESILIENCE.md).
+
 Recognized inventory/detail reads carry a Worker-generated `X-BAV-Request-ID`
-header and `_meta.bav_request_id` on MCP tool results. Match that ID between the
-client's raw MCP response, Cloudflare `bridge_mcp_read_received/outcome` events,
+header (identical to `X-Request-Id`) and `_meta.bav_request_id` on MCP tool results.
+Match that ID between the client's raw MCP response, Cloudflare
+`bridge_mcp_read_received/outcome` events and deferred `bridge_mcp_read_fingerprint`
+events for budgeted reads,
 and the authenticated `/v1/timings` log (14-day retention). Caller-supplied IDs
 and arbitrary headers are never used as the trace identifier.
 

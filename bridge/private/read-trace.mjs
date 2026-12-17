@@ -11,6 +11,11 @@ const targetId=id=>typeof id==='string'&&/^ses_[A-Za-z0-9_]{1,180}$/.test(paired
  * A trace proves what we built, not that ChatGPT received or understood it. */
 export class ReadTrace {
  constructor(tool) {this.request_id=crypto.randomUUID();this.tool=tool;this.stage='routing';this.fields={};}
+ beginAttempt() {
+  const previous=this.fields;
+  this.fields={attempts:(previous.attempts??0)+1,...(previous.failure_stage?{previous_failure_stage:previous.failure_stage}:{}),...(previous.error_code?{previous_error_code:previous.error_code}:{})};
+  this.scope=this.requestedId=this.resolvedId=undefined;this.stage='routing';
+ }
  bind(principal,args) {
   this.scope=[principal.owner_id,principal.device_id,principal.database_epoch].join('\0');
   this.fields.lookup_by=args&&Object.hasOwn(args,'session_id')?'id':args&&Object.hasOwn(args,'query')?'name':'inventory';

@@ -1,4 +1,6 @@
 import {OwnerView} from '../contracts/contract.mjs';
+import {SyncError} from '../sync/projection.mjs';
+import {readReminders,writeReminderPage} from './reminders.mjs';
 import {runtimeWatch} from './runtime-watch.mjs';
 /** Durable wake metadata only, never chat text. Idle polls do not connect to Neon. */
 function runtimeBucket(id){let hash=0;for(let i=0;i<id.length;i++)hash=(hash*31+id.charCodeAt(i))>>>0;return hash%64;}
@@ -108,12 +110,18 @@ export class WakeGate {
         return {available:true,baseline,changes,checked_at:meta.checked_at??null};
       }));
     }
+    if(path==='/reminders-read') {
+      try{return Response.json(await readReminders(s,p.source,p.options));}
+      catch(error){if(error instanceof SyncError)return Response.json({error:error.code},{status:error.status});throw error;}
+    }
     if(path==='/runtime-read') {
       const source=p.source,keys=Array.from({length:64},(_,i)=>'runtime:'+source+':'+i),metaKey='runtime_meta:'+source;
       const stored=await s.get([...keys,metaKey,ownerKey(source),ownerCurrentKey(source)]);
-      const {available=false,partial=false,truncated=false,checked_at=null}=stored.get(metaKey)??{};
+      const {available=false,partial=false,truncated=false,checked_at=null,reminders}=stored.get(metaKey)??{};
       const owner=ownerRecord(stored,source);
-      return Response.json({available,partial,truncated,checked_at,statuses:keys.flatMap(k=>JSON.parse(stored.get(k)??'[]')),
+      const summary=reminders?.pages!==undefined?await s.get(Array.from({length:reminders.pages},(_,i)=>`reminder_summary:${source}:${i}`)):null;
+      const reminderSnapshot=reminders?{captured_at:reminders.captured_at,available:reminders.available,partial:reminders.partial,...(reminders.error?{error:reminders.error}:{}),reminders:summary?[...summary.values()].flat():reminders.reminders??[]}:undefined;
+      return Response.json({available,partial,truncated,checked_at,reminders:reminderSnapshot,statuses:keys.flatMap(k=>JSON.parse(stored.get(k)??'[]')),
         ...(owner?{owner_view:owner.snapshot,owner_stored_at:owner.stored_at,owner_retained:owner.retained}:{})});
     }
     if(path==='/project-directories-read') {
@@ -185,6 +193,10 @@ export class WakeGate {
     const credential=await s.get(`token:${p.token_hash}`);
     if(!credential || credential.expires_at<=Date.now())return Response.json({error:'unauthorized'},{status:401});
     const source=`${credential.device_id}|${credential.database_epoch}`;
+    if(path==='/reminders-write') {
+      try{return Response.json(await writeReminderPage(s,source,p.page));}
+      catch(error){if(error instanceof SyncError)return Response.json({error:error.code},{status:error.status});throw error;}
+    }
     if(path==='/runtime-write') {
       const {statuses,available,partial,truncated}=p.snapshot,now=Date.now(),buckets=Array.from({length:64},()=>[]);
       const parsedOwner=OwnerView.safeParse(p.snapshot.owner_view);
@@ -193,9 +205,13 @@ export class WakeGate {
       const metaKey='runtime_meta:'+source,keys=buckets.map((_,i)=>'runtime:'+source+':'+i);
       const usable=available&&!partial;
       const catalogKey='project_catalog:'+source;
-      const old=await s.get([...keys,catalogKey,...(usable?[]:[metaKey])]);
-      const changed={[metaKey]:{available,partial,truncated,checked_at:now},['runtime_checked:'+source]:now,['last_seen:'+source]:now,
+      const old=await s.get([...keys,catalogKey,metaKey]);
+      const retainedReminders=p.snapshot.reminders?.available===false&&old.get(metaKey)?.reminders?.available?old.get(metaKey).reminders:null;
+      const reminder=retainedReminders?null:p.snapshot.reminders,summaryPages=reminder?Array.from({length:Math.ceil(reminder.reminders.length/50)},(_,i)=>reminder.reminders.slice(i*50,i*50+50).map(r=>({...r,text:''}))):[];
+      const reminderMeta=retainedReminders??(reminder?{captured_at:reminder.captured_at,available:reminder.available,partial:reminder.partial,...(reminder.error?{error:reminder.error}:{}),pages:summaryPages.length}:null);
+      const changed={[metaKey]:{available,partial,truncated,checked_at:now,...(reminderMeta?{reminders:reminderMeta}:{})},['runtime_checked:'+source]:now,['last_seen:'+source]:now,
         [ownerCurrentKey(source)]:owner?now:null};
+      for(let i=0;i<summaryPages.length;i++)changed[`reminder_summary:${source}:${i}`]=summaryPages[i];
       const catalog=p.snapshot.project_catalog??null;
       if(JSON.stringify(catalog)!==JSON.stringify(old.get(catalogKey)??null))changed[catalogKey]=catalog;
       if(owner)changed[ownerKey(source)]={snapshot:owner,stored_at:now};
@@ -272,7 +288,11 @@ export function gateClient(namespace,key) {
   const stub=namespace.get(namespace.idFromName(key));
   const call=async(path,p)=>{
     const response=await stub.fetch(`https://internal${path}`,{method:'POST',body:JSON.stringify(p)});
-    if(!response.ok)throw Object.assign(new Error('unauthorized'),{status:response.status});
+    if(!response.ok) {
+      const body=await response.json().catch(()=>null);
+      const code=/^(?:invalid_reminder_cursor|reminder_[a-z_]+|stale_reminder_capture)$/.test(body?.error??'')?body.error:'unauthorized';
+      throw new SyncError(code,response.status);
+    }
     return response.json();
   };
   return {enroll:p=>call('/enroll',p),revoke:token_hash=>call('/revoke',{token_hash}),signal:source=>call('/signal',{source}),
@@ -280,6 +300,7 @@ export function gateClient(namespace,key) {
     inspect:token_hash=>call('/inspect',{token_hash}),checked:(token_hash,meta={})=>call('/checked',{token_hash,...meta}),
     presence:source=>call('/presence-read',{source}),changes:source=>call('/changes',{source}),
     activity:(source,wait=false,kind='history',opts={})=>call('/activity',{source,wait,kind,...opts}),
+    reminders:(source,options)=>call('/reminders-read',{source,options}),setReminders:(token_hash,page)=>call('/reminders-write',{token_hash,page}),
     runtime:source=>call('/runtime-read',{source}),
     directories:async source=>{
       let catalog;

@@ -104,6 +104,7 @@ fn build(config: &Config, only: Option<&str>) -> Result<Snapshot> {
         .is_none()
     {
         return Ok(Snapshot {
+            reminders: None,
             project_catalog: None,
             dashboard: None,
             owner_view: None,
@@ -294,6 +295,7 @@ fn build(config: &Config, only: Option<&str>) -> Result<Snapshot> {
         }
     });
     Ok(Snapshot {
+        reminders: None,
         project_catalog,
         dashboard: None,
         owner_view,
