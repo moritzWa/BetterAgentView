@@ -43,6 +43,7 @@ const queueChange=delivery.extend({...queueFields,outcome:queueChangeOutcome.exc
 const start=StartReceiptResponse.extend({delivery_state:z.string(),claim_ceiling:z.string(),say_to_owner:z.string(),report_rule:z.string(),...freshness}).passthrough();
 const enqueue=object({enqueued:z.literal(true),operation_id:id,say_to_owner:z.string().min(1),voice_handoff:z.string().optional(),report_rule:z.string().optional()});
 const visibility=object({operation_id:id,session_id:id,action:VisibilityAction,status:z.enum(['queued','applied','failed','expired','uncertain']),say_to_owner:z.string()});
+const scheduleReceipt=visibility.extend({reminder_id:id.optional()});
 const categoryCounts=z.record(z.string(),counter);
 const messageTruncation=object({truncated:z.literal(true),message_id:id,offset:counter});
 const reviewActions=object({schedule:object({operation_id:id,due_at:z.string(),status:z.enum(['queued','leased','applied'])}).optional(),reply:object({operation_id:id,status:DeliveryStatus}).optional(),visibility:object({operation_id:id,action:VisibilityAction,status:z.enum(['queued','leased','applied','uncertain'])}).optional()});
@@ -69,7 +70,7 @@ export const toolOutputs={
   new_since_last_check:extensible({available:z.boolean(),changes:z.array(extensible({session_id:id,change:z.enum(['needs_you','finished']),reason:Reason.nullable()})),note:z.string()}),
   list_sessions:z.union([extensible({sessions:z.array(row).length(0),counts:z.null(),partial:z.literal(true),status_fresh:z.literal(false),note:z.string()}),extensible({sessions:z.array(row),counts:extensible({total:counter,working:counter,needs_you:counter,done:counter,scheduled:counter,unknown:counter}),status_fresh:z.boolean(),status_observed_at:counter.nullable(),next_after:z.string().nullable(),...freshness})]),
   session_health:z.union([extensible({found:z.literal(false),health:z.literal('unknown'),health_live:z.literal(false),note:z.string()}),extensible({found:z.literal(true),session_id:id,status:Status,health:Health,health_live:z.boolean()})]),
-  session_brief:z.union([extensible({found:z.literal(false),note:z.string()}),extensible({found:z.literal(true),history_state:z.enum(['available','unavailable']),session:row.extend({dashboard_status:DashboardCategory.optional()}),transcript:z.array(message),review_actions:reviewActions.optional(),data_age:extensible({snapshot_state:snapshotState,snapshot_age_ms:counter.nullable(),snapshot_partial:z.boolean().optional(),status_fresh:z.boolean(),context_fresh:z.boolean(),caveat:z.string().nullable()}),send_params:object({session_id:id,base_cursor:counter,context:ReadContext}).nullable()})]),
+  session_brief:z.union([extensible({found:z.literal(false),note:z.string()}),extensible({found:z.literal(true),history_state:z.enum(['available','unavailable']),session:row.extend({id:id.optional(),dashboard_status:DashboardCategory.optional()}),transcript:z.array(message),review_actions:reviewActions.optional(),data_age:extensible({snapshot_state:snapshotState,snapshot_age_ms:counter.nullable(),snapshot_partial:z.boolean().optional(),status_fresh:z.boolean(),context_fresh:z.boolean(),caveat:z.string().nullable()}),send_params:object({session_id:id,base_cursor:counter,context:ReadContext}).nullable()})]),
   search_history:extensible({matches:z.array(extensible({session_id:id,message_id:id,role:z.enum(['user','assistant']),excerpt:z.string(),excerpt_offset:counter})),...freshness}),
   read_session:extensible({messages:z.array(message),cursor:counter,context:ReadContext,page_kind:z.enum(['older','newer','latest']),next_after:counter.nullable(),next_before:counter.nullable(),...freshness}),
   read_message:extensible({message_id:id,role:z.enum(['user','assistant']),text:z.string(),offset:counter,next_offset:counter.nullable(),...freshness}),
@@ -77,7 +78,7 @@ export const toolOutputs={
   list_outbound_messages:object({as_of:counter,messages:z.array(queueEntry),next_before_sequence:outboundPageKey.nullable()}),
   message_status:delivery.extend({...queueFields,text:z.string().optional()}),cancel_message:queueChange,edit_queued_message:queueChange,
   hide_session:visibility,unhide_session:visibility,session_visibility_status:visibility,
-  snooze_session:visibility,set_session_reminder:visibility,cancel_session_reminder:visibility,unsnooze_session:visibility,schedule_operation_status:visibility,
+  snooze_session:scheduleReceipt,set_session_reminder:scheduleReceipt,cancel_session_reminder:scheduleReceipt,unsnooze_session:scheduleReceipt,schedule_operation_status:scheduleReceipt,
   list_session_reminders:object({snapshot:ReminderSnapshot.nullable(),snapshot_state:z.enum(['fresh','stale','unavailable']),next_cursor:z.string().nullable()}),
   list_frequent_directories:object({directories:z.array(object({path:z.string(),display_name:z.string(),aliases:z.array(z.string()),session_count:counter,last_used_at:counter})),has_more:z.boolean(),partial:z.boolean(),note:z.string()}),
   start_session:enqueue.extend({write_action:z.literal('start_session')}),start_status:start,cancel_start:start,

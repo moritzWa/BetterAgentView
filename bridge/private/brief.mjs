@@ -101,7 +101,7 @@ export async function sessionBrief({db,gate,principal},input) {
     const contextFresh=rowStatusFresh&&row.mirrored&&(row.last_user_message_id??null)===(latestUser?.message_id??row.user_message_id??null);
     return {found:true,
       history_state:row.mirrored?'available':'unavailable',
-      session:{session_id:row.session_id,title:dashboardRow?.title??row.title,directory:row.directory,project:row.project_name??null,status:row.status,
+      session:{...(/^ses_[A-Za-z0-9_]+$/.test(row.session_id)&&row.session_id.length+14<=200?{id:'opencode:host:'+row.session_id}:{}),session_id:row.session_id,title:dashboardRow?.title??row.title,directory:row.directory,project:row.project_name??null,status:row.status,
         ...(dashboardRow?{dashboard_status:dashboardRow.category}:{}),
         needs_you_because:row.status==='needs_you'?attentionReason[row.reason]??attentionReason.reply:null,
         ...(row.listing?{listing:row.listing}:{}),health:liveHealth(row.health,rowStatusFresh),classifier_assessed_turn:Boolean(row.attention_assessed),last_activity_ago:activity?ageText(now-activity):null,can_message:row.can_message??row.mirrored,

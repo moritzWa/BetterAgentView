@@ -49,6 +49,10 @@ at the first cloud save. Pass `reminder_id` to either timed tool to edit an
 existing pending reminder. Resolve date-specific timezones before sending an
 absolute timestamp; timezone-less wall times are rejected.
 
+A creation receipt reserves an exact `reminder_id`, even while queued. Use that
+ID to cancel the queued creation without waiting for the Mac. The reserved ID
+does not prove the Mac has created the reminder.
+
 Mutations require the owner's explicit instruction and the existing
 `messages:send` grant. Reuse the same operation ID and identical arguments on
 retry. Native receipts are stored atomically in the existing reminder record,

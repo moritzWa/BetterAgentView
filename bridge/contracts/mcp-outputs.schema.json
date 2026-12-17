@@ -1652,6 +1652,11 @@
                   }
                 ]
               },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
               "dashboard_status": {
                 "allOf": [
                   {
@@ -3090,6 +3095,11 @@
       },
       "say_to_owner": {
         "type": "string"
+      },
+      "reminder_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
       }
     },
     "required": [
@@ -3140,6 +3150,11 @@
       },
       "say_to_owner": {
         "type": "string"
+      },
+      "reminder_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
       }
     },
     "required": [
@@ -3190,6 +3205,11 @@
       },
       "say_to_owner": {
         "type": "string"
+      },
+      "reminder_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
       }
     },
     "required": [
@@ -3240,6 +3260,11 @@
       },
       "say_to_owner": {
         "type": "string"
+      },
+      "reminder_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
       }
     },
     "required": [
@@ -3290,6 +3315,11 @@
       },
       "say_to_owner": {
         "type": "string"
+      },
+      "reminder_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
       }
     },
     "required": [

@@ -6,7 +6,7 @@ import { generateKeyPair,SignJWT } from 'jose';
 import { OwnerAuth,OWNER,challenge,verifyGoogleIdToken } from '../private/auth.mjs';
 import { WakeGate,gateClient } from '../private/gate.mjs';
 import { application } from '../private/worker.mjs';
-import { Outbox } from '../private/outbox.mjs';
+import { Outbox,reviewActions } from '../private/outbox.mjs';
 import { readContext } from '../private/context.mjs';
 import { SyncStore } from '../sync/store.mjs';
 import { digest } from '../sync/projection.mjs';
@@ -48,7 +48,7 @@ async function rpc(name,args,token=readerToken) {
 const session_id='opencode:host:ses_fixture';
 test('schedule operations use scoped durable queue, preserve duration retries, and protect old connectors',async()=>{
  const args={session_id,operation_id:'schedule_duration_1',duration_seconds:3600,text:'Read synthetic status'};
- const first=await rpc('snooze_session',args);assert.equal(first.status,'queued');assert.equal(first.action,'schedule');
+ const first=await rpc('snooze_session',args);assert.equal(first.status,'queued');assert.equal(first.action,'schedule');assert.equal(first.reminder_id,'wl_mcp_'+await digest(args.operation_id));
  assert.deepEqual(await rpc('snooze_session',args),first);
  assert.equal((await rpc('snooze_session',{...args,text:'Changed'})).error,'operation_id_conflict');
  const store=new SyncStore(db),writer=await store.authenticate(writerToken,'sync'),outbox=new Outbox(db,gate);
@@ -59,6 +59,7 @@ test('schedule operations use scoped durable queue, preserve duration retries, a
  assert(Math.abs(Date.parse(lease.schedule.due_at)-Date.now()-3600000)<10000);
  await outbox.ack(writer,{operation_id:lease.operation_id,message_id:lease.message_id,status:'accepted'});
  assert.equal((await rpc('schedule_operation_status',{operation_id:args.operation_id})).status,'applied');
+ assert.equal((await rpc('schedule_operation_status',{operation_id:args.operation_id})).reminder_id,first.reminder_id);
  assert.match((await rpc('schedule_operation_status',{operation_id:args.operation_id})).say_to_owner,/not mean.*fired/);
  const raw=(await db.query('SELECT count(*) AS n FROM av_messages WHERE session_id=$1',['ses_fixture'])).rows[0];
  assert.equal(Number(raw.n),2,'schedule did not become a transcript message');
@@ -117,4 +118,32 @@ test('reminder page upload authenticates before storing, rejects oversized pages
  assert.equal((await gate.reminders('different|source',{})).snapshot_state,'unavailable');
  const listed=await rpc('list_session_reminders',{session_id});
  assert.equal(listed.snapshot.reminders[0].reminder_id,'wl_fixture');
+});
+
+test('named/history lookup returns the canonical exact action ID for scheduling without client reconstruction',async()=>{
+ const brief=await rpc('session_brief',{session_id:'ses_fixture'});
+ assert.equal(brief.found,true);assert.equal(brief.session.id,session_id);assert.equal(brief.session.session_id,'ses_fixture');
+});
+
+test('offline creation reserves an exact reminder ID that can be cancelled without guessing or native listing',async()=>{
+ const created=await rpc('set_session_reminder',{operation_id:'offline_reserved_create',session_id,duration_seconds:600,text:'Read the fixture later'});
+ assert.equal(created.status,'queued');assert.match(created.reminder_id,/^wl_mcp_[a-f0-9]{64}$/);
+ const cancelled=await rpc('cancel_session_reminder',{operation_id:'offline_reserved_cancel',session_id,reminder_id:created.reminder_id});
+ assert.equal(cancelled.status,'queued');assert.equal(cancelled.reminder_id,created.reminder_id);
+ const row=(await db.query('SELECT text FROM av_outbox WHERE operation_id=$1',['offline_reserved_cancel'])).rows[0];
+ assert.equal(JSON.parse(row.text).reminder_id,created.reminder_id);
+});
+
+test('a fresh owner capture cannot retire applied snooze protection before reminder metadata is observed',async()=>{
+ const store=new SyncStore(db),principal=await store.authenticate(readerToken,'read'),writer=await store.authenticate(writerToken,'sync'),now=Date.now();
+ await store.apply(writer,{version:1,batch_id:'capture_race',session_id:'ses_capture_race',kind:'baseline',from:0,through:1,upload_id:'capture_race',chunk:0,complete:true,session:state,messages:[],delete_ids:[]});
+ const id='opencode:host:ses_capture_race',operation_id='capture_race_snooze';
+ await new Outbox(db,gate).setSchedule(principal,{operation_id,session_id:id,kind:'snooze',duration_seconds:3600,text:'Fixture status'});
+ // Simulate the native ACK only for this isolated projection fixture.
+ await db.query("UPDATE av_outbox SET state='accepted',receipt=$2 WHERE operation_id=$1",[operation_id,JSON.stringify({acknowledged_at:now})]);
+ const rows=[{id,session_id:'ses_capture_race'}],owner={captured_at:now+1000,partial:false};
+ const old=(await reviewActions(db,principal,rows,owner,now,0)).get(id);
+ assert.equal(old.schedule.status,'applied');
+ const observed=await reviewActions(db,principal,rows,owner,now,now+1000);
+ assert.equal(observed.get(id)?.schedule,undefined);
 });

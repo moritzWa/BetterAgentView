@@ -1,7 +1,7 @@
 import {SyncError} from '../sync/projection.mjs';
 
 export const REVIEW_READ_MS=12_000;
-export const reviewRead=name=>name==='list_visible_sessions'||name==='next_visible_session';
+export const reviewRead=name=>name==='list_visible_sessions'||name==='next_visible_session'||name==='list_session_reminders'||name==='schedule_operation_status';
 export class ReadTimeout extends SyncError {
   constructor(phase){super('review_read_timeout',504);this.phase=phase;}
 }
@@ -42,7 +42,8 @@ export async function boundedCleanup(work,ms=3500){
 /** @returns {import('@modelcontextprotocol/sdk/types.js').CallToolResult} */
 export function reviewErrorResult(tool,code,requestId){
   const retryable=['review_read_timeout','review_read_unavailable'].includes(code);
-  const say=code==='review_read_timeout'?'The session review request timed out. No session was selected. Retry the same review request.':
+  const metadata=tool==='list_session_reminders'||tool==='schedule_operation_status';
+  const say=metadata?(code==='unauthorized'?'Reminder access has expired. Reconnect BetterAgentView and retry.':code==='review_read_timeout'?'The reminder read timed out. This read made no changes. Retry the same request.':code==='review_read_unavailable'?'The reminder service is temporarily unavailable. This read made no changes. Retry the same request.':'The reminder read failed. Report this request ID to the BetterAgentView operator.'):code==='review_read_timeout'?'The session review request timed out. No session was selected. Retry the same review request.':
     code==='unauthorized'?'Session review access has expired. No session was selected. Reconnect BetterAgentView in ChatGPT and retry.':
     code==='review_read_unavailable'?'The session review service is temporarily unavailable. No session was selected. Retry the same review request.':
     'The session review failed. No session was selected. Report this request ID to the BetterAgentView operator.';

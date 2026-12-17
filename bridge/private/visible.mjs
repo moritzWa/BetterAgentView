@@ -19,7 +19,10 @@ async function readVisibleView({db,gate,principal,timing},options) {
     const rows=view.directories.flatMap(d=>[...d.sessions,...d.working]);
     const inventory=options.inventory===true||options.include_scheduled_and_paused===true;
     const load=()=>reviewTurns(db,principal,view.review_plan.filter(e=>!e.deferral).map(e=>e.row.session_id));
-    const [actions,turns]=await Promise.all([reviewActions(db,principal,rows,view.owner_view,now),inventory?null:(timing?timing.time('review_turns',load):load())]);
+    // A newer owner capture alone cannot retire an applied snooze hold: its
+    // independent reminder read may have lost a race with the backend lock.
+    const scheduleObservedAt=runtime.owner_retained===false&&runtime.reminders?.available&&!runtime.reminders.partial?runtime.reminders.captured_at:0;
+    const [actions,turns]=await Promise.all([reviewActions(db,principal,rows,view.owner_view,now,scheduleObservedAt),inventory?null:(timing?timing.time('review_turns',load):load())]);
     view.actions=actions;
     if(turns)view.review_plan=view.review_plan.map(e=>reviewTurn(e,turns.get(e.row.session_id),options.include_other_sessions)).sort((a,b)=>Number(!!b.urgent)-Number(!!a.urgent)||a.priority-b.priority||b.owner_ms-a.owner_ms||(a.row.id<b.row.id?-1:a.row.id>b.row.id?1:0));
   }

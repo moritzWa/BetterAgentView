@@ -159,6 +159,7 @@ with ExitStack() as cleanup:
             cursor = out.get("next_cursor")
             if not cursor:
                 return rows
+    assert rpc("session_brief", dict(query="Schedule QA Target"))["session"]["id"] == full
     assert reminders() == []
 
     def change(tool, operation, **extra):
@@ -201,6 +202,7 @@ with ExitStack() as cleanup:
     snooze = next(r for r in reminders() if r["status"] == "pending")
     assert snooze["deferred"]
     row(False)
+    assert rpc("session_brief", dict(query="Schedule QA Target"))["session"]["id"] == full
     review = rpc("list_visible_sessions")
     assert full not in [s["id"] for d in review["directories"] for s in d["sessions"]], review
     wait(lambda: any("SLOW_DONE" in json.dumps(m.get("content")) for m in messages()), "native job completed while snoozed")
@@ -232,6 +234,24 @@ with ExitStack() as cleanup:
     assert not any(r["status"] == "pending" for r in reminders())
     assert db.execute("SELECT count(*) FROM session_message WHERE session_id=?", (sid,)).fetchone()[0] >= before
     print("PASS actual helper delivered exactly one native user marker across two backend runs; holds cleared and row restored", flush=True)
+    # No connector pickup between create and cancellation: use the reserved cloud ID.
+    offline_text = "OFFLINE_CANCEL_MUST_NOT_WAKE"
+    offline = rpc("set_session_reminder", dict(operation_id="schedule_offline_create",
+        session_id=full, duration_seconds=3600, text=offline_text))
+    assert offline["status"] == "queued" and offline["reminder_id"].startswith("wl_mcp_"), offline
+    cancelled = rpc("cancel_session_reminder", dict(operation_id="schedule_offline_cancel",
+        session_id=full, reminder_id=offline["reminder_id"]))
+    assert cancelled["status"] == "queued", cancelled
+    assert "true" in deliver()
+    assert "true" in deliver()
+    assert "false" in deliver()
+    for operation in ("schedule_offline_create", "schedule_offline_cancel"):
+        assert rpc("schedule_operation_status", dict(operation_id=operation))["status"] == "applied"
+    sync()
+    assert next(r for r in reminders() if r["reminder_id"] == offline["reminder_id"])["status"] == "cancelled"
+    assert native_inputs(offline_text) == 0
+    print("PASS offline queued create/cancel uses reserved exact reminder ID and native FIFO", flush=True)
+
     # Synthetic volume only: real native publication must not cap full history at the 1000-row runtime summary.
     reminder_store = P / ".local/state/wake-later/reminders.json"
     original = json.loads(reminder_store.read_text())

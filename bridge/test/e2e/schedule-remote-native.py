@@ -143,7 +143,8 @@ with ExitStack() as cleanup:
     native_env['AGENTVIEW_OPENCODE_SERVER_RECORD']=str(receiver/'message-server.json')
     sync()
     try:
-        full='opencode:host:'+sid
+        full=remote('session_brief',dict(query='Remote directory receiver fixture'))['session']['id']
+        assert full=='opencode:host:'+sid
         assert sid in json.dumps(remote('list_sessions',dict(query='Remote directory receiver fixture')))
         connection=sqlite3.connect(db)
         suffix=uuid.uuid4().hex

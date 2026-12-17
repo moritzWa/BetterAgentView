@@ -196,3 +196,137 @@ fixture orchestrator. It refuses to run without explicit deployment approval,
 provisions only a random scoped source, checks the production primary source
 before/after, revokes/deletes its synthetic credentials/rows in cleanup, and
 never logs credentials. It has not made any production call.
+## Final cloud integration rerun after PR 139 rebase
+
+This section supersedes earlier cloud test counts and performance comparisons.
+The earlier `55292c1` measurements remain historical evidence, not the final
+baseline comparison.
+
+Candidate: checkpoint `35308fa9dd82a74dff185bb9950a769faa3ef3c0` plus the
+frozen authored cloud integration (bounded metadata reads, committed-receipt
+schedule response, canonical named-lookup ID and offline cancellation receipt).
+Final baseline:
+`0b850891178d4bd12047f62e600ca29c2755bf25` (PR 139 bounded review).
+
+Authored files matched host/guest before final generation:
+- `contract.mts`: `ef3ca450ec740add9e68ad678dcbcd725fe2562711e74e687901b50a84893018`
+- `responses.mts`: `d7542defd184adc913942063a2b45486cdb61a659ed6ff8b09dd85601a5846b6`
+- `private/mcp.mts`: `200685e45a73571df7ba2868b0722f100b69d5fcb9b083bb736da044a7448d3d`
+
+Final contracts generation/check and TypeScript passed. Seven generated files
+were copied back to the host. Changed generated hashes:
+- `responses.mjs`: `599f4e144881fe0e5a3106f4289c700bacab5d7b148a7b387db9cd1108177f59`
+- `mcp-outputs.schema.json`: `92ecb09a517bb761f65be519815335dc3fe0567936023a2f8ca2181658665617`
+- `private/mcp.mjs`: `9e3b5b7b4fa4e87fb52d94503c7ccbfd6b0efc113fc671694794da2705cc5c78`
+
+Other generated hashes are unchanged from the earlier complete table.
+
+### Resolved full bridge-suite audit expectation mismatch
+
+Final full bridge run: **281 passed, two failed, two skipped (285 total)**.
+Both failures are existing PR 139 audit assertions in
+`bridge/test/review-budget.test.mjs`, named:
+
+- `next_visible_session: handler gate authentication failure is never retried`
+- `list_visible_sessions: handler gate authentication failure is never retried`
+
+Both successfully check one invocation/no retry and an MCP error, then fail
+only because the audit reason is now `unauthorized`, while the assertion still
+expects `operation_failed`. This harness agent did not change either assertion
+or the production error mapping. The parent subsequently resolved the expected semantic as documented below.
+
+The new scheduling budget, canonical ID, committed-receipt and offline
+create/cancel regression checks passed.
+
+### Final matched latency
+
+Same frozen dataset, same benchmark harness, 16 warmups and 1,000 measured
+samples per version/path. Complete default membership matched (18 rows), and
+expanded walk returned all 38 exact IDs once then exhausted.
+
+| Path | Baseline p50/p95/max ms | Candidate p50/p95/max ms |
+| --- | --- | --- |
+| Next review | 2.53 / 4.77 / 24.08 | 2.56 / 5.01 / 22.40 |
+| Default list | 2.64 / 5.26 / 10.40 | 2.68 / 5.05 / 10.28 |
+
+Next-review p95 increased 0.24 ms; default-list p95 decreased 0.21 ms.
+New-path p50/p95/max ms, 1,000 samples each:
+
+- Snooze enqueue: **1.07 / 2.37 / 9.23**
+- Reminder enqueue: **0.95 / 1.50 / 6.95**
+- List reminders: **0.21 / 0.38 / 12.03**
+- Active snooze overlay list: **2.42 / 3.71 / 7.04**
+
+Benchmark transport caveats remain as documented above; this is not cloud or
+native-delivery latency.
+
+### Final native acceptance
+
+PASS again with final generated cloud integration and the previously verified,
+unchanged native fixture binary. Native/helper source hashes still match the
+earlier tested versions.
+
+Additional final assertions prove:
+- Named `session_brief` returns the exact canonical `session.id`, both before
+  snooze and while the session is Scheduled.
+- Create and cancel can both be queued before any native pickup, using the
+  reserved `reminder_id` returned by the create receipt. Two native delivery
+  passes apply create/cancel in FIFO order; the wake text never enters history.
+- Full paged native transport now returns **1,109 records** without duplicates
+  or loss (the extra real record is the cancelled offline-create fixture).
+- Actual due wake still enters native history **once** across two backend runs.
+
+All native/model/PTY processes exited; PostgreSQL stopped. The owned Space is
+retained only for the planned post-deployment isolated remote smoke.
+
+### Final full bridge suite green
+
+Only the parent's updated `bridge/test/review-budget.test.mjs` was refreshed.
+The tests now explicitly require `denial.error === 'unauthorized'`,
+`retryable === false`, and audit reason `unauthorized`, matching the typed
+`SyncError('unauthorized', 401)`. Production code and generated hashes did not
+change. Prior failures above are retained as the explanation, not open blockers.
+
+Contracts check and TypeScript passed again. The final complete bridge suite
+passed **283 tests, zero failed, two skipped (285 total)** with
+`node --test --test-concurrency=2 test/*.test.mjs`.
+Native acceptance and matched benchmark were not repeated because only the
+expectations changed. The previous passing evidence remains current.
+
+
+## Final accepted-snooze capture-causality regression
+
+Refreshed only `visible.mjs`, `outbox.mjs` and `schedule.test.mjs`.
+The new isolated SQL fixture proves an accepted snooze hold remains active
+when only the owner snapshot is newer, and retires only after a sufficiently
+new, available/full, independently captured reminder summary. No production
+history or native scheduling record was mutated by this SQL regression.
+
+Full bridge suite: **284 passed, zero failed, two skipped (286 total)**.
+Contracts check and TypeScript passed. Generated and native hashes are unchanged.
+Prior native E2E evidence remains current; that flow was not repeated.
+
+Same baseline `0b850891178d4bd12047f62e600ca29c2755bf25`, same replay input
+and unchanged benchmark harness, 16 warmups, 1,000 samples per version/path:
+
+| Path | Baseline p50/p95/max ms | Candidate p50/p95/max ms |
+| --- | --- | --- |
+| Next review | 2.31 / 3.66 / 13.76 | 2.35 / 3.50 / 11.02 |
+| Default list | 2.41 / 3.84 / 13.78 | 2.46 / 3.76 / 11.95 |
+
+Complete default membership matched (18 rows), all 38 expanded rows were visited
+once, and both walks exhausted. New paths, 1,000 samples each, p50/p95/max ms:
+
+- Snooze enqueue: **0.78 / 1.05 / 6.49**
+- Reminder enqueue: **0.88 / 1.51 / 7.86**
+- List reminders: **0.22 / 0.33 / 23.22**
+- Active snooze overlay list: **2.23 / 3.01 / 7.58**
+
+These are this matched run's numbers; differing absolute times versus earlier
+runs reflect workload/cache/host conditions and are not cross-run speedups.
+All previously documented benchmark transport limitations still apply.
+
+Final changed-source SHA-256:
+- `visible.mjs`: `015d2a24cacb0b682a6f8649503234ace08b89c961557a3502c7d2d5310df337`
+- `outbox.mjs`: `c969f96ee4803d3964332887af2b4d6bdbc83b44d5a2cc6ed2d7fcdc18cecaab`
+- `schedule.test.mjs`: `29eb415bb18bee6a5a08d0a9cf4abecbf1c6834fe838460a08ee6762a59ac1ad`
