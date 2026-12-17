@@ -299,7 +299,7 @@ fn normalized(control: &str, place: bool) -> String {
     let mut out: Vec<&str> = control
         .split(',')
         .filter(|pair| {
-            !pair.is_empty() && !pair.starts_with("q=") && !(place && pair.starts_with("C="))
+            !(pair.is_empty() || pair.starts_with("q=") || (place && pair.starts_with("C=")))
         })
         .collect();
     out.push("q=2");
