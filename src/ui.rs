@@ -1985,7 +1985,13 @@ pub fn panel_at(app: &App, area: Rect, column: u16, row: u16) -> Option<Panel> {
 /// The one row shown while the subscription table is closed.
 fn usage_summary_row(usages: &[crate::usage::Usage], now: u64, width: usize) -> Option<String> {
     let text = match usage_total(usages, now) {
-        Some((used, _)) => format!("{used:.0}% subscriptions used"),
+        Some((used, projected)) => {
+            let used = format!("week total {used:.0}% used");
+            match projected {
+                Some(percent) => format!("{used} · ~{percent:.0}% capacity trend"),
+                None => used,
+            }
+        }
         None => usage_header_rows(usages, now, width).into_iter().next()?,
     };
     Some(truncate(&text, width))
@@ -2014,7 +2020,11 @@ fn queue_summary(app: &App, header: Rect) -> Option<(Rect, String)> {
     let (y, reserved) = if app.usage_expanded {
         (header.y, 48)
     } else {
-        (header.y + 1, 24)
+        let summary = usage_summary_row(&app.usage, crate::usage::now(), usize::MAX);
+        (
+            header.y + 1,
+            summary.map_or(0, |text| display_width(&text) as u16 + 2),
+        )
     };
     let full = match queue.est_free_ms {
         Some(estimate) => format!(
@@ -7653,7 +7663,8 @@ mod tests {
 
         terminal.draw(|frame| render(frame, &app)).unwrap();
         let closed = buffer_text(terminal.backend().buffer());
-        assert!(closed.contains("53% subscriptions used"), "{closed}");
+        assert!(closed.contains("week total 53% used"), "{closed}");
+        assert!(closed.contains("capacity trend"), "{closed}");
         assert!(!closed.contains("claude2"), "{closed}");
         assert_eq!(header_height(30, 5, false), 3);
         assert_eq!(panel_at(&app, area, 20, 1), Some(Panel::Usage));
@@ -7665,6 +7676,22 @@ mod tests {
         assert!(open.contains("claude2"), "{open}");
         assert!(open.contains("codex"), "{open}");
         assert_eq!(panel_at(&app, area, 20, 3), Some(Panel::Usage));
+    }
+
+    #[test]
+    fn closed_usage_row_shares_its_line_with_the_heavy_job_summary() {
+        let mut app = App::new(SessionSnapshot::default());
+        app.usage = four_subscriptions();
+        let mut queue = busy_queue();
+        queue.est_free_ms = Some(190_000);
+        app.queue = Some(queue);
+        let mut terminal = Terminal::new(TestBackend::new(110, 30)).unwrap();
+
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+        let text = buffer_text(terminal.backend().buffer());
+        let line = text.lines().nth(1).expect(&text);
+        assert!(line.contains("week total 53% used"), "{text}");
+        assert!(line.contains("Heavy jobs: "), "{text}");
     }
 
     #[test]
