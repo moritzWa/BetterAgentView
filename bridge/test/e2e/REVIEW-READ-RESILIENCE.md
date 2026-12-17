@@ -70,3 +70,39 @@ Cancellation prevents further dependency calls and late result publication; it
 does not promise cancellation of an already-running Durable Object operation.
 Direct MCP, isolated replay and installed-bridge gates do not verify what
 ChatGPT Voice says. Never test against the owner's main ChatGPT account.
+
+## Isolated validation
+
+Cua Linux replay compared priority-policy baseline `55292c1` with candidate
+`895f96c` using `bench-review-transport-real.mjs`. Both workers used identical
+PGlite data and gate stubs. The timer covered `application.fetch`, authentication,
+MCP SDK transport and complete JSON body consumption. Connection teardown and
+audit sinks were no-ops in both versions; no network or Cloudflare timing is
+included. The capture contained 36 real dashboard rows plus two reconstructed
+reported labels, with 76 latest user/assistant texts.
+
+| Path, 1,000 samples each | Before p50/p95/max, ms | After p50/p95/max, ms |
+| --- | --- | --- |
+| Next | 3.541 / 6.785 / 42.416 | 3.572 / 6.200 / 24.853 |
+| List | 3.593 / 5.863 / 38.846 | 3.739 / 7.214 / 44.286 |
+
+List added 0.146 ms at p50 and 1.351 ms at p95 in this matched run. This is not
+a zero-overhead claim. Candidate IDs, review keys and ordered list IDs matched
+exactly throughout. Default traversal/list both covered 18 eligible rows;
+expanded traversal covered all 38. Expanded inventory contained 34 rows under
+the unchanged baseline policy, which omits four worker/monitor rows.
+
+Contracts and typecheck passed. The sequential Node suite had 267 tests:
+265 passed, none failed, two existing platform-specific preflight tests skipped.
+This includes 44 timeout, retry, authorization, cancellation and cleanup cases.
+
+- Capture SHA256: `1e4ef6681dd173eea911d8732d9054d12b53e58f27bb435ed00b53532533039c`
+- Harness SHA256: `a39f5f5f6963506a264632094a78b6e1b2ae5a29e4508e8e2a3a12172574c573`
+- Worker SHA256: `b1ddf87d47f9feae1ac83486504cd83387e74a6b97cbd25f98ccd1af3b3be2e9`
+- Generated MCP SHA256: `88d3e1a875dee0ad673401b06e2f35039883c84e0c2cea7d1c1c00eefeaebbed`
+
+Before deployment, the deterministic primary-source read probe made ten calls
+per tool through real HTTPS/Neon/installed-connector data. Next p50/p95/max was
+431/696/696 ms; list was 402/423/423 ms. The probe removed its temporary read
+credential. Post-deployment measurements and native MCP smoke are separate
+from this isolated replay.
