@@ -223,6 +223,7 @@ test('voice next reviews an 11-minute-old list without substituting history',asy
   const row=(id,title,category)=>({...fixture.sessions[0],id:'opencode:host:'+id,session_id:id,title,category});
   await seed('kepler','Kepler Context',[turn(1,'user','Historical only.')]);
   const now=Date.now(),editor=row('editor','Editor improvements','needs_input'),tabs=row('tabs','Tab hiding','task_done');
+  await seed('editor',editor.title,[turn(1,'user','Improve the editor.'),turn(2,'assistant','Choose A or B?')]);
   const capture={...fixture,captured_at:now-11*60_000,sessions:[tabs,editor,...Array.from({length:44},(_,i)=>row('idle-'+i,'Idle '+i,'idle'))]};
   runtime={available:true,partial:false,checked_at:now,statuses:[status('kepler')],...observedOwner(capture)};
   const list=await rpc('list_visible_sessions',{directory:'/work'});
@@ -300,6 +301,7 @@ test('voice next applies live priority and carries exact IDs through a refreshed
   const row=(session_id,title,category,id='opencode:host:'+session_id)=>({...fixture.sessions[0],id,session_id,title,category});
   const first=row('first','Shared title','needs_input'),second=row('second','Shared title','needs_input'),task=row('task','Task','task_done'),
    stalled=row('stalled','Stall','working'),project=row('project','Project','project_done'),ordinary=row('ordinary','Normal tool','working');
+  for(const r of [first,second])await seed(r.session_id,r.title,[turn(1,'user','Implement this.'),turn(2,'assistant','Choose A or B?')]);
   const capture={...fixture,captured_at:Date.now(),
    sessions:[project,row('codex','Unsupported','needs_input','codex:host:codex'),task,first,stalled,second,ordinary,row('paused','Paused','paused'),row('scheduled','Scheduled','scheduled')]};
   runtime={available:true,partial:false,checked_at:Date.now(),statuses:[status('stalled',{health:'failed'})],...observedOwner(capture)};
@@ -325,6 +327,7 @@ test('voice review stops after decisions and Done, with explicit opt-in for othe
   const paper=row('review-paper','digitalization-paper-with-mahir','idle','/fixtures/digitalization');
   const workers=Array.from({length:6},(_,i)=>row('bench-worker-'+i,'bench','needs_input'));
   const owner=row('owner-review','Owner approval','needs_input');
+  await seed(owner.session_id,owner.title,[turn(1,'user','Implement this.'),turn(2,'assistant','Please approve the proposed change.')]);
   const task=row('completed-work','Completed work','task_done');
   const monitor=row('passive-review-monitor','Passive monitor for CI','needs_input');
   const stopped=row('stalled-monitor','Passive monitor for rollout','working');
@@ -377,11 +380,18 @@ test('voice review stops after decisions and Done, with explicit opt-in for othe
   runtime.checked_at=Date.now();
   for(const shelf of hiddenShelves){
    runtime.statuses=[status(shelf.session_id,{reason:'question'})];
-   assert.equal((await rpc('next_visible_session',{reviewed_ids})).candidate.id,shelf.id,'only a fresh confirmed blocker can raise a shelved session by default');
+   const raised=await rpc('next_visible_session',{reviewed_ids});
+   if(shelf.category==='scheduled')assert.equal(raised.state,'exhausted','native blockers cannot break an owner snooze');
+   else assert.equal(raised.candidate.id,shelf.id,'a fresh confirmed blocker can raise a paused session');
    runtime.checked_at=Date.now()-60_000;
    assert.equal((await rpc('next_visible_session',{reviewed_ids})).state,'exhausted');
    runtime.checked_at=Date.now();
   }
+  const scheduled=hiddenShelves[1];
+  runtime.statuses=[status(scheduled.session_id,{reason:'question'})];
+  capture.sessions=capture.sessions.map(s=>s.id===scheduled.id?{...s,category:'needs_input'}:s);Object.assign(runtime,observedOwner(capture));
+  assert.equal((await rpc('next_visible_session',{reviewed_ids})).candidate.id,scheduled.id,'backend wake/reclassification returns a due session to review');
+  capture.sessions=capture.sessions.map(s=>s.id===scheduled.id?scheduled:s);Object.assign(runtime,observedOwner(capture));
   runtime.statuses=[status(workers[0].session_id,{reason:'approval'})];
   // No deferral changes visibility; a fresh, real decision raises even a worker.
   runtime.statuses[0].reason='approval';
@@ -606,6 +616,47 @@ test('voice review prioritizes Needs Input over newer Done and preserves exact a
  } finally {runtime=old;}
 });
 
+test('voice review rejects today’s stale Needs Input progress, preserves completed results and skips reviewed turns',async()=>{
+ const old=runtime;
+ try {
+  const directory='/review/voice-dec17',now=Date.now();
+  const row=(session_id,category)=>({session_id,id:'opencode:host:'+session_id,title:session_id,category,provider:'OpenCode',directory,directory_id:'cwd:'+directory,directory_path:directory,directory_label:directory});
+  const rows=[row('unhappy-customer-review','needs_input'),row('claude-mcp-usage-limit','needs_input'),row('task-result','task_done'),row('project-result','project_done'),row('unconfirmed-status','needs_input'),row('real-owner-decision','needs_input')];
+  const replies=[
+   'The comparison remains running and watched; no action needed.',
+   'CI also caught worker-loading and test-isolation issues. Those fixes are under verification before the next push.',
+   'Implemented and tested the requested fix. Verification of the wider rollout continues.',
+   'Merged, verified and cleaned up. No action needed.',
+   'Here is the comparison you requested.',
+   'Watching the checks; nothing needed from you.\n\nChoose A or B?'
+  ];
+  rows.push(row('stale-completed-label','needs_input'));
+  replies.push('Merged, verified and cleaned up. No action needed.');
+  for(const [i,r] of rows.entries())await seed(r.session_id,r.title,[{...turn(1,'user','Fix the requested behavior.'),created_at:now-i},{...turn(2,'assistant',replies[i]),created_at:now+i}]);
+  const publish=()=>{runtime={available:true,partial:false,checked_at:Date.now(),statuses:[],...observedOwner({captured_at:Date.now(),sessions:rows})};};publish();
+  const keys=[];
+  for(const [index,reason] of [[5,'decision'],[2,'completed_work'],[6,'completed_work'],[3,'completed_work'],[4,'unconfirmed_reply']]){
+   const {candidate}=await rpc('next_visible_session',{directory,reviewed_keys:keys});
+   assert.equal(candidate?.id,rows[index].id);assert.equal(candidate.review_reason,reason);
+   keys.push(candidate.review_key);publish();
+  }
+  const end=await rpc('next_visible_session',{directory,reviewed_keys:keys});
+  assert.equal(end.state,'exhausted');assert.equal(end.coverage.deferred.monitors,2);
+  assert.equal((await rpc('list_visible_sessions',{directory,reviewed_keys:keys})).counts.total,0);
+  assert.equal((await rpc('list_visible_sessions',{directory,inventory:true})).counts.total,rows.length);
+  const expanded=await rpc('next_visible_session',{directory,reviewed_keys:keys,include_other_sessions:true});
+  assert(rows.slice(0,2).some(r=>r.id===expanded.candidate.id));
+  runtime.statuses=[status(rows[0].session_id,{reason:'approval'})];
+  assert.equal((await rpc('next_visible_session',{directory,reviewed_keys:keys})).candidate.review_reason,'decision');
+  runtime.statuses=[status(rows[2].session_id,{reason:'approval'})];
+  const approval=await rpc('next_visible_session',{directory,reviewed_keys:keys});
+  assert.equal(approval.candidate?.id,rows[2].id,'a new native approval reopens reviewed completed work');
+  assert(!keys.includes(approval.candidate.review_key));keys.push(approval.candidate.review_key);publish();
+  runtime.statuses=[status(rows[2].session_id,{reason:'approval'})];
+  assert.equal((await rpc('next_visible_session',{directory,reviewed_keys:keys})).state,'exhausted','unchanged approval stays reviewed across refreshed captures');
+ } finally {runtime=old;}
+});
+
 test('owner outbound C B A beats reversed reply chronology; review keys only suppress unchanged items',async()=>{
  const old=runtime;
  try {
@@ -626,10 +677,10 @@ test('owner outbound C B A beats reversed reply chronology; review keys only sup
   const put=()=>{runtime={available:true,partial:false,checked_at:Date.now(),statuses:runtimeRows,...observedOwner({captured_at:Date.now(),sessions:[...rows,waiting,outside].reverse()})};};put();
   const pick=(reviewed_keys,extra={})=>rpc('next_visible_session',{directory,reviewed_keys,...extra});
   const scoped=await rpc('list_visible_sessions',{directory});
-  assert.deepEqual(scoped.directories.flatMap(d=>d.sessions).map(s=>s.title),['C','B','A','Y','Z']);
+  assert.deepEqual(scoped.directories.flatMap(d=>d.sessions).map(s=>s.title),['C','B','A']);
   assert.equal((await rpc('next_visible_session',{})).candidate.id,outside.id);
   const reviewed_keys=[];
-  for(const expected of [rows[2],rows[1],rows[0],rows[3],rows[4]]){
+  for(const expected of [rows[2],rows[1],rows[0]]){
    const {candidate}=await pick(reviewed_keys);assert.equal(candidate?.id,expected.id);assert.equal(typeof candidate.review_key,'string');assert(candidate.review_key.length>0);assert(!reviewed_keys.includes(candidate.review_key));
    if(reviewed_keys.length<3){assert.equal(candidate.user,'Review '+expected.title);assert.equal(candidate.agent,'Answer '+expected.title);}
    reviewed_keys.push(candidate.review_key);

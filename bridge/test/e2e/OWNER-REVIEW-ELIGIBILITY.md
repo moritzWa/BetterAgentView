@@ -1,5 +1,86 @@
 # Owner-review eligibility verification
 
+## Voice-review correction, 2026-12-17
+
+The old plan assigned priority zero to every dashboard Needs Input row. Its only
+content override required a final line starting with Watching or Monitoring.
+Consequently, “The comparison remains running and watched; no action needed.”
+and fixes “under verification before the next push” were presented as decisions.
+The client instructions also incorrectly equated Done with an ended turn and
+required immediate presentation, preventing autonomous skips.
+
+The latest visible assistant reply now supplies decision, completion or progress
+evidence. Fresh native question/approval/failure blockers retain precedence.
+Concrete asks rank first, Task Done then Project Done results follow, and
+unconfirmed replies come last. Passive progress and unanswered owner turns are
+deferred despite stale Needs Input labels. Explicit completed handoffs remain
+reviewable even with a stale Needs Input label or wider work still open. The
+response adds `review_reason` without rewriting the dashboard status. Inventory
+counts, visibility and the explicit expanded queue are unchanged. No migration.
+Required approvals survive unrelated no-action wording. Negated requests,
+self-answered questions and automatic CI blockers do not become decisions.
+Explicit progress overrides stale Done labels unless a delivered result is also
+present. New native blocker kinds reopen review without heartbeat-based keys.
+Scheduled remains an owner hold even with fresh native blockers, until the
+backend wakes/reclassifies it. Explicit inventory/expanded review can inspect
+scheduled rows without waking them. Paused retains its native-blocker exception.
+
+The classifier prompt separately requires a concrete human intervention. Its
+policy bytes already participate in the saved-verdict hash, so replacing the
+running binary invalidates old labels without editing stored sessions. Live JEV
+replay: 37/39 before, 38/39 after; all six added cases passed. The remaining
+automatic-CI completion disagreement still maps to Working while held. Rust:
+28 passed, one live probe ignored.
+
+Linux Space `getapp-dec15-lonf`, headless isolated files: 221 bridge tests passed,
+two macOS-only preflight tests skipped. Host generated-contract and TypeScript
+checks passed. Real-data replay used 36 captured dashboard rows plus the two
+reported sessions with their reported stale Needs Input labels reconstructed;
+all 76 latest real user/assistant texts came from read-only native history.
+Both false positives appeared before and neither appeared afterward. The default
+walk visited 18 unique turns and exhausted; explicit expansion retained all 38
+rows. Cumulative turn keys alone suppressed repeat review across both next/list.
+
+Matched warm replay, baseline `969167ada91817e0972d2a35f6038f1958cdb706`,
+1,000 alternating samples per path after 16 warmups:
+
+| Path | Before p50 / p95 / max (ms) | After p50 / p95 / max (ms) |
+| --- | --- | --- |
+| Next | 3.57 / 6.64 / 27.05 | 3.57 / 6.69 / 25.81 |
+| List | 3.74 / 6.33 / 30.06 | 3.73 / 6.39 / 26.17 |
+
+Explicit expansion: 4.78 / 8.62 / 21.76 ms. The final harness hash is
+`8c1e33421b15a148255aa61e785966281e2d022c7d5c5c557697d41d4f485e0b`;
+review module `b93328bf74e7213637849237a8e5e9180c9674bd148a0180bbc10b5c61d96292`.
+Uploaded hashes matched. A bounded 256-excerpt evidence memo avoids repeating
+classification on unchanged text; it never caches eligibility or review state.
+Medians/p95 were neutral (next p95 +0.05 ms, list p95 +0.06 ms); maxima fell.
+Earlier 200-sample runs varied in both directions, including a 2.02 ms list-p95
+increase; the larger matched run is reported rather than claiming every sample
+improved. These are local PGlite/MCP timings, not network or speech latency.
+
+`owner-review-priority.mjs` exercises the deployed connector upload, Worker and
+Neon queue using a disposable source, both verbatim false positives, actual
+decisions, both completion states, snapshot refresh deduplication, exhaustion and
+reopening a revised turn. `OPENCODE_SMOKE=1` also runs a private archived OpenCode
+client against that read-only source and deletes its isolated profile afterward.
+Set `OPENCODE_SMOKE_BIN` to the native executable, not a profile launcher that
+overwrites XDG paths. The runner strips inherited profile variables.
+`OPENCODE_SMOKE_CODEX_AUTH` can point to a current Codex auth file when the legacy
+OpenCode auth file is stale; only the isolated profile receives that credential.
+No owner-source switch or production-session mutation is used.
+
+Limits: lexical review evidence reads the final 600 characters, not arbitrary
+middle-of-message reasoning. Ambiguous returned replies carry
+`unconfirmed_reply`, allowing the client to skip routine progress autonomously.
+Deduplication is conversation-local: the client must preserve cumulative keys;
+a new voice conversation that drops them can review the same result again.
+Changed replies and changed native blocker kinds intentionally reopen. The
+runtime supplies no native prompt identity, so a second same-kind prompt with
+unchanged text cannot be distinguished from an already reviewed prompt.
+Spoken ChatGPT Voice behavior is not
+proved by model-free MCP replay or the OpenCode client.
+
 ## Why filtering belongs on the server
 
 Tool guidance alone cannot prevent an ineligible candidate from reaching a voice

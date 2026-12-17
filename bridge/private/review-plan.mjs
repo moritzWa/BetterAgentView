@@ -9,7 +9,9 @@ export function reviewPlan(rows,nativeStatuses=[],nativeFresh=true,{include_othe
   const plan=[];
   for(const row of rows) {
     const status=native.get(row.session_id),blocker=confirmedBlocker(status,nativeFresh);
-    if(!include_other_sessions&&!blocker&&(row.category==='scheduled'||row.category==='paused'))continue;
+    // Snooze is an owner hold, not an attention label. Only the native backend
+    // waking/reclassifying the row can return it to the default review queue.
+    if(!include_other_sessions&&(row.category==='scheduled'||row.category==='paused'&&!blocker))continue;
     if(!projects.has(row.directory_id))projects.set(row.directory_id,projects.size);
     const project=projects.get(row.directory_id);
     if(row.id!=='opencode:host:'+row.session_id) {
