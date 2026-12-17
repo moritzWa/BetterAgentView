@@ -10,6 +10,7 @@ import argparse
 import base64
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import sqlite3
@@ -28,15 +29,23 @@ os.umask(0o077)
 
 
 def http(url, body=None, token=None, method=None):
-    headers = {}
+    headers = {'User-Agent': 'BetterAgentView-Read-Smoke/1'}
     if token:
         headers['Authorization'] = 'Bearer ' + token
     if body is not None:
         headers['Content-Type'] = 'application/json'
     req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=40) as response:
-        raw = response.read()
-        return json.loads(raw) if raw else {}
+    try:
+        with urllib.request.urlopen(req, timeout=40) as response:
+            raw = response.read()
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as error:
+        try:
+            code = json.loads(error.read()).get('error')
+        except (ValueError, AttributeError):
+            code = None
+        safe = code if isinstance(code, str) and re.fullmatch(r'[a-z_]{1,80}', code) else 'non_json_or_unrecognized_error'
+        raise RuntimeError(f'Fixture HTTP {error.code}; code={safe}; route={urllib.parse.urlsplit(url).path}') from None
 
 
 def api(port, path, body=None, method=None):
@@ -98,7 +107,7 @@ def model_server():
                     # Initialization/tools discovery already succeeded. Revoke only
                     # our fixture reader before its actual native tools/call.
                     token = os.environ['MCP_TEST_TOKEN']
-                    req = urllib.request.Request(ENDPOINT + '/revoke', data=urllib.parse.urlencode({'token': token}).encode(), method='POST')
+                    req = urllib.request.Request(ENDPOINT + '/revoke', data=urllib.parse.urlencode({'token': token}).encode(), headers={'User-Agent': 'BetterAgentView-Read-Smoke/1'}, method='POST')
                     with urllib.request.urlopen(req, timeout=30) as response:
                         assert response.status == 200
                 delta = {'role': 'assistant', 'tool_calls': [{'index': 0, 'id': 'call_read_fixture', 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(plan['args'])}}]}
@@ -219,7 +228,7 @@ def vm_run():
                 envelope = {'jsonrpc': '2.0', 'method': method, 'params': params}
                 if ident is not None:
                     envelope['id'] = ident
-                headers = {'Authorization': 'Bearer ' + creds['reader_token'], 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-03-26'}
+                headers = {'Authorization': 'Bearer ' + creds['reader_token'], 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-03-26', 'User-Agent': 'BetterAgentView-Read-Smoke/1'}
                 req = urllib.request.Request(ENDPOINT + '/mcp', data=json.dumps(envelope).encode(), headers=headers)
                 started = time.monotonic()
                 with urllib.request.urlopen(req, timeout=40) as response:
@@ -280,7 +289,7 @@ try {
  const creds={endpoint,device_id:device,database_epoch:epoch,reader_token:reader,writer_token:writer,expires_at:expires,primary_source:primary};
  const encoded=Buffer.from(JSON.stringify(creds)).toString('base64');
  shell(`umask 077; printf %s '${encoded}' | base64 -d > ${stage}/credentials.json`);
- console.log(shell(`python3 ${stage}/review-read-remote-native.py --vm`));
+ console.log(shell(`python3 ${stage}/review-read-remote-native.py --vm > ${stage}/run.log 2>&1`));
 } finally {
  const cleanupFailures=[];
  const clean=async(label,fn)=>{try{await fn();}catch{cleanupFailures.push(label);}};
@@ -319,7 +328,9 @@ def main():
     import uuid
     uuid.UUID(args.deployed_version)
     print('Testing parent-confirmed Worker version', args.deployed_version, flush=True)
-    sp.run(['node', '--input-type=module', '-e', HOST_JS], cwd=Path(__file__).resolve().parents[3], env={**os.environ, 'REVIEW_SMOKE_SPACE': args.space}, check=True)
+    result = sp.run(['node', '--input-type=module', '-e', HOST_JS], cwd=Path(__file__).resolve().parents[3], env={**os.environ, 'REVIEW_SMOKE_SPACE': args.space})
+    if result.returncode:
+        raise SystemExit(result.returncode)
 
 
 if __name__ == '__main__':
