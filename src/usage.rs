@@ -14,6 +14,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::Value;
 
 const POLL_INTERVAL: Duration = Duration::from_secs(300);
+/// While an account shows "expired: run ... login", re-check only that account
+/// this often so the row clears soon after the user logs in.
+const RELOGIN_POLL_INTERVAL: Duration = Duration::from_secs(5);
 const DAY: u64 = 86_400;
 const CLAUDE_USAGE_URL: &str = "https://api.anthropic.com/api/oauth/usage";
 const CODEX_USAGE_URL: &str = "https://chatgpt.com/backend-api/wham/usage";
@@ -298,13 +301,29 @@ impl UsageWatcher {
                 let mut store = None;
                 let mut histories =
                     std::collections::BTreeMap::<String, crate::usage_history::History>::new();
+                let mut expired: Vec<&'static str> = Vec::new();
+                let mut last_full = std::time::Instant::now();
+                let mut first = true;
                 loop {
                     // A temporary disk/permissions failure must not disable
                     // persistence until the next dashboard restart.
                     if store.is_none() {
                         store = crate::usage_history::Store::open_default().ok();
                     }
-                    for fetched in fetch_claude_accounts().into_iter().chain(fetch_codex()) {
+                    let full = first || expired.is_empty() || last_full.elapsed() >= POLL_INTERVAL;
+                    first = false;
+                    if full {
+                        last_full = std::time::Instant::now();
+                    }
+                    let wants = |label: &str| full || expired.contains(&label);
+                    let codex = if wants("codex") { fetch_codex() } else { None };
+                    let mut fetched_labels = Vec::new();
+                    let mut now_expired = Vec::new();
+                    for fetched in fetch_claude_accounts(&wants).into_iter().chain(codex) {
+                        fetched_labels.push(fetched.usage.provider);
+                        if fetched.usage.login_command.is_some() {
+                            now_expired.push(fetched.usage.provider);
+                        }
                         let history = histories.entry(fetched.account_key.clone()).or_default();
                         let at = now();
                         history.capture(store.as_mut(), &fetched.account_key, &fetched.usage, at);
@@ -318,7 +337,19 @@ impl UsageWatcher {
                             return;
                         }
                     }
-                    let deadline = SystemTime::now() + POLL_INTERVAL;
+                    // An account stays on the quick re-check list until a fetch
+                    // succeeds without the expired warning; a failed fetch
+                    // leaves the old warning on screen.
+                    expired.retain(|label| !fetched_labels.contains(label));
+                    expired.extend(now_expired);
+                    expired.sort_unstable();
+                    expired.dedup();
+                    let wait = if expired.is_empty() {
+                        POLL_INTERVAL
+                    } else {
+                        RELOGIN_POLL_INTERVAL
+                    };
+                    let deadline = SystemTime::now() + wait;
                     while SystemTime::now() < deadline {
                         if stop_flag.load(Ordering::Relaxed) {
                             return;
@@ -409,10 +440,12 @@ fn fetch_claude() -> Option<Usage> {
 
 /// Primary login plus each `~/.claude-*` profile. A missing extra account must
 /// not hide the primary row.
-fn fetch_claude_accounts() -> Vec<FetchedUsage> {
+fn fetch_claude_accounts(wants: &dyn Fn(&str) -> bool) -> Vec<FetchedUsage> {
     let mut usages = Vec::new();
-    if let Some(usage) = fetch_claude_account("Claude Code-credentials", "claude", None) {
-        usages.push(usage);
+    if wants("claude") {
+        if let Some(usage) = fetch_claude_account("Claude Code-credentials", "claude", None) {
+            usages.push(usage);
+        }
     }
     let Some(home) = home() else {
         return usages;
@@ -445,6 +478,9 @@ fn fetch_claude_accounts() -> Vec<FetchedUsage> {
             3 => "claude5",
             _ => "claude6",
         };
+        if !wants(label) {
+            continue;
+        }
         if let Some(usage) = fetch_claude_account(&service, label, Some(&profile)) {
             usages.push(usage);
         }
