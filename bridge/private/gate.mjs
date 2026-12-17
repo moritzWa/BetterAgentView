@@ -3,6 +3,7 @@ import {runtimeWatch} from './runtime-watch.mjs';
 /** Durable wake metadata only, never chat text. Idle polls do not connect to Neon. */
 function runtimeBucket(id){let hash=0;for(let i=0;i<id.length;i++)hash=(hash*31+id.charCodeAt(i))>>>0;return hash%64;}
 const CALL_LOG_DAYS=14,CALL_LOG_HOUR_MAX=1500;
+const CALL_LOG_BUCKET_BYTES=96*1024; // DO values have a 128 KiB ceiling.
 // Only these keys may establish owner-view freshness. Native heartbeats,
 // including old connector uploads, cannot renew it.
 const ownerKey=source=>'owner_view_v1:'+source;
@@ -123,29 +124,33 @@ export class WakeGate {
         ...(stored.get(catalogKey)?{project_catalog:stored.get(catalogKey)}:{})});
     }
     if(path==='/call-log') {
-      // Durations and counts only. One key per UTC hour keeps each value far below
-      // the 128 KiB limit; hours older than the retention window are dropped as the
-      // index rolls. The owner reads it with GET /v1/timings.
+      // Metadata only. Bound bytes as well as count: richer traces must not make
+      // a busy hour's value exceed DO's 128 KiB limit and silently lose logging.
       const hour=new Date(p.record.t).toISOString().slice(0,13),key=`calls:${hour}`;
       const index=await s.get('calls_index')??[],keep=Date.now()-CALL_LOG_DAYS*86400_000;
       const live=index.filter(h=>Date.parse(h+':00:00Z')>=keep);
       const bucket=await s.get(key)??[];
       bucket.push(p.record);
-      const puts={[key]:bucket.slice(-CALL_LOG_HOUR_MAX)};
+      const sizes=bucket.map(r=>new TextEncoder().encode(JSON.stringify(r)).byteLength+1);
+      let bytes=1+sizes.reduce((a,b)=>a+b,0),start=0;
+      while(start<bucket.length&&(bucket.length-start>CALL_LOG_HOUR_MAX||bytes>CALL_LOG_BUCKET_BYTES))bytes-=sizes[start++];
+      const droppedKey=`calls_dropped:${hour}`;
+      const puts={[key]:bucket.slice(start),[droppedKey]:(await s.get(droppedKey)??0)+start};
       if(!live.includes(hour)){live.push(hour);live.sort();}
       puts.calls_index=live;
       await s.put(puts);
-      for(const h of index)if(!live.includes(h))await s.delete(`calls:${h}`);
+      for(const h of index)if(!live.includes(h)){await s.delete(`calls:${h}`);await s.delete(`calls_dropped:${h}`);}
       return Response.json({ok:true});
     }
     if(path==='/call-log-read') {
       const since=Date.now()-(p.hours??24)*3600_000,index=(await s.get('calls_index')??[]).filter(h=>Date.parse(h+':59:59Z')>=since);
-      const calls=[];
+      const calls=[];let dropped_calls=0;
       for(let i=0;i<index.length;i+=100) {
-        const keys=index.slice(i,i+100).map(h=>`calls:${h}`),stored=await s.get(keys);
+        const hours=index.slice(i,i+100),keys=hours.map(h=>`calls:${h}`),droppedKeys=hours.map(h=>`calls_dropped:${h}`),stored=await s.get([...keys,...droppedKeys]);
         for(const k of keys)calls.push(...(stored.get(k)??[]));
+        for(const k of droppedKeys)dropped_calls+=stored.get(k)??0;
       }
-      return Response.json({calls:calls.filter(c=>c.t>=since),retention_days:CALL_LOG_DAYS});
+      return Response.json({calls:calls.filter(c=>c.t>=since),retention_days:CALL_LOG_DAYS,dropped_calls});
     }
     if(path==='/probe') {
       // Ask the Mac about ONE session and wait for its answer. The poll that is

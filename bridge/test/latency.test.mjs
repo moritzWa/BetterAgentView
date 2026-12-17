@@ -277,6 +277,21 @@ test('the call log is bucketed by hour, keeps no text, and drops hours past rete
  assert.equal(day.retention_days,14);
 });
 
+test('rich trace buckets remain below the DO value limit and report eviction',async()=>{
+ const storage=fakeStorage(),object=new WakeGate({storage});
+ const namespace={idFromName:x=>x,get:()=>({fetch:(url,init)=>object.fetch(new Request(url,init))})},g=gateClient(namespace,OWNER),now=Date.now();
+ const record={t:now,request_id:'d'.repeat(36),tool:'session_brief',result_state:'success',wire_sha256:'a'.repeat(64),text_sha256:'b'.repeat(64),phases:Object.fromEntries(Array.from({length:25},(_,i)=>['phase_'+i,123]))};
+ for(let i=0;i<180;i++)await g.logCall({...record,t:now+i});
+ const log=await g.callLog(24);
+ assert(log.calls.length>0&&log.calls.length<180);assert.equal(log.dropped_calls,180-log.calls.length);
+ assert.equal(log.calls.at(-1).t,now+179,'newest traces survive');
+ assert(Buffer.byteLength(JSON.stringify(log.calls))<=96*1024);
+ // A single oversized record cannot disable subsequent logging.
+ await g.logCall({...record,phases:{oversized:'x'.repeat(130000)}});
+ await g.logCall({...record,t:now+181});
+ const after=await g.callLog(24);assert.equal(after.calls.at(-1).t,now+181);assert(after.dropped_calls>log.dropped_calls);
+});
+
 test('worker returns both enqueue receipts while its connector wake is still pending', {timeout:5000},async()=>{
  await seed('enqueue-latency',[]);
  const pending=[],gateCalls=[];

@@ -5,6 +5,7 @@ import { Outbox } from './outbox.mjs';
 import { Starts } from './starts.mjs';
 import { isEnqueueTool, privateMcp } from './mcp.mjs';
 import { Timing } from './timing.mjs';
+import {ReadTrace,tracedReads} from './read-trace.mjs';
 import { SyncStore } from '../sync/store.mjs';
 import { privateHandler } from '../sync/http.mjs';
 import { digest, SyncError } from '../sync/projection.mjs';
@@ -57,8 +58,8 @@ async function writeOutcome(response,tool,args) {
   if(rpc?.result?.isError&&!toolInputs[tool].safeParse(args).success)return 'invalid_arguments';
   return 'mcp_rejected_before_handler';
 }
-export function application({database=openDatabase,writeLog=record=>console.info(record)}={}) {
-  const app={async fetch(request,env,envelope,defer) {
+export function application({database=openDatabase,writeLog=record=>console.info(record),readLog=record=>console.info(record)}={}) {
+  const app={async fetch(request,env,envelope,defer,readTrace) {
     const url=new URL(request.url),path=url.pathname;
     if(path==='/health')return json({ok:true,private:true});
     if(path==='/oauth/test-callback')return html('<h1>Authorization callback received</h1><p>The integration test can finish exchanging its one-use code. You can close this tab.</p>');
@@ -101,6 +102,7 @@ export function application({database=openDatabase,writeLog=record=>console.info
         if(!parsed.success){console.warn('bridge_owner_view_runtime_rejected',{received_at:Date.now(),reason:'invalid_runtime_snapshot'});throw new SyncError('invalid_runtime_snapshot',400);}
         await gate.setRuntime(await digest(token),parsed.data);return json({ok:true});
       }
+      if(readTrace)readTrace.stage='authentication';
       if(AUTH_PATHS.has(path)) {
         const ip=request.headers.get('cf-connecting-ip')??'local';
         const rate=await gate.rate(await digest(`${ip}:${path}`));
@@ -111,6 +113,7 @@ export function application({database=openDatabase,writeLog=record=>console.info
       request=await bounded(request,AUTH_PATHS.has(path)?32_000:1_000_000);
       if(!env.DATABASE_URL)throw new SyncError('not_configured',503);
       const timing=new Timing();
+      if(readTrace)readTrace.stage='database_connect';
       db=await timing.time('connect',()=>database(env.DATABASE_URL));
       const auth=await new OwnerAuth(db,env,{gate}).handle(request);if(auth)return auth;
       const store=new SyncStore(db),outbox=new Outbox(db,gate),starts=new Starts(db,gate);
@@ -119,11 +122,14 @@ export function application({database=openDatabase,writeLog=record=>console.info
         return json(await gate.callLog(Math.min(336,Math.max(1,Number(url.searchParams.get('hours'))||24))));
       }
       if(path==='/mcp') {
+        if(readTrace)readTrace.stage='authentication';
         const principal=await timing.time('auth',()=>store.authenticate(token,'read'));
+        if(readTrace){try{readTrace.bind(principal,envelope.params?.arguments);}catch{readTrace.fields.diagnostic_error=true;}readTrace.stage='freshness';}
         const tool=envelope?.method==='tools/call'?envelope.params?.name:null;
         const queueWrite=isEnqueueTool(tool)||tool==='cancel_message'||tool==='edit_queued_message';
         const initialPresence=queueWrite?undefined:await timing.time('touch',()=>gate.activity(`${principal.device_id}|${principal.database_epoch}`));
-        return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer});
+        if(readTrace)readTrace.stage='dispatch';
+        return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer,readTrace});
       }
       if(path===routes.lease && request.method==='POST') {
         await wire(EmptyRequest,request);
@@ -172,23 +178,32 @@ export function application({database=openDatabase,writeLog=record=>console.info
       ?await request.clone().json().catch(()=>null):null;
     const tool=envelope?.method==='tools/call'&&writeTools.has(envelope.params?.name)?envelope.params.name:null;
     const audit=tool?{request_id:crypto.randomUUID(),tool}:null;
+    const readTrace=envelope?.method==='tools/call'&&tracedReads.has(envelope.params?.name)?new ReadTrace(envelope.params.name):null;
+    if(readTrace)readLog({event:'bridge_mcp_read_received',request_id:readTrace.request_id,tool:readTrace.tool,at_ms:started});
     if(audit)writeLog({event:'bridge_mcp_write_received',...audit,at_ms:started});
     let response;
-    try { response=await app.fetch(request,env,envelope,ctx?.waitUntil?.bind(ctx)); }
+    try { response=await app.fetch(request,env,envelope,ctx?.waitUntil?.bind(ctx),readTrace); }
     catch(error) {
       if(audit)writeLog({event:'bridge_mcp_write_outcome',...audit,at_ms:Date.now(),reason:'worker_exception'});
+      if(readTrace)readLog({event:'bridge_mcp_read_outcome',request_id:readTrace.request_id,tool:readTrace.tool,at_ms:Date.now(),failure_stage:readTrace.stage,result_state:'worker_exception'});
       throw error;
     }
     if(audit)writeLog({event:'bridge_mcp_write_outcome',...audit,at_ms:Date.now(),http_status:response.status,
       reason:await writeOutcome(response,tool,envelope.params.arguments)});
     const schema=responseByRoute[url.pathname];
+    if(readTrace) {
+      response.headers.set('X-BAV-Request-ID',readTrace.request_id);
+      // SDK argument validation happens before a registered handler is entered.
+      if(readTrace.stage==='dispatch'&&!toolInputs[readTrace.tool].safeParse(envelope.params?.arguments).success){readTrace.fields.failure_stage='input_validation';readTrace.fields.error_code='invalid_arguments';}
+    }
     // Authenticated MCP calls only: they are the ones that carry Server-Timing.
-    if(envelope&&env.GATE&&ctx?.waitUntil&&response.headers.has('server-timing')) {
+    const logTimings=envelope&&env.GATE&&response.headers.has('server-timing');
+    if(logTimings||readTrace) {
       const header=response.headers.get('server-timing')??'',note=name=>header.match(new RegExp(`${name};desc="([^"]*)"`))?.[1]??null;
       const name=envelope.params?.name;
       const tool=typeof name==='string'&&Object.hasOwn(toolInputs,name)?name:null;
       const snapshotState=note('visible_snapshot_state'),snapshotAge=note('visible_snapshot_age_ms'),reviewState=note('review_state');
-      ctx.waitUntil(gateClient(env.GATE,OWNER).logCall({t:started,ms:Date.now()-started,method:rpcMethods.has(envelope.method)?envelope.method:null,
+      const record={t:started,ms:Date.now()-started,method:rpcMethods.has(envelope.method)?envelope.method:null,
         tool,status:response.status,
         result_chars:Number(note('result_chars'))||null,error:note('error'),
         ...(snapshotState?{snapshot_state:snapshotState,snapshot_age_ms:snapshotAge===null?null:Number(snapshotAge)}:{}),
@@ -196,7 +211,17 @@ export function application({database=openDatabase,writeLog=record=>console.info
         ...(note('lookup_state')?{lookup_state:note('lookup_state')}:{}),
         ...(note('history_state')?{history_state:note('history_state')}:{}),
         ...(note('message_count')!==null?{message_count:Number(note('message_count'))}:{}),
-        phases:Object.fromEntries([...header.matchAll(/(?:^|, )([a-z_]+);dur=([\d.]+)/g)].map(m=>[m[1],Math.round(Number(m[2]))]))}).catch(()=>{}));
+        phases:Object.fromEntries([...header.matchAll(/(?:^|, )([a-z_]+);dur=([\d.]+)/g)].map(m=>[m[1],Math.round(Number(m[2]))]))};
+      // Clone before returning; read and hash it off the response path. Never
+      // claim client receipt: we can only prove the envelope the Worker built.
+      const copy=readTrace?response.clone():null;
+      const persist=async()=>{
+        const detail=readTrace?await readTrace.outcome(copy):{};
+        if(readTrace)readLog({...record,...detail,event:'bridge_mcp_read_outcome',at_ms:Date.now()});
+        if(logTimings)try{await gateClient(env.GATE,OWNER).logCall({...record,...detail});}
+        catch {console.warn('bridge_mcp_trace_persist_failed',{...(readTrace?{request_id:readTrace.request_id}:{}),tool});}
+      };
+      if(ctx?.waitUntil)ctx.waitUntil(persist());else await persist();
     }
     if(response.ok&&schema) {
       const parsed=schema.safeParse(await response.clone().json().catch(()=>null));
