@@ -240,7 +240,11 @@ for(const name of tools){
     const f=await fixture({onGate:(path,proceed)=>path==='/runtime-read'?(reads++,new Response(null,{status:401})):proceed()});
     const result=await f.call(name);
     assert.equal(result.rpc.result.isError,true);assert.equal(reads,1);assert.equal(f.connections.length,1);
-    assertAudit(f,name,'operation_failed');
+    // Gate failures now preserve a typed auth denial rather than masking it
+    // as an operation failure. Neither the response nor audit may invite retry.
+    const denial=value(result.rpc);
+    assert.equal(denial.error,'unauthorized');assert.equal(denial.retryable,false);
+    assertAudit(f,name,'unauthorized');
   });
 }
 

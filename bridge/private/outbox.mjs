@@ -1,5 +1,6 @@
 import { digest, SyncError } from '../sync/projection.mjs';
 import { ReadContext,readContext,sameContext } from './context.mjs';
+import {validateSchedule,normalizeSchedule} from './schedule.mjs';
 import { wakeQueue } from './queue-wake.mjs';
 import { requireGrant } from './grant.mjs';
 const scope=p=>[p.owner_id,p.device_id,p.database_epoch];
@@ -36,28 +37,29 @@ function queueEntry(row,state) {
 const isVisibility=column=>`starts_with(${column},'${visibilityPrefix}')`;
 
 // Read-only projection of the durable queue. It never changes delivery state.
-export async function reviewActions(db,principal,rows,dashboard,now=Date.now()) {
+export async function reviewActions(db,principal,rows,dashboard,now=Date.now(),scheduleObservedAt=dashboard.captured_at) {
   const ids=rows.filter(s=>s.id==='opencode:host:'+s.session_id).map(s=>s.session_id);
   if(!ids.length)return new Map();
   const {rows:actions}=await db.query(`WITH scoped AS (
     SELECT q.*, ${isVisibility('q.message_id')} AS visibility,
+      CASE WHEN ${isVisibility('q.message_id')} AND q.text LIKE '{%' THEN 'schedule' WHEN ${isVisibility('q.message_id')} THEN 'visibility' ELSE 'reply' END AS channel,
       CASE WHEN ${isVisibility('q.message_id')} THEN q.session_id ELSE 'opencode:host:'||q.session_id END AS target_id,
       CASE WHEN expires_at<=$5 AND state IN ('queued','needs_confirmation','leased') THEN ${expiredState} ELSE state END AS status
     FROM av_outbox q WHERE ${where} AND ((NOT ${isVisibility('q.message_id')} AND session_id=ANY($4::text[]))
       OR (${isVisibility('q.message_id')} AND session_id=ANY($8::text[])))
   ), latest AS (
-    SELECT DISTINCT ON (target_id,visibility) * FROM scoped
+    SELECT DISTINCT ON (target_id,channel,CASE WHEN channel='schedule' THEN operation_id ELSE '' END) * FROM scoped
     WHERE NOT visibility OR status IN ('queued','leased','accepted','uncertain')
-    ORDER BY target_id,visibility,
+    ORDER BY target_id,channel,CASE WHEN channel='schedule' THEN operation_id ELSE '' END,
       CASE WHEN NOT visibility AND status IN ('needs_confirmation','uncertain') THEN 0
            WHEN NOT visibility AND status IN ('queued','leased') THEN 1 ELSE 2 END,
       CASE WHEN NOT visibility AND status IN ('needs_confirmation','uncertain') THEN sequence END,
       sequence DESC
   )
-  SELECT q.target_id,q.operation_id,q.status,q.visibility,q.text AS action
+  SELECT q.target_id,q.operation_id,q.status,q.visibility,q.channel,q.sequence,q.text AS action
   FROM latest q
   WHERE (q.visibility AND (q.status!='accepted' OR $7::boolean OR
-     COALESCE((q.receipt->>'acknowledged_at')::bigint,q.created_at)>=$6))
+     COALESCE((q.receipt->>'acknowledged_at')::bigint,q.created_at)>=CASE WHEN q.channel='schedule' THEN $9::bigint ELSE $6::bigint END))
     OR (NOT q.visibility AND (
       q.status IN ('queued','leased','needs_confirmation','uncertain') OR
       (q.status IN ('failed','expired','cancelled') AND (q.created_at>=$6 OR q.expires_at>$5)) OR
@@ -72,20 +74,39 @@ export async function reviewActions(db,principal,rows,dashboard,now=Date.now()) 
           AND ((s.state->>'visible_before') IS NULL OR a.message_order<(s.state->>'visible_before')::bigint)
           AND q.created_at<=$6 AND a.updated_at<=$6
       ))
-    ))`,[...scope(principal),ids,now,dashboard.captured_at,dashboard.partial,ids.map(id=>'opencode:host:'+id)]);
-  const byId=new Map();
+    ))`,[...scope(principal),ids,now,dashboard.captured_at,dashboard.partial,ids.map(id=>'opencode:host:'+id),scheduleObservedAt]);
+  const byId=new Map(),schedules=new Map();
   for(const row of actions) {
     const id=row.target_id;
     if(!byId.has(id))byId.set(id,{});
     const info=byId.get(id);
-    if(row.visibility)info.visibility={operation_id:row.operation_id,action:row.action,status:row.status==='accepted'?'applied':row.status};
+    if(row.channel==='schedule') {
+      if(!schedules.has(id))schedules.set(id,[]);
+      schedules.get(id).push(row);
+    } else if(row.visibility)info.visibility={operation_id:row.operation_id,action:row.action,status:row.status==='accepted'?'applied':row.status};
     else info.reply={operation_id:row.operation_id,status:row.status};
+  }
+  // Project queued intent in native sequence order, by exact reminder identity.
+  // A later unrelated reminder/cancellation must not erase an earlier snooze.
+  for(const [id,changes] of schedules) {
+    const holds=new Map();
+    for(const row of changes.sort((a,b)=>Number(a.sequence??0)-Number(b.sequence??0))) {
+      if(!['queued','leased','accepted'].includes(row.status))continue;
+      const change=JSON.parse(row.action),reminder=change.reminder_id??'wl_mcp_'+await digest(row.operation_id);
+      if(change.kind==='keep')holds.clear();
+      else if(change.kind==='cancel')holds.delete(reminder);
+      else if(change.kind==='snooze'||change.kind==='reminder'&&holds.has(reminder))
+        holds.set(reminder,{operation_id:row.operation_id,due_at:change.due_at,status:row.status==='accepted'?'applied':row.status});
+    }
+    const active=[...holds.values()].filter(h=>Date.parse(h.due_at)>now).sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at))[0];
+    if(active)byId.get(id).schedule=active;
   }
   return byId;
 }
 
 export function reviewHold(actions) {
   if(actions?.visibility?.action==='hide'&&['queued','leased','applied'].includes(actions.visibility.status))return 'visibility';
+  if(['queued','leased','applied'].includes(actions?.schedule?.status))return 'visibility';
   if(['queued','leased','accepted'].includes(actions?.reply?.status))return 'reply';
   return null;
 }
@@ -96,6 +117,13 @@ export class Outbox {
   setVisibility(principal,{operation_id,session_id,confirmed},action) {
     if((action==='unhide' && confirmed!==true) || !['hide','unhide'].includes(action) || typeof session_id!=='string' || !/^[^\p{Cc}]+$/u.test(session_id))throw new SyncError('invalid_visibility_request',400);
     return this.enqueue(principal,{operation_id,session_id,text:action},true);
+  }
+  async setSchedule(principal,{operation_id,session_id,...schedule}) {
+    if(!/^opencode:host:ses_[A-Za-z0-9_]+$/.test(session_id))throw new SyncError('invalid_schedule_request',400);
+    validateSchedule(schedule,Date.now(),false);
+    const reminder_id=schedule.kind==='keep'?undefined:schedule.reminder_id??'wl_mcp_'+await digest(operation_id);
+    const receipt=await this.enqueue(principal,{operation_id,session_id,text:JSON.stringify(schedule)},true);
+    return {...receipt,...(reminder_id?{reminder_id}:{})};
   }
   async enqueue(principal,{operation_id,session_id,text,base_cursor,context},visibility=false) {
     if(!principal.scopes?.split(' ').includes('messages:send'))throw new SyncError('write_permission_required',403);
@@ -112,6 +140,13 @@ export class Outbox {
       if(old) { if(old.payload_hash!==hash)throw new SyncError('operation_id_conflict');return publicReceipt(old); }
       // -1 can never match a transcript cursor, even if the Worker is rolled back.
       let cursor=-1,guard=null;
+      if(visibility&&text.startsWith('{')) {
+        text=JSON.stringify(normalizeSchedule(validateSchedule(JSON.parse(text))));
+        const raw=session_id.slice('opencode:host:'.length);
+        const target=(await tx.query(`SELECT state FROM av_sessions WHERE ${where} AND session_id=$4 FOR SHARE`,[...s,raw])).rows[0];
+        const kind=JSON.parse(text).kind;
+        if(!target||target.state.deleted||target.state.archived&&!['cancel','keep'].includes(kind))throw new SyncError('session_not_found',404);
+      }
       if(!visibility) {
         const session=(await tx.query(`SELECT cursor,state FROM av_sessions WHERE ${where} AND session_id=$4 AND cursor IS NOT NULL FOR SHARE`,[...s,session_id])).rows[0];
         if(!session || session.state.deleted || session.state.archived)throw new SyncError('session_not_found',404);
@@ -127,25 +162,26 @@ export class Outbox {
     });
     // Wake only after commit. The connector also reconciles the durable queue.
     if (['queued','leased'].includes(receipt.status)) {
-      await wakeQueue(this.gate,principal,visibility?undefined:this.defer);
+      await wakeQueue(this.gate,principal,visibility&&!text.startsWith('{')?undefined:this.defer);
     }
     return receipt;
   }
-  async lease(principal,supportsVisibility=false) {
+  async lease(principal,supportsVisibility=false,supportsScheduling=false) {
     const message=await this.db.transaction(async tx=>{
       await requireGrant(tx,principal,{audience:'sync',scope:'messages:deliver',lock:true});
       const s=scope(principal),now=Date.now();
       await tx.query(`UPDATE av_outbox SET state=${expiredState} WHERE ${where} AND state IN ('queued','leased','needs_confirmation') AND expires_at<=$4`,[...s,now]);
       const row=(await tx.query(`SELECT * FROM av_outbox q WHERE ${where} AND (state='queued' OR (state='leased' AND lease_until<$4))
         AND ($5 OR NOT ${isVisibility('q.message_id')})
+        AND ($6 OR NOT (${isVisibility('q.message_id')} AND q.text LIKE '{%'))
         AND NOT EXISTS (SELECT 1 FROM av_outbox earlier WHERE earlier.owner_id=q.owner_id AND earlier.device_id=q.device_id AND earlier.database_epoch=q.database_epoch
         AND earlier.session_id=q.session_id AND earlier.sequence<q.sequence AND ${isVisibility('earlier.message_id')}=${isVisibility('q.message_id')}
         AND (earlier.state IN ('queued','leased','needs_confirmation') OR (earlier.state='uncertain' AND NOT ${isVisibility('q.message_id')})))
-        ORDER BY sequence LIMIT 1 FOR UPDATE SKIP LOCKED`,[...s,now,supportsVisibility])).rows[0];
+        ORDER BY sequence LIMIT 1 FOR UPDATE SKIP LOCKED`,[...s,now,supportsVisibility,supportsScheduling])).rows[0];
       if(!row)return null;
       if(row.message_id.startsWith(visibilityPrefix)) {
         await tx.query(`UPDATE av_outbox SET state='leased',lease_until=$5 WHERE ${where} AND operation_id=$4`,[...s,row.operation_id,now+60_000]);
-        return {operation_id:row.operation_id,session_id:row.session_id,message_id:row.message_id,action:row.text,expires_at:Number(row.expires_at)};
+        return {operation_id:row.operation_id,session_id:row.session_id,message_id:row.message_id,...(row.text.startsWith('{')?{action:'schedule',schedule:JSON.parse(row.text)}:{action:row.text}),expires_at:Number(row.expires_at)};
       }
       const live=(await tx.query(`SELECT cursor,state FROM av_sessions WHERE ${where} AND session_id=$4`,[...s,row.session_id])).rows[0];
       const guard=live && !live.state.deleted && row.context_guard ? await readContext(tx,principal,row.session_id,row.context_guard):null;
@@ -187,7 +223,11 @@ export class Outbox {
     if(!row || row.message_id.startsWith(visibilityPrefix)!==visibility)throw new SyncError(visibility?'visibility_operation_not_found':'message_not_found',404);
     const now=Date.now(),state=effectiveState(row,now);
     const receipt=publicReceipt({...row,state});
-    if(visibility)return {...receipt,action:row.text};
+    if(visibility) {
+      if(!row.text.startsWith('{'))return {...receipt,action:row.text};
+      const schedule=JSON.parse(row.text),reminder_id=schedule.kind==='keep'?undefined:schedule.reminder_id??'wl_mcp_'+await digest(operation_id);
+      return {...receipt,action:'schedule',schedule,...(reminder_id?{reminder_id}:{})};
+    }
     Object.assign(receipt,queueFields(row,state),include_text?{text:row.text}:{});
     if(state==='queued') {
       const earlier=(await this.db.query(`SELECT operation_id,state,expires_at,lease_until FROM av_outbox WHERE ${where} AND session_id=$4 AND sequence<$5 AND NOT ${isVisibility('message_id')}

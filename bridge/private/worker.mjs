@@ -3,14 +3,14 @@ import { openDatabase } from './database.mjs';
 import { gateClient } from './gate.mjs';
 import { Outbox } from './outbox.mjs';
 import { Starts } from './starts.mjs';
-import { isEnqueueTool, privateMcp } from './mcp.mjs';
+import { isEnqueueTool, isScheduleTool, privateMcp } from './mcp.mjs';
 import { Timing } from './timing.mjs';
 import { SyncStore } from '../sync/store.mjs';
 import { privateHandler } from '../sync/http.mjs';
 import { digest, SyncError } from '../sync/projection.mjs';
 import { RuntimeSnapshot } from './runtime.mjs';
 import {publishArtifact} from './artifacts.mjs';
-import {CheckedRequest,EmptyRequest,ProbeResult,AckRequest,StartAckRequest,routes,toolInputs} from '../contracts/contract.mjs';
+import {ReminderPage,CheckedRequest,EmptyRequest,ProbeResult,AckRequest,StartAckRequest,routes,toolInputs} from '../contracts/contract.mjs';
 import {responseByRoute} from '../contracts/responses.mjs';
 import {ReadBudget,reviewRead,reviewReadError,transientReadError,readTimedOut,boundedCleanup,REVIEW_READ_MS} from './read-budget.mjs';
 export { WakeGate } from './gate.mjs';
@@ -35,10 +35,10 @@ async function bounded(request,limit,timeout=0) {
   return new Request(request.url,{method:request.method,headers:request.headers,body:bytes});
 }
 // Never copy client-supplied names, IDs, arguments, headers, or response bodies into the audit.
-const writeTools=new Set(['send_session_message','start_session','hide_session','unhide_session','cancel_message','edit_queued_message','cancel_start']);
+const writeTools=new Set(['send_session_message','start_session','hide_session','unhide_session','snooze_session','set_session_reminder','cancel_session_reminder','unsnooze_session','cancel_message','edit_queued_message','cancel_start']);
 const writeErrors=new Set([
   'unauthorized','write_permission_required','device_disconnected','session_not_found','start_not_found',
-  'invalid_message','invalid_edit_text','message_reference_required','invalid_start','invalid_directory','invalid_read_context','invalid_visibility_request',
+  'invalid_message','invalid_edit_text','message_reference_required','invalid_start','invalid_directory','invalid_read_context','invalid_visibility_request','invalid_schedule_request',
   'directory_not_allowed','operation_id_conflict','context_changed_re_read_and_confirm',
   'history_changed_re_read_and_confirm','cannot_cancel_admitted_or_inflight_message','operation_failed',
 ]);
@@ -133,10 +133,17 @@ export function application({database=openDatabase,writeLog=record=>console.info
         await store.authenticate(token,'read');
         return json(await gate.callLog(Math.min(336,Math.max(1,Number(url.searchParams.get('hours'))||24))));
       }
+      if(path===routes.reminderPage && request.method==='POST') {
+        request=await bounded(request,96000);
+        await store.authenticate(token,'sync');
+        const page=await wire(ReminderPage,request,'invalid_reminder_page');
+        if(new TextEncoder().encode(JSON.stringify(page)).length>96000)throw new SyncError('invalid_reminder_page',413);
+        return json(await gate.setReminders(await digest(token),page));
+      }
       if(path==='/mcp') {
         const principal=await timing.time('auth',()=>store.authenticate(token,'read'));
         const tool=envelope?.method==='tools/call'?envelope.params?.name:null;
-        const queueWrite=isEnqueueTool(tool)||tool==='cancel_message'||tool==='edit_queued_message';
+        const queueWrite=isEnqueueTool(tool)||isScheduleTool(tool)||tool==='cancel_message'||tool==='edit_queued_message';
         const initialPresence=queueWrite?undefined:await timing.time('touch',()=>gate.activity(`${principal.device_id}|${principal.database_epoch}`));
         return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer,readBudget:budget});
       }
@@ -144,7 +151,7 @@ export function application({database=openDatabase,writeLog=record=>console.info
         await wire(EmptyRequest,request);
         const principal=await store.authenticate(token,'sync'),value=await gate.inspect(await digest(token));
         // Old connectors must never interpret a registry operation as a prompt.
-        const message=await outbox.lease(principal,url.searchParams.get('session_visibility')==='1');
+        const message=await outbox.lease(principal,url.searchParams.get('session_visibility')==='1',url.searchParams.get('session_scheduling')==='1');
         if(!message)await gate.clear(`${principal.device_id}|${principal.database_epoch}`,value.generation);
         if(message?.action)return json({message:null,visibility:message});
         return json({message});
