@@ -20,6 +20,9 @@ if len(sys.argv)>1 and sys.argv[1]=='runner':
                 encoded=json.dumps(payload).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(encoded)));self.end_headers();self.wfile.write(encoded);return
             plan=json.loads(STEP.read_text())
             tools=body.get('tools',[]);messages=body.get('messages',[])
+            names=[t.get('function',{}).get('name','') for t in tools]
+            for name in ('snooze_session','set_session_reminder','cancel_session_reminder','unsnooze_session','list_session_reminders','schedule_operation_status','hide_session','unhide_session'):
+                assert any(n.endswith('_'+name) for n in names),('tool not exposed to native runner',name)
             tool_messages=[m for m in messages if m.get('role')=='tool']
             function=None
             if not tool_messages:
@@ -47,6 +50,12 @@ assert credentials['device_id']!=credentials['primary_source']['device_id']
 assert credentials['expires_at']>int(time.time()*1000)
 assert str(BASE)=='/home/cua/schedule-remote-smoke'
 BASE.mkdir(mode=0o700,exist_ok=True)
+required_tools={'snooze_session','set_session_reminder','cancel_session_reminder','unsnooze_session','list_session_reminders','schedule_operation_status','hide_session','unhide_session'}
+tool_request=urllib.request.Request(credentials['endpoint']+'/mcp',data=json.dumps(dict(jsonrpc='2.0',id=1,method='tools/list',params={})).encode(),headers={'Authorization':'Bearer '+credentials['reader_token'],'Content-Type':'application/json','Accept':'application/json, text/event-stream','User-Agent':'BetterAgentView-Schedule-E2E/1'})
+with urllib.request.urlopen(tool_request,timeout=35) as response:advertised=json.load(response)['result']['tools']
+assert required_tools.issubset({t['name'] for t in advertised})
+(BASE/'advertised-tools.json').write_text(json.dumps([t['name'] for t in advertised],indent=2))
+print('PASS tools/list advertises all six scheduling tools plus hide/unhide',flush=True)
 receiver=BASE/'receiver';runner=BASE/'runner'
 def env(root,port):
     excluded=('OPENCODE_','XDG_','AGENTVIEW_','AGENTVOICE_')
@@ -114,7 +123,7 @@ with ExitStack() as cleanup:
     created.extend(row[0] for row in sqlite3.connect(existing_db).execute('SELECT id FROM session_v2'))
     cfg=runner/'config/opencode.json';config=json.loads(cfg.read_text())
     config['permissions']=[dict(action='*',resource='*',effect='allow')]
-    config['mcp']={'servers':{'bav-isolated':{'type':'remote','url':credentials['endpoint']+'/mcp','oauth':False,'headers':{'Authorization':'Bearer {env:MCP_TEST_TOKEN}'},'codemode':False}}}
+    config['mcp']={'servers':{'bav-isolated':{'type':'remote','url':credentials['endpoint']+'/mcp','oauth':False,'headers':{'Authorization':'Bearer {env:MCP_TEST_TOKEN}','User-Agent':'BetterAgentView-Schedule-E2E/1'},'codemode':False}}}
     cfg.write_text(json.dumps(config))
     # Fresh sessions resolve the changed config; the server watches it.
     project=Path('/home/cua/Code/understand');project.mkdir(parents=True,exist_ok=True)
@@ -162,6 +171,7 @@ with ExitStack() as cleanup:
             assert 'false' in bridge_call('deliver-once')
             sync()
         assert reminders()==[]
+        initial_ids={m['id'] for m in messages(31741,sid)}
         bad=remote('snooze_session',dict(operation_id='remote_bad_'+suffix,session_id=full,due_at='2099-12-01T10:00:00',text='Must reject timezone-less timestamp'))
         assert 'invalid_schedule_request' in json.dumps(bad),bad
         change('set_session_reminder','remote_create',duration_seconds=3600,text='Visible reminder')
@@ -170,7 +180,10 @@ with ExitStack() as cleanup:
         assert reminders()[0]['text']=='Updated reminder'
         change('cancel_session_reminder','remote_cancel',reminder_id=first['reminder_id'])
         assert reminders()[0]['status']=='cancelled'
+        api(31741,'/api/session/'+sid+'/prompt',dict(text='QA-SLOW remote scheduling does not interrupt native work',delivery='queue',resume=True))
         change('snooze_session','remote_snooze',duration_seconds=3600,text='Temporary snooze')
+        wait(lambda:any('SLOW_DONE' in json.dumps(m.get('content')) for m in messages(31741,sid)),'native work completes while snoozed')
+        print('PASS native slow tool/model work finished during remote snooze',flush=True)
         snooze=next(r for r in reminders() if r['status']=='pending');assert snooze['deferred']
         change('unsnooze_session','remote_keep')
         assert not next(r for r in reminders() if r['status']=='pending')['deferred']
@@ -186,6 +199,10 @@ with ExitStack() as cleanup:
         wait(lambda:count()==1,'exactly one native wake')
         sync()
         assert next(r for r in reminders() if r['reminder_id']==due['reminder_id'])['status']=='delivered'
+        final_messages=messages(31741,sid)
+        assert initial_ids.issubset({m['id'] for m in final_messages}),'native history removed'
+        assert connection.execute("SELECT count(*) FROM session_message WHERE session_id=? AND type='user'",(sid,)).fetchone()[0]==3,'scheduling inserted an unexpected user input'
+        print('PASS receiver native history preserved; exactly seed, explicit slow-work prompt and one wake input',flush=True)
         runner_db=sqlite3.connect(runner/'data/opencode/history-v1.db')
         records=runner_db.execute("SELECT message_id,data FROM session_part WHERE type='tool'").fetchall()
         assert len(records)==len(results),(len(records),len(results))

@@ -330,3 +330,132 @@ Final changed-source SHA-256:
 - `visible.mjs`: `015d2a24cacb0b682a6f8649503234ace08b89c961557a3502c7d2d5310df337`
 - `outbox.mjs`: `c969f96ee4803d3964332887af2b4d6bdbc83b44d5a2cc6ed2d7fcdc18cecaab`
 - `schedule.test.mjs`: `29eb415bb18bee6a5a08d0a9cf4abecbf1c6834fe838460a08ee6762a59ac1ad`
+
+## Deployed isolated native OpenCode smoke: PASS
+
+Production source: merged PR 140, main
+`6d6843fdad462feb3fc7f98ddf8a74e9b456a36c`.
+
+Cloudflare `deployments list` independently confirmed the active deployment
+at **100%** was Worker version
+`87d43247-9803-49f4-866a-8ecdc3c10c31`,
+created December 17, 2026 at 17:19:21 UTC and deployed at 17:19:22 UTC.
+This read did not deploy or modify anything.
+
+The actual native OpenCode 2.4.1 runner connected over HTTPS MCP using a newly
+provisioned short-lived credential for a random isolated fixture source.
+The receiver was a different native OpenCode service, port, HOME, config and
+history DB. No production-owner grant, user-history write, schema change,
+shared server restart or additional deployment occurred.
+
+### Tool advertisement and genuine native execution
+
+Explicit deployed `tools/list` returned **31 tools**, including all six new
+scheduling names plus `hide_session` and `unhide_session`. The deterministic
+model also asserted that all eight were exposed to its native OpenCode runner.
+
+The successful run generated **32 genuine native tool parts in 32 runner
+sessions**, backed by a consistent SQLite evidence copy with
+`PRAGMA integrity_check = ok`:
+
+| Tool | Native tool-call records |
+| --- | ---: |
+| `session_brief` | 1 |
+| `list_sessions` | 1 |
+| `list_session_reminders` | 8 |
+| `snooze_session` | 5 |
+| `set_session_reminder` | 4 |
+| `schedule_operation_status` | 7 |
+| `cancel_session_reminder` | 4 |
+| `unsnooze_session` | 2 |
+| **Total** | **32** |
+
+The calls verify canonical named-lookup action ID, list, visible reminder
+create/update/cancel, snooze, keep, exact operation replay/status and a safe
+timezone-less timestamp rejection. The rejected timestamp remained
+`invalid_schedule_request`, not an accepted schedule.
+
+### Real receiver outcome
+
+- A real slow model/tool turn finished while the receiver was snoozed.
+- Initial native history IDs remained present; no scheduling operation deleted
+  history or introduced an unexpected user input.
+- Receiver user inputs were exactly: initial seed, explicitly submitted slow
+  work prompt, and the unique wake marker.
+- The actual unchanged `wake-later.py` backend ran twice; the unique wake marker
+  appeared in native history **exactly once**.
+- The remote list then reported that reminder `delivered`.
+
+### Cleanup verification
+
+The Python fixture deleted its three own receiver sessions via the native API
+and synced their tombstones. Read-only SQLite inspection afterwards found
+**zero receiver session rows and zero receiver user-message rows**.
+Runner and receiver native/model processes exited; a fresh process check found
+none running.
+
+The orchestrator revoked both fixture tokens, removed every synthetic source
+row, removed its pairing, and asserted `av_owner_source` matched the original
+primary source both before and after cleanup. It removed its host credential
+directory and guest 0600 credential file.
+
+A separate read-only Neon audit independently found **zero remaining rows**
+for this exact fixture source in each of:
+`av_staged_deletes`, `av_messages`, `av_baselines`, `av_receipts`, `av_sessions`,
+`av_outbox`, `av_starts`, `av_credentials`, and `av_pairings`.
+
+### Harness-only edge retry and hashes
+
+The first attempt stopped before native services started: the explicit
+Python `urllib` tools-list probe received an edge 403 with the default Python
+User-Agent. Its fixture credentials/rows were cleaned up and primary-source
+invariance passed. Adding
+`User-Agent: BetterAgentView-Schedule-E2E/1`
+to the isolated probe and remote MCP client resolved it. No production code,
+grant policy or deployment was changed. Both attempt logs were inspected during
+testing; only the curated successful evidence archive remains after approved cleanup.
+
+The deployed smoke refinements were first tested in the owned guest/scratch
+harness, then ported with targeted patches into the repository's
+`bridge/test/e2e/schedule-remote-native.py`. Its SHA-256 matches the executed
+guest script exactly, with no portable-path differences. The `.mjs`
+orchestrator was already the executed version and needed no source change.
+
+- Executed guest smoke script:
+  `1d92be969f151b9b504efd531f708b14bde09582179d5dbeb8fc21fc5ab4d043`
+- Remote fixture native connector:
+  `e4ff651bc6c8b1f759ac99822c1db3b8a6db787170adfdeb13e7b8cbe4f833c7`
+- Private deployed evidence archive:
+  `0479b434250939b258f4f9def765c0e98f19018762b297b6f02a154655d58f2b`
+
+### Reproducible harness and final cleanup
+
+The port includes explicit fixture User-Agent headers, direct `tools/list`
+advertisement assertions, all eight native-model tool exposure checks, the
+slow-work-during-snooze check, and native history/input-count preservation.
+Python syntax and an offline model/probe regression passed: request User-Agent
+and `tools/list`, deterministic tool call, missing-tool rejection, and tool-result
+acknowledgment. The `.mjs` orchestrator passed `node --check`. No production or
+remote mutating calls were repeated.
+
+The only retained private deliverable is:
+`~/Documents/AgentView-OpenCode/mcp-scheduling-2026-12-17/remote-deployed-evidence.tgz`
+plus the folder's short `README.md`. The archive's SHA-256 remains
+`0479b434250939b258f4f9def765c0e98f19018762b297b6f02a154655d58f2b`.
+Its seven allowlisted regular files are synthetic results, advertised tools,
+the integrity-checked native runner SQLite evidence, and four service logs.
+No credential/config/token files are included; bearer-token, database-URL and
+credential-field secret-pattern scans passed. All fixture credentials were
+already revoked and synthetic cloud rows removed as verified above.
+
+After verifying the curated copy, the owned Space
+`local:schedule-e2e-741b` was deleted and confirmed absent. The entire owned
+scratch root `~/Documents/_scratch/2026-12-17-schedule-e2e/` was deleted,
+including frozen private replay inputs, benchmark copies, source archives,
+temporary audit/regression scripts and uncurated logs. No peer Space or staging
+was touched. Test services had already stopped; no task-owned leftovers remain
+outside the two repository changes and the curated two-file deliverable.
+
+macOS Keychain and spoken ChatGPT behavior remain outside this Linux
+native-client proof. The parent owns committing/pushing these final harness and
+evidence changes and its main-CI waiter.
