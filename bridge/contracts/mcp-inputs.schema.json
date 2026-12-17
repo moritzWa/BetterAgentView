@@ -523,6 +523,152 @@
       "operation_id"
     ]
   },
+  "snooze_session": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{8,160}$"
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "due_at": {
+        "description": "RFC3339 timestamp with explicit UTC Z or numeric offset. Never send a timezone-less wall time.",
+        "type": "string"
+      },
+      "duration_seconds": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 31536000
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 10000
+      },
+      "reminder_id": {
+        "type": "string",
+        "pattern": "^wl_[A-Za-z0-9_]+$"
+      }
+    },
+    "required": [
+      "operation_id",
+      "session_id",
+      "text"
+    ]
+  },
+  "set_session_reminder": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{8,160}$"
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "due_at": {
+        "type": "string"
+      },
+      "duration_seconds": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 31536000
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 10000
+      },
+      "reminder_id": {
+        "type": "string",
+        "pattern": "^wl_[A-Za-z0-9_]+$"
+      }
+    },
+    "required": [
+      "operation_id",
+      "session_id",
+      "text"
+    ]
+  },
+  "cancel_session_reminder": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{8,160}$"
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "reminder_id": {
+        "type": "string",
+        "pattern": "^wl_[A-Za-z0-9_]+$"
+      }
+    },
+    "required": [
+      "operation_id",
+      "session_id",
+      "reminder_id"
+    ]
+  },
+  "unsnooze_session": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{8,160}$"
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "operation_id",
+      "session_id"
+    ]
+  },
+  "list_session_reminders": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "include_history": {
+        "default": false,
+        "type": "boolean"
+      }
+    }
+  },
+  "schedule_operation_status": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{8,160}$"
+      }
+    },
+    "required": [
+      "operation_id"
+    ]
+  },
   "list_frequent_directories": {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",

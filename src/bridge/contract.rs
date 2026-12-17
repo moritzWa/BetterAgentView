@@ -339,6 +339,9 @@ pub struct VisibilityLease {
 
     pub operation_id: String,
 
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub schedule: Option<ScheduleRequest>,
+
     pub session_id: String,
 }
 
@@ -347,7 +350,39 @@ pub struct VisibilityLease {
 pub enum VisibilityAction {
     Hide,
 
+    Schedule,
+
     Unhide,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScheduleRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub due_at: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration_seconds: Option<i64>,
+
+    pub kind: Kind,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reminder_id: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Cancel,
+
+    Keep,
+
+    Reminder,
+
+    Snooze,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -629,6 +664,9 @@ pub struct RuntimeSnapshot {
     pub project_catalog: Option<ProjectCatalog>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub reminders: Option<ReminderSnapshot>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub snapshot_trace: Option<SnapshotTrace>,
 
     pub statuses: Vec<RuntimeStatus>,
@@ -791,6 +829,40 @@ pub struct ProjectDirectory {
     pub path: String,
 
     pub session_count: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReminderSnapshot {
+    pub available: bool,
+
+    pub captured_at: i64,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+
+    pub partial: bool,
+
+    pub reminders: Vec<SessionReminder>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SessionReminder {
+    pub deferred: bool,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deferred_at_ms: Option<i64>,
+
+    pub due_at: String,
+
+    pub reminder_id: String,
+
+    pub session_id: String,
+
+    pub status: String,
+
+    pub text: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

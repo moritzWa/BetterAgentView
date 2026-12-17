@@ -1,6 +1,6 @@
 // Generated. Edit the .mts source, not this file.
 import { z } from 'zod';
-import { ReadContext, Status, Health, Reason, DashboardCategory, VisibilityAction, outboundPageKey, routes } from './contract.mjs';
+import { ReadContext, Status, Health, Reason, DashboardCategory, VisibilityAction, outboundPageKey, routes, ScheduleRequest, ReminderSnapshot } from './contract.mjs';
 const id = z.string().min(1).max(200), counter = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 // Consumers tolerate additive response fields, but known fields never change type.
 const object = (shape) => z.object(shape);
@@ -14,7 +14,7 @@ export const RuntimeAlert = object({ incident: counter, stale_for_ms: counter })
 export const PollResponse = object({ pending: z.boolean(), generation: counter, active_until: counter, runtime_alert: RuntimeAlert.nullable().optional(), probe: object({ probe_id: id, session_id: id }).nullable().optional() }).meta({ id: 'PollResponse' });
 export const MessageLease = object({ operation_id: id, session_id: id, message_id: id, text: z.string().min(1).max(50_000), base_cursor: counter, expires_at: counter, context: ReadContext.nullable().optional() }).meta({ id: 'MessageLease' });
 export const ConfirmationLease = object({ needs_confirmation: id }).meta({ id: 'ConfirmationLease' });
-export const VisibilityLease = object({ operation_id: id, session_id: id, message_id: id, action: VisibilityAction, expires_at: counter }).meta({ id: 'VisibilityLease' });
+export const VisibilityLease = object({ operation_id: id, session_id: id, message_id: id, action: VisibilityAction, schedule: ScheduleRequest.optional(), expires_at: counter }).meta({ id: 'VisibilityLease' });
 export const LeaseResponse = object({ message: z.union([MessageLease, ConfirmationLease]).nullable(), visibility: VisibilityLease.optional() }).meta({ id: 'LeaseResponse' });
 export const StartLease = object({ operation_id: id, directory: z.string(), text: z.string(), expires_at: counter }).meta({ id: 'StartLease' });
 export const StartLeaseResponse = object({ start: StartLease.nullable() }).meta({ id: 'StartLeaseResponse' });
@@ -78,6 +78,8 @@ export const toolOutputs = {
     list_outbound_messages: object({ as_of: counter, messages: z.array(queueEntry), next_before_sequence: outboundPageKey.nullable() }),
     message_status: delivery.extend({ ...queueFields, text: z.string().optional() }), cancel_message: queueChange, edit_queued_message: queueChange,
     hide_session: visibility, unhide_session: visibility, session_visibility_status: visibility,
+    snooze_session: visibility, set_session_reminder: visibility, cancel_session_reminder: visibility, unsnooze_session: visibility, schedule_operation_status: visibility,
+    list_session_reminders: object({ snapshot: ReminderSnapshot.nullable(), snapshot_state: z.enum(['fresh', 'stale', 'unavailable']) }),
     list_frequent_directories: object({ directories: z.array(object({ path: z.string(), display_name: z.string(), aliases: z.array(z.string()), session_count: counter, last_used_at: counter })), has_more: z.boolean(), partial: z.boolean(), note: z.string() }),
     start_session: enqueue.extend({ write_action: z.literal('start_session') }), start_status: start, cancel_start: start,
 };

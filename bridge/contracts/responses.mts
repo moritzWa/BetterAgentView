@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {ReadContext,Status,Health,Reason,DashboardCategory,VisibilityAction,outboundPageKey,routes} from './contract.mjs';
+import {ReadContext,Status,Health,Reason,DashboardCategory,VisibilityAction,outboundPageKey,routes,ScheduleRequest,ReminderSnapshot} from './contract.mjs';
 const id=z.string().min(1).max(200),counter=z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 // Consumers tolerate additive response fields, but known fields never change type.
 const object=<T extends z.ZodRawShape>(shape:T)=>z.object(shape);
@@ -13,7 +13,7 @@ export const RuntimeAlert=object({incident:counter,stale_for_ms:counter}).meta({
 export const PollResponse=object({pending:z.boolean(),generation:counter,active_until:counter,runtime_alert:RuntimeAlert.nullable().optional(),probe:object({probe_id:id,session_id:id}).nullable().optional()}).meta({id:'PollResponse'});
 export const MessageLease=object({operation_id:id,session_id:id,message_id:id,text:z.string().min(1).max(50_000),base_cursor:counter,expires_at:counter,context:ReadContext.nullable().optional()}).meta({id:'MessageLease'});
 export const ConfirmationLease=object({needs_confirmation:id}).meta({id:'ConfirmationLease'});
-export const VisibilityLease=object({operation_id:id,session_id:id,message_id:id,action:VisibilityAction,expires_at:counter}).meta({id:'VisibilityLease'});
+export const VisibilityLease=object({operation_id:id,session_id:id,message_id:id,action:VisibilityAction,schedule:ScheduleRequest.optional(),expires_at:counter}).meta({id:'VisibilityLease'});
 export const LeaseResponse=object({message:z.union([MessageLease,ConfirmationLease]).nullable(),visibility:VisibilityLease.optional()}).meta({id:'LeaseResponse'});
 export const StartLease=object({operation_id:id,directory:z.string(),text:z.string(),expires_at:counter}).meta({id:'StartLease'});
 export const StartLeaseResponse=object({start:StartLease.nullable()}).meta({id:'StartLeaseResponse'});
@@ -25,7 +25,7 @@ export const ArtifactResponse=object({artifact_id:id,sha256:z.string().regex(/^[
 const artifactMetadata=object({artifact_id:id,session_id:id,title:z.string(),name:z.string(),mime_type:z.string(),byte_length:counter,sha256:z.string()}).passthrough();
 export const nativeSchemas={OkResponse,PairStartResponse,PairTokenResponse,BatchResponse,CursorsResponse,VerifyResponse,PollResponse,LeaseResponse,MessageLease,VisibilityLease,StartLeaseResponse,ReceiptResponse,StartReceiptResponse,ArtifactResponse};
 export const responseByRoute={
-  [routes.checked]:OkResponse,[routes.runtime]:OkResponse,[routes.probe]:OkResponse,[routes.poll]:PollResponse,[routes.lease]:LeaseResponse,[routes.startLease]:StartLeaseResponse,
+  [routes.checked]:OkResponse,[routes.reminderPage]:OkResponse,[routes.runtime]:OkResponse,[routes.probe]:OkResponse,[routes.poll]:PollResponse,[routes.lease]:LeaseResponse,[routes.startLease]:StartLeaseResponse,
   [routes.ack]:ReceiptResponse,[routes.startAck]:StartReceiptResponse,[routes.cursors]:CursorsResponse,[routes.verify]:VerifyResponse,
   [routes.batches]:BatchResponse,[routes.artifact]:ArtifactResponse,[routes.pairStart]:PairStartResponse,[routes.pairToken]:PairTokenResponse,
 };
@@ -45,7 +45,7 @@ const enqueue=object({enqueued:z.literal(true),operation_id:id,say_to_owner:z.st
 const visibility=object({operation_id:id,session_id:id,action:VisibilityAction,status:z.enum(['queued','applied','failed','expired','uncertain']),say_to_owner:z.string()});
 const categoryCounts=z.record(z.string(),counter);
 const messageTruncation=object({truncated:z.literal(true),message_id:id,offset:counter});
-const reviewActions=object({reply:object({operation_id:id,status:DeliveryStatus}).optional(),visibility:object({operation_id:id,action:VisibilityAction,status:z.enum(['queued','leased','applied','uncertain'])}).optional()});
+const reviewActions=object({schedule:object({operation_id:id,due_at:z.string(),status:z.enum(['queued','leased','applied'])}).optional(),reply:object({operation_id:id,status:DeliveryStatus}).optional(),visibility:object({operation_id:id,action:VisibilityAction,status:z.enum(['queued','leased','applied','uncertain'])}).optional()});
 const blocker=z.enum(['question','approval','failed']).optional();
 const voiceSession=z.object({review_reason:z.enum(['decision','completed_work','unconfirmed_reply']).optional(),blocker,review_key:z.string().optional(),id,title:z.string(),status:DashboardCategory,user:z.string().nullable(),agent:z.string().nullable(),user_truncation:messageTruncation.optional(),agent_truncation:messageTruncation.optional(),review:z.literal(true).optional(),review_actions:reviewActions.optional()}).strict();
 const directoryGroup=z.object({path:z.string(),label:z.string(),counts:categoryCounts,sessions:z.array(voiceSession),working:z.array(voiceSession)}).strict();
@@ -77,6 +77,8 @@ export const toolOutputs={
   list_outbound_messages:object({as_of:counter,messages:z.array(queueEntry),next_before_sequence:outboundPageKey.nullable()}),
   message_status:delivery.extend({...queueFields,text:z.string().optional()}),cancel_message:queueChange,edit_queued_message:queueChange,
   hide_session:visibility,unhide_session:visibility,session_visibility_status:visibility,
+  snooze_session:visibility,set_session_reminder:visibility,cancel_session_reminder:visibility,unsnooze_session:visibility,schedule_operation_status:visibility,
+  list_session_reminders:object({snapshot:ReminderSnapshot.nullable(),snapshot_state:z.enum(['fresh','stale','unavailable']),next_cursor:z.string().nullable()}),
   list_frequent_directories:object({directories:z.array(object({path:z.string(),display_name:z.string(),aliases:z.array(z.string()),session_count:counter,last_used_at:counter})),has_more:z.boolean(),partial:z.boolean(),note:z.string()}),
   start_session:enqueue.extend({write_action:z.literal('start_session')}),start_status:start,cancel_start:start,
 } as const;

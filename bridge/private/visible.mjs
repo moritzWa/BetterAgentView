@@ -116,9 +116,16 @@ export function visibleView(runtime,freshness={},now=Date.now(),{directory,inclu
     for(const s of rows){result[s.category]++;result.total++;}
     return result;
   };
-  const scoped=owner.sessions.filter(s=>!directory||s.directory_id===directory||s.directory_path===directory);
   const native=new Map((runtime.statuses??[]).map(s=>[s.session_id,s]));
-  const selected=scoped.filter(s=>include_other_sessions||include_scheduled_and_paused||!['scheduled','paused'].includes(s.category)||s.category==='paused'&&confirmedBlocker(native.get(s.session_id),native_status_fresh));
+  // The durable backend can defer a session while its jobs still run. Native
+  // working/failure status must not make that snooze leak into default review.
+  const snoozed=new Set((runtime.reminders?.reminders??[]).filter(r=>{
+    const status=native.get(r.session_id.replace(/^opencode:host:/,''));
+    return r.status==='pending'&&r.deferred&&Date.parse(r.due_at)>now&&
+      (r.deferred_at_ms==null||!status||status.last_user_ms<=r.deferred_at_ms);
+  }).map(r=>r.session_id));
+  const scoped=owner.sessions.filter(s=>!directory||s.directory_id===directory||s.directory_path===directory);
+  const selected=scoped.filter(s=>include_other_sessions||include_scheduled_and_paused||(!snoozed.has(s.id)&&(!['scheduled','paused'].includes(s.category)||s.category==='paused'&&confirmedBlocker(native.get(s.session_id),native_status_fresh))));
   const counts=count(selected);
   const review_plan=reviewPlan(selected,runtime.statuses??[],native_status_fresh,{include_other_sessions});
   const review_ids=[],review_ids_by_directory=new Map();

@@ -32,7 +32,10 @@ export const OwnerSession = DashboardSession.omit({ group_key: true, listed: tru
 export const OwnerView = z.object({ scope: OwnerScope, version: z.literal(1), capture_id: id, captured_at: counter, partial: z.boolean(), sessions: z.array(OwnerSession).max(1000) }).strict().meta({ id: 'OwnerView' });
 export const ProjectDirectory = z.object({ path: z.string().min(1).max(4096), aliases: z.array(z.string().max(4096)).max(6), session_count: counter, last_used_at: counter }).strict().meta({ id: 'ProjectDirectory' });
 export const ProjectCatalog = z.object({ directories: z.array(ProjectDirectory).max(1000), partial: z.boolean() }).strict().meta({ id: 'ProjectCatalog' });
-export const RuntimeSnapshot = z.object({ available: z.boolean(), partial: z.boolean(), truncated: z.boolean().default(false), statuses: z.array(RuntimeStatus).max(limits.snapshotStatuses), dashboard: DashboardSnapshot.optional(), snapshot_trace: SnapshotTrace.optional(), owner_view: OwnerView.optional(), project_catalog: ProjectCatalog.optional() }).strict().meta({ id: 'RuntimeSnapshot' });
+export const SessionReminder = z.object({ reminder_id: z.string(), session_id: z.string(), due_at: z.string(), text: z.string(), status: z.string(), deferred: z.boolean(), deferred_at_ms: counter.nullable().optional() }).strict().meta({ id: 'SessionReminder' });
+export const ReminderSnapshot = z.object({ captured_at: counter, available: z.boolean(), partial: z.boolean(), reminders: z.array(SessionReminder).max(1000), error: z.string().optional() }).strict().meta({ id: 'ReminderSnapshot' });
+export const ScheduleRequest = z.object({ kind: z.enum(['snooze', 'reminder', 'cancel', 'keep']), due_at: z.string().optional(), duration_seconds: z.number().int().positive().max(31536000).optional(), text: z.string().min(1).max(10000).optional(), reminder_id: z.string().regex(/^wl_[A-Za-z0-9_]+$/).optional() }).strict().meta({ id: 'ScheduleRequest' });
+export const RuntimeSnapshot = z.object({ available: z.boolean(), partial: z.boolean(), truncated: z.boolean().default(false), statuses: z.array(RuntimeStatus).max(limits.snapshotStatuses), dashboard: DashboardSnapshot.optional(), snapshot_trace: SnapshotTrace.optional(), owner_view: OwnerView.optional(), project_catalog: ProjectCatalog.optional(), reminders: ReminderSnapshot.optional() }).strict().meta({ id: 'RuntimeSnapshot' });
 export const ObservedRuntimeSnapshot = RuntimeSnapshot.extend({ checked_at: counter.nullable().default(null) }).strip().meta({ id: 'ObservedRuntimeSnapshot' });
 export const Role = z.enum(['user', 'assistant']).meta({ id: 'Role' });
 export const BatchKind = z.enum(['baseline', 'delta', 'replace']).meta({ id: 'BatchKind' });
@@ -79,7 +82,7 @@ export const ArtifactUpload = z.object({ artifact_id: z.string().regex(/^[a-f0-9
 }).strict().meta({ id: 'ArtifactUpload' });
 // MCP advertises these same schemas and parses them before a typed handler runs.
 // Keep input defaults here, not in a second registration-site schema.
-export const VisibilityAction = z.enum(['hide', 'unhide']).meta({ id: 'VisibilityAction' });
+export const VisibilityAction = z.enum(['hide', 'unhide', 'schedule']).meta({ id: 'VisibilityAction' });
 // Keep the client schema identical to other MCP IDs. Outbox.setVisibility
 // rejects control characters before persisting a request.
 const visibilityInput = z.object({ operation_id: operation, session_id: id });
@@ -105,6 +108,12 @@ export const toolInputs = {
     cancel_message: z.object({ ...queuedMessageRef, expected_revision: messageRevision.optional(), confirmed: z.literal(true) }),
     edit_queued_message: z.object({ ...queuedMessageRef, expected_revision: messageRevision, text: z.string().min(1).max(50_000), confirmed: z.literal(true) }),
     hide_session: visibilityInput, unhide_session: visibilityInput.extend({ confirmed: z.literal(true) }), session_visibility_status: z.object({ operation_id: operation }),
+    snooze_session: visibilityInput.extend({ due_at: z.string().optional().describe('RFC3339 timestamp with explicit UTC Z or numeric offset. Never send a timezone-less wall time.'), duration_seconds: z.number().int().positive().max(31536000).optional(), text: z.string().min(1).max(10000), reminder_id: z.string().regex(/^wl_[A-Za-z0-9_]+$/).optional() }),
+    set_session_reminder: visibilityInput.extend({ due_at: z.string().optional(), duration_seconds: z.number().int().positive().max(31536000).optional(), text: z.string().min(1).max(10000), reminder_id: z.string().regex(/^wl_[A-Za-z0-9_]+$/).optional() }),
+    cancel_session_reminder: visibilityInput.extend({ reminder_id: z.string().regex(/^wl_[A-Za-z0-9_]+$/) }),
+    unsnooze_session: visibilityInput,
+    list_session_reminders: z.object({ session_id: id.optional(), include_history: z.boolean().default(false) }),
+    schedule_operation_status: z.object({ operation_id: operation }),
     list_frequent_directories: z.object({ query: z.string().max(100).default(''), limit: z.number().int().min(1).max(50).default(12) }),
     start_session: z.object({ operation_id: operation, directory: z.string().min(2).max(1024).describe('Absolute path, ~/ path, home-relative path (code/understand), or whole known project name. Case-insensitive known matches resolve canonically; ambiguous matches are refused. Look up list_frequent_directories(query) before asking the owner for a path.'), text: z.string().min(1).max(50_000) }),
     start_status: z.object({ operation_id: id }), cancel_start: z.object({ operation_id: id, confirmed: z.literal(true) }),

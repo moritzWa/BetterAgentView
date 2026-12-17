@@ -460,7 +460,8 @@
         "type": "string",
         "enum": [
           "hide",
-          "unhide"
+          "unhide",
+          "schedule"
         ]
       }
     }
@@ -928,7 +929,8 @@
         "type": "string",
         "enum": [
           "hide",
-          "unhide"
+          "unhide",
+          "schedule"
         ]
       }
     }
@@ -1831,7 +1833,8 @@
         "type": "string",
         "enum": [
           "hide",
-          "unhide"
+          "unhide",
+          "schedule"
         ]
       },
       "ReadContext": {
@@ -2844,7 +2847,8 @@
         "type": "string",
         "enum": [
           "hide",
-          "unhide"
+          "unhide",
+          "schedule"
         ]
       }
     }
@@ -2893,7 +2897,8 @@
         "type": "string",
         "enum": [
           "hide",
-          "unhide"
+          "unhide",
+          "schedule"
         ]
       }
     }
@@ -2942,8 +2947,367 @@
         "type": "string",
         "enum": [
           "hide",
-          "unhide"
+          "unhide",
+          "schedule"
         ]
+      }
+    }
+  },
+  "snooze_session": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "action": {
+        "$ref": "#/definitions/VisibilityAction"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "applied",
+          "failed",
+          "expired",
+          "uncertain"
+        ]
+      },
+      "say_to_owner": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "operation_id",
+      "session_id",
+      "action",
+      "status",
+      "say_to_owner"
+    ],
+    "additionalProperties": false,
+    "definitions": {
+      "VisibilityAction": {
+        "type": "string",
+        "enum": [
+          "hide",
+          "unhide",
+          "schedule"
+        ]
+      }
+    }
+  },
+  "set_session_reminder": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "action": {
+        "$ref": "#/definitions/VisibilityAction"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "applied",
+          "failed",
+          "expired",
+          "uncertain"
+        ]
+      },
+      "say_to_owner": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "operation_id",
+      "session_id",
+      "action",
+      "status",
+      "say_to_owner"
+    ],
+    "additionalProperties": false,
+    "definitions": {
+      "VisibilityAction": {
+        "type": "string",
+        "enum": [
+          "hide",
+          "unhide",
+          "schedule"
+        ]
+      }
+    }
+  },
+  "cancel_session_reminder": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "action": {
+        "$ref": "#/definitions/VisibilityAction"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "applied",
+          "failed",
+          "expired",
+          "uncertain"
+        ]
+      },
+      "say_to_owner": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "operation_id",
+      "session_id",
+      "action",
+      "status",
+      "say_to_owner"
+    ],
+    "additionalProperties": false,
+    "definitions": {
+      "VisibilityAction": {
+        "type": "string",
+        "enum": [
+          "hide",
+          "unhide",
+          "schedule"
+        ]
+      }
+    }
+  },
+  "unsnooze_session": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "action": {
+        "$ref": "#/definitions/VisibilityAction"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "applied",
+          "failed",
+          "expired",
+          "uncertain"
+        ]
+      },
+      "say_to_owner": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "operation_id",
+      "session_id",
+      "action",
+      "status",
+      "say_to_owner"
+    ],
+    "additionalProperties": false,
+    "definitions": {
+      "VisibilityAction": {
+        "type": "string",
+        "enum": [
+          "hide",
+          "unhide",
+          "schedule"
+        ]
+      }
+    }
+  },
+  "schedule_operation_status": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "operation_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "action": {
+        "$ref": "#/definitions/VisibilityAction"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "applied",
+          "failed",
+          "expired",
+          "uncertain"
+        ]
+      },
+      "say_to_owner": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "operation_id",
+      "session_id",
+      "action",
+      "status",
+      "say_to_owner"
+    ],
+    "additionalProperties": false,
+    "definitions": {
+      "VisibilityAction": {
+        "type": "string",
+        "enum": [
+          "hide",
+          "unhide",
+          "schedule"
+        ]
+      }
+    }
+  },
+  "list_session_reminders": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "snapshot": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/ReminderSnapshot"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "snapshot_state": {
+        "type": "string",
+        "enum": [
+          "fresh",
+          "stale",
+          "unavailable"
+        ]
+      }
+    },
+    "required": [
+      "snapshot",
+      "snapshot_state"
+    ],
+    "additionalProperties": false,
+    "definitions": {
+      "ReminderSnapshot": {
+        "type": "object",
+        "properties": {
+          "captured_at": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "reminders": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/SessionReminder"
+            }
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "captured_at",
+          "available",
+          "partial",
+          "reminders"
+        ],
+        "additionalProperties": false
+      },
+      "SessionReminder": {
+        "type": "object",
+        "properties": {
+          "reminder_id": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "due_at": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "deferred": {
+            "type": "boolean"
+          },
+          "deferred_at_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reminder_id",
+          "session_id",
+          "due_at",
+          "text",
+          "status",
+          "deferred"
+        ],
+        "additionalProperties": false
       }
     }
   },

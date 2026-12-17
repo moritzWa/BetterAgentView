@@ -18,6 +18,7 @@ mod http;
 mod journal;
 mod owner_view;
 mod runtime;
+mod schedule;
 mod source;
 mod start;
 #[cfg(test)]
@@ -653,7 +654,7 @@ fn answer_probe(
 fn drop_runtime_extension(payload: &mut Value) -> bool {
     // Roll back newest first: the prior Worker supports owner_view but not
     // project_catalog. Preserve owner review until even that field is rejected.
-    for field in ["project_catalog", "owner_view"] {
+    for field in ["reminders", "project_catalog", "owner_view"] {
         if payload
             .as_object_mut()
             .is_some_and(|p| p.remove(field).is_some())
@@ -691,6 +692,7 @@ fn publish_runtime(dir: &Path, config: &Config, credential: &str) -> Result<()> 
     };
     let owner_at = snapshot.owner_view.as_ref().map(|s| s.captured_at);
     let mut payload = serde_json::to_value(snapshot)?;
+    payload["reminders"] = schedule::schedule_snapshot(&payload);
     if crate::perf_log::enabled() {
         crate::perf_log::event(
             "bridge-runtime-payload",
@@ -708,6 +710,15 @@ fn publish_runtime(dir: &Path, config: &Config, credential: &str) -> Result<()> 
             35,
         );
         match result {
+            Err(ref error)
+                if (error.to_string() == "bridge HTTP 413 request_too_large"
+                    || error.to_string() == "bridge HTTP 413")
+                    && payload
+                        .as_object_mut()
+                        .is_some_and(|p| p.remove("reminders").is_some()) =>
+            {
+                native_only_retry = true;
+            }
             Err(ref error)
                 if error.to_string() == "bridge HTTP 400 invalid_runtime_snapshot"
                     && drop_runtime_extension(&mut payload) =>
@@ -734,6 +745,9 @@ fn publish_runtime(dir: &Path, config: &Config, credential: &str) -> Result<()> 
             now_secs()
         );
     }
+    drop(_upload_span);
+    drop(_lock);
+    schedule::publish_optional(dir, config, credential);
     Ok(())
 }
 
@@ -780,7 +794,10 @@ pub fn deliver_once(dir: &Path) -> Result<bool> {
     } else {
         let lease = http::request::<contract::LeaseResponse>(
             &config.endpoint,
-            &format!("{}?session_visibility=1", contract::ROUTE_LEASE),
+            &format!(
+                "{}?session_visibility=1&session_scheduling=1",
+                contract::ROUTE_LEASE
+            ),
             Some(&credential),
             Some(&serde_json::to_value(contract::EmptyRequest {})?),
             30,
@@ -814,7 +831,9 @@ pub fn deliver_once(dir: &Path) -> Result<bool> {
     let operation = message["operation_id"]
         .as_str()
         .context("invalid operation")?;
-    let status = if message.get("action").is_some() {
+    let status = if message["action"] == "schedule" {
+        schedule_delivery(&config, &journal, message.clone())?
+    } else if message.get("action").is_some() {
         visibility_delivery(
             &journal,
             message.clone(),
@@ -846,6 +865,41 @@ pub fn deliver_once(dir: &Path) -> Result<bool> {
         .db
         .execute("DELETE FROM delivery WHERE operation_id=?1", [operation])?;
     Ok(true)
+}
+
+fn schedule_delivery(
+    config: &Config,
+    journal: &Journal,
+    body: Value,
+) -> Result<contract::AckStatus> {
+    schedule_delivery_with(journal, body, |lease| schedule::execute(config, lease))
+}
+
+fn schedule_delivery_with(
+    journal: &Journal,
+    mut body: Value,
+    apply: impl FnOnce(&contract::VisibilityLease) -> Result<Value>,
+) -> Result<contract::AckStatus> {
+    if let Some(status) = body.get("registry_outcome") {
+        return Ok(serde_json::from_value(status.clone())?);
+    }
+    let lease: contract::VisibilityLease = serde_json::from_value(body.clone())?;
+    // Backend checks expiry after durable replay lookup, so a committed result
+    // remains accepted even if the connector crashed before journalling it.
+    let status = match apply(&lease) {
+        Ok(result) => {
+            body["schedule_result"] = result;
+            contract::AckStatus::Accepted
+        }
+        Err(error) if schedule::terminal(&error) => contract::AckStatus::Failed,
+        Err(error) => return Err(error),
+    };
+    body["registry_outcome"] = serde_json::to_value(&status)?;
+    journal.db.execute(
+        "UPDATE delivery SET body=?1 WHERE operation_id=?2",
+        rusqlite::params![body.to_string(), lease.operation_id],
+    )?;
+    Ok(status)
 }
 
 fn visibility_delivery(
@@ -886,6 +940,7 @@ fn apply_visibility(
     match lease.action {
         contract::VisibilityAction::Hide => registry.hide_id(&lease.session_id).map(|_| ()),
         contract::VisibilityAction::Unhide => registry.unhide(&lease.session_id).map(|_| ()),
+        contract::VisibilityAction::Schedule => bail!("schedule must use native backend"),
     }
 }
 

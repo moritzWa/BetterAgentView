@@ -174,6 +174,13 @@
               "$ref": "#/definitions/ProjectCatalog"
             }
           ]
+        },
+        "reminders": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReminderSnapshot"
+            }
+          ]
         }
       },
       "required": [
@@ -763,6 +770,83 @@
         "aliases",
         "session_count",
         "last_used_at"
+      ],
+      "additionalProperties": false
+    },
+    "ReminderSnapshot": {
+      "type": "object",
+      "properties": {
+        "captured_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "reminders": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SessionReminder"
+          }
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "captured_at",
+        "available",
+        "partial",
+        "reminders"
+      ],
+      "additionalProperties": false
+    },
+    "SessionReminder": {
+      "type": "object",
+      "properties": {
+        "reminder_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "due_at": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "deferred": {
+          "type": "boolean"
+        },
+        "deferred_at_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "reminder_id",
+        "session_id",
+        "due_at",
+        "text",
+        "status",
+        "deferred"
       ],
       "additionalProperties": false
     },
@@ -1669,6 +1753,13 @@
         "action": {
           "$ref": "#/definitions/VisibilityAction"
         },
+        "schedule": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ScheduleRequest"
+            }
+          ]
+        },
         "expires_at": {
           "type": "integer",
           "minimum": 0,
@@ -1688,8 +1779,44 @@
       "type": "string",
       "enum": [
         "hide",
-        "unhide"
+        "unhide",
+        "schedule"
       ]
+    },
+    "ScheduleRequest": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "snooze",
+            "reminder",
+            "cancel",
+            "keep"
+          ]
+        },
+        "due_at": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 31536000
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "reminder_id": {
+          "type": "string",
+          "pattern": "^wl_[A-Za-z0-9_]+$"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
     },
     "StartLeaseResponse": {
       "type": "object",
