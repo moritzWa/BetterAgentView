@@ -702,13 +702,14 @@
     "properties": {
       "operation_id": {
         "type": "string",
-        "pattern": "^[A-Za-z0-9_-]{8,160}$"
+        "pattern": "^[A-Za-z0-9_-]{8,160}$",
+        "description": "Fresh unique ID for each distinct new session request, even in the same project/date. Preserve this ID and exact arguments on transport retries. On conflict inspect existing_start or start_status; do not automatically create a replacement."
       },
       "directory": {
         "type": "string",
         "minLength": 2,
         "maxLength": 1024,
-        "description": "Absolute path, ~/ path, home-relative path (code/understand), or whole known project name. Case-insensitive known matches resolve canonically; ambiguous matches are refused. Look up list_frequent_directories(query) before asking the owner for a path."
+        "description": "Absolute path, ~/ path, home-relative path (code/understand), or whole known project name. Case-insensitive known matches resolve canonically; ambiguous matches are refused. Look up list_frequent_directories(query) before asking the owner for a path. Preserve the exact spelling on retries."
       },
       "text": {
         "type": "string",

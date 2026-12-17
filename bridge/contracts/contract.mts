@@ -117,7 +117,7 @@ export const toolInputs={
   list_session_reminders:z.object({session_id:id.optional(),include_history:z.boolean().default(false),cursor:z.string().max(1000).optional(),limit:z.number().int().min(1).max(30).default(20)}),
   schedule_operation_status:z.object({operation_id:operation}),
   list_frequent_directories:z.object({query:z.string().max(100).default(''),limit:z.number().int().min(1).max(50).default(12)}),
-  start_session:z.object({operation_id:operation,directory:z.string().min(2).max(1024).describe('Absolute path, ~/ path, home-relative path (code/understand), or whole known project name. Case-insensitive known matches resolve canonically; ambiguous matches are refused. Look up list_frequent_directories(query) before asking the owner for a path.'),text:z.string().min(1).max(50_000)}),
+  start_session:z.object({operation_id:operation.describe('Fresh unique ID for each distinct new session request, even in the same project/date. Preserve this ID and exact arguments on transport retries. On conflict inspect existing_start or start_status; do not automatically create a replacement.'),directory:z.string().min(2).max(1024).describe('Absolute path, ~/ path, home-relative path (code/understand), or whole known project name. Case-insensitive known matches resolve canonically; ambiguous matches are refused. Look up list_frequent_directories(query) before asking the owner for a path. Preserve the exact spelling on retries.'),text:z.string().min(1).max(50_000)}),
   start_status:z.object({operation_id:id}),cancel_start:z.object({operation_id:id,confirmed:z.literal(true)}),
 } as const;
 export type ToolName=keyof typeof toolInputs;

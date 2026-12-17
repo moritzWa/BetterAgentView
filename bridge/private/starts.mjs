@@ -32,7 +32,16 @@ export class Starts {
       if (!device) throw new SyncError('device_disconnected', 409);
       await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [JSON.stringify([...s, operation_id])]);
       const old = (await tx.query(`SELECT * FROM av_starts WHERE ${where} AND operation_id=$4`, [...s, operation_id])).rows[0];
-      if (old) { if (old.payload_hash !== hash) throw new SyncError('operation_id_conflict'); return publicReceipt(old); }
+      if (old) {
+        if (old.payload_hash !== hash) {
+          // A rejected retry says nothing about delivery of the original start.
+          // Return its scoped receipt without leaking the original task text.
+          const error = new SyncError('operation_id_conflict');
+          error.start_receipt = publicReceipt(old);
+          throw error;
+        }
+        return publicReceipt(old);
+      }
       const row = (await tx.query(`INSERT INTO av_starts (owner_id,device_id,database_epoch,operation_id,directory,text,payload_hash,created_at,expires_at)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`, [...s, operation_id, directory, text, hash, Date.now(), Date.now() + 86400_000])).rows[0];
       return publicReceipt(row);

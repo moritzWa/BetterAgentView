@@ -133,6 +133,51 @@ test('a rejected path does not create a start', async () => {
   assert.equal((await db.query('SELECT count(*)::int AS n FROM av_starts')).rows[0].n, before);
 });
 
+test('a conflicting retry exposes the original receipt without claiming nothing started', async () => {
+  const args={operation_id:'understand-mobile-avatar-20261217',directory:'code/understand',text:'Original avatar task'};
+  await rpc('start_session',args);
+  for(const status of ['queued','leased','started']) {
+    if(status==='leased')await starts.lease(writer);
+    if(status==='started')await starts.ack(writer,{operation_id:args.operation_id,status,session_id:'ses_original_avatar'});
+    for(const changed of [{directory:'~/Code/understand'},{text:'Rephrased avatar task'}]) {
+      const raw=await rpc('start_session',{...args,...changed});
+      assert.equal(raw.result.isError,true);
+      const failure=body(raw);
+      assert.equal(failure.error,'operation_id_conflict');
+      assert.equal(failure.failure_stage,'save_request');
+      assert.equal(failure.delivery_state,'uncertain');
+      assert.equal(failure.retry_same_operation,false);
+      assert.equal(failure.existing_start.status,status);
+      assert.equal(failure.existing_start.operation_id,args.operation_id);
+      assert.equal(failure.existing_start.session_id,status==='started'?'ses_original_avatar':null);
+      assert(!JSON.stringify(failure).includes(args.text));
+      assert.match(failure.next_step,/Do not automatically submit a new operation/);
+      if(status==='started')assert.match(failure.say_to_owner,/already created a session/);
+    }
+    assert.equal(body(await rpc('start_session',args)).enqueued,true,'exact retries remain idempotent');
+  }
+  assert.equal(await starts.lease(writer),null,'conflicts never enqueue duplicate work');
+});
+
+test('distinct new requests in one project create independent sessions, including identical tasks', async () => {
+  const forms=['code/understand','Code/understand','~/Code/understand','understand'];
+  const ids=forms.map((_,i)=>`distinct_avatar_20261217_${i}`);
+  for(const [i,directory] of forms.entries()) {
+    const args={operation_id:ids[i],directory,text:'Same legitimate new task'};
+    assert.equal(body(await rpc('start_session',args)).enqueued,true);
+    assert.equal(body(await rpc('start_session',args)).enqueued,true);
+  }
+  for(const [i,operation_id] of ids.entries()) {
+    const lease=await starts.lease(writer);
+    assert.equal(lease.operation_id,operation_id);
+    assert.equal(lease.directory,forms[i]);
+    await starts.ack(writer,{operation_id,status:'started',session_id:`ses_distinct_${i}`});
+  }
+  assert.equal(await starts.lease(writer),null);
+  const receipts=await Promise.all(ids.map(id=>starts.status(reader,id)));
+  assert.equal(new Set(receipts.map(r=>r.session_id)).size,ids.length);
+});
+
 test('a queued start can be cancelled, and a created one cannot', async () => {
   const queued = await starts.enqueue(reader, {operation_id:'start_cancel_1', directory:'/Users/m/Code/agentview', text:'cancel me'});
   assert.equal(queued.session_id, null);

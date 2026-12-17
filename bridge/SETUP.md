@@ -312,6 +312,21 @@ project catalog. Older Workers intentionally reject unknown snapshot fields.
 An old connector on the new Worker remains supported and clears a prior catalog
 instead of presenting stale comprehensive results after rollback.
 
+### Start retries and conflicts
+
+Use a fresh unique operation ID for each distinct new session request. Do not
+deduplicate different requests by project, date or task text. Retry a timed-out
+start with its exact ID, text and directory spelling. Native aliases such as
+`code/understand` and `~/Code/understand` can resolve to the same directory, but
+they are different cloud request payloads.
+
+`operation_id_conflict` rejects the changed payload, not the original start.
+Its `existing_start` receipt reports the original request's saved status and
+session ID without its task text. Inspect that receipt or `start_status` before
+doing anything else. Do not replace the operation ID automatically: the original
+session may already be running. Directory corrections need a new ID only after
+the earlier request was rejected or failed without creating a session.
+
 The `test/e2e` scripts retain their original prepared-VM paths and deployment
 targets. `cloud-vm.mjs` also loads Playwright from the operator's Understand
 checkout. Inspect and adapt these paths before reuse. `tool-contracts.mjs` writes
