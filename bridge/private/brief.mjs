@@ -66,7 +66,9 @@ export async function sessionBrief({db,gate,principal},input) {
     await tx.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const inventory=await loadInventory(tx,principal,{statuses}),known=new Set((runtime.statuses??[]).map(s=>s.session_id));
     const dashboardById=new Map(dashboardRows.map(row=>[row.session_id,row]));
-    if(!dashboardFresh)for(const row of inventory)row.title=dashboardById.get(row.session_id)?.title??row.title;
+    // A dashboard rename can arrive before history sync. Resolve the name the
+    // owner was actually shown, regardless of snapshot freshness.
+    for(const row of inventory)row.title=dashboardById.get(row.session_id)?.title??row.title;
     if(session_id&&!dashboard&&!runtime.available) {
       const stored=await loadOffListInventory(tx,principal,{known,ids:[session_id]});
       if(!stored.some(row=>row.mirrored))return {found:false,note:'No owner snapshot, native status or stored conversation is available for this ID.',...freshness};

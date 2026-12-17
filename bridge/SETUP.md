@@ -84,6 +84,17 @@ This is an operator gate for the private bridge. Public GitHub release jobs do n
 have the owner's Mac or account credentials; their synthetic tests are not a live
 private-bridge pass.
 
+## Investigating a detail lookup
+
+For a reported detail-lookup failure, first compare the client's exact tool and
+arguments with `/v1/timings`. HTTP 200 alone is not success: inspect `error`,
+`lookup_state`, `history_state`, and `message_count`. A successful brief reports
+`lookup_state=found`; `history_state=unavailable` is not a missing session.
+Diagnostics retain states and counts, not titles, IDs, arguments or conversation
+text. If the historical client payload is unavailable, do not infer a backend
+failure from the spoken response. Run the read-only live check with
+`SESSION_ID=<exact listed ID> node test/e2e/session-detail.mjs`.
+
 ## Investigating a missing MCP write
 
 In Cloudflare Workers Logs for `agentvoice-private`, filter to the reported time and

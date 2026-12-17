@@ -193,6 +193,9 @@ export function application({database=openDatabase,writeLog=record=>console.info
         result_chars:Number(note('result_chars'))||null,error:note('error'),
         ...(snapshotState?{snapshot_state:snapshotState,snapshot_age_ms:snapshotAge===null?null:Number(snapshotAge)}:{}),
         ...(reviewState?{review_state:reviewState}:{}),
+        ...(note('lookup_state')?{lookup_state:note('lookup_state')}:{}),
+        ...(note('history_state')?{history_state:note('history_state')}:{}),
+        ...(note('message_count')!==null?{message_count:Number(note('message_count'))}:{}),
         phases:Object.fromEntries([...header.matchAll(/(?:^|, )([a-z_]+);dur=([\d.]+)/g)].map(m=>[m[1],Math.round(Number(m[2]))]))}).catch(()=>{}));
     }
     if(response.ok&&schema) {

@@ -66,6 +66,12 @@ export async function privateMcp(request: Request,{db:rawDb,store,principal,outb
       }
       timing?.note('tool_name',name);timing?.note('result_chars',text.length);
       if(name==='next_visible_session')timing?.note('review_state',(value as ToolOutput<'next_visible_session'>).state);
+      if(name==='session_brief') {
+        const brief=value as ToolOutput<'session_brief'>;
+        timing?.note('lookup_state',brief.found?'found':brief.ambiguous?'ambiguous':'not_found');
+        if(brief.found){timing?.note('history_state',brief.history_state);timing?.note('message_count',brief.transcript.length);}
+      }
+      if(name==='read_session')timing?.note('message_count',(value as ToolOutput<'read_session'>).messages.length);
       return {content:[{type:'text',text}]};
     } catch(e:any) {
       if(e instanceof z.ZodError)console.error('bridge_mcp_response_contract_failed');

@@ -65,6 +65,16 @@ export async function privateMcp(request, { db: rawDb, store, principal, outbox:
             timing?.note('result_chars', text.length);
             if (name === 'next_visible_session')
                 timing?.note('review_state', value.state);
+            if (name === 'session_brief') {
+                const brief = value;
+                timing?.note('lookup_state', brief.found ? 'found' : brief.ambiguous ? 'ambiguous' : 'not_found');
+                if (brief.found) {
+                    timing?.note('history_state', brief.history_state);
+                    timing?.note('message_count', brief.transcript.length);
+                }
+            }
+            if (name === 'read_session')
+                timing?.note('message_count', value.messages.length);
             return { content: [{ type: 'text', text }] };
         }
         catch (e) {
