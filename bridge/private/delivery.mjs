@@ -100,19 +100,20 @@ const ERRORS={
 const START_WRITE_ERRORS={
   device_disconnected:()=>err('not_sent','Not started. Your Mac connector is not connected.','Tell the owner. Do not retry.'),
   write_permission_required:()=>err('not_sent','Not started. This connection cannot start sessions.','Tell the owner to check the BetterAgentView connection.'),
-  operation_id_conflict:()=>err('not_sent','Not started. That request ID belongs to a different start.','Ask once if the owner still wants to start a session, then use a NEW operation_id.'),
+  operation_id_conflict:()=>err('uncertain','The changed request was not saved. The original start may already have created a session.','Inspect existing_start or call start_status with the SAME operation_id. Do not automatically submit a new operation: that can create a duplicate. Use a new unique operation_id only for a distinct owner-requested start, or after confirming the original failed without creating a session.',{sent:null,retry_same_operation:false}),
   unauthorized:()=>err('not_sent','Not started. The connection needs a new sign-in.','Tell the owner.'),
 };
 
 /** A failed write must identify what was attempted. A save error is not a delivery failure. */
-export function errorView(code,write_action) {
+export function errorView(code,write_action,start_receipt) {
   if(write_action) {
     const starting=write_action==='start_session';
     const build=(starting&&Object.hasOwn(START_WRITE_ERRORS,code)?START_WRITE_ERRORS[code]:null)
       ??(Object.hasOwn(ERRORS,code)?ERRORS[code]:null);
     const failure_stage=!starting&&code==='session_not_found'?'target_lookup':'save_request';
     const details=build?build():err('uncertain',starting?'I could not confirm that the start request was saved.':'I could not confirm that the send request was saved.','If retrying, reuse the exact operation_id and arguments. Do not submit a new operation.',{sent:null,retry_same_operation:true});
-    return {error:code,write_action,failure_stage,...details,report_rule:'Use say_to_owner for this write error. Call it a lookup failure only for target_lookup. Do not claim a delivery failure from a save error.'};
+    const existing=starting&&code==='operation_id_conflict'&&start_receipt;
+    return {error:code,write_action,failure_stage,...details,...(existing?{existing_start:start_receipt,say_to_owner:existing.session_id?'The changed request was not saved. The original request already created a session.':'The changed request was not saved. Check the original start before creating another session.'}:{}),report_rule:'Use say_to_owner for this write error. Call it a lookup failure only for target_lookup. Do not claim a delivery failure from a save error.'};
   }
   const build=ERRORS[code]??(()=>err('uncertain','Something failed and I do not know if it was sent.','Call message_status for this operation_id before saying anything else.',{sent:null}));
   return {error:code,...build(),report_rule:REPORT_RULE};
