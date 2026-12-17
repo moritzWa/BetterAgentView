@@ -8,6 +8,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {PGlite} from '@electric-sql/pglite';
 import {privateMcp} from '../private/mcp.mjs';
+import {ReadTrace} from '../private/read-trace.mjs';
 import {observedOwner} from './fixtures/owner-view.mjs';
 
 const check=(condition,label)=>assert(Boolean(condition),label);
@@ -25,7 +26,16 @@ check(!state.archived&&!state.deleted&&session.cursor!=null,'capture must be rea
 check(capture.messages.every(m=>m.session_id===session.session_id),'messages must belong to the captured target');
 check(capture.messages.some(m=>m.generation===session.generation&&m.text?.trim()&&(state.visible_before==null||Number(m.message_order)<Number(state.visible_before))),'capture must contain visible active-generation text');
 const principal={token_hash:'detail-replay',owner_id:'detail-replay-owner',device_id:'detail-replay-device',database_epoch:'detail-replay-epoch',audience:'read',scopes:'history:read'};
-const handlers={baseline,fixed:privateMcp},db=new PGlite();
+const deferred=[];
+const fixed=async(request,deps)=>{
+ const envelope=await request.clone().json(),trace=new ReadTrace(envelope.params.name);
+ await trace.bind(deps.principal,envelope.params.arguments);
+ const response=await privateMcp(request,{...deps,readTrace:trace});
+ deferred.push(trace.outcome(response.clone()));
+ return response;
+};
+const handlers={baseline,fixed},db=new PGlite();
+const expectRenameFailure=process.env.EXPECT_RENAME_FAILURE==='1';
 const rounds=100,warmup=10;
 let runtime,macSeen;
 const gate={activity:async()=>({source_checked_at:Date.now(),mac_seen_recently:macSeen}),runtime:async()=>runtime};
@@ -97,8 +107,8 @@ try {
     readOK(await rpc(handler,'read_session',{session_id:id}),label+' renamed read');
    }
    const named=await rpc(handler,'session_brief',{query:target.title});
-   if(label==='fixed')briefOK(named,'fixed renamed name',renamedTitle);
-   else if(!stale&&available)check(!named.error&&named.value?.found===false,'baseline must reproduce fresh renamed-name lookup failure');
+   if(label==='fixed'||!expectRenameFailure)briefOK(named,label+' renamed name',renamedTitle);
+   else if(!stale&&available)check(!named.error&&named.value?.found===false,'older baseline must reproduce fresh renamed-name lookup failure');
    correctness.push({case:'dashboard_rename',implementation:label,runtime_available:available,stale,name_found:!named.error&&named.value?.found===true,passed:true});
   }
  }
@@ -135,5 +145,6 @@ try {
  }
  const outbox=await db.query('SELECT count(*) AS n FROM av_outbox');
  check(Number(outbox.rows[0].n)===0,'no outbound writes');
- console.log(JSON.stringify({correctness,rounds,warmup,latency_ms:latency,rows:1,messages:capture.messages.length,limitations:'Offline local PGlite replay of captured history and dashboard. Synthetic gate status and timestamps; no network, native runtime, model or production writes. Baseline renamed-name timing can measure a failed lookup, not useful detail.'},null,2));
+ const traces=await Promise.all(deferred);check(traces.every(t=>t.wire_bytes>0&&t.wire_sha256?.length===64),'all deferred envelopes fingerprinted');
+ console.log(JSON.stringify({correctness,rounds,warmup,latency_ms:latency,trace_count:traces.length,rows:1,messages:capture.messages.length,limitations:'Offline local PGlite replay of captured history and dashboard. Fixed includes source binding, MCP metadata and deferred wire fingerprints. Synthetic gate status/timestamps; no network, durable log storage, native runtime, model or production writes. EXPECT_RENAME_FAILURE=1 supports the older pre-title-fix baseline only.'},null,2));
 } finally {console.info=originalInfo;await db.close();}

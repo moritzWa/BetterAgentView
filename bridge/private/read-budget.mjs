@@ -47,7 +47,7 @@ export function reviewErrorResult(tool,code,requestId){
     code==='unauthorized'?'Session review access has expired. No session was selected. Reconnect BetterAgentView in ChatGPT and retry.':
     code==='review_read_unavailable'?'The session review service is temporarily unavailable. No session was selected. Retry the same review request.':
     'The session review failed. No session was selected. Report this request ID to the BetterAgentView operator.';
-  return {isError:true,content:[{type:'text',text:JSON.stringify({
+  return {isError:true,...(requestId?{_meta:{bav_request_id:requestId}}:{}),content:[{type:'text',text:JSON.stringify({
     error:code,action:tool,retryable,say_to_owner:say,...(requestId?{request_id:requestId}:{}),
   })}]};
 }

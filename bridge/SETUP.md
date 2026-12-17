@@ -146,6 +146,38 @@ an invented candidate or an exhausted queue. The initial body read is bounded
 separately by size and time. See
 [the incident evidence and limits](test/e2e/REVIEW-READ-RESILIENCE.md).
 
+Recognized inventory/detail reads carry a Worker-generated `X-BAV-Request-ID`
+header (identical to `X-Request-Id`) and `_meta.bav_request_id` on MCP tool results.
+Match that ID between the client's raw MCP response, Cloudflare
+`bridge_mcp_read_received/outcome` events and deferred `bridge_mcp_read_fingerprint`
+events for budgeted reads,
+and the authenticated `/v1/timings` log (14-day retention). Caller-supplied IDs
+and arbitrary headers are never used as the trace identifier.
+
+The trace records lookup mode, source-scoped fingerprints of requested/resolved
+native session IDs, snapshot age/state, and failure stage: authentication,
+database connection, dispatch/input validation, handler, output validation,
+grant recheck, serialization, or response encoding. A name query is not logged
+or fingerprinted. Raw session IDs, titles, directories, message text, tokens,
+SQL and exception messages/stacks are not logged. Fingerprints can be compared
+against a known raw ID by `ReadTrace.target(id)` after `bind(principal, {})`
+using that paired source, without writing anything to production.
+
+`wire_bytes/wire_sha256` describe the exact generated JSON-RPC envelope;
+`text_bytes/text_sha256` describe its text content. Hashing runs in `waitUntil`,
+not before returning the response. `result_state` distinguishes HTTP 200 with a
+tool/JSON-RPC error from success. This proves what the Worker built, **not that
+ChatGPT received or understood it**. No client acknowledgment is invented.
+With a client's raw response, matching wire hashes establish the content reached
+that client. `VERIFY_TRACE=1 SESSION_ID=<listed ID> node
+test/e2e/session-detail.mjs` verifies headers, MCP metadata, exact wire/text
+fingerprints, and retained logs against real reads.
+
+`dropped_calls` reports log eviction in the returned hour buckets. Busy buckets
+are byte-bounded below Durable Object's value limit; persistence failures emit
+`bridge_mcp_trace_persist_failed` rather than disappearing silently. Metadata
+logging failures must not turn a successful read into a tool failure.
+
 For a reported detail-lookup failure, first compare the client's exact tool and
 arguments with `/v1/timings`. HTTP 200 alone is not success: inspect `error`,
 `lookup_state`, `history_state`, and `message_count`. A successful brief reports
