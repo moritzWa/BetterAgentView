@@ -108,6 +108,30 @@ test('session_brief resolves hidden history without treating it as live',async()
  assert.equal(none.found,false);
 });
 
+test('a listed name resolves before history catches up, for fresh and stale snapshots',async()=>{
+ const original=runtime;
+ try {
+  for(const mirrored of [false,true])for(const stale of [false,true]) {
+   const id='ses_rename_'+mirrored+'_'+stale,title='Renamed review '+id;
+   if(mirrored)await seed(id,'Previous title',[message(1,'Review the options.'),message(2,'Choose one. Nothing sent.')]);
+   const now=Date.now();
+   runtime={available:true,partial:false,checked_at:now,statuses:[{session_id:id,status:'needs_you',directory:'/fixtures/renames',top_level:true}],
+    ...observedOwner({captured_at:now-(stale?900000:0),sessions:[row(id,title,'needs_input','/fixtures/renames')]})};
+   const list=await rpc('list_visible_sessions',{inventory:true});
+   const listed=list.directories.flatMap(d=>d.sessions).find(s=>s.id==='opencode:host:'+id);
+   assert.equal(listed?.title,title);
+   for(const args of [{query:listed.title},{session_id:listed.id},{session_id:id}]) {
+    const brief=await rpc('session_brief',args);
+    assert.equal(brief.found,true,JSON.stringify({mirrored,stale,args}));
+    assert.equal(brief.session.session_id,id);assert.equal(brief.session.title,title);
+    assert.equal(brief.history_state,mirrored?'available':'unavailable');
+    assert.equal(brief.transcript.length,mirrored?2:0);
+    assert.equal(brief.session.directory,'/fixtures/renames');
+   }
+  }
+ } finally {runtime=original;}
+});
+
 test('tool descriptions tell the model a missing visible row is not proof of absence',async()=>{
  const response=await privateMcp(new Request('https://test.invalid/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})}),{db,store,principal:reader,outbox,gate});
  const list=(await response.json()).result.tools,by=n=>list.find(t=>t.name===n).description;

@@ -51,6 +51,14 @@ try{
  assert(JSON.stringify(withPaused).includes(PAUSED[0]));
  const brief=await rpc('session_brief',{query:'dating texts'});
  assert.equal(brief.found,true);assert.equal(brief.session.session_id,PAUSED[0]);assert.equal(brief.session.listing,'paused');assert.equal(brief.send_params.session_id,PAUSED[0]);
+ const previousTitle=LIVE[1];LIVE[1]='Renamed synthetic dashboard review';await refresh();
+ const renamed=await rpc('session_brief',{query:LIVE[1]});
+ assert.equal(renamed.found,true);assert.equal(renamed.session.session_id,LIVE[0]);
+ for(const session_id of [LIVE[0],'opencode:host:'+LIVE[0]]) {
+  assert.equal((await rpc('session_brief',{session_id})).session.title,LIVE[1]);
+  assert.equal((await rpc('read_session',{session_id})).messages.at(-1).text,'Coaching notes.');
+ }
+ LIVE[1]=previousTitle;await refresh();
  const recent=await rpc('list_sessions',{});assert(!ids(recent).includes(PAUSED[0]));assert.equal(recent.off_list.paused,1);
  clearInterval(timer);timer=null;await refreshChain;
  await publish(Date.now()-11*60_000);
