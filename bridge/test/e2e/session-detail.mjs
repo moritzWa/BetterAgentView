@@ -39,6 +39,8 @@ try {
   const files=await Promise.all((await readdir(dir)).filter(n=>n.endsWith('.json')).map(async n=>({path:dir+'/'+n,mtime:(await stat(dir+'/'+n)).mtimeMs})));
   files.sort((a,b)=>b.mtime-a.mtime);
   const snapshot=JSON.parse(await readFile(files[0].path,'utf8'));snapshot.sessions=snapshot.sessions.filter(s=>s.id===listed.id);assert.equal(snapshot.sessions.length,1);
+  // Group metadata can name unrelated projects even after filtering sessions.
+  snapshot.groups=(snapshot.groups??[]).filter(g=>[snapshot.sessions[0].group_key,snapshot.sessions[0].directory_id].includes(g.key));
   const scope=[owner,source.device_id,source.database_epoch,id];
   const session=(await db.query('SELECT * FROM av_sessions WHERE owner_id=$1 AND device_id=$2 AND database_epoch=$3 AND session_id=$4',scope)).rows[0];assert(session);
   const messages=(await db.query('SELECT * FROM av_messages WHERE owner_id=$1 AND device_id=$2 AND database_epoch=$3 AND session_id=$4 AND generation=$5 ORDER BY message_order',[...scope,session.generation])).rows;
