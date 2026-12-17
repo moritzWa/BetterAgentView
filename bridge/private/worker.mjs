@@ -12,6 +12,7 @@ import { RuntimeSnapshot } from './runtime.mjs';
 import {publishArtifact} from './artifacts.mjs';
 import {CheckedRequest,EmptyRequest,ProbeResult,AckRequest,StartAckRequest,routes,toolInputs} from '../contracts/contract.mjs';
 import {responseByRoute} from '../contracts/responses.mjs';
+import {ReadBudget,reviewRead,reviewReadError,transientReadError,readTimedOut,boundedCleanup,REVIEW_READ_MS} from './read-budget.mjs';
 export { WakeGate } from './gate.mjs';
 
 const AUTH_PATHS=new Set(['/register','/authorize','/token','/revoke','/pair/start','/pair/token','/pair','/consent','/auth/google/callback']);
@@ -20,13 +21,16 @@ async function wire(schema,request,code='invalid_connector_request') {
   if(!parsed.success)throw new SyncError(code,400);
   return parsed.data;
 }
-async function bounded(request,limit) {
+async function bounded(request,limit,timeout=0) {
   if(!request.body)return request;
   const reader=request.body.getReader(),chunks=[];let n=0;
+  let timer;
+  const deadline=timeout?new Promise((_,reject)=>{timer=setTimeout(()=>reject(new SyncError('request_body_timeout',408)),timeout);}):null;
   try {
-    for(;;) { const {done,value}=await reader.read();if(done)break;n+=value.length;
-      if(n>limit){await reader.cancel();throw new SyncError('request_too_large',413);}chunks.push(value); }
-  } finally {reader.releaseLock();}
+    for(;;) { const {done,value}=await (deadline?Promise.race([reader.read(),deadline]):reader.read());if(done)break;n+=value.length;
+      if(n>limit)throw new SyncError('request_too_large',413);chunks.push(value); }
+  } catch(error){reader.cancel().catch(()=>{});throw error;}
+  finally {clearTimeout(timer);reader.releaseLock();}
   const bytes=new Uint8Array(n);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
   return new Request(request.url,{method:request.method,headers:request.headers,body:bytes});
 }
@@ -57,15 +61,15 @@ async function writeOutcome(response,tool,args) {
   if(rpc?.result?.isError&&!toolInputs[tool].safeParse(args).success)return 'invalid_arguments';
   return 'mcp_rejected_before_handler';
 }
-export function application({database=openDatabase,writeLog=record=>console.info(record)}={}) {
-  const app={async fetch(request,env,envelope,defer) {
+export function application({database=openDatabase,writeLog=record=>console.info(record),reviewReadMs=REVIEW_READ_MS}={}) {
+  const app={async fetch(request,env,envelope,defer,budget) {
     const url=new URL(request.url),path=url.pathname;
     if(path==='/health')return json({ok:true,private:true});
     if(path==='/oauth/test-callback')return html('<h1>Authorization callback received</h1><p>The integration test can finish exchanging its one-use code. You can close this tab.</p>');
     if(!env.ISSUER || url.origin!==env.ISSUER || !env.GATE) return json({error:'not_configured'},503);
-    const gate=gateClient(env.GATE,OWNER);
+    const rawGate=gateClient(env.GATE,OWNER),gate=budget?budget.wrap(rawGate,'gate'):rawGate;
     const authHeader=request.headers.get('authorization')??'',token=authHeader.startsWith('Bearer ')?authHeader.slice(7):'';
-    let db;
+    let db,connected,closeConnection,removeCleanup;
     try {
       if(Number(request.headers.get('content-length')??0)>1_000_000)throw new SyncError('request_too_large',413);
       if(path.startsWith('/.well-known/'))return await new OwnerAuth(null,env).handle(request)??json({error:'not_found'},404);
@@ -111,7 +115,18 @@ export function application({database=openDatabase,writeLog=record=>console.info
       request=await bounded(request,AUTH_PATHS.has(path)?32_000:1_000_000);
       if(!env.DATABASE_URL)throw new SyncError('not_configured',503);
       const timing=new Timing();
-      db=await timing.time('connect',()=>database(env.DATABASE_URL));
+      if(budget)budget.phase='connect';
+      const connection=timing.time('connect',()=>database(env.DATABASE_URL,{reviewRead:Boolean(budget)}));
+      let closing;
+      closeConnection=()=>closing??=connection.then(value=>value.close());
+      if(budget)removeCleanup=budget.onExpire(()=>{
+        const cleanup=boundedCleanup(closeConnection());
+        defer?.(cleanup);
+        return cleanup;
+      });
+      connected=await connection;
+      db=budget?budget.wrap(connected,'database'):connected;
+      budget?.check();
       const auth=await new OwnerAuth(db,env,{gate}).handle(request);if(auth)return auth;
       const store=new SyncStore(db),outbox=new Outbox(db,gate),starts=new Starts(db,gate);
       if(path==='/v1/timings' && request.method==='GET') {
@@ -123,7 +138,7 @@ export function application({database=openDatabase,writeLog=record=>console.info
         const tool=envelope?.method==='tools/call'?envelope.params?.name:null;
         const queueWrite=isEnqueueTool(tool)||tool==='cancel_message'||tool==='edit_queued_message';
         const initialPresence=queueWrite?undefined:await timing.time('touch',()=>gate.activity(`${principal.device_id}|${principal.database_epoch}`));
-        return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer});
+        return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer,readBudget:budget});
       }
       if(path===routes.lease && request.method==='POST') {
         await wire(EmptyRequest,request);
@@ -156,6 +171,7 @@ export function application({database=openDatabase,writeLog=record=>console.info
       }
       return await privateHandler(store)(request);
     } catch(e) {
+      if(budget&&(readTimedOut(e)||transientReadError(e)))throw e;
       if(e instanceof SyncError){const response=json({error:e.code},e.status);if(e.status===401)response.headers.set('WWW-Authenticate',`Bearer resource_metadata="${env.ISSUER}/.well-known/oauth-protected-resource/mcp"`);return response;}
       if(e?.status===401)return json({error:'unauthorized'},401);
       // Static class/code only. Never log the message, stack, URL, token or SQL.
@@ -163,22 +179,63 @@ export function application({database=openDatabase,writeLog=record=>console.info
       const code=/^[A-Z0-9_]{1,60}$/.test(String(e?.code??''))?String(e.code):'UNKNOWN';
       console.error('bridge_request_failed',name,code);
       return json({error:'request_failed'},500); // Deliberately no SQL, token or body logging.
-    } finally { try{await db?.close();}catch{console.error('bridge_db_close_failed');} }
+    } finally {
+      // Never let a websocket close swallow a fully computed MCP response.
+      // Production adapter has its own bounded close; the outer read deadline
+      // also covers injected adapters and server/transport teardown.
+      try{if(budget&&!budget.expired)budget.phase='cleanup';await closeConnection?.();}catch{console.error('bridge_db_close_failed');}
+      finally{removeCleanup?.();}
+    }
   }};
   return {async fetch(request,env,ctx) {
     const url=new URL(request.url),started=Date.now();
+    if(url.pathname==='/mcp'&&request.method==='POST'){
+      try{request=await bounded(request,1_000_000,Math.min(reviewReadMs,3000));}
+      catch(error){return json({error:error instanceof SyncError?error.code:'invalid_request'},error instanceof SyncError?error.status:400);}
+    }
     // Which tool a call named, from the JSON-RPC envelope only; never its arguments.
     const envelope=url.pathname==='/mcp'&&request.method==='POST'&&Number(request.headers.get('content-length')??0)<=1_000_000
       ?await request.clone().json().catch(()=>null):null;
     const tool=envelope?.method==='tools/call'&&writeTools.has(envelope.params?.name)?envelope.params.name:null;
     const audit=tool?{request_id:crypto.randomUUID(),tool}:null;
     if(audit)writeLog({event:'bridge_mcp_write_received',...audit,at_ms:started});
+    const readTool=envelope?.method==='tools/call'&&reviewRead(envelope.params?.name)?envelope.params.name:null;
+    const readAudit=readTool?{request_id:crypto.randomUUID(),tool:readTool}:null;
+    const budget=readTool?new ReadBudget(reviewReadMs-(Date.now()-started)):null;
+    if(budget)budget.requestId=readAudit.request_id;
+    if(readAudit)writeLog({event:'bridge_mcp_read_received',...readAudit,at_ms:started});
     let response;
-    try { response=await app.fetch(request,env,envelope,ctx?.waitUntil?.bind(ctx)); }
+    try {
+      const execute=async()=>{
+        if(budget)budget.retryError=null;
+        const value=await app.fetch(request.clone(),env,envelope,ctx?.waitUntil?.bind(ctx),budget);
+        if(budget?.retryError)throw budget.retryError;
+        return value;
+      };
+      response=budget?await budget.run(async()=>{
+        try{return await execute();}catch(error){
+          if(!transientReadError(error))throw error;
+          budget.check();
+          return execute(); // Fresh connection and authentication, never partial results.
+        }
+      }):await app.fetch(request,env,envelope,ctx?.waitUntil?.bind(ctx));
+    }
     catch(error) {
+      if(readAudit&&(readTimedOut(error)||transientReadError(error))){
+        response=reviewReadError(envelope.id,readTool,readTimedOut(error)?'review_read_timeout':'review_read_unavailable',readAudit.request_id);
+        response.headers.set('Server-Timing',`error;desc="${readTimedOut(error)?'review_read_timeout':'review_read_unavailable'}"`);
+      } else {
       if(audit)writeLog({event:'bridge_mcp_write_outcome',...audit,at_ms:Date.now(),reason:'worker_exception'});
       throw error;
+      }
     }
+    if(readAudit&&response.status>=500){
+      response=reviewReadError(envelope.id,readTool,'review_read_failed',readAudit.request_id);
+      response.headers.set('Server-Timing','error;desc="review_read_failed"');
+    }
+    if(readAudit)response.headers.set('X-Request-Id',readAudit.request_id);
+    if(readAudit)writeLog({event:'bridge_mcp_read_outcome',...readAudit,at_ms:Date.now(),ms:Date.now()-started,http_status:response.status,
+      phase:budget.phase,reason:timingNote(response,'error')??(response.ok?'returned':'http_rejected')});
     if(audit)writeLog({event:'bridge_mcp_write_outcome',...audit,at_ms:Date.now(),http_status:response.status,
       reason:await writeOutcome(response,tool,envelope.params.arguments)});
     const schema=responseByRoute[url.pathname];
@@ -189,7 +246,7 @@ export function application({database=openDatabase,writeLog=record=>console.info
       const tool=typeof name==='string'&&Object.hasOwn(toolInputs,name)?name:null;
       const snapshotState=note('visible_snapshot_state'),snapshotAge=note('visible_snapshot_age_ms'),reviewState=note('review_state');
       ctx.waitUntil(gateClient(env.GATE,OWNER).logCall({t:started,ms:Date.now()-started,method:rpcMethods.has(envelope.method)?envelope.method:null,
-        tool,status:response.status,
+        tool,status:response.status,...(readAudit?{request_id:readAudit.request_id,phase:budget.phase}:{}),
         result_chars:Number(note('result_chars'))||null,error:note('error'),
         ...(snapshotState?{snapshot_state:snapshotState,snapshot_age_ms:snapshotAge===null?null:Number(snapshotAge)}:{}),
         ...(reviewState?{review_state:reviewState}:{}),
