@@ -63,6 +63,8 @@ reopening a revised turn. `OPENCODE_SMOKE=1` also runs a private archived OpenCo
 client against that read-only source and deletes its isolated profile afterward.
 Set `OPENCODE_SMOKE_BIN` to the native executable, not a profile launcher that
 overwrites XDG paths. The runner strips inherited profile variables.
+`OPENCODE_SMOKE_CODEX_AUTH` can point to a current Codex auth file when the legacy
+OpenCode auth file is stale; only the isolated profile receives that credential.
 No owner-source switch or production-session mutation is used.
 
 Limits: lexical review evidence reads the final 600 characters, not arbitrary

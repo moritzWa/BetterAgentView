@@ -46,6 +46,12 @@ async function openCodeReview(){
   const data=join(dir,'data/opencode'),config=join(dir,'config/opencode');
   await mkdir(data,{recursive:true});await mkdir(config,{recursive:true});
   const auth=JSON.parse(await readFile(join(process.env.XDG_DATA_HOME??join(homedir(),'.local/share'),'opencode/auth.json'),'utf8'));
+  if(process.env.OPENCODE_SMOKE_CODEX_AUTH){
+   const {tokens}=JSON.parse(await readFile(process.env.OPENCODE_SMOKE_CODEX_AUTH,'utf8'));
+   const {exp}=JSON.parse(Buffer.from(tokens.access_token.split('.')[1],'base64url').toString());
+   assert(exp*1000>Date.now(),'Codex smoke credential expired');
+   auth.openai={type:'oauth',access:tokens.access_token,refresh:tokens.refresh_token,expires:exp*1000,accountId:tokens.account_id};
+  }
   assert(auth.openai,'OpenCode runner requires an authenticated OpenAI provider');
   await writeFile(join(data,'auth.json'),JSON.stringify({openai:auth.openai}),{mode:0o600});
   await writeFile(join(config,'opencode.json'),JSON.stringify({model:{providerID:'openai',model:'gpt-6.1-sol'},plugins:[],mcp:{servers:{bav_review:{type:'remote',url:base+'/mcp',oauth:false,codemode:false,headers:{Authorization:'Bearer {env:BAV_REVIEW_TOKEN}'}}}}}));
