@@ -2,6 +2,9 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "properties": {
+    "ReminderPage": {
+      "$ref": "#/definitions/ReminderPage"
+    },
     "RuntimeSnapshot": {
       "$ref": "#/definitions/RuntimeSnapshot"
     },
@@ -94,6 +97,7 @@
     }
   },
   "required": [
+    "ReminderPage",
     "RuntimeSnapshot",
     "Message",
     "Session",
@@ -127,6 +131,98 @@
   ],
   "additionalProperties": false,
   "definitions": {
+    "ReminderPage": {
+      "type": "object",
+      "properties": {
+        "capture_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "captured_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "reminders": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SessionReminder"
+          }
+        }
+      },
+      "required": [
+        "capture_id",
+        "captured_at",
+        "page",
+        "complete",
+        "reminders"
+      ],
+      "additionalProperties": false
+    },
+    "SessionReminder": {
+      "type": "object",
+      "properties": {
+        "reminder_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "due_at": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "deferred": {
+          "type": "boolean"
+        },
+        "deferred_at_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text_truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "reminder_id",
+        "session_id",
+        "due_at",
+        "text",
+        "status",
+        "deferred"
+      ],
+      "additionalProperties": false
+    },
     "RuntimeSnapshot": {
       "type": "object",
       "properties": {
@@ -803,50 +899,6 @@
         "available",
         "partial",
         "reminders"
-      ],
-      "additionalProperties": false
-    },
-    "SessionReminder": {
-      "type": "object",
-      "properties": {
-        "reminder_id": {
-          "type": "string"
-        },
-        "session_id": {
-          "type": "string"
-        },
-        "due_at": {
-          "type": "string"
-        },
-        "text": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "deferred": {
-          "type": "boolean"
-        },
-        "deferred_at_ms": {
-          "anyOf": [
-            {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "reminder_id",
-        "session_id",
-        "due_at",
-        "text",
-        "status",
-        "deferred"
       ],
       "additionalProperties": false
     },

@@ -5,11 +5,15 @@ on:
     paths:
       - 'bridge/**'
       - 'src/bridge/**'
+      - 'scripts/bridge-schedule.py'
+      - 'scripts/test-bridge-schedule.py'
       - '.github/workflows/mobile-bridge.yml'
   pull_request:
     paths:
       - 'bridge/**'
       - 'src/bridge/**'
+      - 'scripts/bridge-schedule.py'
+      - 'scripts/test-bridge-schedule.py'
       - '.github/workflows/mobile-bridge.yml'
   workflow_dispatch:
 

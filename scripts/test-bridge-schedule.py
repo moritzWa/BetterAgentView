@@ -243,5 +243,20 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(row["text"], "")
         self.assertFalse(summary["partial"])
 
+    def test_committed_receipt_replays_after_archive_or_checkout_removal(self):
+        repo = self.home / "checkout"
+        repo.mkdir()
+        create = self.payload(operation="before-removal")
+        create["repo"] = str(repo)
+        first = self.call(create)
+        repo.rmdir()
+        replay = self.call(dict(create, repo="", replay_only=True))
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(replay["reminder_id"], first["reminder_id"])
+        self.assertEqual(len(self.rows()), 1)
+        rejected = self.call(dict(create, operation_id="never-saved", repo="", replay_only=True), success=False)
+        self.assertTrue(rejected["terminal"])
+        self.assertEqual(len(self.rows()), 1)
+
 if __name__ == "__main__":
     unittest.main()

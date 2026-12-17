@@ -16,7 +16,7 @@ console.info=()=>{};
 const {privateMcp:before}=await import(pathToFileURL(resolve(process.argv[3],'private/mcp.mjs')));
 const principal={token_hash:'isolated-replay',owner_id:'replay',device_id:'replay',database_epoch:'replay',scopes:'history:read messages:send'};
 const runtime={available:false,partial:false,checked_at:0,statuses:[],...observedOwner(capture.snapshot)};
-const gate={activity:async()=>({mac_seen_recently:false}),runtime:async()=>runtime,signal:async()=>({generation:1}),reminders:async()=>runtime.reminders};
+const gate={activity:async()=>({mac_seen_recently:false}),runtime:async()=>runtime,signal:async()=>({generation:1}),reminders:async()=>({snapshot:runtime.reminders,snapshot_state:'fresh',next_cursor:null})};
 const db=new PGlite();
 const deps={db,principal,gate};
 const stats=xs=>{const s=xs.toSorted((a,b)=>a-b);return Object.fromEntries([['p50',.5],['p95',.95],['max',1]].map(([k,p])=>[k,+s[Math.ceil(s.length*p)-1].toFixed(2)]));};

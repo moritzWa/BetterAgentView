@@ -181,6 +181,33 @@
                   "review_actions": {
                     "type": "object",
                     "properties": {
+                      "schedule": {
+                        "type": "object",
+                        "properties": {
+                          "operation_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "due_at": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "queued",
+                              "leased",
+                              "applied"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "operation_id",
+                          "due_at",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      },
                       "reply": {
                         "type": "object",
                         "properties": {
@@ -345,6 +372,33 @@
                   "review_actions": {
                     "type": "object",
                     "properties": {
+                      "schedule": {
+                        "type": "object",
+                        "properties": {
+                          "operation_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "due_at": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "queued",
+                              "leased",
+                              "applied"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "operation_id",
+                          "due_at",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      },
                       "reply": {
                         "type": "object",
                         "properties": {
@@ -634,6 +688,33 @@
               "review_actions": {
                 "type": "object",
                 "properties": {
+                  "schedule": {
+                    "type": "object",
+                    "properties": {
+                      "operation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "due_at": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "queued",
+                          "leased",
+                          "applied"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "operation_id",
+                      "due_at",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  },
                   "reply": {
                     "type": "object",
                     "properties": {
@@ -1632,6 +1713,33 @@
           "review_actions": {
             "type": "object",
             "properties": {
+              "schedule": {
+                "type": "object",
+                "properties": {
+                  "operation_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "due_at": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "leased",
+                      "applied"
+                    ]
+                  }
+                },
+                "required": [
+                  "operation_id",
+                  "due_at",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
               "reply": {
                 "type": "object",
                 "properties": {
@@ -3224,11 +3332,18 @@
           "stale",
           "unavailable"
         ]
+      },
+      "next_cursor": {
+        "type": [
+          "string",
+          "null"
+        ]
       }
     },
     "required": [
       "snapshot",
-      "snapshot_state"
+      "snapshot_state",
+      "next_cursor"
     ],
     "additionalProperties": false,
     "definitions": {
@@ -3269,19 +3384,26 @@
         "type": "object",
         "properties": {
           "reminder_id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           },
           "session_id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           },
           "due_at": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 10000
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 30
           },
           "deferred": {
             "type": "boolean"
@@ -3297,6 +3419,9 @@
                 "type": "null"
               }
             ]
+          },
+          "text_truncated": {
+            "type": "boolean"
           }
         },
         "required": [

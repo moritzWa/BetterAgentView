@@ -412,7 +412,11 @@ fn sync_session(
 }
 
 pub fn sync_once(dir: &Path) -> Result<usize> {
-    sync_pass(dir, true)
+    let uploads = sync_pass(dir, true)?;
+    // A finite CLI exits after this call, unlike the daemon. Give its optional
+    // metadata worker a bounded chance to finish before process exit kills it.
+    schedule::wait_optional();
+    Ok(uploads)
 }
 
 /// One history pass. `reconcile` also compares every local pointer with the

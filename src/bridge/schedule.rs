@@ -120,10 +120,17 @@ pub(super) fn execute(config: &Config, lease: &contract::VisibilityLease) -> Res
         .cloned()
         .ok_or(Rejected)?;
     let active = !matches!(request["kind"].as_str(), Some("cancel" | "keep"));
-    let repo = source_directory(config, &lease.session_id, active)?;
+    let (repo, replay_only) = match source_directory(config, &lease.session_id, active) {
+        Ok(repo) => (repo, false),
+        // A crash can leave a committed backend receipt before the local ACK.
+        // Archiving/removing the checkout afterward must not misreport that
+        // committed operation as failed. This fallback can only read a receipt.
+        Err(error) if terminal(&error) => (String::new(), true),
+        Err(error) => return Err(error),
+    };
     invoke(
         &json!({"session_id": lease.session_id, "operation_id": lease.operation_id, "expires_at": lease.expires_at,
-                   "repo": repo, "schedule": request}),
+                   "repo": repo, "replay_only":replay_only, "schedule": request}),
         None,
     )
 }
@@ -272,6 +279,13 @@ fn publish_pages(
 
 static PUBLISHING: AtomicBool = AtomicBool::new(false);
 
+pub(super) fn wait_optional() {
+    let deadline = Instant::now() + Duration::from_secs(45);
+    while PUBLISHING.load(Ordering::Acquire) && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
 /// At most one optional metadata worker. Never holds the core runtime lock or
 /// propagates metadata failures as a failed runtime publication.
 pub(super) fn publish_optional(dir: &Path, config: &Config, credential: &str) {
@@ -303,7 +317,7 @@ pub(super) fn publish_optional(dir: &Path, config: &Config, credential: &str) {
                 publish_pages(&dir, &snapshot, |page| {
                     super::http::request::<contract::OkResponse>(
                         &config.endpoint,
-                        "/v1/connector/reminders",
+                        contract::ROUTE_REMINDER_PAGE,
                         Some(&credential),
                         Some(page),
                         10,

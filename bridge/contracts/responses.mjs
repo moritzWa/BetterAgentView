@@ -26,7 +26,7 @@ export const ArtifactResponse = object({ artifact_id: id, sha256: z.string().reg
 const artifactMetadata = object({ artifact_id: id, session_id: id, title: z.string(), name: z.string(), mime_type: z.string(), byte_length: counter, sha256: z.string() }).passthrough();
 export const nativeSchemas = { OkResponse, PairStartResponse, PairTokenResponse, BatchResponse, CursorsResponse, VerifyResponse, PollResponse, LeaseResponse, MessageLease, VisibilityLease, StartLeaseResponse, ReceiptResponse, StartReceiptResponse, ArtifactResponse };
 export const responseByRoute = {
-    [routes.checked]: OkResponse, [routes.runtime]: OkResponse, [routes.probe]: OkResponse, [routes.poll]: PollResponse, [routes.lease]: LeaseResponse, [routes.startLease]: StartLeaseResponse,
+    [routes.checked]: OkResponse, [routes.reminderPage]: OkResponse, [routes.runtime]: OkResponse, [routes.probe]: OkResponse, [routes.poll]: PollResponse, [routes.lease]: LeaseResponse, [routes.startLease]: StartLeaseResponse,
     [routes.ack]: ReceiptResponse, [routes.startAck]: StartReceiptResponse, [routes.cursors]: CursorsResponse, [routes.verify]: VerifyResponse,
     [routes.batches]: BatchResponse, [routes.artifact]: ArtifactResponse, [routes.pairStart]: PairStartResponse, [routes.pairToken]: PairTokenResponse,
 };
@@ -46,7 +46,7 @@ const enqueue = object({ enqueued: z.literal(true), operation_id: id, say_to_own
 const visibility = object({ operation_id: id, session_id: id, action: VisibilityAction, status: z.enum(['queued', 'applied', 'failed', 'expired', 'uncertain']), say_to_owner: z.string() });
 const categoryCounts = z.record(z.string(), counter);
 const messageTruncation = object({ truncated: z.literal(true), message_id: id, offset: counter });
-const reviewActions = object({ reply: object({ operation_id: id, status: DeliveryStatus }).optional(), visibility: object({ operation_id: id, action: VisibilityAction, status: z.enum(['queued', 'leased', 'applied', 'uncertain']) }).optional() });
+const reviewActions = object({ schedule: object({ operation_id: id, due_at: z.string(), status: z.enum(['queued', 'leased', 'applied']) }).optional(), reply: object({ operation_id: id, status: DeliveryStatus }).optional(), visibility: object({ operation_id: id, action: VisibilityAction, status: z.enum(['queued', 'leased', 'applied', 'uncertain']) }).optional() });
 const blocker = z.enum(['question', 'approval', 'failed']).optional();
 const voiceSession = z.object({ review_reason: z.enum(['decision', 'completed_work', 'unconfirmed_reply']).optional(), blocker, review_key: z.string().optional(), id, title: z.string(), status: DashboardCategory, user: z.string().nullable(), agent: z.string().nullable(), user_truncation: messageTruncation.optional(), agent_truncation: messageTruncation.optional(), review: z.literal(true).optional(), review_actions: reviewActions.optional() }).strict();
 const directoryGroup = z.object({ path: z.string(), label: z.string(), counts: categoryCounts, sessions: z.array(voiceSession), working: z.array(voiceSession) }).strict();
@@ -79,7 +79,7 @@ export const toolOutputs = {
     message_status: delivery.extend({ ...queueFields, text: z.string().optional() }), cancel_message: queueChange, edit_queued_message: queueChange,
     hide_session: visibility, unhide_session: visibility, session_visibility_status: visibility,
     snooze_session: visibility, set_session_reminder: visibility, cancel_session_reminder: visibility, unsnooze_session: visibility, schedule_operation_status: visibility,
-    list_session_reminders: object({ snapshot: ReminderSnapshot.nullable(), snapshot_state: z.enum(['fresh', 'stale', 'unavailable']) }),
+    list_session_reminders: object({ snapshot: ReminderSnapshot.nullable(), snapshot_state: z.enum(['fresh', 'stale', 'unavailable']), next_cursor: z.string().nullable() }),
     list_frequent_directories: object({ directories: z.array(object({ path: z.string(), display_name: z.string(), aliases: z.array(z.string()), session_count: counter, last_used_at: counter })), has_more: z.boolean(), partial: z.boolean(), note: z.string() }),
     start_session: enqueue.extend({ write_action: z.literal('start_session') }), start_status: start, cancel_start: start,
 };

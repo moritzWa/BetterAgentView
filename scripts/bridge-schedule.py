@@ -126,9 +126,7 @@ def mutate(module, payload):
     if not isinstance(operation, str) or not operation or not isinstance(request, dict):
         raise Rejected("missing schedule operation")
     kind = request.get("kind")
-    if kind in ("snooze", "reminder") and (not isinstance(repo, str) or not pathlib.Path(repo).is_absolute() or not pathlib.Path(repo).is_dir()):
-        raise Rejected("invalid source directory")
-    identity = {key: value for key, value in payload.items() if key not in ("expires_at", "repo")}
+    identity = {key: value for key, value in payload.items() if key not in ("expires_at", "repo", "replay_only")}
     fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     module.STATE.mkdir(parents=True, exist_ok=True)
     with open(module.STATE / "lock", "a+") as lock:
@@ -143,6 +141,10 @@ def mutate(module, payload):
                     raise Rejected("operation id reused with different schedule")
                 module.sync_holds(rows)
                 return dict(receipt["result"], replayed=True)
+        if payload.get("replay_only"):
+            raise Rejected("no committed schedule receipt")
+        if kind in ("snooze", "reminder") and (not isinstance(repo, str) or not pathlib.Path(repo).is_absolute() or not pathlib.Path(repo).is_dir()):
+            raise Rejected("invalid source directory")
         if payload.get("expires_at") is not None and payload["expires_at"] <= int(module.now().timestamp() * 1000):
             raise Rejected("schedule lease expired")
         kind = request.get("kind")

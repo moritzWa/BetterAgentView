@@ -133,7 +133,9 @@ with ExitStack() as cleanup:
     (bridge/'config.json').write_text(json.dumps(dict(version=1,endpoint=credentials['endpoint'],device_id=credentials['device_id'],database_epoch=credentials['database_epoch'],database=str(db),opencode_bin=str(receiver/'opencode'),keychain_service='fixture-only',inode=db.stat().st_ino)))
     native_env={**env(receiver,31741),'XDG_STATE_HOME':str(receiver/'state'),'XDG_DATA_HOME':str(receiver/'data'),'XDG_CACHE_HOME':str(receiver/'cache'),'XDG_CONFIG_HOME':str(receiver/'config-home'),'OPENCODE_DB':str(db),'AGENTVIEW_OPENCODE_API':'v2','AGENTVIEW_OPENCODE_SERVICE_FILE':str(receiver/'service.json')}
     def bridge_call(command):return sp.check_output(['/tmp/bav-remote-fixture','--opencode-bin',str(receiver/'opencode'),'bridge','--state-dir',str(bridge),command],env=native_env,text=True,timeout=90)
-    def sync():return bridge_call('sync-once')
+    def sync():
+        (bridge/'runtime-checked.json').unlink(missing_ok=True)
+        return bridge_call('sync-once')
     scripts=receiver/'.claude/scripts';scripts.mkdir(parents=True,exist_ok=True)
     import shutil,datetime as dt
     for name in ('wake-later.py','opencode-message.py'):shutil.copyfile('/tmp/'+name,scripts/name)
@@ -146,7 +148,7 @@ with ExitStack() as cleanup:
         connection=sqlite3.connect(db)
         suffix=uuid.uuid4().hex
         def reminders():
-            out=remote('list_session_reminders',dict(session_id=full,include_history=True,limit=100))
+            out=remote('list_session_reminders',dict(session_id=full,include_history=True,limit=30))
             assert out['snapshot'] and out['snapshot']['available'],out
             assert not out.get('next_cursor'),out
             return out['snapshot']['reminders']

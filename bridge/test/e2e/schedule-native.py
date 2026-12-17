@@ -109,7 +109,10 @@ with ExitStack() as cleanup:
         device_id="main", database_epoch="fixture", database=str(store),
         opencode_bin=str(P / "opencode"), keychain_service="agentview-bridge-" + 32*"a",
         inode=store.stat().st_ino)))
-    sync = lambda: cli("bridge", "--state-dir", str(bridge), "sync-once")
+    def sync():
+        # Force a fresh capture in this disposable profile, not a cadence benchmark.
+        (bridge / "runtime-checked.json").unlink(missing_ok=True)
+        return cli("bridge", "--state-dir", str(bridge), "sync-once")
     deliver = lambda: cli("bridge", "--state-dir", str(bridge), "deliver-once")
     db = sqlite3.connect(store)
     cleanup.callback(db.close)
@@ -145,9 +148,17 @@ with ExitStack() as cleanup:
     row(True)
     sync()
     def reminders(history=True):
-        out = rpc("list_session_reminders", dict(session_id=full, include_history=history))
-        assert out["snapshot"] and out["snapshot"]["available"], out
-        return out["snapshot"]["reminders"]
+        rows, cursor = [], None
+        while True:
+            params = dict(session_id=full, include_history=history, limit=30)
+            if cursor:
+                params["cursor"] = cursor
+            out = rpc("list_session_reminders", params)
+            assert out["snapshot"] and out["snapshot"]["available"], out
+            rows.extend(out["snapshot"]["reminders"])
+            cursor = out.get("next_cursor")
+            if not cursor:
+                return rows
     assert reminders() == []
 
     def change(tool, operation, **extra):
@@ -221,6 +232,18 @@ with ExitStack() as cleanup:
     assert not any(r["status"] == "pending" for r in reminders())
     assert db.execute("SELECT count(*) FROM session_message WHERE session_id=?", (sid,)).fetchone()[0] >= before
     print("PASS actual helper delivered exactly one native user marker across two backend runs; holds cleared and row restored", flush=True)
+    # Synthetic volume only: real native publication must not cap full history at the 1000-row runtime summary.
+    reminder_store = P / ".local/state/wake-later/reminders.json"
+    original = json.loads(reminder_store.read_text())
+    bulk = [dict(original[0], id="wl_bulk_" + str(i), text="Synthetic pagination row " + str(i),
+                 status="cancelled", bridge_operations={}) for i in range(1105)]
+    reminder_store.write_text(json.dumps(original + bulk))
+    sync()
+    paginated = reminders()
+    assert len(paginated) == len(original) + 1105, len(paginated)
+    assert len({r["reminder_id"] for r in paginated}) == len(paginated)
+    assert any(r["reminder_id"] == "wl_bulk_1104" for r in paginated)
+    print("PASS full native paged transport", len(paginated), "history rows, no runtime-summary cap or duplicates", flush=True)
     print(json.dumps(dict(result="PASS", native_wake_inputs=native_inputs(marker),
         latency_ms={k: stats(v) for k, v in latencies.items()},
         binary_sha256=hashlib.sha256(Path(binary).read_bytes()).hexdigest(),
