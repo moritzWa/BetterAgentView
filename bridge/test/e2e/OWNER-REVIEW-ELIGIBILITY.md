@@ -21,6 +21,9 @@ Required approvals survive unrelated no-action wording. Negated requests,
 self-answered questions and automatic CI blockers do not become decisions.
 Explicit progress overrides stale Done labels unless a delivered result is also
 present. New native blocker kinds reopen review without heartbeat-based keys.
+Scheduled remains an owner hold even with fresh native blockers, until the
+backend wakes/reclassifies it. Explicit inventory/expanded review can inspect
+scheduled rows without waking them. Paused retains its native-blocker exception.
 
 The classifier prompt separately requires a concrete human intervention. Its
 policy bytes already participate in the saved-verdict hash, so replacing the
@@ -43,15 +46,15 @@ Matched warm replay, baseline `969167ada91817e0972d2a35f6038f1958cdb706`,
 
 | Path | Before p50 / p95 / max (ms) | After p50 / p95 / max (ms) |
 | --- | --- | --- |
-| Next | 3.99 / 8.59 / 30.01 | 3.97 / 8.61 / 23.87 |
-| List | 4.21 / 9.35 / 40.57 | 4.18 / 9.29 / 51.48 |
+| Next | 3.57 / 6.64 / 27.05 | 3.57 / 6.69 / 25.81 |
+| List | 3.74 / 6.33 / 30.06 | 3.73 / 6.39 / 26.17 |
 
-Explicit expansion: 4.77 / 8.72 / 34.56 ms. The final harness hash is
+Explicit expansion: 4.78 / 8.62 / 21.76 ms. The final harness hash is
 `8c1e33421b15a148255aa61e785966281e2d022c7d5c5c557697d41d4f485e0b`;
 review module `b93328bf74e7213637849237a8e5e9180c9674bd148a0180bbc10b5c61d96292`.
 Uploaded hashes matched. A bounded 256-excerpt evidence memo avoids repeating
 classification on unchanged text; it never caches eligibility or review state.
-Medians/p95 were neutral (next p95 +0.02 ms); list maximum increased by 10.91 ms.
+Medians/p95 were neutral (next p95 +0.05 ms, list p95 +0.06 ms); maxima fell.
 Earlier 200-sample runs varied in both directions, including a 2.02 ms list-p95
 increase; the larger matched run is reported rather than claiming every sample
 improved. These are local PGlite/MCP timings, not network or speech latency.

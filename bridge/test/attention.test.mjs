@@ -380,11 +380,18 @@ test('voice review stops after decisions and Done, with explicit opt-in for othe
   runtime.checked_at=Date.now();
   for(const shelf of hiddenShelves){
    runtime.statuses=[status(shelf.session_id,{reason:'question'})];
-   assert.equal((await rpc('next_visible_session',{reviewed_ids})).candidate.id,shelf.id,'only a fresh confirmed blocker can raise a shelved session by default');
+   const raised=await rpc('next_visible_session',{reviewed_ids});
+   if(shelf.category==='scheduled')assert.equal(raised.state,'exhausted','native blockers cannot break an owner snooze');
+   else assert.equal(raised.candidate.id,shelf.id,'a fresh confirmed blocker can raise a paused session');
    runtime.checked_at=Date.now()-60_000;
    assert.equal((await rpc('next_visible_session',{reviewed_ids})).state,'exhausted');
    runtime.checked_at=Date.now();
   }
+  const scheduled=hiddenShelves[1];
+  runtime.statuses=[status(scheduled.session_id,{reason:'question'})];
+  capture.sessions=capture.sessions.map(s=>s.id===scheduled.id?{...s,category:'needs_input'}:s);Object.assign(runtime,observedOwner(capture));
+  assert.equal((await rpc('next_visible_session',{reviewed_ids})).candidate.id,scheduled.id,'backend wake/reclassification returns a due session to review');
+  capture.sessions=capture.sessions.map(s=>s.id===scheduled.id?scheduled:s);Object.assign(runtime,observedOwner(capture));
   runtime.statuses=[status(workers[0].session_id,{reason:'approval'})];
   // No deferral changes visibility; a fresh, real decision raises even a worker.
   runtime.statuses[0].reason='approval';
