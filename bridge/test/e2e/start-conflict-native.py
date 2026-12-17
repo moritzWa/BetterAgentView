@@ -186,7 +186,7 @@ with ExitStack() as cleanup:
   samples={name:[] for name in ['new_request','exact_retry','conflict','status','directory_catalog']}
   args=dict(operation_id='startqa_'+suffix+'_0',directory=forms[0],text='Identical start QA task')
   cases=[('exact_retry','start_session',args),('conflict','start_session',{**args,'text':'different'}),('status','start_status',dict(operation_id=args['operation_id'])),('directory_catalog','list_frequent_directories',dict(query='understand'))]
-  for iteration in range(41):
+  for iteration in range(0 if VARIANT=="deployed" else 41):
    bench_args=dict(operation_id='bench_'+suffix+'_'+str(iteration),directory='understand',text='Synthetic new request performance probe')
    begin=time.perf_counter();assert direct('start_session',bench_args)['enqueued'];elapsed=(time.perf_counter()-begin)*1000
    if iteration:samples['new_request'].append(elapsed)
@@ -197,7 +197,7 @@ with ExitStack() as cleanup:
   parts=sqlite3.connect(runner/'data/opencode/history-v1.db')
   tool_count=parts.execute("SELECT count(*) FROM session_part WHERE type='tool'").fetchone()[0]
   assert tool_count==len(results),(tool_count,len(results))
-  summary=dict(variant=VARIANT,native_tool_calls=tool_count,created_sessions=accepted,distinct_identical_tasks=True,exact_retry_prompt_count=1,latency_ms={name:dict(n=len(xs),p50=sorted(xs)[(len(xs)-1)//2],p95=sorted(xs)[int(len(xs)*.95)-1],max=max(xs)) for name,xs in samples.items()},raw_timings_ms=samples,native_timings=timings,native_sha256=hashlib.sha256(NATIVE.read_bytes()).hexdigest())
+  summary=dict(variant=VARIANT,native_tool_calls=tool_count,created_sessions=accepted,distinct_identical_tasks=True,exact_retry_prompt_count=1,latency_ms={name:dict(n=len(xs),p50=sorted(xs)[(len(xs)-1)//2],p95=sorted(xs)[int(len(xs)*.95)-1],max=max(xs)) for name,xs in samples.items() if xs},raw_timings_ms=samples,native_timings=timings,native_sha256=hashlib.sha256(NATIVE.read_bytes()).hexdigest())
   (STAGE/'evidence'/('summary-'+VARIANT+'.json')).write_text(json.dumps(summary,indent=2))
   (STAGE/'evidence'/('results-'+VARIANT+'.json')).write_text(json.dumps(results,indent=2))
   backup=sqlite3.connect(STAGE/'evidence'/('runner-'+VARIANT+'.db'));parts.backup(backup);backup.close();parts.close()

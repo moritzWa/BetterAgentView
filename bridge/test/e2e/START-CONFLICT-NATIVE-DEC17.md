@@ -135,7 +135,8 @@ desktop. These runs used `local:profile-proof-pb9z`, ports 32741/32742 for recei
 
 ## Deployed smoke
 
-Wait for the parent deployment/version notice. From the host worktree:
+Run only after a deployment/version notice. From the host worktree, after
+recreating an owned stage with the reproduction steps above:
 
 ```sh
 BAV_STARTQA_DEPLOY_APPROVED=1 STARTQA_TEST_SPACE=local:profile-proof-pb9z \
@@ -148,7 +149,39 @@ and verifies the owner's primary source is unchanged. The receiver remains
 separate from the runner. No owner history is replayed into cloud fixtures.
 The native build and installed-bridge release gate remain separate checks.
 
-Deployed result: awaiting parent version notice. No remote smoke has run yet.
+**PASS** against Worker `94e57cd7-8f8c-4bfe-b0fe-0e8d4968d9fc`, deployed from
+origin/main `e8d8b2c` after PR #142 (Make MCP session-start conflict recovery safe
+and retryable). Parent deployment evidence: official deploy passed 296 tests and
+the installed-bridge release gate passed in 38 seconds. This native smoke is
+separate evidence, not a replacement for that gate.
+
+The final native OpenCode runner performed **34 actual remote HTTPS MCP calls**
+with a short-lived isolated-source grant. Five requests created five distinct
+native receiver sessions, covering all four directory forms and an exact raw
+directory/text repeat with a new ID. Every task appeared exactly once. Exact
+retries and changed-payload conflicts created no duplicate; queued/admitted
+conflicts exposed the original public receipt, including the admitted native
+session ID, without task text. The real send marker appeared once after retry
+and two delivery passes. Traversal was safely rejected with the correct action.
+The consistent runner-history backup passed SQLite integrity and contained 34
+native tool parts. The model remained deterministic/local; cloud transport,
+Worker, database and native receiver history were real.
+
+The first remote attempt also completed all 34 native calls successfully, then
+an optional Python urllib direct-performance request returned HTTP 403. That
+was not a native MCP tool failure. The deployed harness now skips that local-only
+microbenchmark, and the full 34-call native workflow was rerun successfully.
+No production latency benchmark is claimed; the accepted comparison remains
+the paired local benchmark above.
+
+Both attempts deleted every receiver session through the native API, synced
+tombstones, stopped their services and removed the guest credential file.
+Both grants were revoked and fixture-source rows deleted. An independent
+read-only check found zero rows for each source in all nine checked tables:
+av_staged_deletes, av_messages, av_baselines, av_receipts, av_sessions, av_outbox,
+av_starts, av_credentials and av_pairings. The wrapper compared the owner's
+primary source before and after each attempt and confirmed it was unchanged.
+No production owner session was mutated.
 
 ## Exact SHA-256 evidence
 
@@ -171,14 +204,21 @@ Hashes identify the exact tested files/binaries, not merely a branch label.
 | Fixture start probe | `a497deaa1b4d1e6f08873d75395f6feeb812c0e41ab3900169486f082f30d327` |
 | start-conflict-build.py | `ee7014fec5b30a07b278ef09baee005a18f4a0a0296be1f10584fa28c191f7b1` |
 | start-conflict-local.mjs | `152b0ebac0623cb003b825ac924eddeb0e4f2fc8778a6a1ed3c6a56972ca7e73` |
-| start-conflict-native.py | `c3a448b7e6aff20688d79e57063363904f7b5205c3255b7752c4a2ad626a0c5e` |
+| Native harness, local runs | `c3a448b7e6aff20688d79e57063363904f7b5205c3255b7752c4a2ad626a0c5e` |
+| start-conflict-native.py, final deployed run | `b021a3b61b5374d462e41dfda7e4c177a5b67a9cb167afcda97d82b38968403e` |
 | start-conflict-remote.mjs | `e3e73344cce9fbe1f402e14adffb0ada16fc4d4b5ab77d882c5e5d52d71b18ea` |
 | start-conflict-bench.mjs | `398c7d7dec4eee850e0cc235eddcf9bc593642e161d9ae6783c03efa4497f729` |
 | start-conflict-metadata.py | `f31520b36b8a8fe44c9b30a99516fceee71a9f260b6618221c5a4e1625ade29d` |
 | Private metadata export | `616fce9c1ea4c938dee78be7d807e2088b32959ded048dbea9608a242835ec53` |
 | Private filesystem manifest | `cfe23f4dec622c2eb3dbcb68d4bb983b02a6b446722e37426e949651e1504a95` |
+| Final deployed runner history | `ff93df46f70c11d43a5aebb542968e3c3751d053c86c9b7cba8dba6a96eb50be` |
+| Final deployed tool results | `9be165d22642ce8cdc30b39a1b0aa8c7f27b7fc3fb9755d9f00940789f46da00` |
+| Final deployed summary | `afbe762e9c18b731907b2572bc479604a440130e185e193c047a9c97bb05291f` |
 
-Cleanup: all local receiver sessions were deleted and tombstones synced; all
-owned native services exited. Preserve the owned stage only until deployed
-smoke, then remove guest stage and host temporary exports/evidence. Keep this
-summary and the reproducible harness files, not private metadata.
+Cleanup verified: every local/deployed receiver has zero session rows and all
+owned native services exited. The entire owned guest stage, compiled binaries,
+build outputs, histories, credentials, metadata, raw evidence and staging tarballs
+were deleted. Host credential folders, staging tarballs, baseline copies and
+metadata exports are absent. Only this summary and reproducible repository
+harness remain. The existing shared Space, browser and other sessions' files
+and processes were not changed or stopped.
