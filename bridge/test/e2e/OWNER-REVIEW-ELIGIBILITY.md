@@ -1,5 +1,72 @@
 # Owner-review eligibility verification
 
+## Voice-review correction, 2026-12-17
+
+The old plan assigned priority zero to every dashboard Needs Input row. Its only
+content override required a final line starting with Watching or Monitoring.
+Consequently, “The comparison remains running and watched; no action needed.”
+and fixes “under verification before the next push” were presented as decisions.
+The client instructions also incorrectly equated Done with an ended turn and
+required immediate presentation, preventing autonomous skips.
+
+The latest visible assistant reply now supplies decision, completion or progress
+evidence. Fresh native question/approval/failure blockers retain precedence.
+Concrete asks rank first, Task Done then Project Done results follow, and
+unconfirmed replies come last. Passive progress and unanswered owner turns are
+deferred despite stale Needs Input labels. Explicit completed handoffs remain
+reviewable even with a stale Needs Input label or wider work still open. The
+response adds `review_reason` without rewriting the dashboard status. Inventory
+counts, visibility and the explicit expanded queue are unchanged. No migration.
+
+The classifier prompt separately requires a concrete human intervention. Its
+policy bytes already participate in the saved-verdict hash, so replacing the
+running binary invalidates old labels without editing stored sessions. Live JEV
+replay: 37/39 before, 38/39 after; all six added cases passed. The remaining
+automatic-CI completion disagreement still maps to Working while held. Rust:
+28 passed, one live probe ignored.
+
+Linux Space `getapp-dec15-lonf`, headless isolated files: 218 bridge tests passed,
+two macOS-only preflight tests skipped. Host generated-contract and TypeScript
+checks passed. Real-data replay used 36 captured dashboard rows plus the two
+reported sessions with their reported stale Needs Input labels reconstructed;
+all 76 latest real user/assistant texts came from read-only native history.
+Both false positives appeared before and neither appeared afterward. The default
+walk visited 18 unique turns and exhausted; explicit expansion retained all 38
+rows. Cumulative turn keys alone suppressed repeat review across both next/list.
+
+Matched warm replay, baseline `969167ada91817e0972d2a35f6038f1958cdb706`,
+1,000 alternating samples per path after 16 warmups:
+
+| Path | Before p50 / p95 / max (ms) | After p50 / p95 / max (ms) |
+| --- | --- | --- |
+| Next | 5.01 / 11.73 / 37.85 | 5.01 / 11.55 / 44.39 |
+| List | 5.27 / 12.24 / 37.09 | 5.23 / 11.84 / 34.50 |
+
+Explicit expansion: 4.54 / 8.42 / 40.46 ms. The final harness hash is
+`8c1e33421b15a148255aa61e785966281e2d022c7d5c5c557697d41d4f485e0b`;
+review module `2b9c08f1c499ee53c303895486e83d7f1e34f86a960cb49f348a09c61dc57323`.
+Uploaded hashes matched. A bounded 256-excerpt evidence memo avoids repeating
+classification on unchanged text; it never caches eligibility or review state.
+Medians/p95 were neutral or lower; the next-path maximum increased by 6.54 ms.
+Earlier 200-sample runs varied in both directions, including a 2.02 ms list-p95
+increase; the larger matched run is reported rather than claiming every sample
+improved. These are local PGlite/MCP timings, not network or speech latency.
+
+`owner-review-priority.mjs` exercises the deployed connector upload, Worker and
+Neon queue using a disposable source, both verbatim false positives, actual
+decisions, both completion states, snapshot refresh deduplication, exhaustion and
+reopening a revised turn. `OPENCODE_SMOKE=1` also runs a private archived OpenCode
+client against that read-only source and deletes its isolated profile afterward.
+No owner-source switch or production-session mutation is used.
+
+Limits: lexical review evidence reads the final 600 characters, not arbitrary
+middle-of-message reasoning. Ambiguous returned replies carry
+`unconfirmed_reply`, allowing the client to skip routine progress autonomously.
+Deduplication is conversation-local: the client must preserve cumulative keys;
+a new voice conversation that drops them can review the same result again.
+Changed replies intentionally reopen. Spoken ChatGPT Voice behavior is not
+proved by model-free MCP replay or the OpenCode client.
+
 ## Why filtering belongs on the server
 
 Tool guidance alone cannot prevent an ineligible candidate from reaching a voice

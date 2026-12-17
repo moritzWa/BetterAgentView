@@ -82,6 +82,14 @@
               "items": {
                 "type": "object",
                 "properties": {
+                  "review_reason": {
+                    "type": "string",
+                    "enum": [
+                      "decision",
+                      "completed_work",
+                      "unconfirmed_reply"
+                    ]
+                  },
                   "blocker": {
                     "type": "string",
                     "enum": [
@@ -238,6 +246,14 @@
               "items": {
                 "type": "object",
                 "properties": {
+                  "review_reason": {
+                    "type": "string",
+                    "enum": [
+                      "decision",
+                      "completed_work",
+                      "unconfirmed_reply"
+                    ]
+                  },
                   "blocker": {
                     "type": "string",
                     "enum": [
@@ -569,6 +585,14 @@
           "candidate": {
             "type": "object",
             "properties": {
+              "review_reason": {
+                "type": "string",
+                "enum": [
+                  "decision",
+                  "completed_work",
+                  "unconfirmed_reply"
+                ]
+              },
               "blocker": {
                 "type": "string",
                 "enum": [

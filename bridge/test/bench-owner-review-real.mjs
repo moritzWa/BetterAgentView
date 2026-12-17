@@ -10,6 +10,9 @@ import {privateMcp} from '../private/mcp.mjs';
 import {observedOwner} from './fixtures/owner-view.mjs';
 
 const capture=JSON.parse(await readFile(process.argv[2],'utf8'));
+// Diagnostic snapshot logs are not part of transport latency. Both versions use
+// the same quiet observer, fixtures and alternating call order.
+console.info=()=>{};
 const {privateMcp:before}=await import(pathToFileURL(resolve(process.argv[3],'private/mcp.mjs')));
 const principal={token_hash:'isolated-replay',owner_id:'replay',device_id:'replay',database_epoch:'replay',scopes:'history:read messages:send'};
 const runtime={available:false,partial:false,checked_at:0,statuses:[],...observedOwner(capture.snapshot)};
@@ -29,13 +32,14 @@ try {
   await db.query('INSERT INTO av_sessions(owner_id,device_id,database_epoch,session_id,generation,cursor,state) VALUES($1,$2,$3,$4,$5,100,$6)',[principal.owner_id,principal.device_id,principal.database_epoch,s,'g',JSON.stringify({title:row.title,archived:false,deleted:false,visible_before:null})]);
   for(const [role,m] of Object.entries(capture.turns[s]??{}))await db.query('INSERT INTO av_messages(owner_id,device_id,database_epoch,session_id,generation,message_id,message_order,role,text,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10)',[principal.owner_id,principal.device_id,principal.database_epoch,s,'g',m.id,m.order,role,m.text,m.created_at]);
  }
- const rounds=200,samples={before:{next:[],list:[]},after:{next:[],list:[]}},expanded=[];
+ const rounds=Number(process.env.BENCH_ROUNDS??200);assert(Number.isInteger(rounds)&&rounds>0);
+ const samples={before:{next:[],list:[]},after:{next:[],list:[]}},expanded=[];
  for(let i=-16;i<rounds;i++)for(const [label,handler] of i%2?[['before',before],['after',privateMcp]]:[['after',privateMcp],['before',before]])for(const [path,name] of [['next','next_visible_session'],['list','list_visible_sessions']]){
   const start=performance.now();await rpc(handler,name);if(i>=0)samples[label][path].push(performance.now()-start);
  }
  const reviewed_ids=[],reviewed_keys=[];
  while(true){
-  const next=await rpc(privateMcp,'next_visible_session',{reviewed_ids,reviewed_keys});
+  const next=await rpc(privateMcp,'next_visible_session',{reviewed_keys});
   if(next.state==='exhausted'){assert.equal(next.candidate,null);break;}
   assert.equal(next.state,'ready');const c=next.candidate;
   assert(['needs_input','task_done','project_done','ready_for_review'].includes(c.status));
@@ -45,6 +49,10 @@ try {
  }
  const list=await rpc(privateMcp,'list_visible_sessions');
  assert.deepEqual(new Set(list.directories.flatMap(d=>d.sessions.map(s=>s.id))),new Set(reviewed_ids));
+ const beforeList=await rpc(before,'list_visible_sessions');
+ const baselineIds=beforeList.directories.flatMap(d=>d.sessions.map(s=>s.id));
+ for(const id of capture.expected_deferred??[])assert(!reviewed_ids.includes(id),'routine progress was surfaced: '+id);
+ assert.equal((await rpc(privateMcp,'list_visible_sessions',{reviewed_keys})).counts.total,0);
  for(let i=-16;i<rounds;i++){const start=performance.now();await rpc(privateMcp,'next_visible_session',{include_other_sessions:true});if(i>=0)expanded.push(performance.now()-start);}
  const all=[];
  while(true){
@@ -53,5 +61,5 @@ try {
   assert(all.length<=capture.snapshot.sessions.length);
  }
  assert.deepEqual(new Set(all),new Set(capture.snapshot.sessions.filter(s=>s.id==='opencode:host:'+s.session_id).map(s=>s.id)));
- console.log(JSON.stringify({rows:capture.snapshot.sessions.length,messages:Object.values(capture.turns).reduce((n,v)=>n+Object.keys(v).length,0),reviewed:reviewed_ids.length,expanded:all.length,exhausted:true,samples:rounds,latency_ms:Object.fromEntries(Object.entries(samples).map(([label,paths])=>[label,Object.fromEntries(Object.entries(paths).map(([p,x])=>[p,stats(x)]))])),expanded_latency_ms:stats(expanded),limitations:'Real captured dashboard and latest messages. Local PGlite, no network/model latency, no native runtime or production outbox holds.'},null,2));
+ console.log(JSON.stringify({rows:capture.snapshot.sessions.length,messages:Object.values(capture.turns).reduce((n,v)=>n+Object.keys(v).length,0),reviewed:reviewed_ids.length,expanded:all.length,exhausted:true,reported_false_positives_before:(capture.expected_deferred??[]).filter(id=>baselineIds.includes(id)).length,reported_false_positives_after:0,samples:rounds,latency_ms:Object.fromEntries(Object.entries(samples).map(([label,paths])=>[label,Object.fromEntries(Object.entries(paths).map(([p,x])=>[p,stats(x)]))])),expanded_latency_ms:stats(expanded),limitations:'Real captured dashboard and latest messages. Local PGlite, no network/model latency, no native runtime or production outbox holds.'},null,2));
 } finally {await db.close();}

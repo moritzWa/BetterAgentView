@@ -1117,6 +1117,53 @@ mod tests {
     }
 
     #[test]
+    fn watched_verification_preserves_work_and_real_completion_after_the_hold_ends() {
+        // Model outputs are injected: this tests state/cache integration, not
+        // whether a live model follows the attention instructions.
+        for (verdict, completed_state) in [
+            (Verdict::Unclear, SessionState::NeedsInput),
+            (Verdict::Done, SessionState::TaskDone),
+            (Verdict::ProjectDone, SessionState::ProjectDone),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("verdicts.json");
+            let classifier = TurnClassifier::new(
+                |session| Ok(session.summary.clone()),
+                move |_, _| Ok(verdict),
+            )
+            .with_store(path.clone());
+            let mut session = idle(
+                &format!("watched-verification-{verdict:?}"),
+                SessionState::Working,
+                "background: shell: verify-deploy",
+                "The fix is deployed; watching verification and continuing automatically.",
+            );
+            let mut view = snapshot(vec![session.clone()]);
+            classifier.apply(&mut view);
+            classifier.wait_for_idle();
+            classifier.apply(&mut view);
+            assert_eq!(view.sessions[0].state, SessionState::Working);
+            assert_eq!(view.sessions[0].raw_state, session.raw_state);
+
+            // The mobile reader must preserve the same watcher priority.
+            let mut saved = snapshot(vec![session.clone()]);
+            assert!(apply_saved_at(&mut saved, &path).contains(&session.id));
+            assert_eq!(saved.sessions[0].state, SessionState::Working);
+
+            // Ending the hold invalidates its verdict, then genuine delivered
+            // task/project results regain their respective review states.
+            session.state = SessionState::Completed;
+            session.raw_state = Some("idle".into());
+            let mut ended = snapshot(vec![session]);
+            assert!(apply_saved_at(&mut ended, &path).is_empty());
+            classifier.apply(&mut ended);
+            classifier.wait_for_idle();
+            classifier.apply(&mut ended);
+            assert_eq!(ended.sessions[0].state, completed_state);
+        }
+    }
+
+    #[test]
     fn an_automatic_followup_stays_background() {
         let classifier = TurnClassifier::new(
             |session| Ok(session.summary.clone()),
