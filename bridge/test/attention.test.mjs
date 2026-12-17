@@ -641,6 +641,12 @@ test('voice review rejects today’s stale Needs Input progress, preserves compl
   assert(rows.slice(0,2).some(r=>r.id===expanded.candidate.id));
   runtime.statuses=[status(rows[0].session_id,{reason:'approval'})];
   assert.equal((await rpc('next_visible_session',{directory,reviewed_keys:keys})).candidate.review_reason,'decision');
+  runtime.statuses=[status(rows[2].session_id,{reason:'approval'})];
+  const approval=await rpc('next_visible_session',{directory,reviewed_keys:keys});
+  assert.equal(approval.candidate?.id,rows[2].id,'a new native approval reopens reviewed completed work');
+  assert(!keys.includes(approval.candidate.review_key));keys.push(approval.candidate.review_key);publish();
+  runtime.statuses=[status(rows[2].session_id,{reason:'approval'})];
+  assert.equal((await rpc('next_visible_session',{directory,reviewed_keys:keys})).state,'exhausted','unchanged approval stays reviewed across refreshed captures');
  } finally {runtime=old;}
 });
 

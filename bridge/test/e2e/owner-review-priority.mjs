@@ -14,6 +14,7 @@ const base=process.env.BASE??'https://agentvoice-private.moritzw.workers.dev',ow
 const device='review_'+randomUUID().replaceAll('-',''),epoch=randomUUID().replaceAll('-','');
 const reader=randomBytes(32).toString('base64url');let writer,db,timer,refreshChain=Promise.resolve(),failedRefresh;
 const source=[owner,device,epoch],directory='/fixtures/owner-review';
+let statuses=[];
 const cases=[
  ['decision','needs_input','Watching the checks. Choose A or B?','decision'],
  ['task','task_done','Implemented and tested the fix. Wider rollout verification continues.','completed_work'],
@@ -21,6 +22,8 @@ const cases=[
  ['unhappy customer review','needs_input','The comparison remains running and watched; no action needed.',null],
  ['claude mcp usage limit','needs_input','CI also caught worker-loading and test-isolation issues. Those fixes are under verification before the next push.',null],
  ['ongoing','working','The tests are running.',null],
+ ['stale done','task_done','The fix is not done. Verification is still running. Nothing needed from you.',null],
+ ['automatic blocker','needs_input','Blocked on CI. The watcher will resume automatically when it passes.',null],
 ].map(([title,category,text,reason],i)=>({title,category,text,reason,session_id:'ses_'+device+'_'+i}));
 const rows=cases.map(({title,category,session_id})=>({title,category,session_id,id:'opencode:host:'+session_id,provider:'OpenCode',directory,directory_id:'cwd:'+directory,directory_path:directory,directory_label:directory}));
 async function post(path,token,body){
@@ -29,7 +32,7 @@ async function post(path,token,body){
 }
 const refresh=()=>refreshChain=refreshChain.then(async()=>{
  await post('/v1/connector/checked',writer,{});
- await post('/v1/connector/runtime',writer,{available:true,partial:false,truncated:false,statuses:[],owner_view:{scope:'paired_owner',version:1,capture_id:'review:'+device,captured_at:Date.now(),partial:false,sessions:rows}});
+ await post('/v1/connector/runtime',writer,{available:true,partial:false,truncated:false,statuses,owner_view:{scope:'paired_owner',version:1,capture_id:'review:'+device,captured_at:Date.now(),partial:false,sessions:rows}});
 });
 async function rpc(name,args={}){
  if(failedRefresh)throw failedRefresh;
@@ -37,6 +40,7 @@ async function rpc(name,args={}){
  assert.equal(response.status,200);const body=await response.json();assert(!body.result?.isError,body.result?.content?.[0]?.text);return JSON.parse(body.result.content[0].text);
 }
 async function openCodeReview(){
+ assert(process.env.OPENCODE_SMOKE_BIN,'Set OPENCODE_SMOKE_BIN to the native executable, not a launcher that overwrites XDG isolation');
  const dir=await mkdtemp(join(tmpdir(),'bav-review-runner-'));
  try {
   const data=join(dir,'data/opencode'),config=join(dir,'config/opencode');
@@ -44,12 +48,11 @@ async function openCodeReview(){
   const auth=JSON.parse(await readFile(join(process.env.XDG_DATA_HOME??join(homedir(),'.local/share'),'opencode/auth.json'),'utf8'));
   assert(auth.openai,'OpenCode runner requires an authenticated OpenAI provider');
   await writeFile(join(data,'auth.json'),JSON.stringify({openai:auth.openai}),{mode:0o600});
-  await writeFile(join(config,'opencode.json'),JSON.stringify({model:'openai/gpt-6.1-sol',plugins:[],mcp:{servers:{bav_review:{type:'remote',url:base+'/mcp',oauth:false,codemode:false,headers:{Authorization:'Bearer {env:BAV_REVIEW_TOKEN}'}}}}}));
+  await writeFile(join(config,'opencode.json'),JSON.stringify({model:{providerID:'openai',model:'gpt-6.1-sol'},plugins:[],mcp:{servers:{bav_review:{type:'remote',url:base+'/mcp',oauth:false,codemode:false,headers:{Authorization:'Bearer {env:BAV_REVIEW_TOKEN}'}}}}}));
   const prompt='This is a read-only MCP regression. Call bav_review next_visible_session for '+directory+'. Review the returned decision, then Task Done, then Project Done, preserving cumulative reviewed_keys on every call. Stop only on exhausted. Never send, start, hide, or use other tools. Report the three titles and exhaustion. Routine monitoring and fixes under verification must not be presented. The source is disposable and isolated.';
   const result=await new Promise((resolve,reject)=>{
-   const env={...process.env,OPENCODE_CONFIG_DIR:config,XDG_CONFIG_HOME:join(dir,'config'),XDG_DATA_HOME:join(dir,'data'),XDG_STATE_HOME:join(dir,'state'),XDG_CACHE_HOME:join(dir,'cache'),BAV_REVIEW_TOKEN:reader};
-   for(const key of ['OPENCODE_CONFIG','OPENCODE_CONFIG_CONTENT','OPENCODE_SESSION_ID','CLAUDE_CODE_SESSION_ID','OPENCODE_SERVER_URL'])delete env[key];
-   const child=spawn('opencode',['--standalone','run','--archived','--model','openai/gpt-6.1-sol','--format','json',prompt],{cwd:dir,env,stdio:['ignore','pipe','pipe']});
+   const env={...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('OPENCODE_')&&!k.startsWith('XDG_')&&!k.startsWith('CLAUDE_'))),OPENCODE_CONFIG_DIR:config,XDG_CONFIG_HOME:join(dir,'config'),XDG_DATA_HOME:join(dir,'data'),XDG_STATE_HOME:join(dir,'state'),XDG_CACHE_HOME:join(dir,'cache'),BAV_REVIEW_TOKEN:reader};
+   const child=spawn(process.env.OPENCODE_SMOKE_BIN,['--standalone','run','--archived','--model','openai/gpt-6.1-sol','--format','json',prompt],{cwd:dir,env,stdio:['ignore','pipe','pipe']});
    let output='';child.stdout.on('data',b=>{output+=b;});child.stderr.on('data',b=>{output+=b;});
    const deadline=setTimeout(()=>child.kill('SIGTERM'),180000);
    child.on('error',reject);child.on('close',code=>{clearTimeout(deadline);resolve({code,output});});
@@ -78,9 +81,13 @@ try{
   assert.equal(candidate?.id,'opencode:host:'+c.session_id);assert.equal(candidate.review_reason,c.reason);
   reviewed_keys.push(candidate.review_key);await refresh();
  }
- const end=await rpc('next_visible_session',{directory,reviewed_keys});assert.equal(end.state,'exhausted');assert.equal(end.coverage.deferred.monitors,2);
+ const end=await rpc('next_visible_session',{directory,reviewed_keys});assert.equal(end.state,'exhausted');assert.equal(end.coverage.deferred.monitors,4);
  assert.equal((await rpc('list_visible_sessions',{directory,reviewed_keys})).counts.total,0);
- assert.equal((await rpc('list_visible_sessions',{directory,inventory:true})).counts.total,6);
+ assert.equal((await rpc('list_visible_sessions',{directory,inventory:true})).counts.total,cases.length);
+ statuses=[{session_id:cases[1].session_id,status:'needs_you',reason:'approval',updated_at:Date.now(),can_message:true,last_user_message_id:'m1',attention_assessed:true,top_level:true,directory}];await refresh();
+ const approval=await rpc('next_visible_session',{directory,reviewed_keys});assert.equal(approval.candidate.id,'opencode:host:'+cases[1].session_id);assert.equal(approval.candidate.blocker,'approval');assert(!reviewed_keys.includes(approval.candidate.review_key));
+ reviewed_keys.push(approval.candidate.review_key);await refresh();assert.equal((await rpc('next_visible_session',{directory,reviewed_keys})).state,'exhausted');
+ statuses=[];await refresh();
  // A changed assistant turn reopens only that item, without losing earlier keys.
  const c=cases[0];await post('/v1/sync/batches',writer,{version:1,batch_id:'revised',session_id:c.session_id,kind:'delta',from:100,through:110,session:{title:c.title,archived:false,deleted:false,visible_before:null},messages:[{id:'m3',role:'assistant',order:3,created_at:3,updated_at:3,text:'Please approve option C.'}],delete_ids:[]});
  const reopened=await rpc('next_visible_session',{directory,reviewed_keys});assert.equal(reopened.candidate.id,'opencode:host:'+c.session_id);assert(!reviewed_keys.includes(reopened.candidate.review_key));

@@ -17,6 +17,10 @@ deferred despite stale Needs Input labels. Explicit completed handoffs remain
 reviewable even with a stale Needs Input label or wider work still open. The
 response adds `review_reason` without rewriting the dashboard status. Inventory
 counts, visibility and the explicit expanded queue are unchanged. No migration.
+Required approvals survive unrelated no-action wording. Negated requests,
+self-answered questions and automatic CI blockers do not become decisions.
+Explicit progress overrides stale Done labels unless a delivered result is also
+present. New native blocker kinds reopen review without heartbeat-based keys.
 
 The classifier prompt separately requires a concrete human intervention. Its
 policy bytes already participate in the saved-verdict hash, so replacing the
@@ -25,7 +29,7 @@ replay: 37/39 before, 38/39 after; all six added cases passed. The remaining
 automatic-CI completion disagreement still maps to Working while held. Rust:
 28 passed, one live probe ignored.
 
-Linux Space `getapp-dec15-lonf`, headless isolated files: 218 bridge tests passed,
+Linux Space `getapp-dec15-lonf`, headless isolated files: 221 bridge tests passed,
 two macOS-only preflight tests skipped. Host generated-contract and TypeScript
 checks passed. Real-data replay used 36 captured dashboard rows plus the two
 reported sessions with their reported stale Needs Input labels reconstructed;
@@ -39,15 +43,15 @@ Matched warm replay, baseline `969167ada91817e0972d2a35f6038f1958cdb706`,
 
 | Path | Before p50 / p95 / max (ms) | After p50 / p95 / max (ms) |
 | --- | --- | --- |
-| Next | 5.01 / 11.73 / 37.85 | 5.01 / 11.55 / 44.39 |
-| List | 5.27 / 12.24 / 37.09 | 5.23 / 11.84 / 34.50 |
+| Next | 3.99 / 8.59 / 30.01 | 3.97 / 8.61 / 23.87 |
+| List | 4.21 / 9.35 / 40.57 | 4.18 / 9.29 / 51.48 |
 
-Explicit expansion: 4.54 / 8.42 / 40.46 ms. The final harness hash is
+Explicit expansion: 4.77 / 8.72 / 34.56 ms. The final harness hash is
 `8c1e33421b15a148255aa61e785966281e2d022c7d5c5c557697d41d4f485e0b`;
-review module `2b9c08f1c499ee53c303895486e83d7f1e34f86a960cb49f348a09c61dc57323`.
+review module `b93328bf74e7213637849237a8e5e9180c9674bd148a0180bbc10b5c61d96292`.
 Uploaded hashes matched. A bounded 256-excerpt evidence memo avoids repeating
 classification on unchanged text; it never caches eligibility or review state.
-Medians/p95 were neutral or lower; the next-path maximum increased by 6.54 ms.
+Medians/p95 were neutral (next p95 +0.02 ms); list maximum increased by 10.91 ms.
 Earlier 200-sample runs varied in both directions, including a 2.02 ms list-p95
 increase; the larger matched run is reported rather than claiming every sample
 improved. These are local PGlite/MCP timings, not network or speech latency.
@@ -57,6 +61,8 @@ Neon queue using a disposable source, both verbatim false positives, actual
 decisions, both completion states, snapshot refresh deduplication, exhaustion and
 reopening a revised turn. `OPENCODE_SMOKE=1` also runs a private archived OpenCode
 client against that read-only source and deletes its isolated profile afterward.
+Set `OPENCODE_SMOKE_BIN` to the native executable, not a profile launcher that
+overwrites XDG paths. The runner strips inherited profile variables.
 No owner-source switch or production-session mutation is used.
 
 Limits: lexical review evidence reads the final 600 characters, not arbitrary
@@ -64,7 +70,10 @@ middle-of-message reasoning. Ambiguous returned replies carry
 `unconfirmed_reply`, allowing the client to skip routine progress autonomously.
 Deduplication is conversation-local: the client must preserve cumulative keys;
 a new voice conversation that drops them can review the same result again.
-Changed replies intentionally reopen. Spoken ChatGPT Voice behavior is not
+Changed replies and changed native blocker kinds intentionally reopen. The
+runtime supplies no native prompt identity, so a second same-kind prompt with
+unchanged text cannot be distinguished from an already reviewed prompt.
+Spoken ChatGPT Voice behavior is not
 proved by model-free MCP replay or the OpenCode client.
 
 ## Why filtering belongs on the server
