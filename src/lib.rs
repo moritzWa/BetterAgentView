@@ -14,6 +14,8 @@ pub(crate) mod fs_util;
 pub mod hidden;
 pub mod history_index;
 pub mod holds;
+#[cfg(unix)]
+pub mod kitty_graphics;
 pub mod last_harness;
 pub mod last_message;
 pub mod last_view;

@@ -229,7 +229,7 @@ struct PtyDrain {
     stop: Arc<AtomicBool>,
     /// Wakes the drain's poll so a resume does not wait out its timeout.
     wake: std::fs::File,
-    done: thread::JoinHandle<(std::fs::File, vt100::Parser, KeyboardModes)>,
+    done: thread::JoinHandle<(std::fs::File, vt100::Parser, TerminalModes)>,
     contents: Arc<Mutex<String>>,
     /// The terminal title and when output last arrived, kept current on every
     /// read rather than every [`SCREEN_PUBLISH_INTERVAL`].
@@ -536,7 +536,7 @@ pub fn start_in_background(mut command: Command, session_key: &str) -> Result<()
         let drain = start_output_drain(
             master,
             vt100::Parser::new(size.ws_row, size.ws_col, 0),
-            KeyboardModes::default(),
+            TerminalModes::default(),
             Some(session_key.to_owned()),
         )?;
         registry.insert(
@@ -830,7 +830,7 @@ fn run_pty(
                 child,
                 master,
                 vt100::Parser::new(size.ws_row, size.ws_col, 0),
-                KeyboardModes::default(),
+                TerminalModes::default(),
                 true,
                 warning,
             )
@@ -1038,7 +1038,7 @@ fn bridge_session(
     mut child: std::process::Child,
     mut master: std::fs::File,
     mut screen: vt100::Parser,
-    mut keyboard: KeyboardModes,
+    mut keyboard: TerminalModes,
     session_key: &str,
     fresh: bool,
     mut initial_input: Option<ScreenTriggeredInput>,
@@ -1046,6 +1046,7 @@ fn bridge_session(
 ) -> Result<NativeSessionExit> {
     let _raw = RawModeGuard::enter()?;
     let _title = NativeTitleGuard::enter(warning.as_deref())?;
+    let _graphics = GraphicsCleanup;
     let mut stdout = io::stdout().lock();
     let mut current_size = terminal_size(libc::STDIN_FILENO).ok();
     if let Some(size) = current_size {
@@ -1056,8 +1057,7 @@ fn bridge_session(
         set_pty_size(master.as_raw_fd(), size)?;
     }
     if !fresh {
-        stdout.write_all(b"\x1b[2J\x1b[H")?;
-        stdout.write_all(&screen.screen().state_formatted())?;
+        restore_screen(&mut stdout, &screen, &keyboard)?;
         if let Some(sequence) = keyboard.resume_sequence() {
             stdout.write_all(sequence.as_bytes())?;
         }
@@ -1350,8 +1350,7 @@ fn bridge_session(
             redraw_restore_at = None;
             // A busy provider can read both size changes at once, see no net
             // change, and skip the repaint, so show the hidden output first.
-            stdout.write_all(b"\x1b[2J\x1b[H")?;
-            stdout.write_all(&screen.screen().state_formatted())?;
+            restore_screen(&mut stdout, &screen, &keyboard)?;
             stdout.flush()?;
             if let Some(size) = current_size {
                 set_pty_size(master.as_raw_fd(), size)?;
@@ -1437,6 +1436,49 @@ fn forward_ready_initial_input(
     Ok(true)
 }
 
+/// Shows the saved screen on a cleared terminal, with the provider's images
+/// drawn again over it.
+#[cfg(unix)]
+fn restore_screen(
+    stdout: &mut impl Write,
+    screen: &vt100::Parser,
+    modes: &TerminalModes,
+) -> io::Result<()> {
+    stdout.write_all(b"\x1b[2J\x1b[H")?;
+    if modes.graphics.enabled() {
+        stdout.write_all(crate::kitty_graphics::DELETE_ALL)?;
+    }
+    stdout.write_all(&screen.screen().state_formatted())?;
+    let images = modes.graphics.replay();
+    if !images.is_empty() {
+        let (row, column) = screen.screen().cursor_position();
+        stdout.write_all(&images)?;
+        write!(
+            stdout,
+            "\x1b[{};{}H",
+            u32::from(row) + 1,
+            u32::from(column) + 1
+        )?;
+    }
+    Ok(())
+}
+
+/// Takes the provider's images off the outer terminal when its view ends, so
+/// they do not stay over the dashboard.
+#[cfg(unix)]
+struct GraphicsCleanup;
+
+#[cfg(unix)]
+impl Drop for GraphicsCleanup {
+    fn drop(&mut self) {
+        if crate::kitty_graphics::outer_terminal_supports_graphics() {
+            let mut output = io::stdout();
+            let _ = output.write_all(crate::kitty_graphics::DELETE_ALL);
+            let _ = output.flush();
+        }
+    }
+}
+
 #[cfg(unix)]
 fn restore_dashboard_terminal_modes(stdout: &mut impl Write) -> Result<()> {
     // A shown provider's own pushes are forwarded live, on top of the one resume push, so a
@@ -1460,7 +1502,7 @@ const DRAIN_ERROR_BACKOFF: Duration = Duration::from_millis(50);
 fn start_output_drain(
     mut master: std::fs::File,
     mut screen: vt100::Parser,
-    mut keyboard: KeyboardModes,
+    mut keyboard: TerminalModes,
     mut blur_once_started: Option<String>,
 ) -> Result<PtyDrain> {
     set_nonblocking(master.as_raw_fd(), true)?;
@@ -1560,7 +1602,13 @@ fn start_output_drain(
             loop {
                 match master.read(&mut bytes) {
                     Ok(0) => break,
-                    Ok(count) => screen.process(&bytes[..count]),
+                    Ok(count) => process_detached_output(
+                        &bytes[..count],
+                        &mut screen,
+                        &mut queries,
+                        &mut keyboard,
+                        &mut master,
+                    ),
                     Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
                     Err(_) => break,
                 }
@@ -1607,7 +1655,31 @@ fn process_detached_output(
     bytes: &[u8],
     screen: &mut vt100::Parser,
     queries: &mut TerminalQueryScanner,
-    keyboard: &mut KeyboardModes,
+    keyboard: &mut TerminalModes,
+    reply: &mut impl Write,
+) {
+    use crate::kitty_graphics::Piece;
+    for piece in keyboard.graphics.split(bytes) {
+        match piece {
+            Piece::Text(text) => process_detached_text(&text, screen, queries, keyboard, reply),
+            Piece::Graphics(command) => {
+                let outcome = keyboard
+                    .graphics
+                    .handle(&command, screen.screen().cursor_position());
+                if let Some(answer) = outcome.reply {
+                    let _ = reply.write_all(&answer);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(unix)]
+fn process_detached_text(
+    bytes: &[u8],
+    screen: &mut vt100::Parser,
+    queries: &mut TerminalQueryScanner,
+    keyboard: &mut TerminalModes,
     reply: &mut impl Write,
 ) {
     let mut processed = 0;
@@ -1657,7 +1729,7 @@ fn observe_shown_output(
     bytes: &[u8],
     queries: &mut TerminalQueryScanner,
     answer_colors: bool,
-    keyboard: &mut KeyboardModes,
+    keyboard: &mut TerminalModes,
     reply: &mut impl Write,
 ) {
     for byte in bytes {
@@ -1699,19 +1771,21 @@ enum KeyboardChange {
     Set { flags: u16, mode: u16 },
 }
 
-/// The kitty keyboard modes a provider has pushed. Whatever it pushed while
-/// hidden went to the screen model, not the outer terminal, so the outer
-/// terminal is given the current mode each time the provider comes to front.
-/// Without it OpenCode never receives Cmd+V from Ghostty, which only sends
-/// that key, for an image-only clipboard, as a kitty key event.
+/// The terminal state a provider has set up that the outer terminal must be
+/// given again each time the provider comes to front: the kitty keyboard
+/// modes it pushed, and its kitty graphics. Whatever it did while hidden went
+/// to the screen model, not the outer terminal.
+/// Without the keyboard mode OpenCode never receives Cmd+V from Ghostty, which
+/// only sends that key, for an image-only clipboard, as a kitty key event.
 #[cfg(unix)]
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-struct KeyboardModes {
+struct TerminalModes {
     stack: Vec<u16>,
+    graphics: crate::kitty_graphics::GraphicsRelay,
 }
 
 #[cfg(unix)]
-impl KeyboardModes {
+impl TerminalModes {
     const MAX_DEPTH: usize = 16;
 
     fn current(&self) -> u16 {
@@ -1919,7 +1993,7 @@ impl DetachedSession {
         std::process::Child,
         std::fs::File,
         vt100::Parser,
-        KeyboardModes,
+        TerminalModes,
         Option<String>,
     )> {
         let child = self
@@ -1956,17 +2030,35 @@ fn copy_available(
     screen: &mut vt100::Parser,
     queries: &mut TerminalQueryScanner,
     answer_colors: bool,
-    keyboard: &mut KeyboardModes,
+    keyboard: &mut TerminalModes,
 ) -> Result<()> {
+    use crate::kitty_graphics::Piece;
     set_nonblocking(master.as_raw_fd(), true)?;
     let mut bytes = [0_u8; 8192];
     loop {
         match master.read(&mut bytes) {
             Ok(0) => break,
             Ok(count) => {
-                screen.process(&bytes[..count]);
-                output.write_all(&bytes[..count])?;
-                observe_shown_output(&bytes[..count], queries, answer_colors, keyboard, master);
+                for piece in keyboard.graphics.split(&bytes[..count]) {
+                    match piece {
+                        Piece::Text(text) => {
+                            screen.process(&text);
+                            output.write_all(&text)?;
+                            observe_shown_output(&text, queries, answer_colors, keyboard, master);
+                        }
+                        Piece::Graphics(command) => {
+                            let outcome = keyboard
+                                .graphics
+                                .handle(&command, screen.screen().cursor_position());
+                            if let Some(answer) = outcome.reply {
+                                let _ = master.write_all(&answer);
+                            }
+                            if let Some(forward) = outcome.forward {
+                                output.write_all(&forward)?;
+                            }
+                        }
+                    }
+                }
             }
             Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => break,
             Err(error) if error.raw_os_error() == Some(libc::EIO) => break,
@@ -2041,7 +2133,7 @@ fn absorb_available(
     master: &mut std::fs::File,
     screen: &mut vt100::Parser,
     queries: &mut TerminalQueryScanner,
-    keyboard: &mut KeyboardModes,
+    keyboard: &mut TerminalModes,
 ) -> Result<()> {
     set_nonblocking(master.as_raw_fd(), true)?;
     let mut bytes = [0_u8; 8192];
@@ -3783,7 +3875,7 @@ mod tests {
         let drain = start_output_drain(
             master,
             vt100::Parser::new(24, 80, 0),
-            KeyboardModes::default(),
+            TerminalModes::default(),
             None,
         )
         .unwrap();
@@ -3820,7 +3912,7 @@ mod tests {
     fn detached_output_answers_cursor_and_attribute_queries_across_reads() {
         let mut screen = vt100::Parser::new(24, 80, 0);
         let mut queries = TerminalQueryScanner::default();
-        let mut keyboard = KeyboardModes::default();
+        let mut keyboard = TerminalModes::default();
         let mut replies = Vec::new();
         // The cursor query is split across two reads, and output after it in
         // the same read must not move the reported position.
@@ -3874,7 +3966,7 @@ mod tests {
     fn color_queries_are_answered_from_the_dashboard_scheme_across_reads() {
         crate::theme::set_terminal_scheme(crate::theme::ColorScheme::Light);
         let mut queries = TerminalQueryScanner::default();
-        let mut keyboard = KeyboardModes::default();
+        let mut keyboard = TerminalModes::default();
         let mut replies = Vec::new();
         for bytes in [&b"\x1b]10;?\x07\x1b]11"[..], b";?\x1b", b"\\"] {
             observe_shown_output(bytes, &mut queries, true, &mut keyboard, &mut replies);
@@ -3894,6 +3986,121 @@ mod tests {
             &mut replies,
         );
         assert!(replies.is_empty());
+    }
+
+    #[cfg(unix)]
+    fn with_graphics() -> TerminalModes {
+        TerminalModes {
+            graphics: crate::kitty_graphics::GraphicsRelay::new(true),
+            ..TerminalModes::default()
+        }
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn detached_output_answers_the_graphics_probe_and_remembers_images() {
+        let mut screen = vt100::Parser::new(24, 80, 0);
+        let mut queries = TerminalQueryScanner::default();
+        let mut modes = with_graphics();
+        let mut replies = Vec::new();
+        // The probe, a transfer and a placement, with the first command split
+        // across two reads and text around them.
+        for bytes in [
+            &b"\x1b_Gi=31337,s=1,v=1,a=q,t=d,f=24;AA"[..],
+            b"AA\x1b\\\x1b[3;5Hhi\x1b_Ga=t,f=24,s=2,v=2,i=9,q=0;AAAA\x1b\\",
+            b"\x1b_Ga=p,i=9,p=1,c=4,r=2,C=1,q=2\x1b\\ok",
+        ] {
+            process_detached_output(bytes, &mut screen, &mut queries, &mut modes, &mut replies);
+        }
+        assert_eq!(
+            String::from_utf8(replies).unwrap(),
+            "\x1b_Gi=31337;OK\x1b\\\x1b_Gi=9;OK\x1b\\"
+        );
+        assert!(screen.screen().contents().contains("hiok"));
+        // Nothing of the commands reached the screen model, and showing the
+        // session again draws the image where it was placed.
+        let mut shown = Vec::new();
+        restore_screen(&mut shown, &screen, &modes).unwrap();
+        let shown = String::from_utf8_lossy(&shown);
+        assert!(shown.contains("\x1b_Ga=d,d=A,q=2\x1b\\"), "{shown:?}");
+        let transfer = shown
+            .find("\x1b_Ga=t,f=24,s=2,v=2,i=9,q=2;AAAA\x1b\\")
+            .expect("transfer");
+        let at = shown
+            .find("\x1b[3;7H\x1b_Ga=p,i=9,p=1,c=4,r=2,q=2,C=1\x1b\\")
+            .expect("placement");
+        assert!(transfer < at, "{shown:?}");
+        assert!(shown.ends_with("\x1b[3;9H"), "{shown:?}");
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn a_terminal_without_graphics_is_never_told_the_provider_can_draw() {
+        let mut screen = vt100::Parser::new(24, 80, 0);
+        let mut queries = TerminalQueryScanner::default();
+        let mut modes = TerminalModes {
+            graphics: crate::kitty_graphics::GraphicsRelay::new(false),
+            ..TerminalModes::default()
+        };
+        let mut replies = Vec::new();
+        process_detached_output(
+            b"a\x1b_Gi=1,a=q;AAAA\x1b\\b",
+            &mut screen,
+            &mut queries,
+            &mut modes,
+            &mut replies,
+        );
+        assert!(replies.is_empty());
+        assert_eq!(screen.screen().contents(), "ab");
+        let mut shown = Vec::new();
+        restore_screen(&mut shown, &screen, &modes).unwrap();
+        assert!(!String::from_utf8_lossy(&shown).contains("_G"));
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn shown_output_gives_the_terminal_graphics_quietly_and_answers_the_provider() {
+        let mut command = Command::new("sh");
+        command.args([
+            "-c",
+            "printf '\\033[3;4H\\033_Ga=t,i=5,f=24,s=1,v=1,q=0;AAAA\\033\\\\\\033_Ga=p,i=5,p=1,C=0\\033\\\\done'; sleep 2",
+        ]);
+        let (mut child, mut master) = spawn_pty(&mut command).unwrap();
+        let mut screen = vt100::Parser::new(24, 80, 0);
+        let mut queries = TerminalQueryScanner::default();
+        let mut modes = with_graphics();
+        let mut output = Vec::new();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !String::from_utf8_lossy(&output).contains("done") {
+            assert!(
+                Instant::now() < deadline,
+                "{:?}",
+                String::from_utf8_lossy(&output)
+            );
+            copy_available(
+                &mut master,
+                &mut output,
+                &mut screen,
+                &mut queries,
+                false,
+                &mut modes,
+            )
+            .unwrap();
+            thread::sleep(Duration::from_millis(10));
+        }
+        let output = String::from_utf8(output).unwrap();
+        assert!(
+            output.contains("\x1b_Ga=t,i=5,f=24,s=1,v=1,q=2;AAAA\x1b\\"),
+            "{output:?}"
+        );
+        assert!(
+            output.contains("\x1b_Ga=p,i=5,p=1,q=2,C=1\x1b\\"),
+            "{output:?}"
+        );
+        assert!(!output.contains("q=0"), "{output:?}");
+        assert!(modes.graphics.has_placements());
+        let _ = child.kill();
+        let _ = child.wait();
     }
 
     #[test]
@@ -3924,7 +4131,7 @@ mod tests {
     fn a_hidden_provider_keeps_the_keyboard_mode_it_pushes_for_its_resume() {
         let mut screen = vt100::Parser::new(24, 80, 0);
         let mut queries = TerminalQueryScanner::default();
-        let mut keyboard = KeyboardModes::default();
+        let mut keyboard = TerminalModes::default();
         let mut replies = Vec::new();
         assert_eq!(keyboard.resume_sequence(), None);
         process_detached_output(
@@ -3955,7 +4162,7 @@ mod tests {
     #[cfg(unix)]
     fn keyboard_modes_pushed_in_front_survive_going_to_the_background() {
         let mut queries = TerminalQueryScanner::default();
-        let mut keyboard = KeyboardModes::default();
+        let mut keyboard = TerminalModes::default();
         let mut replies = Vec::new();
         observe_shown_output(
             b"\x1b[>5u",
@@ -4006,7 +4213,7 @@ mod tests {
                 &mut master,
                 &mut screen,
                 &mut queries,
-                &mut KeyboardModes::default(),
+                &mut TerminalModes::default(),
             )
             .unwrap();
             thread::sleep(Duration::from_millis(20));
@@ -4033,7 +4240,7 @@ mod tests {
         let drain = start_output_drain(
             master,
             vt100::Parser::new(24, 80, 0),
-            KeyboardModes::default(),
+            TerminalModes::default(),
             None,
         )
         .unwrap();
