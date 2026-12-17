@@ -55,15 +55,22 @@ Milliseconds, p50 / p95 / max:
 
 | Path | Baseline | Candidate |
 | --- | ---: | ---: |
-| New request | 3.762 / 9.756 / 15.896 | 3.766 / 8.566 / 14.717 |
-| Exact retry | 3.525 / 6.795 / 16.599 | 3.435 / 5.451 / 13.729 |
-| Conflict | 3.510 / 5.348 / 13.611 | 3.527 / 5.494 / 12.720 |
-| Status | 3.074 / 4.930 / 10.285 | 3.068 / 4.485 / 12.664 |
+| New request | 2.432 / 6.017 / 11.669 | 2.433 / 5.705 / 10.823 |
+| Exact retry | 2.288 / 3.859 / 7.376 | 2.238 / 4.083 / 8.516 |
+| Conflict | 2.231 / 3.631 / 8.758 | 2.296 / 4.237 / 13.900 |
+| Status | 1.976 / 3.220 / 8.949 | 1.950 / 3.382 / 10.848 |
 
-No material median regression: the changed conflict path added 0.017 ms at
-p50 and 0.146 ms at p95 in this run. An earlier independent paired run had
+No material median regression: the changed conflict path added 0.065 ms at
+p50 and 0.605 ms at p95 in this final-guidance run. An earlier independent paired run had
 baseline/candidate conflict p50 3.887/3.902 ms and p95 6.619/7.470 ms.
 These are local measurements, not production latency guarantees.
+
+After the final one-string guidance correction permitting a fresh ID following
+a confirmed original failure without a created session, only delivery.mjs was
+synced. Candidate native correctness and the paired benchmark were rerun:
+34 native MCP calls, five distinct starts, one exact prompt per session, correct
+queued/admitted conflict receipts, safe traversal rejection and send deduplication
+all passed. The table and delivery.mjs hash below identify that final run.
 
 ## Full metadata replay
 
@@ -154,7 +161,7 @@ Hashes identify the exact tested files/binaries, not merely a branch label.
 | Baseline delivery.mjs | `6926c57f419848a62dd3c3ea9ecd38569e5e696ad9ee057cfceb51e249ce22b7` |
 | Baseline mcp.mjs | `c7cc6d2ed47e467192385378007417599520b5d66602d5a2b0132c917904c04d` |
 | Candidate starts.mjs | `d77cfacf5172bb4a582e20782d9ceb924977f5de6e19cdaea8621abbe9dc08cd` |
-| Candidate delivery.mjs | `dfa62f12bef2b0ec83a6a5171784dd4841215a1f8117b6ba459de145b61af186` |
+| Candidate delivery.mjs | `f01e4f81d52d00e71a1fd372574f03b7ba159145c27319fb99941d9be4207a60` |
 | Candidate mcp.mts | `393dd97c16d55a078b1bbb6af3552c379921cd5daf726a5f2df4d3785eed0349` |
 | Candidate contract.mts | `8c09be36dc95956745917223bb1c595d8491ebbfe3c1d1065fe52f94353faf07` |
 | Candidate generated mcp.mjs | `a4d763ebc1bea7a1d9d54068a3191abfe7f745b17e21bada42798f6276cc30cd` |

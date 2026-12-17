@@ -100,7 +100,7 @@ const ERRORS={
 const START_WRITE_ERRORS={
   device_disconnected:()=>err('not_sent','Not started. Your Mac connector is not connected.','Tell the owner. Do not retry.'),
   write_permission_required:()=>err('not_sent','Not started. This connection cannot start sessions.','Tell the owner to check the BetterAgentView connection.'),
-  operation_id_conflict:()=>err('uncertain','The changed request was not saved. The original start may already have created a session.','Inspect existing_start or call start_status with the SAME operation_id. Do not automatically submit a new operation: that can create a duplicate. Use a new unique operation_id only for a genuinely distinct task the owner requested.',{sent:null,retry_same_operation:false}),
+  operation_id_conflict:()=>err('uncertain','The changed request was not saved. The original start may already have created a session.','Inspect existing_start or call start_status with the SAME operation_id. Do not automatically submit a new operation: that can create a duplicate. Use a new unique operation_id only for a distinct owner-requested start, or after confirming the original failed without creating a session.',{sent:null,retry_same_operation:false}),
   unauthorized:()=>err('not_sent','Not started. The connection needs a new sign-in.','Tell the owner.'),
 };
 

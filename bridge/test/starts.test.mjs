@@ -178,6 +178,23 @@ test('distinct new requests in one project create independent sessions, includin
   assert.equal(new Set(receipts.map(r=>r.session_id)).size,ids.length);
 });
 
+test('a confirmed directory failure permits a corrected new operation without rewriting the original', async () => {
+  const original={operation_id:'start_directory_failed',directory:'Code/missing',text:'Owner task'};
+  await rpc('start_session',original);
+  assert.equal((await starts.lease(writer)).operation_id,original.operation_id);
+  await starts.ack(writer,{operation_id:original.operation_id,status:'failed',reason:'not_a_directory'});
+  const conflict=body(await rpc('start_session',{...original,directory:'code/understand'}));
+  assert.equal(conflict.existing_start.status,'failed');
+  assert.equal(conflict.existing_start.session_id,null);
+  assert.match(conflict.next_step,/original failed without creating a session/);
+  const corrected={...original,operation_id:'start_directory_corrected',directory:'code/understand'};
+  assert.equal(body(await rpc('start_session',corrected)).enqueued,true);
+  assert.equal((await starts.lease(writer)).operation_id,corrected.operation_id);
+  await starts.ack(writer,{operation_id:corrected.operation_id,status:'started',session_id:'ses_directory_corrected'});
+  assert.equal((await starts.status(reader,original.operation_id)).status,'failed');
+  assert.equal(await starts.lease(writer),null);
+});
+
 test('a queued start can be cancelled, and a created one cannot', async () => {
   const queued = await starts.enqueue(reader, {operation_id:'start_cancel_1', directory:'/Users/m/Code/agentview', text:'cancel me'});
   assert.equal(queued.session_id, null);
