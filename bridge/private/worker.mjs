@@ -11,6 +11,8 @@ import { privateHandler } from '../sync/http.mjs';
 import { digest, SyncError } from '../sync/projection.mjs';
 import { RuntimeSnapshot } from './runtime.mjs';
 import {publishArtifact} from './artifacts.mjs';
+import {ReplyEvents,dohResolve} from './reply-events.mjs';
+import {PgEventStore,latestAssistant,grantActive} from './reply-store.mjs';
 import {ReminderPage,CheckedRequest,EmptyRequest,ProbeResult,AckRequest,StartAckRequest,routes,toolInputs} from '../contracts/contract.mjs';
 import {responseByRoute} from '../contracts/responses.mjs';
 import {ReadBudget,reviewRead,reviewReadError,transientReadError,readTimedOut,boundedCleanup,REVIEW_READ_MS} from './read-budget.mjs';
@@ -43,7 +45,43 @@ const writeErrors=new Set([
   'directory_not_allowed','operation_id_conflict','context_changed_re_read_and_confirm',
   'history_changed_re_read_and_confirm','cannot_cancel_admitted_or_inflight_message','operation_failed',
 ]);
-const rpcMethods=new Set(['initialize','notifications/initialized','ping','tools/list','tools/call']);
+const rpcMethods=new Set(['initialize','notifications/initialized','ping','tools/list','tools/call','events/list','events/subscribe','events/unsubscribe']);
+
+// Reply events are off until REPLY_EVENTS=on and the schema is applied. Webhook subscriptions also need EVENTS_KEY.
+function replyEventsFor(env,db,gate,{fetch,resolve}) {
+  if(env.REPLY_EVENTS!=='on')return null;
+  const events=new ReplyEvents({store:new PgEventStore(db,env.EVENTS_KEY),fetch,resolve,
+    latestAssistant:(principal,id)=>latestAssistant(db,principal,id),
+    grantActive:sub=>grantActive(db,sub),
+    watch:(principal,sessions,{live})=>gate.watchAdd(principal.device_id+'|'+principal.database_epoch,sessions,{live})});
+  events.subscriptions=Boolean(env.EVENTS_KEY);
+  return events;
+}
+// Runs after the runtime snapshot is stored. Failures are logged by class only and retried on the next snapshot.
+async function observeReplies(env,gate,result,{database,fetch,resolve}) {
+  let connection;
+  try {
+    connection=await database(env.DATABASE_URL);
+    const principal={owner_id:result.principal.owner_id??OWNER,device_id:result.principal.device_id,database_epoch:result.principal.database_epoch};
+    const events=replyEventsFor(env,connection,gate,{fetch,resolve});
+    const {logged,resolved}=await events.observe(principal,result.reply_candidates);
+    if(resolved.length)await gate.watchResolve(principal.device_id+'|'+principal.database_epoch,resolved);
+    if(logged.length&&env.EVENTS_KEY)await gate.deliveryNote((await events.deliverDue()).nextAt);
+  } catch {console.error('bridge_reply_observe_failed');}
+  finally {await connection?.close?.().catch(()=>{});}
+}
+// Cron: retry webhooks that are due. The gate says whether any are, so an idle owner never wakes the database.
+async function retryDeliveries(env,{database,fetch,resolve}) {
+  if(env.REPLY_EVENTS!=='on'||!env.EVENTS_KEY||!env.GATE||!env.DATABASE_URL)return;
+  const gate=gateClient(env.GATE,OWNER);
+  if(!(await gate.deliveryDue()).due)return;
+  let connection;
+  try {
+    connection=await database(env.DATABASE_URL);
+    await gate.deliveryNote((await replyEventsFor(env,connection,gate,{fetch,resolve}).deliverDue()).nextAt);
+  } catch {console.error('bridge_reply_delivery_failed');}
+  finally {await connection?.close?.().catch(()=>{});}
+}
 function timingNote(response,name) {
   return response.headers.get('server-timing')?.match(new RegExp('(?:^|, )'+name+';desc="([^"]*)"'))?.[1]??null;
 }
@@ -62,7 +100,8 @@ async function writeOutcome(response,tool,args) {
   if(rpc?.result?.isError&&!toolInputs[tool].safeParse(args).success)return 'invalid_arguments';
   return 'mcp_rejected_before_handler';
 }
-export function application({database=openDatabase,writeLog=record=>console.info(record),reviewReadMs=REVIEW_READ_MS,readLog=record=>console.info(record)}={}) {
+export function application({database=openDatabase,writeLog=record=>console.info(record),reviewReadMs=REVIEW_READ_MS,readLog=record=>console.info(record),replyFetch=(...args)=>globalThis.fetch(...args),resolve=host=>dohResolve(host)}={}) {
+  const replyIo={database,fetch:replyFetch,resolve};
   const app={async fetch(request,env,envelope,defer,budget,readTrace) {
     const url=new URL(request.url),path=url.pathname;
     if(path==='/health')return json({ok:true,private:true});
@@ -104,7 +143,12 @@ export function application({database=openDatabase,writeLog=record=>console.info
         }
         const parsed=RuntimeSnapshot.safeParse(body);
         if(!parsed.success){console.warn('bridge_owner_view_runtime_rejected',{received_at:Date.now(),reason:'invalid_runtime_snapshot'});throw new SyncError('invalid_runtime_snapshot',400);}
-        await gate.setRuntime(await digest(token),parsed.data);return json({ok:true});
+        const stored=await gate.setRuntime(await digest(token),parsed.data);
+        if(stored?.reply_candidates?.length&&env.REPLY_EVENTS==='on'&&env.DATABASE_URL) {
+          const work=observeReplies(env,gate,stored,replyIo);
+          if(defer)defer(work);else await work;
+        }
+        return json({ok:true});
       }
       if(readTrace)readTrace.stage='authentication';
       if(AUTH_PATHS.has(path)) {
@@ -151,7 +195,7 @@ export function application({database=openDatabase,writeLog=record=>console.info
         const queueWrite=isEnqueueTool(tool)||isScheduleTool(tool)||tool==='cancel_message'||tool==='edit_queued_message';
         const initialPresence=queueWrite?undefined:await timing.time('touch',()=>gate.activity(`${principal.device_id}|${principal.database_epoch}`));
         if(readTrace)readTrace.stage='dispatch';
-        return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer,readBudget:budget,readTrace});
+        return await privateMcp(request,{db,store,principal,gate,timing,initialPresence,defer,readBudget:budget,readTrace,replyEvents:replyEventsFor(env,db,gate,replyIo)});
       }
       if(path===routes.lease && request.method==='POST') {
         await wire(EmptyRequest,request);
@@ -171,7 +215,10 @@ export function application({database=openDatabase,writeLog=record=>console.info
         return json({start:await starts.lease(principal)});
       }
       if(path===routes.startAck && request.method==='POST') {
-        const principal=await store.authenticate(token,'sync');return json(await starts.ack(principal,await wire(StartAckRequest,request,'invalid_receipt')));
+        const principal=await store.authenticate(token,'sync'),ack=await wire(StartAckRequest,request,'invalid_receipt'),receipt=await starts.ack(principal,ack);
+        // A started session has no history yet, so its first reply is what we watch for.
+        if(ack.session_id&&ack.status==='started')await replyEventsFor(env,db,gate,replyIo)?.watchSessions(principal,[ack.session_id]).catch(()=>console.error('bridge_reply_watch_failed'));
+        return json(receipt);
       }
       if((path===routes.cursors || path===routes.verify) && request.method==='POST') {
         const principal=await store.authenticate(token,'sync');
@@ -200,7 +247,9 @@ export function application({database=openDatabase,writeLog=record=>console.info
       finally{removeCleanup?.();}
     }
   }};
-  return {async fetch(request,env,ctx) {
+  return {async scheduled(event,env,ctx) {
+    ctx.waitUntil(retryDeliveries(env,replyIo));
+  },async fetch(request,env,ctx) {
     const url=new URL(request.url),started=Date.now();
     if(url.pathname==='/mcp'&&request.method==='POST'){
       try{request=await bounded(request,1_000_000,Math.min(reviewReadMs,3000));}

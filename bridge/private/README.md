@@ -36,7 +36,7 @@ Refresh tokens rotate. Replay revokes the token family.
 Tools: `list_sessions`, `session_brief`, `search_history`, `read_session`, `read_message`,
 `send_session_message`, `message_status`, `cancel_message`, `hide_session`,
 `unhide_session`, `session_visibility_status`, `list_artifacts`,
-and `preview_artifact`.
+`preview_artifact` and, when `REPLY_EVENTS=on`, `session_replies`. See [reply subscriptions](../../docs/reply-subscriptions.md).
 
 Hide and unhide require the write grant and an explicit owner request. For hide,
 pass the exact session ID and a new operation ID. "Close it, next one" suffices

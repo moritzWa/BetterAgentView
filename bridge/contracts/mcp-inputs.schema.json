@@ -173,6 +173,34 @@
       "session_id"
     ]
   },
+  "session_replies": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by an earlier session_replies call. Omit it to start tracking from now.",
+        "type": "string",
+        "pattern": "^c[0-9]{1,15}$"
+      },
+      "session_ids": {
+        "description": "Only these sessions. Naming a session also starts recording its finished replies.",
+        "minItems": 1,
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "limit": {
+        "default": 20,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      }
+    }
+  },
   "session_brief": {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",

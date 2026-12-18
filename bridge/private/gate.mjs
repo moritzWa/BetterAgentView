@@ -16,6 +16,37 @@ function ownerRecord(stored,source) {
   return {...record,retained:stored.get(ownerCurrentKey(source))!==record.stored_at};
 }
 
+const WATCH_TTL_MS=24*3600_000,WATCH_LIVE_MS=3*3600_000,WATCH_PENDING_MS=10*60_000,WATCH_MAX=100,WATCH_CAP=200;
+const statusMark=st=>st.updated_at+'|'+(st.last_user_message_id??'');
+function pruneWatch(watch,now) {
+  for(const [id,e] of Object.entries(watch))if(e.until<=now)delete watch[id];
+  return watch;
+}
+async function readStatuses(s,source) {
+  const keys=Array.from({length:64},(_,i)=>`runtime:${source}:${i}`),stored=await s.get(keys);
+  return new Map(keys.flatMap(k=>JSON.parse(stored.get(k)??'[]')).map(st=>[st.session_id,st]));
+}
+// Watched sessions that now show done and have not been handled for this turn. A session whose
+// reply is not synced yet stays offered on each snapshot until the pending window closes.
+async function replyCandidates(s,source,statuses,now) {
+  const key='reply_watch:'+source,stored=await s.get(key);
+  if(!stored)return [];
+  const watch=pruneWatch(stored,now),byId=new Map(statuses.map(st=>[st.session_id,st])),out=[];
+  let dirty=Object.keys(watch).length!==Object.keys(stored).length;
+  for(const [id,e] of Object.entries(watch)) {
+    const st=byId.get(id);
+    if(!st||st.status!=='done')continue;
+    const mark=statusMark(st);
+    if(e.pending_since&&now-e.pending_since>WATCH_PENDING_MS){e.pending_since=null;e.mark=mark;e.live_until=0;dirty=true;continue;}
+    if(e.pending_since||e.mark!==mark) {
+      if(!e.pending_since){e.pending_since=now;e.mark=mark;dirty=true;}
+      out.push({session_id:id,baseline:e.baseline});
+    }
+  }
+  if(dirty)await s.put(key,watch);
+  return out;
+}
+
 export class WakeGate {
   constructor(state) { this.state=state;this.waiters=new Set(); }
   async fetch(request) {
@@ -190,6 +221,42 @@ export class WakeGate {
       }
       return Response.json({signalled:(await s.get(key)??[]).includes(p.operation_id)});
     }
+    if(path==='/watch-add') {
+      // Start (or extend) recording finished replies for these sessions. A live watch also keeps
+      // runtime snapshots at the active cadence until its reply is logged.
+      const key='reply_watch:'+p.source,now=Date.now(),statuses=await readStatuses(s,p.source);
+      await s.transaction(async tx=>{
+        const watch=pruneWatch(await tx.get(key)??{},now);
+        for(const {session_id,baseline} of p.sessions.slice(0,WATCH_MAX)) {
+          const old=watch[session_id],st=statuses.get(session_id);
+          watch[session_id]={until:now+WATCH_TTL_MS,live_until:p.live?now+WATCH_LIVE_MS:(old?.live_until??0),baseline:Math.max(old?.baseline??-1,baseline??-1),
+            mark:old?.mark??(st?statusMark(st):null),pending_since:old?.pending_since??null};
+        }
+        const ids=Object.keys(watch);
+        if(ids.length>WATCH_CAP)for(const id of ids.sort((a,b)=>watch[a].until-watch[b].until).slice(0,ids.length-WATCH_CAP))delete watch[id];
+        await tx.put(key,watch);
+      });
+      for(const wake of this.waiters)wake();
+      return Response.json({ok:true});
+    }
+    if(path==='/watch-resolve') {
+      const key='reply_watch:'+p.source;
+      await s.transaction(async tx=>{
+        const watch=await tx.get(key)??{};
+        for(const {session_id,order} of p.resolved){const e=watch[session_id];if(e){e.baseline=Math.max(e.baseline,order);e.pending_since=null;e.live_until=0;}}
+        await tx.put(key,watch);
+      });
+      return Response.json({ok:true});
+    }
+    if(path==='/delivery-note') {
+      // Earliest webhook retry. The cron trigger only opens the database when this is due.
+      if(p.next_at===null)await s.delete('reply_delivery_due');else await s.put('reply_delivery_due',p.next_at);
+      return Response.json({ok:true});
+    }
+    if(path==='/delivery-due') {
+      const due=await s.get('reply_delivery_due')??null;
+      return Response.json({due:due!==null&&due<=Date.now()});
+    }
     const credential=await s.get(`token:${p.token_hash}`);
     if(!credential || credential.expires_at<=Date.now())return Response.json({error:'unauthorized'},{status:401});
     const source=`${credential.device_id}|${credential.database_epoch}`;
@@ -229,7 +296,8 @@ export class WakeGate {
       try{await s.put(changed);}catch(error){console.error('bridge_owner_view_store_failed',event);throw error;}
       console.info('bridge_owner_view_runtime_stored',{...event,stored_at:Date.now()});
       for(const wake of this.waiters)wake();
-      return Response.json({ok:true});
+      const candidates=usable?await replyCandidates(s,source,statuses,now):[];
+      return Response.json({ok:true,reply_candidates:candidates,...(candidates.length?{principal:{owner_id:credential.owner_id??null,device_id:credential.device_id,database_epoch:credential.database_epoch}}:{})});
     }
     if(path==='/checked') {
       const now=Date.now(),complete=p.complete!==false,skipped=Number.isInteger(p.skipped)&&p.skipped>=0?p.skipped:0;
@@ -280,7 +348,11 @@ export class WakeGate {
       return Response.json({ok:true});
     }
     const watch=await s.get(`runtime_watch:${source}`);
-    return Response.json({probe,principal:credential,pending:await s.get(`pending:${source}`)??false,generation:await s.get(`generation:${source}`)??0,last_seen:await s.get(`last_seen:${source}`)??null,active_until:await s.get(`active_until:${source}`)??0,runtime_alert:watch?.incident?{incident:watch.incident,stale_for_ms:watch.stale_for_ms}:null});
+    // A reply we are waiting for keeps the Mac publishing at the active cadence. Only the poll
+    // answer changes; the staleness watchdog above still reads the stored activity window.
+    const replyLive=Object.values(await s.get(`reply_watch:${source}`)??{}).some(e=>e.live_until>Date.now());
+    const activeUntil=Math.max(await s.get(`active_until:${source}`)??0,replyLive?Date.now()+5*60_000:0);
+    return Response.json({probe,principal:credential,pending:await s.get(`pending:${source}`)??false,generation:await s.get(`generation:${source}`)??0,last_seen:await s.get(`last_seen:${source}`)??null,active_until:activeUntil,runtime_alert:watch?.incident?{incident:watch.incident,stale_for_ms:watch.stale_for_ms}:null});
   }
 }
 
@@ -313,6 +385,8 @@ export function gateClient(namespace,key) {
       return catalog?.project_catalog?catalog:call('/runtime-read',{source});
     },
     setRuntime:(token_hash,snapshot)=>call('/runtime-write',{token_hash,snapshot}),
+    watchAdd:(source,sessions,{live=true}={})=>call('/watch-add',{source,sessions,live}),watchResolve:(source,resolved)=>call('/watch-resolve',{source,resolved}),
+    deliveryNote:next_at=>call('/delivery-note',{next_at}),deliveryDue:()=>call('/delivery-due',{}),
     signalReceipt:(source,operation_id)=>call('/receipt-signal',{source,operation_id}),waitReceipt:(source,operation_id)=>call('/receipt-wait',{source,operation_id}),rate:key=>call('/rate',{key}),logCall:record=>call('/call-log',{record}),callLog:(hours=24)=>call('/call-log-read',{hours}),
     probe:(source,session_id,{max_wait=3000}={})=>call('/probe',{source,session_id,max_wait}),probeWrite:(token_hash,result)=>call('/probe-write',{token_hash,result})};
 }
