@@ -71,3 +71,27 @@ CREATE TABLE IF NOT EXISTS av_starts (
   PRIMARY KEY (owner_id,device_id,database_epoch,operation_id)
 );
 CREATE INDEX IF NOT EXISTS av_starts_pending ON av_starts(owner_id,device_id,database_epoch,state,sequence);
+
+-- Reply events: an append-only per-owner log of finished agent replies, MCP Events
+-- subscriptions (webhook secrets sealed with AES-GCM) and their delivery queue.
+CREATE TABLE IF NOT EXISTS av_reply_events (
+  owner_id text NOT NULL, seq bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
+  event_id text NOT NULL, session_id text NOT NULL, title text NOT NULL DEFAULT '',
+  message_id text NOT NULL, message_order bigint NOT NULL, chars integer NOT NULL,
+  excerpt text NOT NULL DEFAULT '', at bigint NOT NULL,
+  PRIMARY KEY (owner_id,event_id)
+);
+CREATE INDEX IF NOT EXISTS av_reply_events_owner_seq ON av_reply_events(owner_id,seq);
+CREATE INDEX IF NOT EXISTS av_reply_events_session ON av_reply_events(owner_id,session_id,message_order);
+CREATE TABLE IF NOT EXISTS av_event_subs (
+  id text PRIMARY KEY, owner_id text NOT NULL, family text, url text NOT NULL, secret_enc text,
+  args jsonb NOT NULL, baseline jsonb NOT NULL, state text NOT NULL, failures integer NOT NULL DEFAULT 0,
+  verified_at bigint NOT NULL, created_at bigint NOT NULL, expires_at bigint NOT NULL
+);
+CREATE INDEX IF NOT EXISTS av_event_subs_owner ON av_event_subs(owner_id,state);
+CREATE TABLE IF NOT EXISTS av_event_deliveries (
+  sub_id text NOT NULL, event_id text NOT NULL, state text NOT NULL, attempts integer NOT NULL DEFAULT 0,
+  next_at bigint NOT NULL, delivered_at bigint, PRIMARY KEY (sub_id,event_id)
+);
+CREATE INDEX IF NOT EXISTS av_event_deliveries_due ON av_event_deliveries(next_at) WHERE state='pending';
+CREATE TABLE IF NOT EXISTS av_reply_state (owner_id text PRIMARY KEY, announced_seq bigint NOT NULL DEFAULT 0);

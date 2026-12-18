@@ -5,6 +5,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "vars": {"ISSUER": "https://agentvoice-private.moritzw.workers.dev"},
+  "triggers": {"crons": ["* * * * *"]},
   "durable_objects": {"bindings": [{"name": "GATE", "class_name": "WakeGate"}]},
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["WakeGate"]}],
   "observability": {"enabled": true, "logs": {"enabled": true, "head_sampling_rate": 1, "invocation_logs": false}}

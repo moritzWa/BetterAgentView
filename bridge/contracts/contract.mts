@@ -100,6 +100,7 @@ export const toolInputs={
   mac_presence:z.object({}),snapshot_diagnostics:z.object({}),new_since_last_check:z.object({}),
   list_sessions:z.object({status:z.enum(['all','active',...Status.options]).default('all'),view:z.enum(['recent','all']).default('recent'),query:z.string().max(100).default(''),after:z.string().max(200).default(''),limit:z.number().int().min(1).max(50).default(14),detail:z.boolean().default(false)}),
   session_health:z.object({session_id:id}),
+  session_replies:z.object({cursor:z.string().regex(/^c[0-9]{1,15}$/).optional().describe('Opaque cursor returned by an earlier session_replies call. Omit it to start tracking from now.'),session_ids:z.array(id).min(1).max(20).optional().describe('Only these sessions. Naming a session also starts recording its finished replies.'),limit:z.number().int().min(1).max(50).default(20)}),
   session_brief:z.object({session_id:id.optional(),query:z.string().min(1).max(100).optional()}),
   search_history:z.object({query:z.string().min(1).max(200),limit:z.number().int().min(1).max(30).default(8),excerpt_chars:z.number().int().min(100).max(2000).default(400),offset:z.number().int().min(0).max(500).default(0)}),
   read_session:z.object({session_id:id,after:z.number().int().min(-1).optional(),before:counter.optional(),limit:z.number().int().min(1).max(20).default(10)}),

@@ -40,11 +40,11 @@ Mac connector --runtime snapshot (status per session)--> WakeGate DO
           observe(): status=='done' AND newest assistant message_order > last logged
                          v
                  av_reply_events (append only, event_id unique)
-        +----------------+------------------+---------------------+
-        v                v                  v                     v
-  webhook deliveries  cursor feed tool   long-poll tool     push alert (phone)
-  (MCP Events:        session_replies    wait_for_replies   ntfy/APNs/Slack/dot
-   Work chat, dots)   + piggyback on     (<=20 s)
+        +----------------+------------------+
+        v                v                  v
+  webhook deliveries  cursor feed tool   phone push alert
+  (MCP Events:        session_replies    (not built: needs
+   Work chat, dots)   + new_replies on   a channel decision)
                       every tool result
 ```
 
@@ -57,7 +57,7 @@ streams. One event per completed assistant turn.
 - `send_session_message` and `start_session` return a `replies_cursor`.
 - New read tool `session_replies({cursor?, session_ids?})` returns completed replies since the cursor, each exactly once, plus the next cursor.
 - Every other BetterAgentView tool result carries a small `new_replies` count and the cursor, so the model learns about replies on any turn without being told to poll. Instructions: "if new_replies > 0, mention it briefly and offer to read it".
-- Optional `wait_for_replies({cursor, session_ids, timeout_s<=20})`. The WakeGate DO already holds waiters for the connector. Not verified: whether a 20 s tool call blocks the Voice turn or is cut off by the host. Ship it behind a flag and measure.
+- A long-poll `wait_for_replies` tool was considered and not built: it is unmeasured in Voice.
 - Out-of-band alert so the owner does not need to ask: on a new event for a watched session the Worker sends a phone push (ntfy, APNs or a Slack DM; one channel). Tapping opens ChatGPT, and the next call returns the reply. A dot can do the same if it can subscribe (below).
 
 ### 2. Work chats and dots (truly proactive)
@@ -107,35 +107,60 @@ CREATE TABLE av_event_deliveries (
 
 Retention: events 7 days, deliveries 24 h after terminal state.
 
-## Prototype
+## Implementation (branch bav-reply-subscriptions, behind REPLY_EVENTS)
 
-`bridge/private/reply-events.mjs` (no dependencies, in-memory store behind the
-same interface the Neon store would implement) and
-`bridge/test/reply-events.test.mjs` (11 tests, all pass). Not wired into the
-Worker, contracts or tools yet.
+Off by default. With `REPLY_EVENTS` unset the Worker behaves exactly as before: no
+new tool, no `events` capability, no extra queries.
 
-Covered: events/list, subscribe with signed callback verification and the
--32015 failure, idempotent re-subscribe, bad arguments and secrets, SSRF
-screening, done-only triggering, no history replay, duplicate snapshot
-suppression, retry/backoff/suspend/410, expiry, unsubscribe, tenant isolation,
-three-session interleaved cursor feed with paging, long-poll wake-up and
-timeout, and a real HTTP round trip proving the signed bytes verify.
-Interop: signatures were also checked both ways against the real
-`standardwebhooks` npm package.
+| Piece | Where |
+| --- | --- |
+| Event logic: subscribe, verify, sign, retry, feed, announce | `bridge/private/reply-events.mjs` |
+| Postgres store, AES-GCM sealed webhook secrets, grant check | `bridge/private/reply-store.mjs` |
+| Tables `av_reply_events`, `av_event_subs`, `av_event_deliveries`, `av_reply_state` | `bridge/private/schema.sql` |
+| Runtime watcher: which sessions to look at, pending window, live cadence, retry clock | `bridge/private/gate.mjs` (`/watch-add`, `/watch-resolve`, `/delivery-note`, `/delivery-due`, `/runtime-write`) |
+| `events/*` methods, `events` capability, `session_replies` tool, `new_replies` piggyback, auto-watch on send | `bridge/private/mcp.mts` |
+| Observe on runtime snapshots, start-ack watch, cron retries | `bridge/private/worker.mjs` |
+
+How a reply is detected: the Mac already publishes a status per session. For a
+watched session whose status is `done` with a new turn marker (`updated_at` and
+last user message), the Worker looks up the newest synced assistant message. If it
+is newer than the watch baseline and the last logged reply, it is appended to the
+log (one row per assistant message ID). If the text has not synced yet the session
+stays pending, and is offered again on each snapshot for 10 minutes. No Neon query
+runs for sessions nobody watches.
+
+Who is watched: sessions named in `events/subscribe` or `session_replies`, sessions
+that just received `send_session_message`, and sessions created by `start_session`
+once the Mac acknowledges them. Watches last 24 hours. A watch created by a send or
+`session_replies` also keeps the Mac publishing at the active cadence (3 hours at
+most, ended when the reply is logged), so a reply is seen within seconds, not at the
+15 minute idle cadence.
+
+Three ways the owner learns of it:
+1. `new_replies` is added to the next tool result, once (up to 5 replies, with the total).
+2. `session_replies({cursor?, session_ids?})` returns replies since a cursor, each once. Naming sessions watches them.
+3. MCP Events webhook to a subscribed Work chat or dot.
+
+Deliveries run right after the reply is logged, and retry at 5 s, 30 s, 2 min, 10 min
+and 1 h from a one-minute cron. The gate stores the next retry time, so the cron
+opens the database only when something is due. A subscription ends when its OAuth
+grant (refresh family) is revoked, on 410, after three dead events, or after 24 hours
+without a refresh.
+
+## Enabling it (not done yet; needs an owner decision)
+
+1. Apply the four tables in `private/schema.sql` to the production Neon database (additive, `IF NOT EXISTS`).
+2. `wrangler secret put EVENTS_KEY --config wrangler.private.jsonc` (32+ random characters). Without it the feed, `new_replies` and the tool still work, but `events/subscribe` is not offered.
+3. Set `REPLY_EVENTS=on` and deploy (`npm run deploy` also adds the cron trigger).
+4. Live test in the dedicated ChatGPT test account: a typed or dictated message in a normal chat that sends to two sessions, then a later turn that shows `new_replies`; then a Work chat that subscribes and receives the webhook turn. Record whether the host offers `events/subscribe` for this server at all.
 
 ## Not verified
 
-- No live ChatGPT host subscribed to this server. Whether our `initialize`-era endpoint is accepted for events (OpenAI says Streamable HTTP via `initialize` is supported), the callback hostnames, and the latency from callback to a model turn are unknown. The reports at codex #49665 show some custom servers were never offered a subscribe action, so a live test against a synthetic server in the dedicated test account is the first implementation step.
-- Voice: only OpenAI Support's statement and one user report. Not reproduced.
-- Whether a dot can subscribe to a custom developer-mode plugin such as BetterAgentView.
-- Whether a long tool call blocks or is cut off in Voice.
-
-## Implementation order
-
-1. Cursor feed tool, `replies_cursor` and `new_replies` piggyback (benefits Voice today).
-2. Phone push on a watched reply (one channel).
-3. `events` capability and webhooks, tested first on the synthetic server with the test account in a Work chat, then on the Worker.
-4. Optional long-poll, after measuring it in Voice.
+- No live ChatGPT host has subscribed to this server. The reports at openai/codex #49665 say some custom servers were never offered a subscribe action.
+- Voice: only OpenAI Support's statement and one user report. A message the owner dictates or types into an ordinary chat is a normal turn, so the tool results above apply there.
+- Whether a dot can subscribe to a custom plugin.
+- The Rust connector's behaviour with a longer active window is read from `active_until` handling in `src/bridge/mod.rs`, not exercised.
+- Phone push (ntfy, APNs or Slack) is not built: it needs a channel decision.
 
 ## Sources
 

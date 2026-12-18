@@ -95,7 +95,8 @@ test('MCP exposes real read/search tools but rejects ungranted sends and bypass 
   };
   const tools=(await rpc('tools/list')).result.tools;
   const sharedInputs=JSON.parse(await readFile(new URL('../contracts/mcp-inputs.schema.json',import.meta.url),'utf8'));
-  assert.deepEqual(tools.map(t=>t.name).sort(),Object.keys(sharedInputs).sort());
+  // session_replies is registered only when REPLY_EVENTS is on; reply-events-worker.test.mjs covers it.
+  assert.deepEqual(tools.map(t=>t.name).sort(),Object.keys(sharedInputs).filter(name=>name!=='session_replies').sort());
   for(const tool of tools) {
     const expected=sharedInputs[tool.name];
     assert.deepEqual(Object.keys(tool.inputSchema.properties).sort(),Object.keys(expected.properties).sort(),tool.name);

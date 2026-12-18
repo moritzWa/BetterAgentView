@@ -1511,6 +1511,82 @@
       }
     }
   },
+  "session_replies": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "replies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "event_id": {
+              "type": "string"
+            },
+            "session_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "message_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "message_order": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "chars": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "at": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "event_id",
+            "session_id",
+            "message_id",
+            "message_order",
+            "chars",
+            "at"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "cursor": {
+        "type": "string"
+      },
+      "more": {
+        "type": "boolean"
+      },
+      "watching": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "replies",
+      "cursor",
+      "more",
+      "watching",
+      "note"
+    ],
+    "additionalProperties": {}
+  },
   "session_health": {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "anyOf": [
