@@ -16,6 +16,7 @@ import os
 import socket
 import sys
 import threading
+import time
 
 if len(sys.argv) < 2 or sys.argv[1] != "serve":
     print("[]")
@@ -142,6 +143,18 @@ def serve(connection):
         )
 
 
+
+
+def exit_when_test_home_is_gone():
+    # The supervisor deliberately leaves its server running after the app exits,
+    # so without this every test run leaves one of these behind.
+    script = os.path.abspath(sys.argv[0])
+    while os.path.exists(script):
+        time.sleep(1)
+    os._exit(0)
+
+
+threading.Thread(target=exit_when_test_home_is_gone, daemon=True).start()
 listener = socket.socket()
 listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 listener.bind(("127.0.0.1", port))
