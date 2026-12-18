@@ -358,8 +358,8 @@ def layout(binary, fixture_bytes, sessions, labels, height, args, result):
             left = len(line) - len(line.lstrip("─"))
             right = len(line) - len(line.rstrip("─"))
             require(abs(left - right) <= 1, "Section heading is not centered")
-            require(not terminal.screen.display[row + 1].strip(),
-                    "Section heading needs one blank line below")
+            require(terminal.screen.display[row + 1].strip(),
+                    "Section heading must sit directly above its first folder")
         require(terminal.heading_rows(labels[second]) and terminal.heading_rows(labels[first]),
                 "Configured directory headings not visible")
         require(terminal.heading_rows(labels[second])[0] < terminal.heading_rows(labels[first])[0],

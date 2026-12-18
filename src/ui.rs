@@ -590,7 +590,12 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
         .flat_map(|group| group.sessions.iter())
         .any(|index| app.snapshot.sessions[*index].wake.is_some());
 
+    let mut headings: Vec<(usize, usize)> = Vec::new();
     for (group_position, group) in groups.iter().enumerate() {
+        let section_collapsed = app.section_collapsed(group);
+        if section_collapsed && app.section_heading(group).is_none() {
+            continue;
+        }
         if group_position > 0 {
             lines.push(Line::default());
             let parked = |key: &str| {
@@ -607,10 +612,25 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
             }
         }
         if let Some(heading) = app.section_heading(group) {
+            let section = app.section_index(group);
             let width = usize::from(area.width);
-            let label = truncate(&format!(" {} ", sanitize_inline(heading)), width);
+            let marker = if section_collapsed {
+                let count = section.map_or(0, |section| app.section_session_count(section));
+                format!("▸ {} {count}", sanitize_inline(heading))
+            } else {
+                sanitize_inline(heading)
+            };
+            let label = truncate(&format!(" {marker} "), width);
             let remaining = width.saturating_sub(display_width(&label));
             let left = remaining / 2;
+            let dropping = section.is_some_and(|section| {
+                app.drag.as_ref().is_some_and(|drag| {
+                    drag.target == Some(crate::app::DropTarget::Section(section))
+                })
+            });
+            if let Some(section) = section {
+                headings.push((lines.len(), section));
+            }
             lines.push(Line::from(Span::styled(
                 format!(
                     "{}{}{}",
@@ -619,10 +639,16 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
                     "─".repeat(remaining - left)
                 ),
                 Style::default()
-                    .fg(palette().dim)
+                    .fg(if dropping {
+                        palette().focus
+                    } else {
+                        palette().dim
+                    })
                     .add_modifier(Modifier::BOLD),
             )));
-            lines.push(Line::default());
+        }
+        if section_collapsed {
+            continue;
         }
         let is_selected =
             selection_visible && app.selection == Some(SelectionKey::Group(group.key.clone()));
@@ -630,6 +656,10 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
             selected_line = Some(lines.len());
         }
         selectable.push((lines.len(), SelectionKey::Group(group.key.clone())));
+        let drop_here = app.drag.as_ref().is_some_and(|drag| {
+            drag.target == Some(crate::app::DropTarget::Before(group.key.clone()))
+                && drag.source != group.key
+        });
         let collapsed = app.collapsed.contains(&group.key);
         let suffix = collapsed.then(|| format!(" {}", group.sessions.len()));
         let mut spans = vec![
@@ -644,7 +674,7 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
                     suffix.unwrap_or_default()
                 ),
                 Style::default()
-                    .fg(if is_selected {
+                    .fg(if is_selected || drop_here {
                         palette().focus
                     } else {
                         palette().fg
@@ -783,7 +813,15 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
             (row, key)
         })
         .collect();
-    app.set_list_view(scroll, rows);
+    let headings = headings
+        .into_iter()
+        .filter(|(line, _)| (scroll..scroll + content).contains(line))
+        .map(|(line, section)| {
+            let row = area.y.saturating_add((line - scroll + top_offset) as u16);
+            (row, section)
+        })
+        .collect();
+    app.set_list_view(scroll, rows, headings);
     frame.render_widget(
         Paragraph::new(visible).style(Style::default().bg(palette().bg).fg(palette().fg)),
         area,
@@ -5200,9 +5238,10 @@ mod tests {
             assert!(!rendered.contains("Empty"), "{rendered}");
             assert!(rendered.find("second").unwrap() < rendered.find("first").unwrap());
             assert_eq!(app.list_row_at(0), None);
-            assert!(rendered.lines().nth(1).unwrap().trim().is_empty());
-            assert_eq!(app.list_row_at(1), None);
-            assert!(rendered.lines().nth(2).unwrap().starts_with("❯ "));
+            assert!(rendered.lines().nth(1).unwrap().starts_with("❯ "));
+            assert_eq!(app.list_row_at(0), None);
+            assert_eq!(app.section_at(0), Some(0));
+            assert!(app.list_row_at(1).is_some());
         }
     }
 

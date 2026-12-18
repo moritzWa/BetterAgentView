@@ -36,6 +36,25 @@ pub struct ListView {
     pub scroll: usize,
     /// Screen row and selection of every selectable row in view.
     pub rows: Vec<(u16, SelectionKey)>,
+    /// Screen row and section index of every section title in view.
+    pub headings: Vec<(u16, usize)>,
+}
+
+/// Where a dragged folder lands.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum DropTarget {
+    /// The end of a section, or Other for `Sections::OTHER`.
+    Section(usize),
+    /// Just before another folder, in that folder's section.
+    Before(String),
+}
+
+/// A folder header held down with the mouse.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GroupDrag {
+    pub source: String,
+    pub moved: bool,
+    pub target: Option<DropTarget>,
 }
 
 pub const SESSION_PAGE_SIZE: usize = 25;
@@ -796,6 +815,10 @@ pub struct App {
     directory_groups: crate::directory_groups::DirectoryGroups,
     sections: crate::sections::Sections,
     section_headings: HashMap<String, String>,
+    /// Section index of every folder group, `Sections::OTHER` when unlisted.
+    group_sections: HashMap<String, usize>,
+    collapsed_sections: BTreeSet<String>,
+    pub drag: Option<GroupDrag>,
     sections_path: Option<PathBuf>,
     sections_bytes: Option<Vec<u8>>,
     sections_checked: Option<Instant>,
@@ -1034,6 +1057,9 @@ impl App {
             directory_groups: Default::default(),
             sections: Default::default(),
             section_headings: Default::default(),
+            group_sections: Default::default(),
+            collapsed_sections: Default::default(),
+            drag: None,
             sections_path: None,
             sections_bytes: None,
             sections_checked: None,
@@ -1222,6 +1248,9 @@ impl App {
     pub fn selectable_keys(&self) -> Vec<SelectionKey> {
         let mut keys = Vec::new();
         for group in self.groups() {
+            if self.section_collapsed(group) {
+                continue;
+            }
             keys.push(SelectionKey::Group(group.key.clone()));
             if !self.collapsed.contains(&group.key) {
                 let visible = self.visible_session_count(group);
@@ -1244,6 +1273,9 @@ impl App {
     fn ordered_keys(&self) -> Vec<SelectionKey> {
         let mut keys = Vec::new();
         for group in self.groups() {
+            if self.section_collapsed(group) {
+                continue;
+            }
             keys.push(SelectionKey::Group(group.key.clone()));
             keys.extend(
                 group
@@ -1403,8 +1435,181 @@ impl App {
         self.list_view.borrow().scroll
     }
 
-    pub fn set_list_view(&self, scroll: usize, rows: Vec<(u16, SelectionKey)>) {
-        *self.list_view.borrow_mut() = ListView { scroll, rows };
+    pub fn set_list_view(
+        &self,
+        scroll: usize,
+        rows: Vec<(u16, SelectionKey)>,
+        headings: Vec<(u16, usize)>,
+    ) {
+        *self.list_view.borrow_mut() = ListView {
+            scroll,
+            rows,
+            headings,
+        };
+    }
+
+    /// The section whose title is drawn on screen row `row`, if any.
+    pub fn section_at(&self, row: u16) -> Option<usize> {
+        self.list_view
+            .borrow()
+            .headings
+            .iter()
+            .find(|(screen_row, _)| *screen_row == row)
+            .map(|(_, section)| *section)
+    }
+
+    /// Whether the folder's section is folded shut under its title.
+    pub fn section_collapsed(&self, group: &Group) -> bool {
+        self.group_sections.get(&group.key).is_some_and(|section| {
+            self.collapsed_sections
+                .contains(self.sections.name(*section))
+        })
+    }
+
+    pub fn section_index(&self, group: &Group) -> Option<usize> {
+        self.group_sections.get(&group.key).copied()
+    }
+
+    /// Sessions under a section's title, counted when it is folded shut.
+    pub fn section_session_count(&self, section: usize) -> usize {
+        self.groups()
+            .iter()
+            .filter(|group| self.group_sections.get(&group.key) == Some(&section))
+            .map(|group| group.sessions.len())
+            .sum()
+    }
+
+    pub fn toggle_section(&mut self, section: usize) {
+        if !matches!(self.overlay, Overlay::None) || self.view_mode != ViewMode::Directory {
+            return;
+        }
+        let previous = self.selectable_keys();
+        let name = self.sections.name(section).to_owned();
+        if !self.collapsed_sections.remove(&name) {
+            self.collapsed_sections.insert(name);
+        }
+        self.notice = None;
+        self.reconcile_selection_near(&previous);
+    }
+
+    /// Where a drop on screen row `row` would put a dragged folder.
+    pub fn drop_target_at(&self, row: u16) -> Option<DropTarget> {
+        if let Some(section) = self.section_at(row) {
+            return Some(DropTarget::Section(section));
+        }
+        let group_key = match self.list_row_at(row)? {
+            SelectionKey::Group(key) | SelectionKey::ShowMore(key) => key,
+            SelectionKey::Session(id) => {
+                let index = *self.session_indices.get(&id)?;
+                self.groups()
+                    .iter()
+                    .find(|group| group.sessions.contains(&index))?
+                    .key
+                    .clone()
+            }
+        };
+        self.group_sections
+            .contains_key(&group_key)
+            .then_some(DropTarget::Before(group_key))
+    }
+
+    /// Starts dragging the folder header on screen row `row`. Only listed
+    /// folders in the directory view can be dragged, and only when sections
+    /// are configured.
+    pub fn begin_group_drag(&mut self, row: u16) -> bool {
+        if !matches!(self.overlay, Overlay::None)
+            || self.view_mode != ViewMode::Directory
+            || self.sections.sections.is_empty()
+        {
+            return false;
+        }
+        let Some(SelectionKey::Group(key)) = self.list_row_at(row) else {
+            return false;
+        };
+        if !self.group_sections.contains_key(&key) {
+            return false;
+        }
+        self.select_list_row(row);
+        self.drag = Some(GroupDrag {
+            source: key,
+            moved: false,
+            target: None,
+        });
+        true
+    }
+
+    pub fn drag_group_to(&mut self, row: u16) -> bool {
+        let target = self.drop_target_at(row);
+        let Some(drag) = self.drag.as_mut() else {
+            return false;
+        };
+        if drag.moved && drag.target == target {
+            return false;
+        }
+        drag.moved = true;
+        drag.target = target;
+        true
+    }
+
+    /// Ends a drag. Returns whether the mouse never left the header, which
+    /// makes it a click.
+    pub fn finish_group_drag(&mut self) -> bool {
+        let Some(drag) = self.drag.take() else {
+            return false;
+        };
+        let Some(target) = drag.target.filter(|_| drag.moved) else {
+            return !drag.moved;
+        };
+        self.drop_group(&drag.source, target);
+        false
+    }
+
+    pub fn cancel_group_drag(&mut self) {
+        self.drag = None;
+    }
+
+    fn drop_group(&mut self, source: &str, target: DropTarget) {
+        let Some(path) = source.strip_prefix("cwd:").map(PathBuf::from) else {
+            return;
+        };
+        let (section, before) = match &target {
+            DropTarget::Section(section) => (*section, None),
+            DropTarget::Before(key) => {
+                let Some(section) = self.group_sections.get(key).copied() else {
+                    return;
+                };
+                if key == source {
+                    return;
+                }
+                (section, key.strip_prefix("cwd:").map(PathBuf::from))
+            }
+        };
+        let Some(moved) = self.sections.moved(&path, section, before.as_deref()) else {
+            return;
+        };
+        if moved == self.sections {
+            return;
+        }
+        let Some(config) = self.sections_path.clone() else {
+            return self.set_notice("sections config: no config location");
+        };
+        if self.sections_read_error.is_some() {
+            return self.set_notice("fix sections.json before moving folders");
+        }
+        let home = std::env::var_os("HOME").map(PathBuf::from);
+        let bytes = moved.to_json(home.as_deref());
+        if let Err(error) = crate::fs_util::write_private_bytes(&config, &bytes) {
+            return self.set_notice(format!("failed to save sections: {error:#}"));
+        }
+        self.sections_bytes = Some(bytes);
+        let name = self.sections.name(section).to_owned();
+        self.collapsed_sections.remove(&name);
+        self.set_sections(moved);
+        self.selection = Some(SelectionKey::Group(source.to_owned()));
+        self.set_notice(format!(
+            "moved {} to {name}",
+            self.directory_group_label(&path)
+        ));
     }
 
     /// The list row drawn on screen row `row`, if any.
@@ -1540,6 +1745,10 @@ impl App {
         }) else {
             return false;
         };
+        if let Some(section) = self.group_sections.get(&group_key) {
+            let name = self.sections.name(*section).to_owned();
+            self.collapsed_sections.remove(&name);
+        }
         if self.collapsed.remove(&group_key)
             && (group_key == PAUSED_GROUP_KEY || group_key == SCHEDULED_GROUP_KEY)
         {
@@ -4029,6 +4238,12 @@ impl App {
         self.reconcile_selection();
     }
 
+    #[cfg(test)]
+    pub(crate) fn use_sections_file(&mut self, path: PathBuf) {
+        self.sections_path = Some(path);
+        self.reload_sections();
+    }
+
     pub(crate) fn section_heading(&self, group: &Group) -> Option<&str> {
         self.section_headings.get(&group.key).map(String::as_str)
     }
@@ -4136,6 +4351,7 @@ impl App {
             ViewMode::Directory => self.directory_groups(),
         };
         self.section_headings.clear();
+        self.group_sections.clear();
         if self.view_mode == ViewMode::Directory && !self.sections.sections.is_empty() {
             let mut previous = None;
             for group in &self.group_cache {
@@ -4146,16 +4362,11 @@ impl App {
                     .sections
                     .placement(Path::new(path))
                     .map(|(index, _)| index)
-                    .unwrap_or(usize::MAX);
+                    .unwrap_or(crate::sections::Sections::OTHER);
+                self.group_sections.insert(group.key.clone(), section);
                 if previous != Some(section) {
-                    let name = self
-                        .sections
-                        .sections
-                        .get(section)
-                        .map(|s| s.name.as_str())
-                        .unwrap_or("Other");
                     self.section_headings
-                        .insert(group.key.clone(), name.to_owned());
+                        .insert(group.key.clone(), self.sections.name(section).to_owned());
                 }
                 previous = Some(section);
             }

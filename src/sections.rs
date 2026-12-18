@@ -6,7 +6,7 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Default, Clone, PartialEq)]
 pub(crate) struct Sections {
@@ -115,6 +115,64 @@ impl Sections {
         }
     }
 
+    /// Section index meaning "not listed": the Other group.
+    pub(crate) const OTHER: usize = usize::MAX;
+
+    pub(crate) fn name(&self, index: usize) -> &str {
+        self.sections
+            .get(index)
+            .map_or("Other", |section| section.name.as_str())
+    }
+
+    /// The layout with `path` taken out of wherever it is listed and put in
+    /// `section` (`OTHER` leaves it unlisted), before `before` when that
+    /// directory is listed there, else last.
+    pub(crate) fn moved(&self, path: &Path, section: usize, before: Option<&Path>) -> Option<Self> {
+        let path = normalize(path)?;
+        let mut moved = self.clone();
+        for section in &mut moved.sections {
+            section.directories.retain(|root| root != &path);
+        }
+        if let Some(target) = moved.sections.get_mut(section) {
+            let position = before
+                .and_then(normalize)
+                .and_then(|before| target.directories.iter().position(|root| root == &before))
+                .unwrap_or(target.directories.len());
+            target.directories.insert(position, path);
+        }
+        Some(moved)
+    }
+
+    /// The config file text for this layout, with paths under `home` as `~`.
+    pub(crate) fn to_json(&self, home: Option<&Path>) -> Vec<u8> {
+        #[derive(Serialize)]
+        struct Document<'a> {
+            sections: Vec<SectionDocument<'a>>,
+        }
+        #[derive(Serialize)]
+        struct SectionDocument<'a> {
+            name: &'a str,
+            directories: Vec<String>,
+        }
+        let document = Document {
+            sections: self
+                .sections
+                .iter()
+                .map(|section| SectionDocument {
+                    name: &section.name,
+                    directories: section
+                        .directories
+                        .iter()
+                        .map(|root| config_path(root, home))
+                        .collect(),
+                })
+                .collect(),
+        };
+        let mut bytes = serde_json::to_vec_pretty(&document).expect("sections serialize");
+        bytes.push(b'\n');
+        bytes
+    }
+
     /// Exact display-group root lookup, never a descendant or filesystem lookup.
     pub(crate) fn placement(&self, path: &Path) -> Option<(usize, usize)> {
         let path = normalize(path)?;
@@ -128,6 +186,14 @@ impl Sections {
                     .position(|root| root == &path)
                     .map(|directory_index| (section_index, directory_index))
             })
+    }
+}
+
+fn config_path(root: &Path, home: Option<&Path>) -> String {
+    match home.and_then(|home| root.strip_prefix(home).ok()) {
+        Some(rest) if rest.as_os_str().is_empty() => "~".to_owned(),
+        Some(rest) => format!("~/{}", rest.display()),
+        None => root.display().to_string(),
     }
 }
 
@@ -182,6 +248,47 @@ mod tests {
             assert_eq!(config.placement(&absolute(unmatched)), None);
         }
         assert_eq!(config.placement(Path::new("code/z")), None);
+    }
+
+    #[test]
+    fn moving_a_directory_reorders_and_round_trips_through_the_config_text() {
+        let home = absolute("/home/test");
+        let config = Sections::parse_with_home(
+            br#"{"sections":[{"name":"A","directories":["~/a","~/b"]},{"name":"B","directories":["~/c"]}]}"#,
+            Some(&home),
+        )
+        .unwrap();
+        let dir = |name: &str| home.join(name);
+        let moved = config.moved(&dir("a"), 1, None).unwrap();
+        assert_eq!(moved.sections[0].directories, vec![dir("b")]);
+        assert_eq!(moved.sections[1].directories, vec![dir("c"), dir("a")]);
+        let before = config.moved(&dir("b"), 1, Some(&dir("c"))).unwrap();
+        assert_eq!(before.sections[0].directories, vec![dir("a")]);
+        assert_eq!(before.sections[1].directories, vec![dir("b"), dir("c")]);
+        let unlisted = config.moved(&dir("c"), Sections::OTHER, None).unwrap();
+        assert!(unlisted.sections[1].directories.is_empty());
+        assert_eq!(unlisted.placement(&dir("c")), None);
+        let listed = Sections::OTHER;
+        assert_eq!(config.name(listed), "Other");
+        assert_eq!(config.name(1), "B");
+
+        let text = moved.to_json(Some(&home));
+        let text = String::from_utf8(text).unwrap();
+        assert!(text.contains("\"~/a\""), "{text}");
+        assert!(text.ends_with("}\n"));
+        assert!(text.find("\"name\"").unwrap() < text.find("\"directories\"").unwrap());
+        assert_eq!(
+            Sections::parse_with_home(text.as_bytes(), Some(&home)).unwrap(),
+            moved
+        );
+        let at_home = Sections::parse_with_home(
+            br#"{"sections":[{"name":"H","directories":["~"]}]}"#,
+            Some(&home),
+        )
+        .unwrap();
+        assert!(String::from_utf8(at_home.to_json(Some(&home)))
+            .unwrap()
+            .contains("\"~\""));
     }
 
     #[test]

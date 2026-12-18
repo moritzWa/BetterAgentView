@@ -10,6 +10,9 @@ and released versions are intended to follow Semantic Versioning.
 
 ### Added
 
+- Click a section title in the directory view to fold the section away, and drag
+  a folder header onto a section title or another folder to move it. The move is
+  saved to `sections.json`.
 - A four-slide tour opens once after guided setup and any time with `/tour`. Its
   third slide explains how to get back from an agent's own screen (`F7`, or `←`
   twice). The first three times a session opens, a line at the bottom says the
@@ -19,6 +22,7 @@ and released versions are intended to follow Semantic Versioning.
 
 ### Changed
 
+- Section titles no longer have a blank line below them.
 - `Ctrl+G` finds typo phrases even when another chat quotes the query literally.
   Exact results remain unchanged, and unfinished final words stay literal prefixes
   rather than adding unrelated typo results after typing pauses.

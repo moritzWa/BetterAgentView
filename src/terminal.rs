@@ -2699,8 +2699,10 @@ enum MouseEffect {
     Activate,
 }
 
-/// Clicks open rows and the wheel moves selection. Hover is opt-in so crossing
-/// the dashboard with the pointer cannot steal keyboard focus.
+/// Clicks open rows and the wheel moves selection. A click on a section title
+/// folds the section, and a folder header can be dragged onto a title or
+/// another folder to move it. Hover is opt-in so crossing the dashboard with
+/// the pointer cannot steal keyboard focus.
 fn dashboard_mouse(app: &mut App, mouse: crossterm::event::MouseEvent, hover: bool) -> MouseEffect {
     const WHEEL_ROWS: isize = 3;
     if matches!(app.overlay, Overlay::Tour { .. }) {
@@ -2720,10 +2722,29 @@ fn dashboard_mouse(app: &mut App, mouse: crossterm::event::MouseEvent, hover: bo
             moved(app)
         }
         MouseEventKind::Down(MouseButton::Left) => {
-            if app.select_list_row(mouse.row) {
+            if let Some(section) = app.section_at(mouse.row) {
+                app.toggle_section(section);
+                MouseEffect::Redraw
+            } else if app.begin_group_drag(mouse.row) {
+                MouseEffect::Redraw
+            } else if app.select_list_row(mouse.row) {
                 MouseEffect::Activate
             } else {
                 MouseEffect::None
+            }
+        }
+        MouseEventKind::Drag(MouseButton::Left) if app.drag.is_some() => {
+            if app.drag_group_to(mouse.row) {
+                MouseEffect::Redraw
+            } else {
+                MouseEffect::None
+            }
+        }
+        MouseEventKind::Up(MouseButton::Left) if app.drag.is_some() => {
+            if app.finish_group_drag() {
+                MouseEffect::Activate
+            } else {
+                MouseEffect::Redraw
             }
         }
         MouseEventKind::ScrollUp => {
@@ -6053,11 +6074,164 @@ mod tests {
     }
 
     #[test]
+    fn section_titles_fold_and_folder_headers_drag_between_sections() {
+        use ratatui::{backend::TestBackend, Terminal};
+
+        let directory = tempfile::tempdir().unwrap();
+        let template = app().snapshot.sessions[0].clone();
+        let mut app = App::new(SessionSnapshot {
+            sessions: ["alpha", "beta", "gamma"]
+                .iter()
+                .map(|name| AgentSession {
+                    id: (*name).into(),
+                    provider_session_id: (*name).into(),
+                    name: (*name).into(),
+                    cwd: directory.path().join(name),
+                    ..template.clone()
+                })
+                .collect(),
+            warnings: vec![],
+        });
+        app.set_view_mode(crate::app::ViewMode::Directory);
+        let config = directory.path().join("sections.json");
+        std::fs::write(
+            &config,
+            serde_json::to_vec(&serde_json::json!({"sections": [
+                {"name": "Projects", "directories": [directory.path().join("alpha")]},
+                {"name": "Software", "directories": [directory.path().join("beta")]},
+            ]}))
+            .unwrap(),
+        )
+        .unwrap();
+        app.use_sections_file(config.clone());
+
+        let mut terminal = Terminal::new(TestBackend::new(120, 30)).unwrap();
+        let mut screen = |app: &App| -> Vec<String> {
+            terminal.draw(|frame| ui::render(frame, app)).unwrap();
+            let buffer = terminal.backend().buffer();
+            (0..buffer.area.height)
+                .map(|y| {
+                    (0..buffer.area.width)
+                        .map(|x| buffer.get(x, y).symbol().to_owned())
+                        .collect::<String>()
+                })
+                .collect()
+        };
+        let row_of = |lines: &[String], needle: &str| {
+            lines
+                .iter()
+                .position(|line| line.contains(needle))
+                .unwrap_or_else(|| panic!("no {needle:?} in {lines:#?}")) as u16
+        };
+        let mouse = |kind, row| crossterm::event::MouseEvent {
+            kind,
+            column: 4,
+            row,
+            modifiers: KeyModifiers::NONE,
+        };
+        let left = MouseButton::Left;
+
+        let lines = screen(&app);
+        let projects = row_of(&lines, " Projects ");
+        assert!(
+            lines[usize::from(projects) + 1].contains("/alpha"),
+            "no blank line under a title"
+        );
+        let software = row_of(&lines, " Software ");
+        let mentions = |lines: &[String]| lines.iter().filter(|line| line.contains("beta")).count();
+        assert_eq!(
+            mentions(&lines),
+            2,
+            "folder header and its session: {lines:#?}"
+        );
+        assert_eq!(
+            dashboard_mouse(&mut app, mouse(MouseEventKind::Down(left), software), false),
+            MouseEffect::Redraw
+        );
+        let lines = screen(&app);
+        assert!(
+            lines[usize::from(software)].contains(" ▸ Software 1 "),
+            "{lines:#?}"
+        );
+        assert_eq!(mentions(&lines), 0, "{lines:#?}");
+        assert!(
+            !app.selectable_keys().contains(&SelectionKey::Group(format!(
+                "cwd:{}",
+                directory.path().join("beta").display()
+            )))
+        );
+        dashboard_mouse(&mut app, mouse(MouseEventKind::Down(left), software), false);
+        let lines = screen(&app);
+        assert!(
+            lines.iter().any(|line| line.contains("/beta")),
+            "{lines:#?}"
+        );
+
+        // A press and release on a folder header still folds the folder.
+        let beta = row_of(&lines, "/beta");
+        assert_eq!(
+            dashboard_mouse(&mut app, mouse(MouseEventKind::Down(left), beta), false),
+            MouseEffect::Redraw
+        );
+        assert_eq!(
+            dashboard_mouse(&mut app, mouse(MouseEventKind::Up(left), beta), false),
+            MouseEffect::Activate
+        );
+        assert!(app.drag.is_none());
+
+        // Dragging the unlisted folder onto a title moves it to the end of that section.
+        let lines = screen(&app);
+        let gamma = row_of(&lines, "/gamma");
+        let projects = row_of(&lines, " Projects ");
+        dashboard_mouse(&mut app, mouse(MouseEventKind::Down(left), gamma), false);
+        assert_eq!(
+            dashboard_mouse(&mut app, mouse(MouseEventKind::Drag(left), projects), false),
+            MouseEffect::Redraw
+        );
+        screen(&app);
+        assert_eq!(
+            dashboard_mouse(&mut app, mouse(MouseEventKind::Up(left), projects), false),
+            MouseEffect::Redraw
+        );
+        let saved = crate::sections::Sections::parse(&std::fs::read(&config).unwrap()).unwrap();
+        assert_eq!(
+            saved.sections[0].directories,
+            vec![
+                directory.path().join("alpha"),
+                directory.path().join("gamma")
+            ]
+        );
+        let lines = screen(&app);
+        assert!(
+            !lines.iter().any(|line| line.contains(" Other ")),
+            "{lines:#?}"
+        );
+        assert!(app.notice.as_deref().unwrap().contains("Projects"));
+
+        // Dropping on another folder puts the dragged one just before it.
+        let lines = screen(&app);
+        let (alpha, beta) = (row_of(&lines, "/alpha"), row_of(&lines, "/beta"));
+        dashboard_mouse(&mut app, mouse(MouseEventKind::Down(left), beta), false);
+        dashboard_mouse(&mut app, mouse(MouseEventKind::Drag(left), alpha), false);
+        dashboard_mouse(&mut app, mouse(MouseEventKind::Up(left), alpha), false);
+        let saved = crate::sections::Sections::parse(&std::fs::read(&config).unwrap()).unwrap();
+        assert_eq!(
+            saved.sections[0].directories,
+            vec![
+                directory.path().join("beta"),
+                directory.path().join("alpha"),
+                directory.path().join("gamma")
+            ]
+        );
+        assert!(saved.sections[1].directories.is_empty());
+    }
+
+    #[test]
     fn pointer_motion_preserves_keyboard_selection_unless_hover_is_enabled() {
         let mut app = app();
         let original = app.selection.clone();
         let group = SelectionKey::Group("test-directory".into());
-        app.set_list_view(0, vec![(4, group.clone())]);
+        app.set_list_view(0, vec![(4, group.clone())], vec![]);
         let mouse = crossterm::event::MouseEvent {
             kind: MouseEventKind::Moved,
             column: 2,
@@ -6074,7 +6248,7 @@ mod tests {
     fn click_opens_the_clicked_row_without_hover_focus() {
         let mut app = app();
         let group = SelectionKey::Group("test-directory".into());
-        app.set_list_view(0, vec![(4, group.clone())]);
+        app.set_list_view(0, vec![(4, group.clone())], vec![]);
         let click = crossterm::event::MouseEvent {
             kind: MouseEventKind::Down(MouseButton::Left),
             column: 2,

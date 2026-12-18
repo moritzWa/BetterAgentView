@@ -32,7 +32,19 @@ Directory paths cannot contain control characters. Unknown JSON fields and
 missing required fields are errors. Empty section and directory lists are valid.
 A missing file means no configured sections.
 
-Section headers are visual labels only: no selection, collapse, or drag controls.
+Section titles are not selectable. Click a title to fold its folders away; a
+folded title shows `▸` and the number of sessions under it. Folded sections
+reopen when you pick one of their sessions from search, and start open again
+after a restart.
+
+Drag a folder header with the mouse onto a section title to move that folder to
+the end of the section, or onto another folder to place it just before that
+folder. Dropping on the Other title unlists it. A drop rewrites
+`sections.json` (names and order kept, paths under your home written as `~/`),
+so comments and custom formatting in the file are not preserved. A press and
+release on a folder header without moving still folds the folder. Dragging is
+off while the file is invalid or no sections are configured.
+
 Unlisted directories remain available in the Other group. Configuration changes
 reload live; restarting BetterAgentView is not required. Work/personal filtering
 is independent of sections: listing a directory here never changes its privacy
