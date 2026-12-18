@@ -523,19 +523,29 @@ fn text_rows_for(
         };
         // Marker only: never read the synthetic notification payload. A stop
         // before it is the actual answer to the human, not tool narration.
+        // A message from another agent is different: it is a request the
+        // session then answers, so it starts an exchange and its text is kept.
         let roles = if completion {
             "'user','assistant','synthetic'"
         } else {
             "'user','assistant'"
         };
         let role = if completion {
-            "CASE WHEN type='assistant' AND json_extract(data,'$.finish')='stop' THEN 'final' ELSE type END"
+            "CASE WHEN type='assistant' AND json_extract(data,'$.finish')='stop' THEN 'final'
+                  WHEN type='synthetic' AND json_extract(data,'$.metadata.peerMessage') IS NOT NULL THEN 'user'
+                  ELSE type END"
         } else {
             "type"
         };
+        let synthetic_text = if completion {
+            "CASE WHEN json_extract(data,'$.metadata.peerMessage') IS NOT NULL
+                  THEN json_extract(data, '$.text') ELSE '' END"
+        } else {
+            "''"
+        };
         let mut statement = db.prepare(&format!(
             "SELECT {role},
-                    CASE type WHEN 'synthetic' THEN '' WHEN 'user' THEN json_extract(data, '$.text')
+                    CASE type WHEN 'synthetic' THEN {synthetic_text} WHEN 'user' THEN json_extract(data, '$.text')
                     ELSE COALESCE((SELECT group_concat(json_extract(c.value, '$.text'), char(10))
                           FROM json_each(data, '$.content') c
                            WHERE json_extract(c.value, '$.type') = 'text'
@@ -2442,6 +2452,49 @@ mod tests {
             completion_context_from_db(&db, "s").is_err(),
             "must not reuse a stale final reply"
         );
+    }
+
+    /// "inbox reply": the last human request was answered hours ago, then
+    /// another agent asked something else and the session answered that. The
+    /// peer message starts the latest exchange, so the reply is judged against
+    /// it and not against the older human request. Notifications stay blank.
+    #[test]
+    fn a_message_from_another_agent_starts_the_latest_exchange() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(
+            r#"
+            CREATE TABLE session_v2(id TEXT PRIMARY KEY, revert TEXT);
+            CREATE TABLE session_message(id TEXT, session_id TEXT, type TEXT, seq INTEGER, data TEXT);
+            INSERT INTO session_v2 VALUES ('s', NULL);
+            INSERT INTO session_message VALUES
+              ('u1','s','user',1,'{"text":"Verify the warm-up send logs"}'),
+              ('a1','s','assistant',2,'{"finish":"stop","content":[{"type":"text","text":"All seven inboxes are sending."}]}'),
+              ('n1','s','synthetic',3,'{"metadata":{"source":"codemode"},"text":"NOTIFICATION PAYLOAD"}'),
+              ('p1','s','synthetic',4,'{"metadata":{"peerMessage":{"version":2}},"text":"[from another agent, not the user: outreach] Route the Anthropic registration question"}'),
+              ('a2','s','assistant',5,'{"finish":"stop","content":[{"type":"text","text":"Routed it to the deal owner."}]}');
+            "#,
+        )
+        .unwrap();
+        let evidence = completion_context_from_db(&db, "s").unwrap();
+        assert!(evidence.contains("Route the Anthropic registration question"));
+        assert!(evidence.contains("Routed it to the deal owner."));
+        assert!(evidence.contains("All seven inboxes are sending."));
+        assert!(!evidence.contains("NOTIFICATION PAYLOAD"));
+        let turns = read_turns(&db, "s", 2, true).unwrap();
+        assert_eq!(turns.len(), 2);
+        assert!(turns[1]
+            .you
+            .contains("Route the Anthropic registration question"));
+        assert_eq!(turns[1].it, "Routed it to the deal owner.");
+
+        db.execute_batch(
+            "INSERT INTO session_message VALUES
+             ('p2','s','synthetic',6,'{\"metadata\":{\"peerMessage\":{}},\"text\":\"Another question\"}');",
+        )
+        .unwrap();
+        assert!(completion_context_from_db(&db, "s")
+            .unwrap_err()
+            .is::<crate::completion::MissingFinalReply>());
     }
 
     /// The Instagram ad session: a detailed answer, then a shell notification
