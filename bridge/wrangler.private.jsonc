@@ -4,7 +4,7 @@
   "compatibility_date": "2026-11-15",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "vars": {"ISSUER": "https://agentvoice-private.moritzw.workers.dev"},
+  "vars": {"ISSUER": "https://agentvoice-private.moritzw.workers.dev", "REPLY_EVENTS": "on"},
   "triggers": {"crons": ["* * * * *"]},
   "durable_objects": {"bindings": [{"name": "GATE", "class_name": "WakeGate"}]},
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["WakeGate"]}],

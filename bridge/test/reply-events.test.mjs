@@ -15,7 +15,7 @@ function host({status=200,verify=true}={}) {
   const calls=[];
   const fetch=async(url,init)=>{
     const body=init.body,headers=Object.fromEntries(Object.entries(init.headers).map(([k,v])=>[k.toLowerCase(),v]));
-    assert.equal(init.redirect,'error');
+    assert.equal(init.redirect,'manual','redirects are never followed');
     const signed=verifyWebhook(key,headers,body,Number(headers['webhook-timestamp'])*1000);
     calls.push({url,headers,body:JSON.parse(body),signed});
     const parsed=JSON.parse(body);
@@ -46,6 +46,13 @@ test('events/list advertises one webhook event; subscribe verifies the callback 
   assert.equal(h.calls.length,1,'a refresh inside the cache window does not challenge again');
   const other=await broker.handle(bob,{id:4,method:'events/subscribe',params:sub()});
   assert.notEqual(other.result.id,a.result.id,'subscription identity includes the principal');
+});
+
+test('a redirecting callback is refused, not followed',async()=>{
+  const seen=[];
+  const {broker}=make({fetch:async(url,init)=>{seen.push(url);return new Response(null,{status:302,headers:{location:'https://169.254.169.254/latest'}});}});
+  const r=await broker.handle(alice,{id:1,method:'events/subscribe',params:sub()});
+  assert.equal(r.error.data.reason,'challenge_failed');assert.deepEqual(seen,['https://callback.test/h/1']);
 });
 
 test('callback verification failure returns -32015 and stores nothing',async()=>{
