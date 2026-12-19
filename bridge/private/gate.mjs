@@ -362,6 +362,8 @@ export function gateClient(namespace,key) {
     const response=await stub.fetch(`https://internal${path}`,{method:'POST',body:JSON.stringify(p)});
     if(!response.ok) {
       const body=await response.json().catch(()=>null);
+      // Class and status only. A gate failure surfaces to clients as 'unauthorized', so say which route failed.
+      console.error('bridge_gate_call_failed',path,response.status,/^[a-z_]{1,40}$/.test(body?.error??'')?body.error:'unknown');
       const code=/^(?:invalid_reminder_cursor|reminder_[a-z_]+|stale_reminder_capture)$/.test(body?.error??'')?body.error:'unauthorized';
       throw new SyncError(code,response.status);
     }

@@ -157,10 +157,16 @@ export class ReplyEvents {
     for(const m of marks)if(fresh.includes(m.session_id))sub.baseline[m.session_id]=m.baseline;
     if(!old||now-old.verified_at>LIMITS.verifyCacheMs){
       const challenge=randomBytes(24).toString('base64url'),body=JSON.stringify({type:'verification',challenge});
-      const res=await this.#post(sub,'msg_verification_'+this.newId(),body,key).catch(()=>null);
+      let failure='timeout';
+      const res=await this.#post(sub,'msg_verification_'+this.newId(),body,key).catch(error=>{
+        failure=error?.name==='TimeoutError'||error?.name==='AbortError'?'timeout':'unreachable';
+        // Class and a URL-free message only: the callback address is a capability.
+        console.error('bridge_event_callback_failed',String(error?.name??'Error').slice(0,40),String(error?.message??'').replace(/https?:\/\/\S+/g,'<url>').slice(0,100));
+        return null;
+      });
       const echoed=res?.ok?await res.json().catch(()=>null):null;
       const a=Buffer.from(String(echoed?.challenge??'')),b=Buffer.from(challenge);
-      if(!res||!res.ok||a.length!==b.length||!timingSafeEqual(a,b))fail(res?'challenge_failed':'timeout',RPC_ERRORS.callback);
+      if(!res||!res.ok||a.length!==b.length||!timingSafeEqual(a,b))fail(res?'challenge_failed':failure,RPC_ERRORS.callback);
       sub.verified_at=now;
     }
     await this.store.putSub(sub);
@@ -215,9 +221,10 @@ export class ReplyEvents {
     }
     return {report,nextAt:await this.store.nextDue()};
   }
+  // Workers reject redirect:'error' without a compatibility flag. 'manual' never follows, and a 3xx is not a 2xx.
   #post(sub,id,body,key) {
     const ts=String(Math.floor(this.now()/1000));
-    return this.fetch(sub.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(10_000),headers:{'content-type':'application/json','webhook-id':id,'webhook-timestamp':ts,'webhook-signature':signWebhook(key,id,ts,body),'x-mcp-subscription-id':sub.id},body});
+    return this.fetch(sub.url,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10_000),headers:{'content-type':'application/json','webhook-id':id,'webhook-timestamp':ts,'webhook-signature':signWebhook(key,id,ts,body),'x-mcp-subscription-id':sub.id},body});
   }
 
   // Cursor feed. A cursor is only a position in the owner's own log, so a foreign cursor can
