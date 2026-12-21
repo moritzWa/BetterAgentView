@@ -435,6 +435,7 @@ struct DismissedDraft {
     editor: DraftEditor,
     provider: Provider,
     model: Option<String>,
+    model_picked: bool,
     directory: Option<LaunchDirectory>,
 }
 
@@ -850,6 +851,7 @@ pub struct App {
     pub launch_targets: Vec<LaunchTarget>,
     pub launch_provider: Provider,
     pub launch_model: Option<String>,
+    launch_model_picked: bool,
     /// Model last chosen per harness, restored when that harness is picked
     /// again and saved across restarts (`last-harness.json`).
     pub remembered_models: BTreeMap<Provider, String>,
@@ -1085,6 +1087,7 @@ impl App {
             launch_targets,
             launch_provider,
             launch_model: None,
+            launch_model_picked: false,
             remembered_models: BTreeMap::new(),
             do_not_remember: ModelMemoryPolicy::default(),
             pending_provider_switch: false,
@@ -2095,6 +2098,7 @@ impl App {
     pub fn start_new_session(&mut self, first_character: Option<char>) {
         if self.overlay != Overlay::Composer(ComposerMode::NewSession) {
             self.drop_exceptional_model();
+            self.launch_model_picked = false;
         }
         self.notice = None;
         self.clear_input();
@@ -2173,6 +2177,7 @@ impl App {
                 editor: std::mem::take(&mut self.draft_editor),
                 provider: self.launch_provider.clone(),
                 model: self.launch_model.clone(),
+                model_picked: self.launch_model_picked,
                 directory: self.launch_directory(),
             });
             self.set_notice("draft closed · cmd+z to restore");
@@ -2200,6 +2205,7 @@ impl App {
         self.overlay = Overlay::Composer(ComposerMode::NewSession);
         self.launch_provider = draft.provider;
         self.launch_model = draft.model;
+        self.launch_model_picked = draft.model_picked;
         self.launch_directory_override = draft.directory;
         self.draft_editor = draft.editor;
         self.restore_draft_state(draft.state);
@@ -2274,6 +2280,7 @@ impl App {
         if self.launch_provider != target.provider {
             self.launch_provider = target.provider.clone();
             self.launch_model = self.remembered_models.get(&target.provider).cloned();
+            self.launch_model_picked = false;
         }
         self.notice = None;
         self.overlay = Overlay::Composer(ComposerMode::NewSession);
@@ -2401,6 +2408,7 @@ impl App {
             self.launch_provider.label()
         ));
         self.launch_model = Some(switched);
+        self.launch_model_picked = true;
     }
 
     /// An exceptional choice lives until the composer it was made in launches
@@ -2589,6 +2597,7 @@ impl App {
     ) {
         self.launch_provider = provider.clone();
         self.launch_model = model;
+        self.launch_model_picked = true;
         self.set_input(prompt);
         self.model_filter.clear();
         self.available_models.clear();
@@ -2754,6 +2763,7 @@ impl App {
     pub fn confirm_model_selection(&mut self) -> AppAction {
         if self.has_valid_custom_model_input() {
             self.launch_model = Some(self.model_filter.clone());
+            self.launch_model_picked = true;
             self.model_filter.clear();
             self.notice = None;
             self.note_exceptional_model();
@@ -2783,6 +2793,7 @@ impl App {
             }
         }
         self.launch_model = selection;
+        self.launch_model_picked = self.launch_model.is_some();
         self.model_filter.clear();
         self.notice = None;
         self.note_exceptional_model();
@@ -6138,6 +6149,55 @@ impl App {
         }
     }
 
+    pub(crate) fn effective_launch_model(&self) -> Option<&str> {
+        let remembered = self.launch_model.as_deref();
+        // A saved Sonnet default can fall back; a choice made in this draft wins.
+        if self.launch_provider != Provider::OpenCode
+            || self.launch_model_picked
+            || remembered.is_some_and(|model| model != "anthropic/claude-sonnet-5-5")
+        {
+            return remembered;
+        }
+        let now = crate::usage::now();
+        let fresh = |usage: &crate::usage::Usage| {
+            self.usage_history
+                .get(usage.provider)
+                .and_then(|history| history.samples.last())
+                .is_some_and(|sample| now.saturating_sub(sample.at) <= 15 * 60)
+        };
+        let mut claude = self
+            .usage
+            .iter()
+            .filter(|usage| usage.provider.starts_with("claude"));
+        let blocked = |usage: &crate::usage::Usage| {
+            usage.login_command.is_some()
+                || (fresh(usage)
+                    && usage.windows.iter().any(|window| {
+                        window.percent >= 100.0
+                            && window.resets_at.map_or(true, |reset| reset > now)
+                    }))
+        };
+        let claude_blocked = claude.next().is_some_and(blocked) && claude.all(blocked);
+        if !claude_blocked {
+            return remembered;
+        }
+        let codex_available = self.usage.iter().any(|usage| {
+            usage.provider == "codex"
+                && usage.login_command.is_none()
+                && fresh(usage)
+                && usage.windows.iter().all(|window| {
+                    window.percent <= 75.0 || window.resets_at.is_some_and(|reset| reset <= now)
+                })
+        });
+        (codex_available
+            && !matches!(
+                self.launch_directory(),
+                Some(LaunchDirectory::Remote { .. })
+            ))
+        .then_some("openai/gpt-6.1-sol")
+        .or(remembered)
+    }
+
     fn submit_new_session(&mut self, input: String, pasted: PastedParts) -> AppAction {
         if !input.starts_with('/') || draft_starts_with_path(&input) {
             if self.launch_provider == Provider::Antigravity && self.launch_model.is_none() {
@@ -6156,8 +6216,8 @@ impl App {
                 Some(LaunchDirectory::Local(path)) => (Some(path.clone()), None),
                 None => (None, None),
             };
+            let model = self.effective_launch_model().map(str::to_owned);
             self.launch_directory_override = None;
-            let model = self.launch_model.clone();
             self.drop_exceptional_model();
             return AppAction::Launch {
                 provider: self.launch_provider.clone(),
@@ -6599,6 +6659,7 @@ impl App {
                 .position(|candidate| candidate.provider == target.provider)
                 .unwrap_or(0);
             self.launch_model = self.remembered_models.get(&target.provider).cloned();
+            self.launch_model_picked = false;
             self.set_notice(format!(
                 "new tasks will use the {} harness with {}",
                 target.provider.label(),
@@ -6630,6 +6691,7 @@ impl App {
         }
         if argument.eq_ignore_ascii_case("default") {
             self.launch_model = None;
+            self.launch_model_picked = false;
             self.set_notice(format!(
                 "{} will use its default {}",
                 self.launch_provider.label(),
@@ -6654,6 +6716,7 @@ impl App {
             return AppAction::None;
         }
         self.launch_model = Some(argument.to_owned());
+        self.launch_model_picked = true;
         self.set_notice(format!(
             "new {} tasks will use {} {argument}",
             self.launch_provider.label(),
@@ -13434,6 +13497,65 @@ mod tests {
             .as_deref()
             .unwrap()
             .contains("SSH target contains unsupported characters"));
+    }
+
+    #[test]
+    fn capped_claude_defaults_to_sol_without_overriding_an_explicit_pick() {
+        use crate::usage::{Usage, Window};
+
+        let mut app = App::new(SessionSnapshot::default());
+        app.launch_provider = Provider::OpenCode;
+        app.launch_model = Some("anthropic/claude-sonnet-5-5".into());
+        let now = crate::usage::now();
+        app.usage = vec![
+            Usage {
+                provider: "claude3",
+                login_command: None,
+                windows: vec![
+                    Window {
+                        label: "week",
+                        percent: 64.0,
+                        resets_at: Some(now + 1000),
+                    },
+                    Window {
+                        label: "5h",
+                        percent: 100.0,
+                        resets_at: Some(now + 100),
+                    },
+                ],
+            },
+            Usage {
+                provider: "codex",
+                login_command: None,
+                windows: vec![Window {
+                    label: "week",
+                    percent: 3.0,
+                    resets_at: Some(now + 1000),
+                }],
+            },
+        ];
+        for usage in &app.usage {
+            app.usage_history
+                .entry(usage.provider.into())
+                .or_default()
+                .observe(usage, now);
+        }
+        assert_eq!(app.effective_launch_model(), Some("openai/gpt-6.1-sol"));
+        assert!(matches!(
+            app.submit_new_session("hello".into(), PastedParts::default()),
+            AppAction::Launch { model: Some(model), .. } if model == "openai/gpt-6.1-sol"
+        ));
+        app.launch_model_picked = true;
+        assert_eq!(
+            app.effective_launch_model(),
+            Some("anthropic/claude-sonnet-5-5")
+        );
+        app.launch_model_picked = false;
+        app.usage[0].windows[1].resets_at = Some(now);
+        assert_eq!(
+            app.effective_launch_model(),
+            Some("anthropic/claude-sonnet-5-5")
+        );
     }
 
     #[test]
