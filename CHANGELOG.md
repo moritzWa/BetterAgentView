@@ -26,7 +26,6 @@ and released versions are intended to follow Semantic Versioning.
   wake-later) now always shows as working. A question in its last message no
   longer turns the row to Needs input; it is judged when the work ends. Native
   question and permission prompts still show Needs input at once.
-
 - Section titles no longer have a blank line below them.
 - `Ctrl+G` finds typo phrases even when another chat quotes the query literally.
   Exact results remain unchanged, and unfinished final words stay literal prefixes
