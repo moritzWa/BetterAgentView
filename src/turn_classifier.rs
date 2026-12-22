@@ -226,8 +226,11 @@ impl TurnClassifier {
 }
 
 /// An idle session shown as Working only because background work (a shell,
-/// a monitor, a wake-later) is attached to it. Its last message may still ask
-/// the user something, and the hold must not hide that.
+/// a script, a monitor, a wake-later) is attached to it. Live work outranks
+/// anything its last message says: the session proceeds without the user, and
+/// a question in its prose is judged once the work ends and the turn is idle.
+/// Only a native question or permission prompt, which never reaches the model,
+/// shows Needs input while work is running.
 fn held(session: &AgentSession) -> bool {
     matches!(
         session.state,
@@ -244,7 +247,7 @@ fn eligible(session: &AgentSession, _now: SystemTime) -> bool {
     let idle = match session.state {
         SessionState::Completed | SessionState::TaskDone | SessionState::ProjectDone => true,
         SessionState::NeedsInput => session.raw_state.as_deref() == Some("waiting at prompt"),
-        _ => held(session),
+        _ => false,
     };
     idle && session.provider != Provider::Terminal
         && ((session.provider == Provider::OpenCode
@@ -342,9 +345,9 @@ fn apply_verdict(session: &mut AgentSession, verdict: Verdict) {
         }
     }
     session.state = match (verdict, is_held) {
-        (Verdict::NeedsInput, _) => SessionState::NeedsInput,
         (_, true) if session.is_scheduled() => SessionState::Scheduled,
         (_, true) => SessionState::Working,
+        (Verdict::NeedsInput, false) => SessionState::NeedsInput,
         (Verdict::ProjectDone, false) if session.wake.is_none() => SessionState::ProjectDone,
         (Verdict::ProjectDone | Verdict::Done, false) => SessionState::TaskDone,
         (Verdict::Unclear, false) => SessionState::NeedsInput,
@@ -532,22 +535,39 @@ mod tests {
     }
 
     #[test]
-    fn required_human_action_without_a_question_mark_survives_a_hold() {
-        let mut session = idle(
+    fn required_human_action_without_a_question_mark_needs_input_once_the_hold_ends() {
+        let mut idle_session = idle(
+            "approval",
+            SessionState::Completed,
+            "idle",
+            "I need your approval to deploy.",
+        );
+        apply_verdict(&mut idle_session, Verdict::NeedsInput);
+        assert_eq!(idle_session.state, SessionState::NeedsInput);
+
+        let mut held = idle(
             "approval",
             SessionState::Working,
             "background: CI",
             "I need your approval to deploy.",
         );
-        apply_verdict(&mut session, Verdict::NeedsInput);
-        assert_eq!(session.state, SessionState::NeedsInput);
+        apply_verdict(&mut held, Verdict::NeedsInput);
+        assert_eq!(held.state, SessionState::Working);
     }
 
     #[test]
-    fn an_approval_verdict_before_or_during_a_hold_remains_a_human_blocker() {
-        for (state, raw) in [
-            (SessionState::Completed, "managed_server"),
-            (SessionState::Working, "background: CI"),
+    fn an_approval_verdict_is_a_hard_blocker_only_while_no_work_is_running() {
+        for (state, raw, want) in [
+            (
+                SessionState::Completed,
+                "managed_server",
+                SessionState::NeedsInput,
+            ),
+            (
+                SessionState::Working,
+                "background: CI",
+                SessionState::Working,
+            ),
         ] {
             let mut session = idle(
                 "approval-order",
@@ -556,7 +576,7 @@ mod tests {
                 "I need your approval to deploy.",
             );
             apply_verdict(&mut session, Verdict::NeedsInput);
-            assert_eq!(session.state, SessionState::NeedsInput);
+            assert_eq!(session.state, want);
             assert!(
                 !session.soft_attention(),
                 "{state:?}: {:?}",
@@ -737,7 +757,7 @@ mod tests {
             assert!(apply_saved_at(&mut view, &path).is_empty());
             assert_eq!(view.sessions[0].state, state);
         }
-        assert_eq!(reads.load(Ordering::SeqCst), 3);
+        assert_eq!(reads.load(Ordering::SeqCst), 1);
     }
 
     #[test]
@@ -911,7 +931,7 @@ mod tests {
     }
 
     #[test]
-    fn a_background_hold_does_not_hide_a_question_but_a_running_turn_is_left_alone() {
+    fn live_background_work_outranks_a_question_in_the_last_message() {
         let asked = Arc::new(AtomicUsize::new(0));
         let counter = Arc::clone(&asked);
         let classifier = TurnClassifier::new(
@@ -946,15 +966,46 @@ mod tests {
         let mut next = snapshot(sessions);
         classifier.apply(&mut next);
         let states = next.sessions.iter().map(|s| s.state).collect::<Vec<_>>();
-        assert_eq!(
-            states,
-            [
-                SessionState::NeedsInput,
-                SessionState::Working,
-                SessionState::Working
-            ]
-        );
-        assert_eq!(asked.load(Ordering::SeqCst), 2);
+        assert_eq!(states, [SessionState::Working; 3]);
+        assert_eq!(asked.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn a_held_session_is_never_needs_input_from_prose_whatever_the_verdict() {
+        for verdict in [
+            Verdict::NeedsInput,
+            Verdict::Unclear,
+            Verdict::Done,
+            Verdict::ProjectDone,
+        ] {
+            for (state, raw, want) in [
+                (
+                    SessionState::Working,
+                    "background: shell: build",
+                    SessionState::Working,
+                ),
+                (
+                    SessionState::Working,
+                    "background: Code Mode script job_1",
+                    SessionState::Working,
+                ),
+                (
+                    SessionState::Working,
+                    "background work",
+                    SessionState::Working,
+                ),
+                (
+                    SessionState::Scheduled,
+                    "background: wake-later Mon: check",
+                    SessionState::Scheduled,
+                ),
+            ] {
+                let mut session = idle("held", state, raw, "Should I upload it? Say yes or no.");
+                apply_verdict(&mut session, verdict);
+                assert_eq!(session.state, want, "{verdict:?} on {raw}");
+                assert_eq!(session.raw_state.as_deref(), Some(raw));
+            }
+        }
     }
 
     #[test]
@@ -1080,7 +1131,7 @@ mod tests {
     }
 
     #[test]
-    fn a_held_turn_is_asked_with_the_hold_and_not_given_the_verdict_of_an_unheld_one() {
+    fn a_held_turn_is_not_asked_and_is_judged_once_the_hold_ends() {
         let now = SystemTime::now();
         let asked = Arc::new(Mutex::new(Vec::new()));
         let log = Arc::clone(&asked);
@@ -1113,7 +1164,11 @@ mod tests {
         let mut shown = held();
         classifier.apply(&mut shown);
         assert_eq!(shown.sessions[0].state, SessionState::Working);
-        assert_eq!(*asked.lock().unwrap(), [false, true]);
+        assert_eq!(*asked.lock().unwrap(), [false]);
+
+        let mut ended = turn(SessionState::Completed, "idle");
+        classifier.apply(&mut ended);
+        assert_eq!(ended.sessions[0].state, SessionState::NeedsInput);
     }
 
     #[test]
@@ -1147,7 +1202,7 @@ mod tests {
 
             // The mobile reader must preserve the same watcher priority.
             let mut saved = snapshot(vec![session.clone()]);
-            assert!(apply_saved_at(&mut saved, &path).contains(&session.id));
+            assert!(apply_saved_at(&mut saved, &path).is_empty());
             assert_eq!(saved.sessions[0].state, SessionState::Working);
 
             // Ending the hold invalidates its verdict, then genuine delivered
