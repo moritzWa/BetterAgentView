@@ -3778,6 +3778,12 @@ mod tests {
                         "ses_managed": {"type": "busy"},
                         "ses_shared": {"type": "busy"},
                     })
+                } else if path.split('?').next() == Some("/session") {
+                    serde_json::json!([
+                        {"id":"ses_managed","title":"ses_managed","time":{"updated":1}},
+                        {"id":"ses_shell","title":"ses_shell","time":{"updated":1}},
+                        {"id":"ses_hold","title":"ses_hold","time":{"updated":1}}
+                    ])
                 } else {
                     serde_json::json!([])
                 }

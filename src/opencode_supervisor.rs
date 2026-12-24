@@ -791,14 +791,13 @@ impl OpenCodeSupervisor {
             .values()
             .filter_map(|owned| {
                 let statuses = statuses_by_directory.get(&owned.cwd)?;
+                // Ownership can predate a session becoming a child, or come
+                // from opening a child directly. It never overrides hierarchy.
+                let session =
+                    listed_root_session(sessions_by_directory.get(&owned.cwd)?, &owned.id)?;
                 let mut state = state_from_statuses(statuses, &owned.id);
                 let mut raw_state = MANAGED_RAW_STATE;
                 if record.api == ApiVersion::V2 {
-                    let session = sessions_by_directory
-                        .get(&owned.cwd)?
-                        .as_array()?
-                        .iter()
-                        .find(|s| s["id"] == owned.id)?;
                     if session
                         .pointer("/time/archived")
                         .is_some_and(|v| !v.is_null())
@@ -3785,14 +3784,18 @@ pub(crate) fn render_messages(value: &Value) -> Result<String> {
     Ok(limit_chars(transcript, 32 * 1024))
 }
 
+fn listed_root_session<'a>(value: &'a Value, session_id: &str) -> Option<&'a Value> {
+    value.as_array()?.iter().find(|session| {
+        session.get("id").and_then(Value::as_str) == Some(session_id)
+            && session.get("parentID").map_or(true, Value::is_null)
+    })
+}
+
 fn provider_session_metadata(value: &Value, session_id: &str) -> Result<Option<(String, u64)>> {
-    let sessions = value
+    value
         .as_array()
         .context("OpenCode session endpoint did not return an array")?;
-    let Some(session) = sessions
-        .iter()
-        .find(|session| session.get("id").and_then(Value::as_str) == Some(session_id))
-    else {
+    let Some(session) = listed_root_session(value, session_id) else {
         return Ok(None);
     };
     let title = session
@@ -5931,6 +5934,74 @@ mod tests {
             latest_activity_ms(&json!([{"info":{"role":"model-switched","time":{"created":5}}}])),
             None
         );
+    }
+
+    #[test]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn managed_listing_never_reintroduces_owned_subagents() {
+        use std::sync::{
+            atomic::{AtomicBool, Ordering},
+            Arc,
+        };
+        for api in [ApiVersion::V1, ApiVersion::V2] {
+            let directory = tempfile::tempdir().unwrap();
+            let state = directory.path().join("state");
+            let supervisor = OpenCodeSupervisor::with_state_dir("opencode", state.clone()).unwrap();
+            let reparented = Arc::new(AtomicBool::new(false));
+            let changed = reparented.clone();
+            start_test_server(&state, &[
+                ("ses_root", directory.path()),
+                ("ses_child", directory.path()),
+                ("ses_grandchild", directory.path()),
+                ("ses_fork", directory.path()),
+            ], move |path| {
+                let data = if path.contains("/global/health") || path == "/api/info" {
+                    json!({"healthy":true,"pid":std::process::id()})
+                } else if path.contains("/session/status") {
+                    json!({})
+                } else if path.contains("/message") || path.contains("/experimental/job") {
+                    json!([])
+                } else if path.split('?').next().is_some_and(|p| p.ends_with("/session")) {
+                    json!([
+                        {"id":"ses_root","title":"root","parentID":null,"time":{"updated":42}},
+                        {"id":"ses_child","title":"child","parentID":"ses_root","time":{"updated":42}},
+                        {"id":"ses_grandchild","title":"grandchild","parentID":"ses_child","time":{"updated":42}},
+                        {"id":"ses_fork","title":"fork","forkSessionID":"ses_root",
+                         "parentID": if changed.load(Ordering::SeqCst) { Some("ses_root") } else { None },
+                         "time":{"updated":42}}
+                    ])
+                } else {
+                    json!({})
+                };
+                if api == ApiVersion::V2 {
+                    json!({"data":data})
+                } else { data }
+            }).unwrap();
+            let mut record = load_record(&state.join("server.json"), &state)
+                .unwrap()
+                .unwrap();
+            record.api = api;
+            save_record(&state.join("server.json"), &record).unwrap();
+            let ids = |rows: Vec<ManagedOpenCodeSession>| {
+                rows.into_iter().map(|s| s.id).collect::<BTreeSet<_>>()
+            };
+            assert_eq!(
+                ids(supervisor.list().unwrap()),
+                BTreeSet::from(["ses_root".into(), "ses_fork".into()])
+            );
+            // Same timestamp and cached owned metadata: current hierarchy wins.
+            reparented.store(true, Ordering::SeqCst);
+            assert_eq!(
+                ids(supervisor.list().unwrap()),
+                BTreeSet::from(["ses_root".into()])
+            );
+            assert!(provider_session_metadata(
+                &json!([{"id":"ses_child","parentID":"ses_root"}]),
+                "ses_child"
+            )
+            .unwrap()
+            .is_none());
+        }
     }
 
     #[test]
