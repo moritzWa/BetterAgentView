@@ -6133,8 +6133,11 @@ mod tests {
 
         let lines = screen(&app);
         let projects = row_of(&lines, " Projects ");
+        let alpha_path = format!("{}alpha", std::path::MAIN_SEPARATOR);
+        let beta_path = format!("{}beta", std::path::MAIN_SEPARATOR);
+        let gamma_path = format!("{}gamma", std::path::MAIN_SEPARATOR);
         assert!(
-            lines[usize::from(projects) + 1].contains("/alpha"),
+            lines[usize::from(projects) + 1].contains(&alpha_path),
             "no blank line under a title"
         );
         let software = row_of(&lines, " Software ");
@@ -6163,12 +6166,12 @@ mod tests {
         dashboard_mouse(&mut app, mouse(MouseEventKind::Down(left), software), false);
         let lines = screen(&app);
         assert!(
-            lines.iter().any(|line| line.contains("/beta")),
+            lines.iter().any(|line| line.contains(&beta_path)),
             "{lines:#?}"
         );
 
         // A press and release on a folder header still folds the folder.
-        let beta = row_of(&lines, "/beta");
+        let beta = row_of(&lines, &beta_path);
         assert_eq!(
             dashboard_mouse(&mut app, mouse(MouseEventKind::Down(left), beta), false),
             MouseEffect::Redraw
@@ -6181,7 +6184,7 @@ mod tests {
 
         // Dragging the unlisted folder onto a title moves it to the end of that section.
         let lines = screen(&app);
-        let gamma = row_of(&lines, "/gamma");
+        let gamma = row_of(&lines, &gamma_path);
         let projects = row_of(&lines, " Projects ");
         dashboard_mouse(&mut app, mouse(MouseEventKind::Down(left), gamma), false);
         assert_eq!(
@@ -6210,7 +6213,7 @@ mod tests {
 
         // Dropping on another folder puts the dragged one just before it.
         let lines = screen(&app);
-        let (alpha, beta) = (row_of(&lines, "/alpha"), row_of(&lines, "/beta"));
+        let (alpha, beta) = (row_of(&lines, &alpha_path), row_of(&lines, &beta_path));
         dashboard_mouse(&mut app, mouse(MouseEventKind::Down(left), beta), false);
         dashboard_mouse(&mut app, mouse(MouseEventKind::Drag(left), alpha), false);
         dashboard_mouse(&mut app, mouse(MouseEventKind::Up(left), alpha), false);
