@@ -983,11 +983,15 @@ pub(crate) fn session_rows(executable: &str, ids: &BTreeSet<&str>) -> Option<ser
     if !has_table(&db, "session_v2").ok()? {
         return None;
     }
+    session_rows_from_db(&db, ids)
+}
+
+fn session_rows_from_db(db: &Connection, ids: &BTreeSet<&str>) -> Option<serde_json::Value> {
     let wanted = serde_json::to_string(&ids.iter().collect::<Vec<_>>()).ok()?;
     let mut statement = db
         .prepare(
             "SELECT id, COALESCE(title, ''), time_updated, time_archived, idle_outcome, directory, \
-             time_busy, time_idle FROM session_v2 WHERE id IN (SELECT value FROM json_each(?1))",
+             time_busy, time_idle, parent_id FROM session_v2 WHERE id IN (SELECT value FROM json_each(?1))",
         )
         .ok()?;
     let rows = statement
@@ -1005,6 +1009,7 @@ pub(crate) fn session_rows(executable: &str, ids: &BTreeSet<&str>) -> Option<ser
             let mut session = serde_json::json!({
                 "id": row.get::<_, String>(0)?,
                 "title": row.get::<_, String>(1)?,
+                "parentID": row.get::<_, Option<String>>(8)?,
                 "time": time,
                 "location": {"directory": row.get::<_, String>(5)?},
             });
@@ -1720,6 +1725,24 @@ mod tests {
         }
         let requests = inner.requests.lock().unwrap();
         assert_eq!(requests.iter().filter(|args| args[1] == "path").count(), 1);
+    }
+
+    #[test]
+    fn managed_session_rows_preserve_parentage_without_treating_forks_as_children() {
+        let (_dir, inner, _runner) = v2_fixture(false);
+        let db = Connection::open(&inner.db).unwrap();
+        db.execute_batch(
+            "ALTER TABLE session_v2 ADD COLUMN idle_outcome TEXT;
+            ALTER TABLE session_v2 ADD COLUMN time_busy INTEGER;
+            ALTER TABLE session_v2 ADD COLUMN time_idle INTEGER;",
+        )
+        .unwrap();
+        let rows = session_rows_from_db(&db, &BTreeSet::from(["root", "child", "fork"])).unwrap();
+        let rows = rows.as_array().unwrap();
+        let parent = |id| rows.iter().find(|row| row["id"] == id).unwrap()["parentID"].clone();
+        assert_eq!(parent("child"), serde_json::json!("root"));
+        assert!(parent("root").is_null());
+        assert!(parent("fork").is_null());
     }
 
     fn v2_fixture(mixed: bool) -> (tempfile::TempDir, Arc<Recording>, DirectDbRunner) {
