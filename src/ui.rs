@@ -3535,7 +3535,8 @@ fn render_hidden_picker(frame: &mut Frame<'_>, app: &App, area: Rect) {
                 }
                 let hidden_for = now
                     .duration_since(
-                        UNIX_EPOCH + std::time::Duration::from_millis(record.hidden_at_ms),
+                        UNIX_EPOCH
+                            + std::time::Duration::from_millis(app.picker_activity_ms(record)),
                     )
                     .ok();
                 let age = format!("{:>4}", format_age(hidden_for));

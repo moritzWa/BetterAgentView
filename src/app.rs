@@ -5685,11 +5685,10 @@ impl App {
     fn compute_choice_order(&self, needle: &str) -> Vec<usize> {
         let total = self.open_candidates.len() + self.hidden_candidates.len();
         let mut by_label: Vec<usize> = Vec::with_capacity(total);
-        let mut by_title_word: Vec<usize> = Vec::new();
-        let mut by_title_words: Vec<usize> = Vec::new();
-        let mut by_title: Vec<usize> = Vec::new();
         let words = query_words(needle);
-        let mut by_text: Vec<(crate::history_index::TextRank, u64, usize)> = Vec::new();
+        // Score, text rank, activity and position of each match of a query.
+        let mut matched: Vec<(f64, Option<crate::history_index::TextRank>, u64, usize)> =
+            Vec::new();
         let wanted = |position: usize| {
             self.scope == Scope::All || self.picker_scope_allows(&self.candidate_at(position).id)
         };
@@ -5701,37 +5700,42 @@ impl App {
                     if !wanted(position) {
                         continue;
                     }
-                    if label.contains(needle) {
-                        // The name leads the haystack, up to the first NUL.
-                        let name = label.split('\0').next().unwrap_or_default();
-                        if name_has_word_start(name, needle) {
-                            by_title_word.push(position);
+                    // The name leads the haystack, up to the first NUL.
+                    let name = label.split('\0').next().unwrap_or_default();
+                    let label_match = if label.contains(needle) {
+                        Some(if name_has_word_start(name, needle) {
+                            LabelMatch::TitleWord
                         } else if name.contains(needle) {
-                            by_title.push(position);
+                            LabelMatch::Title
                         } else {
-                            by_label.push(position);
-                        }
-                    } else if !words.is_empty()
-                        && name_has_every_word_start(
-                            label.split('\0').next().unwrap_or_default(),
-                            &words,
-                        )
-                    {
-                        by_title_words.push(position);
+                            LabelMatch::Label
+                        })
+                    } else if !words.is_empty() && name_has_every_word_start(name, &words) {
+                        Some(LabelMatch::TitleWords)
                     } else {
-                        let record = self.candidate_at(position);
-                        if let Some(rank) = self.text_rank(&record.id, needle) {
-                            by_text.push((rank, self.picker_activity_ms(record), position));
-                        }
+                        None
+                    };
+                    let record = self.candidate_at(position);
+                    let rank = self.text_rank(&record.id, needle);
+                    if label_match.is_none() && rank.is_none() {
+                        continue;
                     }
+                    let activity = self.picker_activity_ms(record);
+                    let idle_ms = self.picker_now_ms.saturating_sub(activity);
+                    let score = match_score(label_match, rank, idle_ms);
+                    matched.push((score, rank, activity, position));
                 }
             });
         }
-        // A session where the words sit together outranks one that only
-        // mentions each word somewhere; a whole word outranks a partial one.
-        // Equal ranks put the more recently active session first.
-        by_text.sort_by_key(|&(rank, activity, position)| {
-            (rank, std::cmp::Reverse(activity), position)
+        // Equal scores put the closer text match, then the more recently
+        // active session first.
+        matched.sort_by(|left, right| {
+            right
+                .0
+                .total_cmp(&left.0)
+                .then_with(|| left.1.cmp(&right.1))
+                .then_with(|| right.2.cmp(&left.2))
+                .then_with(|| left.3.cmp(&right.3))
         });
         if needle.is_empty() {
             if let Some(opens) = &self.search_opens {
@@ -5750,13 +5754,8 @@ impl App {
                 by_label = scored.into_iter().map(|(_, position)| position).collect();
             }
         }
-        // A session named for the query outranks one that only has the query
-        // in its folder or ID, and both outrank a mention in the chat text.
-        let mut order = by_title_word;
-        order.extend(by_title_words);
-        order.extend(by_title);
-        order.extend(by_label);
-        order.extend(by_text.into_iter().map(|(_, _, position)| position));
+        let mut order = by_label;
+        order.extend(matched.into_iter().map(|(_, _, _, position)| position));
         order
     }
 
@@ -5767,10 +5766,16 @@ impl App {
 
     /// When the session last saw activity: its provider update time, else
     /// the time it was hidden.
-    fn picker_activity_ms(&self, record: &HiddenSessionRecord) -> u64 {
-        self.restorable
-            .get(&record.id)
-            .map_or(record.hidden_at_ms, |session| session.updated_at_ms)
+    pub fn picker_activity_ms(&self, record: &HiddenSessionRecord) -> u64 {
+        let listed = self.restorable.get(&record.id);
+        // An open row's own time is the dashboard's, which can be newer.
+        let open = self
+            .is_open_choice(&record.id)
+            .then_some(record.hidden_at_ms);
+        listed
+            .map(|session| session.updated_at_ms)
+            .max(open)
+            .unwrap_or(record.hidden_at_ms)
     }
 
     /// The working directory of a picker row, when it is known.
@@ -7071,6 +7076,35 @@ struct ChoicesKey {
 struct ChoicesCache {
     key: ChoicesKey,
     order: Vec<usize>,
+}
+
+/// How a picker query matched a row's name, folder or ID.
+#[derive(Clone, Copy)]
+enum LabelMatch {
+    TitleWord,
+    TitleWords,
+    Title,
+    Label,
+}
+
+/// Higher ranks first. A name match leads a mention in the chat, a chat that
+/// keeps coming back to the query leads a passing mention, and either loses
+/// ground with idle time: 1.5 points after a week, 5 or more after 2 months.
+fn match_score(
+    label: Option<LabelMatch>,
+    text: Option<crate::history_index::TextRank>,
+    idle_ms: u64,
+) -> f64 {
+    let base = match label {
+        Some(LabelMatch::TitleWord) => 6.0,
+        Some(LabelMatch::TitleWords) => 5.0,
+        Some(LabelMatch::Title) => 4.0,
+        Some(LabelMatch::Label) => 3.0,
+        None => 2.0 - 0.75 * text.map_or(0.0, |rank| f64::from(rank.looseness())),
+    };
+    let mentions = 0.5 * text.map_or(0.0, |rank| f64::from(rank.mention_steps()));
+    let idle_weeks = idle_ms as f64 / (7.0 * 86_400_000.0);
+    base + mentions - 1.5 * (1.0 + idle_weeks).log2()
 }
 
 #[derive(Debug)]

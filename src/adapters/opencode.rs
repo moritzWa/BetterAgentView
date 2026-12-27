@@ -33,6 +33,10 @@ use crate::process::{CancellableProcessRunner, CommandRequest, CommandRunner};
 // read through the (session_id, time_created) index, which live state needs;
 // `child` is when the newest unfinished turn of a subagent session began,
 // leaving out the memory plugin's housekeeping sessions (`opencode-memory ...`).
+/// Top-level sessions for the picker. A session counts as active while its
+/// subagents are, though its own row does not move until they report.
+const RESTORABLE_SESSION_ROWS: &str = "WITH RECURSIVE tree(root, id, updated) AS (SELECT id, id, time_updated FROM session WHERE parent_id IS NULL UNION ALL SELECT tree.root, c.id, c.time_updated FROM tree JOIN session c ON c.parent_id = tree.id WHERE COALESCE(c.title, '') NOT LIKE 'opencode-memory %'), active(root, updated) AS (SELECT root, MAX(updated) FROM tree GROUP BY root) SELECT json_object('id', s.id, 'title', s.title, 'directory', s.directory, 'updated', active.updated) AS record FROM active JOIN session s ON s.id = active.root ORDER BY active.updated DESC";
+
 pub(super) const GLOBAL_SESSION_ROWS: &str = "SELECT json_object('id', s.id, 'title', s.title, 'created', s.time_created, 'updated', s.time_updated, 'projectId', s.project_id, 'directory', s.directory, 'userCreated', (SELECT m.time_created FROM message m WHERE m.session_id = s.id AND json_extract(m.data, '$.role') = 'user' AND COALESCE(json_extract(m.data, '$.synthetic'), 0) = 0 ORDER BY m.time_created DESC, m.id DESC LIMIT 1), 'last', json((SELECT json_object('role', json_extract(m.data, '$.role'), 'created', m.time_created, 'completed', json_extract(m.data, '$.time.completed'), 'midTurn', json_extract(m.data, '$.midTurn'), 'question', EXISTS (SELECT 1 FROM part p WHERE p.message_id = m.id AND json_extract(p.data, '$.tool') = 'question' AND json_extract(p.data, '$.state.status') IN ('pending', 'running'))) FROM message m WHERE m.session_id = s.id ORDER BY m.time_created DESC, m.id DESC LIMIT 1)), 'child', (SELECT MAX(m.time_created) FROM session c JOIN message m ON m.id = (SELECT m2.id FROM message m2 WHERE m2.session_id = c.id ORDER BY m2.time_created DESC, m2.id DESC LIMIT 1) WHERE c.parent_id = s.id AND COALESCE(c.title, '') NOT LIKE 'opencode-memory %' AND (json_extract(m.data, '$.role') = 'user' OR json_extract(m.data, '$.time.completed') IS NULL))) AS record FROM session s WHERE s.parent_id IS NULL";
 /// The tail of [`GLOBAL_SESSION_ROWS`] that names its rows.
 const GLOBAL_SESSION_ROOTS: &str = "FROM session s WHERE s.parent_id IS NULL";
@@ -2083,9 +2087,7 @@ impl OpenCodeSource {
             updated: u64,
         }
         let command = self.db_command(
-            format!(
-                "SELECT json_object('id', id, 'title', title, 'directory', directory, 'updated', time_updated) AS record FROM session WHERE parent_id IS NULL ORDER BY time_updated DESC LIMIT {MAX_RESTORABLE_SESSIONS}"
-            ),
+            format!("{RESTORABLE_SESSION_ROWS} LIMIT {MAX_RESTORABLE_SESSIONS}"),
             Duration::from_secs(8),
         );
         let output = self.runner.run(&command)?;

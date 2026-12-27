@@ -176,7 +176,7 @@ pub struct TextRank {
     sparse: u8,
 }
 
-const MENTION_TIERS: u8 = 4;
+const MENTION_TIERS: u8 = 6;
 
 impl TextRank {
     pub fn new(distance: u32, partial: bool) -> Self {
@@ -198,11 +198,22 @@ impl TextRank {
     }
 
     /// Order equal matches by how many messages matched, in doubling steps
-    /// (1, 2-3, 4-7, 8-15, 16 or more) so a few extra mentions do not decide.
+    /// (1, 2-3, 4-7, up to 64 or more) so a few extra mentions do not decide.
     pub fn with_mentions(mut self, mentions: u32) -> Self {
         let tier = mentions.max(1).ilog2().min(u32::from(MENTION_TIERS)) as u8;
         self.sparse = MENTION_TIERS - tier;
         self
+    }
+
+    /// The doubling step of the mention count, 0 for a single mention.
+    pub fn mention_steps(&self) -> u8 {
+        MENTION_TIERS - self.sparse
+    }
+
+    /// How far the matched words are from appearing together as written;
+    /// 0 is an exact phrase of whole words.
+    pub fn looseness(&self) -> u8 {
+        self.tier + u8::from(self.partial)
     }
 }
 
