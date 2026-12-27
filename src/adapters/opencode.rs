@@ -3935,10 +3935,7 @@ mod tests {
     #[test]
     fn restorable_sessions_list_root_history_as_dashboard_rows_without_waiting_for_text() {
         let runner = Arc::new(QueryRunner {
-            answers: vec![(
-                "FROM session WHERE parent_id IS NULL ORDER BY",
-                Ok(SESSION_ROWS),
-            )],
+            answers: vec![("SELECT MAX(updated) FROM tree", Ok(SESSION_ROWS))],
             seen: Mutex::new(Vec::new()),
         });
 

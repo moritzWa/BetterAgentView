@@ -5686,7 +5686,7 @@ impl App {
         let total = self.open_candidates.len() + self.hidden_candidates.len();
         let mut by_label: Vec<usize> = Vec::with_capacity(total);
         let words = query_words(needle);
-        // Score, text rank, activity and position of each match of a query.
+        // Score, text rank, recency and position of each match of a query.
         let mut matched: Vec<(f64, Option<crate::history_index::TextRank>, u64, usize)> =
             Vec::new();
         let wanted = |position: usize| {
@@ -5723,12 +5723,14 @@ impl App {
                     let activity = self.picker_activity_ms(record);
                     let idle_ms = self.picker_now_ms.saturating_sub(activity);
                     let score = match_score(label_match, rank, idle_ms);
-                    matched.push((score, rank, activity, position));
+                    // Name-only matches that tie keep their listed order.
+                    let recency = if rank.is_some() { activity } else { 0 };
+                    matched.push((score, rank, recency, position));
                 }
             });
         }
         // Equal scores put the closer text match, then the more recently
-        // active session first.
+        // active chat first.
         matched.sort_by(|left, right| {
             right
                 .0
@@ -7100,10 +7102,11 @@ fn match_score(
         Some(LabelMatch::TitleWords) => 5.0,
         Some(LabelMatch::Title) => 4.0,
         Some(LabelMatch::Label) => 3.0,
-        None => 2.0 - 0.75 * text.map_or(0.0, |rank| f64::from(rank.looseness())),
+        None => 2.0 - 0.375 * text.map_or(0.0, |rank| f64::from(rank.looseness())),
     };
     let mentions = 0.5 * text.map_or(0.0, |rank| f64::from(rank.mention_steps()));
-    let idle_weeks = idle_ms as f64 / (7.0 * 86_400_000.0);
+    // Whole hours, so near-simultaneous sessions fall to the text rank.
+    let idle_weeks = (idle_ms / 3_600_000) as f64 / (7.0 * 24.0);
     base + mentions - 1.5 * (1.0 + idle_weeks).log2()
 }
 
@@ -10876,6 +10879,17 @@ mod tests {
             "a second esc closes the picker without quitting"
         );
         assert_eq!(app.overlay, Overlay::None);
+    }
+
+    #[test]
+    fn match_score_weighs_mentions_and_idle_time() {
+        use crate::history_index::TextRank;
+        const DAY: u64 = 86_400_000;
+        let chat = |mentions| Some(TextRank::new(0, false).with_mentions(mentions));
+        let title = Some(LabelMatch::TitleWord);
+        assert!(match_score(None, chat(100), DAY) > match_score(None, chat(2), DAY));
+        assert!(match_score(title, chat(1), DAY) > match_score(None, chat(8), DAY));
+        assert!(match_score(None, chat(40), DAY) > match_score(title, chat(8), 81 * DAY));
     }
 
     #[test]

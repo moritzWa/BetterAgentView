@@ -211,9 +211,10 @@ impl TextRank {
     }
 
     /// How far the matched words are from appearing together as written;
-    /// 0 is an exact phrase of whole words.
+    /// 0 is an exact phrase of whole words. Distance counts twice as much as
+    /// matching only part of a word.
     pub fn looseness(&self) -> u8 {
-        self.tier + u8::from(self.partial)
+        2 * self.tier + u8::from(self.partial)
     }
 }
 
