@@ -4012,6 +4012,7 @@ impl App {
         let needle = self.filter.to_ascii_lowercase();
         let mut paused = Vec::new();
         let mut scheduled = Vec::new();
+        let mut background = Vec::new();
         let mut grouped: BTreeMap<SessionState, Vec<usize>> = BTreeMap::new();
         for (index, session) in self.snapshot.sessions.iter().enumerate() {
             if !self.scope_allows(&session.cwd)
@@ -4023,23 +4024,39 @@ impl App {
                 paused.push(index);
             } else if self.scheduled_only(index) {
                 scheduled.push(index);
+            } else if session.in_background() {
+                background.push(index);
             } else {
                 grouped.entry(session.state).or_default().push(index);
             }
         }
         let mut groups = Vec::new();
-        groups.extend(SessionState::DISPLAY_ORDER.iter().filter_map(|state| {
-            let sessions = grouped.remove(state).unwrap_or_default();
+        let section = |key: String, label: &str, sessions: Vec<usize>| {
             (!sessions.is_empty()).then(|| {
                 let (sessions, depths) = self.arrange_tree(sessions);
                 Group {
-                    key: format!("state:{state:?}"),
-                    label: state.heading().into(),
+                    key,
+                    label: label.into(),
                     sessions,
                     depths,
                 }
             })
-        }));
+        };
+        for state in SessionState::DISPLAY_ORDER {
+            let sessions = grouped.remove(&state).unwrap_or_default();
+            groups.extend(section(
+                format!("state:{state:?}"),
+                state.heading(),
+                sessions,
+            ));
+            if state == SessionState::Working {
+                groups.extend(section(
+                    "state:Background".into(),
+                    "Background",
+                    std::mem::take(&mut background),
+                ));
+            }
+        }
         if let Some(group) = self.paused_group(paused) {
             groups.push(group);
         }
@@ -11689,6 +11706,29 @@ mod tests {
         app.set_filter("summary working");
         assert_eq!(app.groups().len(), 1);
         assert_eq!(app.groups()[0].sessions, vec![1]);
+    }
+
+    #[test]
+    fn status_groups_list_background_work_apart_from_live_turns() {
+        let mut shell = session("shell", SessionState::Working);
+        shell.raw_state = Some("background: shell: cargo test".into());
+        let mut unnamed = session("unnamed", SessionState::Working);
+        unnamed.raw_state = Some("background work".into());
+        let app = app_with(vec![
+            session("done", SessionState::TaskDone),
+            shell,
+            session("working", SessionState::Working),
+            unnamed,
+        ]);
+
+        let groups = app.groups();
+        assert_eq!(
+            groups
+                .iter()
+                .map(|group| (group.label.as_str(), group.sessions.len()))
+                .collect::<Vec<_>>(),
+            vec![("Working", 1), ("Background", 2), ("Task done", 1)]
+        );
     }
 
     fn spawned(id: &str, state: SessionState, cwd: &str) -> AgentSession {

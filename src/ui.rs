@@ -245,13 +245,23 @@ fn fade_rgb(color: Color, default: Color) -> (u8, u8, u8) {
 
 /// Terminal tab title, such as `2 need input · 1 working · 3 done · agentview`.
 pub fn terminal_title(app: &App) -> String {
+    let background = app
+        .snapshot
+        .sessions
+        .iter()
+        .filter(|session| session.in_background())
+        .count();
     let counts = [
         (
             app.session_count(SessionState::NeedsInput)
                 + app.session_count(SessionState::ReadyForReview),
             "need input",
         ),
-        (app.session_count(SessionState::Working), "working"),
+        (
+            app.session_count(SessionState::Working) - background,
+            "working",
+        ),
+        (background, "background"),
         (app.session_count(SessionState::TaskDone), "task done"),
         (app.session_count(SessionState::ProjectDone), "project done"),
     ];
@@ -4610,6 +4620,20 @@ mod tests {
         assert!(rendered.contains("Idle"));
         assert!(rendered.contains("describe a task · /help for commands"));
         assert!(!rendered.contains("awaiting"));
+    }
+
+    #[test]
+    fn terminal_title_counts_background_work_apart_from_live_turns() {
+        let mut held = session("held", SessionState::Working);
+        held.raw_state = Some("background: shell".into());
+        let app = App::new(SessionSnapshot {
+            sessions: vec![session("live", SessionState::Working), held],
+            warnings: vec![],
+        });
+        assert_eq!(
+            terminal_title(&app),
+            "1 working · 1 background · BetterAgentView"
+        );
     }
 
     #[test]

@@ -342,6 +342,18 @@ impl SessionSnapshot {
     }
 }
 
+impl AgentSession {
+    /// Working only because of background work (a shell, a script, a subagent,
+    /// a monitor) with no live turn of its own.
+    pub fn in_background(&self) -> bool {
+        self.state == SessionState::Working
+            && self
+                .raw_state
+                .as_deref()
+                .is_some_and(|raw| raw.starts_with("background: ") || raw == "background work")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -232,13 +232,12 @@ impl TurnClassifier {
 /// Only a native question or permission prompt, which never reaches the model,
 /// shows Needs input while work is running.
 fn held(session: &AgentSession) -> bool {
-    matches!(
-        session.state,
-        SessionState::Working | SessionState::Scheduled
-    ) && session
-        .raw_state
-        .as_deref()
-        .is_some_and(|raw| raw.starts_with("background: ") || raw == "background work")
+    session.in_background()
+        || (session.state == SessionState::Scheduled
+            && session
+                .raw_state
+                .as_deref()
+                .is_some_and(|raw| raw.starts_with("background: ") || raw == "background work"))
 }
 
 /// Idle sessions whose provider cannot tell a finished turn from a question.

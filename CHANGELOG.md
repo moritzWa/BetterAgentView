@@ -22,6 +22,9 @@ and released versions are intended to follow Semantic Versioning.
 
 ### Changed
 
+- Status view (`Ctrl+S`) lists sessions that are only waiting on background work
+  in their own Background section, below Working, and the tab title counts them
+  apart.
 - A session with live background work (a shell, a script, a subagent, a monitor or a
   wake-later) now always shows as working. A question in its last message no
   longer turns the row to Needs input; it is judged when the work ends. Native
