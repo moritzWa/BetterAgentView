@@ -22,6 +22,9 @@ and released versions are intended to follow Semantic Versioning.
 
 ### Changed
 
+- `Ctrl+G` search also finds a session whose messages hold the query's words
+  separately, when you typed all but at most one of them. These arrive after the
+  usual results, once typing pauses.
 - Status view (`Ctrl+S`) lists sessions that are only waiting on background work
   in their own Background section, below Working, and the tab title counts them
   apart.

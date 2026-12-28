@@ -1535,6 +1535,24 @@ fn inflection_stem(token: &str) -> Option<&str> {
     None
 }
 
+/// Words in nearly every session: they tell none apart and cost the most to read.
+const FILLER_WORDS: [&str; 32] = [
+    "about", "all", "and", "any", "are", "but", "can", "did", "does", "for", "from", "has", "have",
+    "how", "into", "its", "not", "our", "out", "some", "than", "that", "the", "then", "there",
+    "this", "was", "what", "when", "why", "with", "you",
+];
+
+/// The distinct words of an ASCII-lowercase needle that can be looked up.
+fn session_words_of(lowered: &str) -> Vec<&str> {
+    let mut words: Vec<&str> = lowered
+        .split(|ch: char| !ch.is_alphanumeric())
+        .filter(|word| word.chars().count() >= 3 && !FILLER_WORDS.contains(word))
+        .collect();
+    words.sort_unstable();
+    words.dedup();
+    words
+}
+
 fn quote_fts(token: &str) -> String {
     format!("\"{}\"", token.replace('"', "\"\""))
 }
@@ -2528,6 +2546,145 @@ impl HistoryIndex {
             if better {
                 best.insert(id, hit);
             }
+        }
+        Ok(true)
+    }
+
+    /// Whether `needle` has several words, which one session may hold in
+    /// different messages.
+    pub fn spans_messages(needle: &str) -> bool {
+        session_words_of(&needle.to_ascii_lowercase()).len() >= 2
+    }
+
+    /// Add to `best` the sessions that hold every word of `needle` without
+    /// any one message holding them all. The user must have typed all but one
+    /// of the words, or nearly every long agent session would match. It reads
+    /// every row each word matches, so only the picker's idle stage calls it.
+    /// `false` means `cancelled` or an interrupt ended it.
+    pub fn session_words(
+        &self,
+        searcher: &Searcher,
+        needle: &str,
+        cancelled: &(dyn Fn() -> bool + Sync),
+        best: &mut BTreeMap<String, SearchHit>,
+    ) -> Result<bool> {
+        struct Found {
+            typed: usize,
+            /// The user's messages holding the word they used least.
+            said: u32,
+            snippet: String,
+            created_ms: i64,
+        }
+        let lowered = needle.trim().to_ascii_lowercase();
+        let mut words = session_words_of(&lowered);
+        if words.len() < 2 || !searcher.v2 {
+            return Ok(true);
+        }
+        // The longest word is likely the rarest and narrows the others most.
+        words.sort_by_key(|word| std::cmp::Reverse(word.len()));
+        let mut sessions: Option<BTreeMap<String, Found>> = None;
+        let mut statement = searcher.db.prepare_cached(
+            "SELECT d.root, d.role = 'user', COALESCE(d.created_ms, 0), substr(f.text, 1, 20000)
+             FROM messages_fts f JOIN documents d ON d.id = f.rowid
+             WHERE f.text LIKE ?1
+             ORDER BY f.rowid DESC",
+        )?;
+        for (position, word) in words.iter().enumerate() {
+            // "categorize" also asks for "categorization".
+            let stem = inflection_stem(word).unwrap_or(word);
+            let mut matched: BTreeMap<String, (bool, String, i64)> = BTreeMap::new();
+            let mut said: BTreeMap<String, u32> = BTreeMap::new();
+            let mut rows = statement.query(params![format!("%{stem}%")])?;
+            let mut read = 0_usize;
+            loop {
+                read += 1;
+                if read % 256 == 0 && cancelled() {
+                    return Ok(false);
+                }
+                let row = match rows.next() {
+                    Err(rusqlite::Error::SqliteFailure(error, _))
+                        if error.code == rusqlite::ErrorCode::OperationInterrupted =>
+                    {
+                        return Ok(false)
+                    }
+                    row => row?,
+                };
+                let Some(row) = row else { break };
+                let root: String = row.get(0)?;
+                if sessions
+                    .as_ref()
+                    .is_some_and(|sessions| !sessions.contains_key(&root))
+                {
+                    continue;
+                }
+                let typed: Option<bool> = row.get(1)?;
+                let typed = typed.unwrap_or(false);
+                if typed {
+                    *said.entry(root.clone()).or_default() += 1;
+                }
+                if matched.get(&root).is_some_and(|(seen, ..)| *seen || !typed) {
+                    continue;
+                }
+                let text: String = row.get(3)?;
+                let lower = text.to_ascii_lowercase();
+                let Some(&(start, end, _)) = word_hits_from(
+                    &lower,
+                    word,
+                    lower.match_indices(stem).map(|(at, _)| at),
+                    |other| other.starts_with(stem) || word_matches(word, other),
+                )
+                .first() else {
+                    continue;
+                };
+                matched.insert(root, (typed, window(&text, start, end), row.get(2)?));
+            }
+            let mut previous = sessions.take().unwrap_or_default();
+            sessions = Some(
+                matched
+                    .into_iter()
+                    .filter_map(|(root, (typed, snippet, created_ms))| {
+                        let mut found = if position == 0 {
+                            Found {
+                                typed: 0,
+                                said: u32::MAX,
+                                snippet,
+                                created_ms,
+                            }
+                        } else {
+                            previous.remove(&root)?
+                        };
+                        found.typed += usize::from(typed);
+                        if typed {
+                            found.said = found.said.min(said.get(&root).copied().unwrap_or(1));
+                        }
+                        // Words the user never typed may miss only once.
+                        (found.typed + 1 >= position + 1).then_some((root, found))
+                    })
+                    .collect(),
+            );
+            if sessions.as_ref().is_some_and(BTreeMap::is_empty) {
+                break;
+            }
+        }
+        for (root, found) in sessions.unwrap_or_default() {
+            if found.typed == 0 {
+                continue;
+            }
+            let id = if self.provider.is_some() {
+                root
+            } else {
+                format!("opencode:host:{root}")
+            };
+            let all_typed = found.typed == words.len();
+            best.entry(id).or_insert(SearchHit {
+                snippet: found.snippet,
+                // Words the user typed in separate messages rank like words
+                // far apart in one; with one never typed, below all of those.
+                distance: if all_typed { 201 } else { 2000 },
+                partial: !all_typed,
+                created_ms: found.created_ms,
+                mentions: found.said,
+            });
         }
         Ok(true)
     }
@@ -4131,6 +4288,44 @@ pub(crate) mod tests {
             .matching_messages("opencode:host:fork_v2", &["pricing".into()], true, 3)
             .unwrap()
             .is_empty());
+    }
+
+    #[test]
+    fn words_spread_over_messages_find_the_session_the_user_typed_them_in() {
+        let (_dir, index) = fixture();
+        assert!(refresh(&index));
+        let db = Connection::open(index.path()).unwrap();
+        for (root, role, text) in [
+            (
+                "typed",
+                "user",
+                "please categorise: the categorization is lost",
+            ),
+            ("typed", "user", "it says distracting again"),
+            ("half", "user", "fix the categorization"),
+            ("half", "assistant", "that page counts as distracting"),
+            ("agent", "assistant", "categorization notes"),
+            ("agent", "assistant", "distracting notes"),
+            ("one", "user", "categorization only"),
+        ] {
+            db.execute(
+                "INSERT INTO documents(source,root,text,message_id,created_ms,role) VALUES (?1,?1,?2,'m',1,?3)",
+                params![root, text, role],
+            )
+            .unwrap();
+        }
+        let searcher = index
+            .open_searcher(Arc::new(AtomicBool::new(false)))
+            .unwrap();
+        let mut found = BTreeMap::new();
+        assert!(index
+            .session_words(&searcher, "categorize distracting", &|| false, &mut found)
+            .unwrap());
+        assert_eq!(
+            found.keys().collect::<Vec<_>>(),
+            ["opencode:host:half", "opencode:host:typed"]
+        );
+        assert!(found["opencode:host:typed"].rank() < found["opencode:host:half"].rank());
     }
 
     #[test]

@@ -78,15 +78,24 @@ struct Request {
     eligible: Option<Arc<HashSet<String>>>,
 }
 
-/// A finished answer a typo in the needle may explain: no session has every
-/// word spelled as typed.
+/// A finished answer that may miss sessions: a typo in the needle, or its
+/// words spread over several messages.
 struct TypoJob {
     request: Request,
     base: Matches,
-    lookup: TypoLookup,
+    lookup: Option<TypoLookup>,
 }
 
 impl TypoJob {
+    fn after(request: &Request, base: &Matches) -> Option<Self> {
+        let lookup = HistoryIndex::typo_lookup(base, &request.needle);
+        (lookup.is_some() || HistoryIndex::spans_messages(&request.needle)).then(|| Self {
+            request: request.clone(),
+            base: base.clone(),
+            lookup,
+        })
+    }
+
     fn wait(&self) -> Duration {
         if self.base.is_empty() {
             Duration::ZERO
@@ -307,7 +316,8 @@ impl PickerSearch {
                 if self.typo_wait.as_deref() == Some(done.needle.as_str()) {
                     self.typo_wait = None;
                 } else if done.matches.is_empty()
-                    && HistoryIndex::needs_typo_rescue(&done.matches, &done.needle)
+                    && (HistoryIndex::needs_typo_rescue(&done.matches, &done.needle)
+                        || HistoryIndex::spans_messages(&done.needle))
                 {
                     self.typo_wait = Some(done.needle.clone());
                 }
@@ -1341,15 +1351,8 @@ fn fast(
         merged.len(),
         if exact { "" } else { ", deeper to follow" }
     );
-    if let Some(lookup) = exact
-        .then(|| HistoryIndex::typo_lookup(&merged, &request.needle))
-        .flatten()
-    {
-        *typo = Some(TypoJob {
-            request: request.clone(),
-            base: merged.clone(),
-            lookup,
-        });
+    if exact {
+        *typo = TypoJob::after(&request, &merged);
     }
     let _ = done.send(Done {
         generation: request.generation,
@@ -1414,13 +1417,7 @@ fn deep(
         started.elapsed(),
         merged.len()
     );
-    if let Some(lookup) = HistoryIndex::typo_lookup(&merged, &request.needle) {
-        *typo = Some(TypoJob {
-            request: request.clone(),
-            base: merged.clone(),
-            lookup,
-        });
-    }
+    *typo = TypoJob::after(request, &merged);
     let _ = done.send(Done {
         generation: request.generation,
         needle: request.needle.clone(),
@@ -1467,32 +1464,45 @@ fn typo_stage(
             let Some(state) = states.get(&index.path().to_path_buf()) else {
                 continue;
             };
-            let mut found = Matches::new();
-            if !index.typo_rescue(
-                &state.searcher,
-                &request.needle,
-                job.lookup,
-                DEEP_ROWS,
-                &stale,
-                &mut found,
-            )? {
-                return Ok(false);
-            }
-            for (id, hit) in found {
-                let better = match job.lookup {
-                    TypoLookup::Near
-                    | TypoLookup::Phrase
-                    | TypoLookup::Unfinished
-                    | TypoLookup::UnfinishedNear => !merged.contains_key(&id),
-                    TypoLookup::Anywhere => merged
-                        .get(&id)
-                        .map_or(true, |previous| hit.rank() < previous.rank()),
-                };
-                if better {
-                    merged.insert(id, hit);
-                    changed = true;
+            if let Some(lookup) = job.lookup {
+                let mut found = Matches::new();
+                if !index.typo_rescue(
+                    &state.searcher,
+                    &request.needle,
+                    lookup,
+                    DEEP_ROWS,
+                    &stale,
+                    &mut found,
+                )? {
+                    return Ok(false);
+                }
+                for (id, hit) in found {
+                    let better = match lookup {
+                        TypoLookup::Near
+                        | TypoLookup::Phrase
+                        | TypoLookup::Unfinished
+                        | TypoLookup::UnfinishedNear => !merged.contains_key(&id),
+                        TypoLookup::Anywhere => merged
+                            .get(&id)
+                            .map_or(true, |previous| hit.rank() < previous.rank()),
+                    };
+                    if better {
+                        merged.insert(id, hit);
+                        changed = true;
+                    }
                 }
             }
+        }
+        // After every typo lookup: these only fill in sessions still missing.
+        for index in &request.indices {
+            let Some(state) = states.get(&index.path().to_path_buf()) else {
+                continue;
+            };
+            let before = merged.len();
+            if !index.session_words(&state.searcher, &request.needle, &stale, &mut merged)? {
+                return Ok(false);
+            }
+            changed |= merged.len() != before;
         }
         Ok(true)
     })();
