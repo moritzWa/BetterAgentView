@@ -740,6 +740,7 @@ fn render_session_list(frame: &mut Frame<'_>, app: &App, area: Rect) {
                 depth,
                 ChildActivity::of(app, group, position),
                 queued_note(app, session).as_deref(),
+                app.drafts.get(&session.id).map(|draft| draft.text.as_str()),
                 scheduled_section,
                 reminder_column,
             ));
@@ -1042,6 +1043,7 @@ fn render_session_row(
         depth,
         ChildActivity::default(),
         None,
+        None,
         false,
         session.wake.is_some(),
     )
@@ -1121,6 +1123,7 @@ fn render_tree_session_row(
     depth: usize,
     children: ChildActivity,
     queued: Option<&str>,
+    draft: Option<&str>,
     scheduled_section: bool,
     reminder_column: bool,
 ) -> Line<'static> {
@@ -1215,11 +1218,29 @@ fn render_tree_session_row(
         }
     });
     let queued = queued.filter(|_| hold_reason.is_none());
+    // Unsent text says more about a resting row than how its last turn ended,
+    // but must not cover running work, a failure or a pending prompt.
+    let draft = draft.filter(|_| {
+        !waiting
+            && hold_reason.is_none()
+            && queued.is_none()
+            && !matches!(
+                session.state,
+                SessionState::Working | SessionState::Scheduled
+            )
+            && !session.turn_died()
+            && !session.turn_failed()
+            && !matches!(
+                session.raw_state.as_deref(),
+                Some("permission requested" | "question asked" | "child turn failed")
+            )
+    });
     let state_label = match (
         view_mode == ViewMode::Directory && !scheduled_section,
         hold_reason,
     ) {
         (false, _) => "",
+        (true, _) if draft.is_some() => "Draft",
         (true, None) if queued.is_some() => "Queued",
         (true, Some(_)) if session.is_scheduled() && !waiting => "Scheduled",
         (true, Some(_)) => "Background",
@@ -1238,11 +1259,20 @@ fn render_tree_session_row(
     let children_summary = children.summary();
     let summary_text = match hold_reason {
         Some(reason) => reason,
+        None if draft.is_some() => draft.unwrap_or_default(),
         None if queued.is_some() => queued.unwrap_or_default(),
         None if waiting => children_summary.as_str(),
         None if session.turn_died() => TURN_DIED_SUMMARY,
         None if session.raw_state.as_deref() == Some("child turn failed") => CHILD_FAILED_SUMMARY,
         None => session.summary.as_str(),
+    };
+    // Views without a status column name the draft in front of its text.
+    let prefixed_draft;
+    let summary_text = if draft.is_some() && state_label.is_empty() {
+        prefixed_draft = format!("Draft · {summary_text}");
+        prefixed_draft.as_str()
+    } else {
+        summary_text
     };
     let age = format_age(session.age(SystemTime::now()));
     let prs = session
@@ -1326,7 +1356,12 @@ fn render_tree_session_row(
     };
     let label_width = display_width(&label);
     if label_width > 0 {
-        spans.push(Span::styled(label, symbol_style));
+        let style = if draft.is_some() {
+            Style::default().fg(palette().focus)
+        } else {
+            symbol_style
+        };
+        spans.push(Span::styled(label, style));
     }
     let separator = if has_label && !summary_text.is_empty() {
         " · "
@@ -4922,6 +4957,39 @@ mod tests {
     }
 
     #[test]
+    fn a_draft_names_a_resting_row_but_never_covers_running_work() {
+        let text = |state, view| {
+            let row = render_tree_session_row(
+                &session("article", state),
+                view,
+                140,
+                false,
+                false,
+                true,
+                None,
+                0,
+                ChildActivity::default(),
+                None,
+                Some("why would we divide"),
+                false,
+                false,
+            );
+            row.spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect::<String>()
+        };
+        let resting = text(SessionState::NeedsInput, ViewMode::Directory);
+        assert!(resting.contains("Draft"), "{resting}");
+        assert!(resting.contains("why would we divide"), "{resting}");
+        assert!(!resting.contains("Needs input"), "{resting}");
+        let ungrouped = text(SessionState::TaskDone, ViewMode::Status);
+        assert!(ungrouped.contains("Draft · "), "{ungrouped}");
+        let working = text(SessionState::Working, ViewMode::Directory);
+        assert!(!working.contains("Draft"), "{working}");
+    }
+
+    #[test]
     fn every_builtin_provider_is_named_on_its_session_row() {
         let providers = [
             (Provider::Claude, "Claude"),
@@ -5068,6 +5136,7 @@ mod tests {
                     0,
                     ChildActivity::default(),
                     None,
+                    None,
                     false,
                     true,
                 );
@@ -5087,6 +5156,7 @@ mod tests {
                     None,
                     0,
                     ChildActivity::default(),
+                    None,
                     None,
                     false,
                     true,
@@ -5136,6 +5206,7 @@ mod tests {
                 None,
                 0,
                 ChildActivity::default(),
+                None,
                 None,
                 false,
                 false,
@@ -5391,6 +5462,7 @@ mod tests {
                 0,
                 children,
                 None,
+                None,
                 false,
                 false,
             )
@@ -5435,6 +5507,7 @@ mod tests {
                 0,
                 ChildActivity::default(),
                 None,
+                None,
                 false,
                 false,
             );
@@ -5476,6 +5549,7 @@ mod tests {
             None,
             0,
             children,
+            None,
             None,
             false,
             false,
@@ -5527,7 +5601,8 @@ mod tests {
         let row_text = |state, view_mode| {
             let item = session("manager", state);
             render_tree_session_row(
-                &item, view_mode, 120, true, false, true, None, 0, children, None, false, false,
+                &item, view_mode, 120, true, false, true, None, 0, children, None, None, false,
+                false,
             )
             .spans
             .iter()
@@ -5555,6 +5630,7 @@ mod tests {
             None,
             0,
             ChildActivity::default(),
+            None,
             None,
             false,
             false,
@@ -7515,6 +7591,7 @@ mod tests {
                 0,
                 ChildActivity::default(),
                 note,
+                None,
                 false,
                 false,
             )

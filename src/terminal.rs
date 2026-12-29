@@ -1664,6 +1664,8 @@ pub fn run_dashboard(
         if let Some((id, since)) = &preview_candidate {
             let current = Some((id.clone(), control.preview_generation()));
             if previewed_row != current && since.elapsed() >= NATIVE_PREVIEW_DELAY {
+                // A preview switches the shared TUI away from its draft.
+                needs_draw |= app.sync_drafts();
                 if let Some(session) = app.selected_session() {
                     control.preview(session);
                 }
@@ -1679,6 +1681,7 @@ pub fn run_dashboard(
                 refresh_after_screen_idle = Some(Instant::now() + SCREEN_IDLE_REFRESH_DELAY);
             }
             screen_working = working;
+            needs_draw |= app.sync_drafts();
             next_screen_status = Instant::now() + SCREEN_STATUS_INTERVAL;
         }
         if let Some(running) = running_poll.as_ref().and_then(RunningPoll::take) {

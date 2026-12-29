@@ -789,6 +789,16 @@ fn shared_client_showing(row_id: &str) -> Option<String> {
         .map(|(key, _)| key.clone())
 }
 
+/// The row a held frontend was last pointed at: the session a shared TUI was
+/// switched to, else the one its key names.
+pub(super) fn row_on_screen(key: &str) -> String {
+    shared_clients()
+        .lock()
+        .ok()
+        .and_then(|clients| clients.get(key).map(|shared| shared.showing.clone()))
+        .unwrap_or_else(|| key.to_owned())
+}
+
 /// The parked shared TUI a preview switched to `row_id`, and its server's
 /// pid, while that server still runs.
 fn previewed_shared_client(row_id: &str) -> Option<(String, u32)> {

@@ -831,6 +831,8 @@ pub struct App {
     pub snapshot: SessionSnapshot,
     pub includes_completed: bool,
     pub view_mode: ViewMode,
+    /// Unsent text in held provider frontends, by row.
+    pub drafts: BTreeMap<String, crate::drafts::Draft>,
     pub selection: Option<SelectionKey>,
     pub overlay: Overlay,
     pub input: String,
@@ -1073,6 +1075,7 @@ impl App {
             snapshot,
             includes_completed,
             view_mode: ViewMode::Status,
+            drafts: BTreeMap::new(),
             selection: None,
             overlay: Overlay::None,
             input: String::new(),
@@ -1221,6 +1224,10 @@ impl App {
         }
         self.snapshot_changed(&previous_keys);
         true
+    }
+
+    pub fn sync_drafts(&mut self) -> bool {
+        crate::drafts::sync(&self.snapshot.sessions, &mut self.drafts)
     }
 
     fn snapshot_changed(&mut self, previous_keys: &[SelectionKey]) {

@@ -141,10 +141,16 @@ fn has_ctrl_s(input: &[u8]) -> bool {
     input.contains(&0x13) || input.windows(8).any(|window| window == b"\x1b[115;5u")
 }
 
-/// What is typed in OpenCode's input box, read off the screen: the rows of
-/// the box (they start with `┃`) above its bottom edge (`╹▀▀▀`), without the
-/// last one, which names the agent and model.
+/// What is typed in OpenCode's input box, if anything.
 fn prompt_draft(screen: &vt100::Parser) -> Option<String> {
+    composer_text(screen).filter(|text| !text.is_empty())
+}
+
+/// The text of OpenCode's input box, read off the screen: the rows of the box
+/// (they start with `┃`) above its bottom edge (`╹▀▀▀`), without the last one,
+/// which names the agent and model. `None` when no input box is on screen, as
+/// behind a dialog, and empty when the box only shows its placeholder.
+fn composer_text(screen: &vt100::Parser) -> Option<String> {
     let (rows, cols) = screen.screen().size();
     let row_text = |row: u16| -> String {
         (0..cols)
@@ -159,11 +165,18 @@ fn prompt_draft(screen: &vt100::Parser) -> Option<String> {
     let edge = (0..rows)
         .rev()
         .find(|row| row_text(*row).trim_start().starts_with('╹'))?;
+    // A sidebar shares the rows of the box, so stop where its edge ends.
+    let width = row_text(edge)
+        .chars()
+        .enumerate()
+        .filter(|(_, cell)| *cell == '▀')
+        .last()
+        .map_or(usize::from(cols), |(column, _)| column + 1);
     let mut lines: Vec<String> = Vec::new();
     let mut row = edge;
     while row > 0 {
         row -= 1;
-        let text = row_text(row);
+        let text: String = row_text(row).chars().take(width).collect();
         let Some(inside) = text.trim_start().strip_prefix('┃') else {
             break;
         };
@@ -173,8 +186,71 @@ fn prompt_draft(screen: &vt100::Parser) -> Option<String> {
     lines.reverse();
     lines.pop()?;
     let joined = lines.join("\n");
-    let draft = joined.trim();
-    (!draft.is_empty()).then(|| draft.to_owned())
+    let text = joined.trim();
+    if text.starts_with("Ask anything…") {
+        return Some(String::new());
+    }
+    Some(text.to_owned())
+}
+
+/// The input box of a frontend as last published, with the terminal title of
+/// the same frame.
+#[cfg(unix)]
+struct Composer {
+    title: String,
+    title_since: Instant,
+    text: Option<String>,
+}
+
+/// A title this new may still sit above the previous session's input box.
+#[cfg(unix)]
+const COMPOSER_SETTLE: Duration = Duration::from_millis(500);
+
+#[cfg(unix)]
+impl Composer {
+    fn read(screen: &vt100::Parser) -> Self {
+        let now = Instant::now();
+        Self {
+            title: screen.screen().title().to_owned(),
+            // The screen was in front until now, so it has settled.
+            title_since: now.checked_sub(COMPOSER_SETTLE).unwrap_or(now),
+            text: composer_text(screen),
+        }
+    }
+
+    fn update(&mut self, screen: &vt100::Parser) {
+        let title = screen.screen().title();
+        if self.title != title {
+            title.clone_into(&mut self.title);
+            self.title_since = Instant::now();
+        }
+        self.text = composer_text(screen);
+    }
+}
+
+/// The process ID, terminal title and input box of a frontend running behind
+/// the dashboard. `None` when it is not held. The text is `None` while it
+/// cannot be told which session's box is on screen.
+pub fn background_composer(session_key: &str) -> Option<(u32, String, Option<String>)> {
+    #[cfg(unix)]
+    {
+        let session_key = &current_key(session_key);
+        let registry = DETACHED.get()?.lock().ok()?;
+        let session = registry.get(session_key)?;
+        let pid = session.child.as_ref()?.id();
+        let composer = session.drain.as_ref()?.composer.lock().ok()?;
+        let settled = composer.title_since.elapsed() >= COMPOSER_SETTLE;
+        Some((
+            pid,
+            composer.title.clone(),
+            composer.text.clone().filter(|_| settled),
+        ))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = session_key;
+        None
+    }
 }
 const RETURN_HINT_REFRESH: Duration = Duration::from_millis(100);
 const EMPTY_PROMPT_MAX_COLUMN: u16 = 4;
@@ -231,6 +307,7 @@ struct PtyDrain {
     wake: std::fs::File,
     done: thread::JoinHandle<(std::fs::File, vt100::Parser, TerminalModes)>,
     contents: Arc<Mutex<String>>,
+    composer: Arc<Mutex<Composer>>,
     /// The terminal title and when output last arrived, kept current on every
     /// read rather than every [`SCREEN_PUBLISH_INTERVAL`].
     title: Arc<Mutex<(String, Instant)>>,
@@ -1511,6 +1588,8 @@ fn start_output_drain(
     let flag = Arc::clone(&stop);
     let contents = Arc::new(Mutex::new(screen.screen().contents()));
     let published = Arc::clone(&contents);
+    let composer = Arc::new(Mutex::new(Composer::read(&screen)));
+    let published_composer = Arc::clone(&composer);
     let title = Arc::new(Mutex::new((
         screen.screen().title().to_owned(),
         Instant::now(),
@@ -1522,6 +1601,9 @@ fn start_output_drain(
             let publish = |screen: &vt100::Parser| {
                 if let Ok(mut slot) = published.lock() {
                     *slot = screen.screen().contents();
+                }
+                if let Ok(mut slot) = published_composer.lock() {
+                    slot.update(screen);
                 }
             };
             let mut bytes = [0_u8; 8192];
@@ -1622,6 +1704,7 @@ fn start_output_drain(
         wake,
         done,
         contents,
+        composer,
         title,
     })
 }
@@ -3505,6 +3588,22 @@ mod tests {
             prompt_draft(&screen).as_deref(),
             Some("first line of my draft\nsecond line")
         );
+    }
+
+    #[test]
+    fn a_placeholder_is_an_empty_box_and_a_sidebar_is_not_part_of_it() {
+        let placeholder = screen_with(&[
+            "  ┃  Ask anything… \"Fix a bug\"",
+            "  ┃  Build · Claude Opus 5.5 Anthropic",
+            "  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀",
+        ]);
+        assert_eq!(composer_text(&placeholder).as_deref(), Some(""));
+        let sidebar = screen_with(&[
+            "  ┃  typed                               Context",
+            "  ┃  Build · Claude Opus 5.5 Anthropic   12%",
+            "  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀",
+        ]);
+        assert_eq!(prompt_draft(&sidebar).as_deref(), Some("typed"));
     }
 
     #[test]

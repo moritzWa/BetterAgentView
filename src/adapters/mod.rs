@@ -340,6 +340,10 @@ pub fn apply_background_screens(snapshot: &mut SessionSnapshot) -> bool {
     apply_screen_states(snapshot, background_screen_state)
 }
 
+pub(crate) fn opencode_row_on_screen(key: &str) -> String {
+    opencode::row_on_screen(key)
+}
+
 /// Mark host rows whose provider reports a turn running now as working, and
 /// return whether any row changed. This only starts work: a turn that ended
 /// is left to the next refresh, which knows whether it ended on a question,
