@@ -123,14 +123,11 @@ export class SyncStore {
     const parsed = CursorRequest.safeParse(input);
     if (!parsed.success) throw new SyncError('invalid_cursors', 400);
     const {sessions} = parsed.data;
-    const ids = [...new Set(sessions.filter(s => typeof s?.session_id === 'string' && s.session_id.length <= 200).map(s => s.session_id))];
-    const rows = ids.length ? (await this.db.query(`SELECT session_id, cursor FROM av_sessions WHERE ${predicate} AND session_id = ANY($4::text[])`, [...key(principal), ids])).rows : [];
-    const cloud = new Map(rows.map(r => [r.session_id, r.cursor === null || r.cursor === undefined ? null : Number(r.cursor)]));
-    const mismatch = [];
-    for (const s of sessions) {
-      if (typeof s?.session_id !== 'string' || !Number.isSafeInteger(s.cursor)) continue;
-      if (cloud.get(s.session_id) !== s.cursor) mismatch.push(s.session_id);
-    }
+    const pointers = sessions.filter(s => typeof s?.session_id === 'string' && s.session_id.length <= 200 && Number.isSafeInteger(s.cursor));
+    // Compare inside Postgres: returning every pointer made this the largest source of database egress.
+    const mismatch = pointers.length ? (await this.db.query(`SELECT p.session_id FROM unnest($4::text[], $5::bigint[]) WITH ORDINALITY AS p(session_id, cursor, n)
+      LEFT JOIN av_sessions s ON s.owner_id=$1 AND s.device_id=$2 AND s.database_epoch=$3 AND s.session_id=p.session_id
+      WHERE s.cursor IS DISTINCT FROM p.cursor ORDER BY p.n`, [...key(principal), pointers.map(s => s.session_id), pointers.map(s => s.cursor)])).rows.map(r => r.session_id) : [];
     return {mismatch};
   }
 
