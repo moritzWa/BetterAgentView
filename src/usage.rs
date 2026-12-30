@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{mpsc, Arc};
+use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -516,7 +516,15 @@ fn fetch_claude_account(
         });
     }
     if claude_token_expiring(&credentials, now()) {
-        refresh_claude_credentials(&mut credentials)?;
+        match refresh_claude_credentials(&mut credentials)? {
+            Refresh::Renewed => {}
+            Refresh::Rejected => {
+                return Some(FetchedUsage {
+                    usage: claude_login_warning(label, profile),
+                    account_key,
+                });
+            }
+        }
         // Persist rotated refresh tokens in the same store Claude Code uses.
         // Never put credentials in subprocess arguments or diagnostic output.
         let encoded = serde_json::to_string(&credentials).ok()?;
@@ -567,6 +575,10 @@ fn expired_claude_login(
     if !cleared && !expired {
         return None;
     }
+    Some(claude_login_warning(provider, profile))
+}
+
+fn claude_login_warning(provider: &'static str, profile: Option<&std::path::Path>) -> Usage {
     let command = match profile {
         Some(path) => format!(
             "CLAUDE_CONFIG_DIR='{}' claude auth login",
@@ -574,17 +586,30 @@ fn expired_claude_login(
         ),
         None => "claude auth login".to_owned(),
     };
-    Some(Usage {
+    Usage {
         provider,
         windows: Vec::new(),
         login_command: Some(command),
-    })
+    }
 }
 
-fn refresh_claude_credentials(credentials: &mut Value) -> Option<()> {
+#[derive(Debug, PartialEq)]
+enum Refresh {
+    Renewed,
+    /// The server no longer accepts the refresh token; only a new login helps.
+    Rejected,
+}
+
+fn refresh_claude_credentials(credentials: &mut Value) -> Option<Refresh> {
+    // The quick re-check of a logged-out account must not resend a dead token.
+    static REJECTED: Mutex<Vec<String>> = Mutex::new(Vec::new());
     let refresh = credentials
         .pointer("/claudeAiOauth/refreshToken")?
-        .as_str()?;
+        .as_str()?
+        .to_owned();
+    if REJECTED.lock().ok()?.contains(&refresh) {
+        return Some(Refresh::Rejected);
+    }
     let response = post_json(
         "https://platform.claude.com/v1/oauth/token",
         &serde_json::json!({
@@ -595,7 +620,16 @@ fn refresh_claude_credentials(credentials: &mut Value) -> Option<()> {
                 .iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" "),
         }),
     )?;
-    apply_claude_refresh(credentials, &response, now())
+    if claude_refresh_rejected(&response) {
+        REJECTED.lock().ok()?.push(refresh);
+        return Some(Refresh::Rejected);
+    }
+    apply_claude_refresh(credentials, &response, now())?;
+    Some(Refresh::Renewed)
+}
+
+fn claude_refresh_rejected(response: &Value) -> bool {
+    response.get("error").and_then(Value::as_str) == Some("invalid_grant")
 }
 
 #[cfg(unix)]
@@ -625,6 +659,16 @@ fn apply_claude_refresh(credentials: &mut Value, response: &Value, now: u64) -> 
     oauth.insert("expiresAt".into(), ((now + expires) * 1000).into());
     if let Some(refresh) = response.get("refresh_token").and_then(Value::as_str) {
         oauth.insert("refreshToken".into(), refresh.into());
+    }
+    // As in Claude Code, a refresh can shorten the login's end but never extend it.
+    if let Some(lifetime) = response
+        .get("refresh_token_expires_in")
+        .and_then(Value::as_u64)
+    {
+        if let Some(end) = oauth.get("refreshTokenExpiresAt").and_then(Value::as_u64) {
+            let renewed = (now + lifetime) * 1000;
+            oauth.insert("refreshTokenExpiresAt".into(), end.min(renewed).into());
+        }
     }
     Some(())
 }
@@ -729,7 +773,8 @@ fn post_json(url: &str, body: &Value) -> Option<Value> {
     use std::io::Write;
     let mut child = Command::new("curl")
         .args([
-            "-sf",
+            // No -f: the error body says whether the token was rejected.
+            "-s",
             "--max-time",
             "10",
             "--user-agent",
@@ -1200,6 +1245,29 @@ mod tests {
             None
         );
         assert_eq!(credentials, before);
+    }
+
+    #[test]
+    fn only_a_rejected_refresh_token_asks_for_a_new_login() {
+        assert!(claude_refresh_rejected(&json!({"error": "invalid_grant"})));
+        assert!(!claude_refresh_rejected(
+            &json!({"error": {"type": "rate_limit_error"}})
+        ));
+        assert!(!claude_refresh_rejected(&json!({"access_token": "new"})));
+    }
+
+    #[test]
+    fn a_refresh_never_extends_the_login() {
+        let mut credentials = json!({"claudeAiOauth": {"refreshTokenExpiresAt": 5_000_000}});
+        for (lifetime, end) in [(100_000, 5_000_000_u64), (100, 1_100_000)] {
+            apply_claude_refresh(
+                &mut credentials,
+                &json!({"access_token": "new", "expires_in": 1, "refresh_token_expires_in": lifetime}),
+                1000,
+            )
+            .unwrap();
+            assert_eq!(credentials["claudeAiOauth"]["refreshTokenExpiresAt"], end);
+        }
     }
 
     #[cfg(unix)]
