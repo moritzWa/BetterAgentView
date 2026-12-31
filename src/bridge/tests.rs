@@ -1307,21 +1307,26 @@ fn a_start_claim_is_not_launched_twice() {
 }
 
 #[test]
-fn pointer_reconciliation_stays_off_the_phone_read_path() {
+fn history_syncs_on_demand_and_once_a_day() {
     let secs = Duration::from_secs;
-    // A reconnect, wake or restart always reconciles.
-    assert!(should_reconcile(true, true, Some(secs(1))));
-    assert!(should_reconcile(false, false, None));
-    assert!(should_reconcile(false, true, None));
-    // Idle: the idle cadence. Active: only half-hourly, never on every tick.
-    assert!(!should_reconcile(false, false, Some(secs(899))));
-    assert!(should_reconcile(false, false, Some(secs(900))));
-    assert!(!should_reconcile(false, true, Some(secs(901))));
-    assert!(!should_reconcile(false, true, Some(secs(1799))));
-    assert!(should_reconcile(false, true, Some(secs(1800))));
+    let day = 24 * 3600;
+    // Idle: once after a start, then daily.
+    assert!(sync_due(false, None, None));
+    assert!(!sync_due(false, Some(secs(900)), None));
+    assert!(!sync_due(false, Some(secs(day - 1)), None));
+    assert!(sync_due(false, Some(secs(day)), None));
+    // A phone read syncs at once, however recent the backfill.
+    assert!(sync_due(true, Some(secs(1)), None));
+    // A refusing database is retried hourly while idle and every 15 s in use.
+    assert!(!sync_due(false, None, Some(secs(3599))));
+    assert!(sync_due(false, None, Some(secs(3600))));
+    assert!(!sync_due(true, None, Some(secs(14))));
+    assert!(sync_due(true, None, Some(secs(15))));
     // Active reads need a check at least every few seconds to stay under the
     // five-second history window the Worker accepts.
     assert!(ACTIVE_SYNC_PAUSE < Duration::from_secs(5) / 2 + Duration::from_millis(1));
+    // The Worker alerts when an idle Mac publishes no status for 20 minutes.
+    assert!(IDLE_PUBLISH_INTERVAL < secs(20 * 60));
 }
 
 /// Not part of the normal run. Times the runtime snapshot against the paired Mac's

@@ -22,6 +22,10 @@ and released versions are intended to follow Semantic Versioning.
 
 ### Changed
 
+- The phone bridge syncs history when you read it, plus once a day, instead of
+  every 15 minutes. That cuts how long the cloud database stays awake and how
+  much data it sends. `npm run usage` in `bridge/` prints the month's usage
+  against the free limits.
 - `Ctrl+G` search also finds a session whose messages hold the query's words
   separately, when you typed all but at most one of them. These arrive after the
   usual results, once typing pauses.

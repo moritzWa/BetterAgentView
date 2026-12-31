@@ -12,7 +12,7 @@ test('a recent heartbeat is online and reachable, without reading any queue',()=
   assert.equal(report.history_sync,'fresh');
   assert.equal(report.stale,false);
   assert.equal(report.queue_acceptance_means_mac_online,false);
-  assert.equal(report.cadence.idle_history_sync_seconds,900);
+  assert.equal(report.cadence.idle_history_sync_seconds,86400);
   assert.equal(report.cadence.active_tick_seconds,5);
 });
 test('silence is offline bridge and unknown internet, not a claimed outage',()=>{

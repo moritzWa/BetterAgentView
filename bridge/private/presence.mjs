@@ -2,7 +2,7 @@
 import {ageText} from './attention.mjs';
 
 /** Timestamps only. Never reads the outbox: a queued message is not a Mac. */
-export const IDLE_SYNC_MS=15*60_000;
+export const IDLE_SYNC_MS=24*3600_000;
 export const HEARTBEAT_ONLINE_MS=90_000;
 export const HISTORY_FRESH_MS=17*60_000;
 
@@ -43,7 +43,7 @@ export function macPresence(now,stamps={}) {
       active_tick_seconds:5,
       active_window_seconds:300,
       poll_wait_seconds:20,
-      explanation:'Idle history sync is every 15 minutes so the database can suspend. Five seconds is only the loop tick while a phone request is active, not the idle interval.',
+      explanation:'History syncs when sessions are read, plus once a day, so the database can suspend. An older sync time while idle is normal, and reading a session starts a sync.',
     },
   };
 }

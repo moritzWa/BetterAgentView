@@ -117,7 +117,7 @@ The receipt proves that rollout, not perpetual health. Failed checks remove it.
 After rollout, each authenticated connector poll checks runtime publication age
 independently of heartbeats. A continuously online Mac alerts after two minutes
 without a usable runtime snapshot while the phone is active, or 20 minutes while
-idle (normal idle sync is 15 minutes). Time spent idle does not count toward the
+idle (idle status publishing is every 15 minutes). Time spent idle does not count toward the
 active deadline. Partial snapshots do not erase the last usable time. The incident
 log records snapshot age, active-window age, poll gap, and snapshot availability.
 Startup/wake gets a two-minute grace period;

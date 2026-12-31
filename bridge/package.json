@@ -11,6 +11,7 @@
     "test:outbound-queue": "node --test test/e2e/outbound-queue.test.mjs",
     "predeploy": "npm test",
     "deploy": "node release/deploy.mjs",
+    "usage": "node release/usage.mjs",
     "verify:live": "node release/live.mjs",
     "prebuild": "npm run contracts:check && npm run typecheck",
     "build": "wrangler deploy --config wrangler.private.jsonc --dry-run --outdir dist"

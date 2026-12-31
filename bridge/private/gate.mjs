@@ -348,9 +348,10 @@ export class WakeGate {
       return Response.json({ok:true});
     }
     const watch=await s.get(`runtime_watch:${source}`);
-    // A reply we are waiting for keeps the Mac publishing at the active cadence. Only the poll
+    // A reply we are waiting for keeps the Mac publishing at the active cadence, and a finished
+    // one asks it to sync, because an idle Mac only syncs history on demand. Only the poll
     // answer changes; the staleness watchdog above still reads the stored activity window.
-    const replyLive=Object.values(await s.get(`reply_watch:${source}`)??{}).some(e=>e.live_until>Date.now());
+    const replyLive=Object.values(await s.get(`reply_watch:${source}`)??{}).some(e=>e.live_until>Date.now()||(e.pending_since&&Date.now()-e.pending_since<=WATCH_PENDING_MS));
     const activeUntil=Math.max(await s.get(`active_until:${source}`)??0,replyLive?Date.now()+5*60_000:0);
     return Response.json({probe,principal:credential,pending:await s.get(`pending:${source}`)??false,generation:await s.get(`generation:${source}`)??0,last_seen:await s.get(`last_seen:${source}`)??null,active_until:activeUntil,runtime_alert:watch?.incident?{incident:watch.incident,stale_for_ms:watch.stale_for_ms}:null});
   }

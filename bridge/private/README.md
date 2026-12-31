@@ -262,11 +262,11 @@ them has not been observed here; do not rely on text alone.
 ## Free-tier behavior
 
 Idle connector polls use a SQLite Durable Object, not Postgres. Polls wait up to
-20 seconds, about 4,320 requests per day for one Mac. The daemon checks source
-history every 15 minutes while idle. Five seconds is the loop tick during the
-five-minute window after a phone request, not the idle interval. A failed scan
-backs off 30 seconds and does not mark history fresh. Mobile use requests five
-minutes of faster checks. Neon can suspend between idle syncs. `mac_presence`
+20 seconds, about 4,320 requests per day for one Mac. The daemon syncs history
+on demand: a phone read starts it and keeps it going for five minutes. While
+idle it publishes status every 15 minutes, which never touches Postgres, and
+backfills history once a day. A failed pass retries after 15 seconds in use and
+after an hour while idle, and does not mark history fresh. `mac_presence`
 reports the connector heartbeat separately from history freshness. Accepting a
 queued message does not mean the Mac is online.
 
@@ -301,9 +301,10 @@ it. A queued start is not a started session. Deployment needs the additive
 `agentview bridge status` shows `stuck_sessions`,
 `held_batches_for` and the last pass duration.
 
-At 0.25 CU, 100 CU-hours covers 400 active hours per month. Five minutes awake
-after each 15-minute idle sync is about 240 active hours per 30 days. Continuous
-active use can exceed Free compute. The 1 GB database limit includes indexes and
+At 0.25 CU, 100 CU-hours covers 400 active hours per month. The daily
+backfill is a few of those; the rest is phone use. Free also allows 5 GB of
+egress per month, and going over suspends the database until the next month.
+Check both with `npm run usage`. Continuous active use can exceed Free compute. The 1 GB database limit includes indexes and
 receipts, not just text. No always-free claim is made without measuring usage.
 
 Expired OAuth rows, receipts and abandoned staging rows are not automatically

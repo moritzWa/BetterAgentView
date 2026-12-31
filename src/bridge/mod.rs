@@ -421,8 +421,8 @@ pub fn sync_once(dir: &Path) -> Result<usize> {
 
 /// One history pass. `reconcile` also compares every local pointer with the
 /// cloud's. That costs one request per 1,000 sessions, which dominated a pass
-/// that otherwise only compares local watermarks. The service reconciles on its
-/// idle cadence rather than on every wake from the phone.
+/// that otherwise only compares local watermarks. The service reconciles with its
+/// daily backfill rather than on every wake from the phone.
 fn sync_pass(dir: &Path, reconcile: bool) -> Result<usize> {
     let _pass_span = crate::perf_log::span("bridge-sync-pass");
     let _sync_lock = local_lock(&dir.join("sync.lock"))?;
@@ -1289,8 +1289,8 @@ pub fn run(dir: &Path) -> Result<()> {
                 if runtime_alert_changed(&queue_dir, poll.runtime_alert.as_ref())? {
                     notify_runtime_stale();
                 }
-                // A recovered connection must catch history up even when the phone
-                // is idle. A plain wake alone does not bypass the 15-minute timer.
+                // A recovered connection publishes status at once and lifts the
+                // retry delay. History still waits for a phone read.
                 if retrying {
                     request_sync.store(true, Ordering::Relaxed);
                     retrying = false;
@@ -1351,51 +1351,69 @@ pub fn run(dir: &Path) -> Result<()> {
             }
         }
     });
-    let mut last_sync = std::time::Instant::now() - Duration::from_secs(900);
-    let mut last_reconcile: Option<std::time::Instant> = None;
+    let mut last_backfill: Option<std::time::SystemTime> = None;
+    let mut last_failure: Option<std::time::Instant> = None;
+    let mut last_queue_check: Option<std::time::Instant> = None;
+    let mut next_publish = std::time::Instant::now();
     let mut unhealthy_since: Option<std::time::Instant> = None;
     let mut last_alert: Option<std::time::Instant> = None;
     let mut force_sync = false;
     let mut previous_tick = (std::time::SystemTime::now(), std::time::Instant::now());
     loop {
         force_sync |= reconnect_sync.swap(false, Ordering::Relaxed);
-        // The idle timer below stops counting while the Mac sleeps. A wall clock that
-        // ran ahead of it means we just woke up: sync now instead of waiting out
-        // the rest of the interval.
+        // Timers stop counting while the Mac sleeps. A wall clock that ran ahead
+        // means we just woke up: refresh the published status now.
         let tick = (std::time::SystemTime::now(), std::time::Instant::now());
         let wall = tick.0.duration_since(previous_tick.0).unwrap_or_default();
         if slept_between(wall, tick.1.duration_since(previous_tick.1)) {
-            eprintln!("bridge woke after {}s asleep; syncing", wall.as_secs());
+            eprintln!(
+                "bridge woke after {}s asleep; publishing status",
+                wall.as_secs()
+            );
             force_sync = true;
         }
         previous_tick = tick;
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?
             .as_millis() as u64;
-        // Idle backfill every 15 minutes lets Neon's five-minute autosuspend
-        // actually take effect. Active mobile use requests near-live checks.
-        if !force_sync
-            && active_until.load(Ordering::Relaxed) <= now
-            && last_sync.elapsed() < IDLE_SYNC_INTERVAL
-        {
+        if force_sync {
+            force_sync = false;
+            last_failure = None;
+            next_publish = std::time::Instant::now();
+        }
+        // Every history pass can wake Postgres, which then bills for at least five
+        // minutes. Sync when the phone reads, plus one daily backfill. Status goes
+        // to a Durable Object, so idle publishing never touches the database.
+        let phone_active = active_until.load(Ordering::Relaxed) > now;
+        if !sync_due(
+            phone_active,
+            last_backfill.map(|at| at.elapsed().unwrap_or_default()),
+            last_failure.map(|at| at.elapsed()),
+        ) {
+            if std::time::Instant::now() >= next_publish {
+                let published = load(dir).and_then(|config| {
+                    let credential = token(&config)?;
+                    publish_runtime(dir, &config, &credential)
+                });
+                next_publish = std::time::Instant::now()
+                    + if let Err(error) = published {
+                        log_unavailable("runtime", &error);
+                        Duration::from_secs(60)
+                    } else {
+                        IDLE_PUBLISH_INTERVAL
+                    };
+            }
             let _ = woken.recv_timeout(IDLE_SYNC_PAUSE);
             continue;
         }
         while woken.try_recv().is_ok() {}
-        // Pointer reconciliation is the slow part of a pass. Phone activity only
-        // needs to know the source has not changed, so run it on the idle cadence
-        // and after a reconnect or wake from sleep. A phone that stays active
-        // still reconciles, at the longer interval, instead of every tick.
-        let phone_active = active_until.load(Ordering::Relaxed) > now;
-        let reconcile = should_reconcile(
-            force_sync,
-            phone_active,
-            last_reconcile.map(|at| at.elapsed()),
-        );
-        force_sync = false;
+        // Pointer reconciliation is the slow part of a pass, so it stays off the
+        // path of a phone read and runs with the daily backfill.
+        let reconcile = !phone_active;
         let outcome = sync_pass(dir, reconcile);
+        last_failure = outcome.is_err().then(std::time::Instant::now);
         if reconcile && outcome.is_ok() {
-            last_reconcile = Some(std::time::Instant::now());
+            last_backfill = Some(std::time::SystemTime::now());
         }
         let healthy = outcome.is_ok() && read_health(dir).failing.is_empty();
         let offline = outcome
@@ -1415,19 +1433,21 @@ pub fn run(dir: &Path) -> Result<()> {
         }
         match outcome {
             Ok(n) => {
-                last_sync = std::time::Instant::now();
+                next_publish = std::time::Instant::now() + IDLE_PUBLISH_INTERVAL;
                 log_recovered("sync");
                 if n > 0 {
                     eprintln!("bridge synced {n} history batches");
                 }
-                // Reconcile Postgres at the same cadence that already wakes it
-                // for history. A crash between commit and wake signaling must
-                // not strand a queued instruction indefinitely.
-                if deliver_unless_busy(dir).is_err() {
-                    eprintln!("bridge queue reconciliation deferred");
-                }
-                if start_unless_busy(dir).is_err() {
-                    eprintln!("bridge start reconciliation deferred");
+                // A saved instruction signals this Mac directly. This only catches a
+                // crash between commit and signal, so it need not run on every pass.
+                if last_queue_check.map_or(true, |at| at.elapsed() >= QUEUE_CHECK_INTERVAL) {
+                    last_queue_check = Some(std::time::Instant::now());
+                    if deliver_unless_busy(dir).is_err() {
+                        eprintln!("bridge queue reconciliation deferred");
+                    }
+                    if start_unless_busy(dir).is_err() {
+                        eprintln!("bridge start reconciliation deferred");
+                    }
                 }
             }
             Err(error) => log_unavailable("sync", &error),
@@ -1448,19 +1468,22 @@ pub fn run(dir: &Path) -> Result<()> {
     }
 }
 
-/// Pointer reconciliation asks the cloud about every session, so it is kept off
-/// the path of a phone read: due on the idle cadence, or half-hourly while the
-/// phone stays active, and always after a reconnect, a wake or a restart.
-fn should_reconcile(forced: bool, phone_active: bool, since_last: Option<Duration>) -> bool {
-    forced
-        || since_last.map_or(true, |elapsed| {
-            elapsed
-                >= if phone_active {
-                    ACTIVE_RECONCILE_INTERVAL
-                } else {
-                    IDLE_SYNC_INTERVAL
-                }
-        })
+/// Whether to run a history pass now: while the phone is reading, or once a day.
+/// A failed pass waits first, so a refusing database is not retried in a tight loop.
+fn sync_due(
+    phone_active: bool,
+    since_backfill: Option<Duration>,
+    since_failure: Option<Duration>,
+) -> bool {
+    let retry = if phone_active {
+        ACTIVE_RETRY_DELAY
+    } else {
+        IDLE_RETRY_DELAY
+    };
+    if since_failure.is_some_and(|elapsed| elapsed < retry) {
+        return false;
+    }
+    phone_active || since_backfill.map_or(true, |elapsed| elapsed >= BACKFILL_INTERVAL)
 }
 
 /// Shortest gap between two runtime publications. The Worker treats a snapshot
@@ -1468,14 +1491,18 @@ fn should_reconcile(forced: bool, phone_active: bool, since_last: Option<Duratio
 /// pass now takes under a second, so publishing this often keeps reads from waiting.
 const RUNTIME_MIN_INTERVAL: Duration = Duration::from_secs(10);
 static PROBE_BUSY: AtomicBool = AtomicBool::new(false);
-const IDLE_SYNC_INTERVAL: Duration = Duration::from_secs(900);
+const BACKFILL_INTERVAL: Duration = Duration::from_secs(24 * 3600);
+/// Must stay under the Worker's 20-minute idle staleness alert.
+const IDLE_PUBLISH_INTERVAL: Duration = Duration::from_secs(900);
+const QUEUE_CHECK_INTERVAL: Duration = Duration::from_secs(900);
+const ACTIVE_RETRY_DELAY: Duration = Duration::from_secs(15);
+const IDLE_RETRY_DELAY: Duration = Duration::from_secs(3600);
 const IDLE_SYNC_PAUSE: Duration = Duration::from_secs(5);
 const ACTIVE_SYNC_PAUSE: Duration = Duration::from_secs(2);
-const ACTIVE_RECONCILE_INTERVAL: Duration = Duration::from_secs(1800);
 
-/// Wall-clock age after which `status` calls the last pass stale. A Mac that
-/// slept will read stale until it wakes and syncs.
-const STALE_AFTER_SECS: u64 = 30 * 60;
+/// Wall-clock age after which `status` calls the last pass stale: the daily
+/// backfill plus slack.
+const STALE_AFTER_SECS: u64 = 26 * 3600;
 // The Worker accepts at most 4,000 pointers and bounds request bytes. History
 // includes legacy sessions too, so a whole-source inventory can exceed that.
 const CURSOR_BATCH_SIZE: usize = contract::CURSOR_BATCH;

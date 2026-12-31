@@ -1,4 +1,4 @@
-// Pure timestamps only. Sleep/offline resets continuity; idle sync is 15 minutes.
+// Pure timestamps only. Sleep/offline resets continuity; idle status publishing is every 15 minutes.
 export const WATCH={onlineGap:90_000,grace:120_000,activeStale:120_000,idleStale:20*60_000};
 export function runtimeWatch(now,{last_seen=null,runtime_checked=null,active_until=0,active_since=null}={},previous={}) {
   const seen=previous.last_poll??last_seen;

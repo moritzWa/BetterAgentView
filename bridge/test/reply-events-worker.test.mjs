@@ -133,6 +133,13 @@ test('naming sessions starts a live watch that keeps the Mac at the active caden
   await gateStorage.put('reply_watch:'+SOURCE,{ses_fixture:{...watch.ses_fixture,live_until:0}});
   const after=await (await app.fetch(req('/v1/connector/poll',{method:'POST',headers:{authorization:'Bearer '+writerToken},body:'{}'}),env)).json();
   assert.equal(after.active_until,(await gateStorage.get('active_until:'+SOURCE))??0,'without a live watch the window is only what the owner activity set');
+  const pollWith=async pending_since=>{
+    await gateStorage.put('reply_watch:'+SOURCE,{ses_fixture:{...watch.ses_fixture,live_until:0,pending_since}});
+    return gate.inspect(await digest(writerToken));
+  };
+  assert((await pollWith(Date.now())).active_until>Date.now()+4*60_000,'a finished reply asks an idle Mac to sync');
+  assert.equal((await pollWith(Date.now()-11*60_000)).active_until,after.active_until,'an expired wait does not');
+  await gateStorage.put('reply_watch:'+SOURCE,{ses_fixture:{...watch.ses_fixture,live_until:0}});
 });
 
 test('revoking the OAuth grant cancels the subscription instead of delivering',async()=>{
