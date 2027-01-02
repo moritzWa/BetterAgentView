@@ -181,9 +181,19 @@ impl Window {
     }
 
     /// Average use in percent per second since the window started. Unlike the
-    /// projection it keeps working at 100%, where it is a floor.
+    /// projection it keeps working at 100%, where it is a floor, and in the
+    /// first hours of a week, whose use so far counts as that day's use. An
+    /// unused window without a reset time has not started, so its rate is zero.
     pub fn rate_per_second(&self, now: u64) -> Option<f64> {
-        let (_, span) = self.rate_span(now)??;
+        let length = self.length()?;
+        if self.resets_at.is_none() && self.percent <= 0.0 {
+            return Some(0.0);
+        }
+        let span = match self.rate_span(now)? {
+            Some((_, span)) => span,
+            None if length > DAY => DAY,
+            None => return None,
+        };
         Some(self.percent / span as f64)
     }
 

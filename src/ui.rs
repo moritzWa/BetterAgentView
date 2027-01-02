@@ -2228,11 +2228,11 @@ fn usage_total(usages: &[crate::usage::Usage], now: u64) -> Option<(f64, Option<
                     *week,
                     week.rate_per_second(now)?,
                     week.window_seconds()?,
-                    week.resets_at?,
+                    week.resets_at,
                 ))
             })
             .collect::<Option<Vec<_>>>()?;
-        let horizon_end = paced.iter().map(|(_, _, _, reset)| *reset).max()?;
+        let horizon_end = paced.iter().filter_map(|(_, _, _, reset)| *reset).max()?;
         let horizon = horizon_end
             .checked_sub(now)
             .filter(|seconds| *seconds > 0)? as f64;
@@ -2240,7 +2240,7 @@ fn usage_total(usages: &[crate::usage::Usage], now: u64) -> Option<(f64, Option<
         let mut demand = 0.0;
         for (week, rate, length, reset) in &paced {
             supply += 100.0 - week.percent.min(100.0);
-            let mut refill = *reset;
+            let mut refill = reset.unwrap_or(horizon_end);
             while refill < horizon_end {
                 supply += 100.0 * (horizon_end - refill).min(*length) as f64 / *length as f64;
                 refill += length;
@@ -6846,6 +6846,41 @@ mod tests {
         let refill = [account("a", week(90.0, 6)), account("b", week(10.0, 1))];
         let forecast = usage_total(&refill, now).unwrap().1.unwrap();
         assert!(forecast < 100.0, "{forecast}");
+    }
+
+    #[test]
+    fn total_forecast_survives_an_account_whose_week_just_reset() {
+        let now = 10_000_000;
+        let account = |provider, percent, left: Option<u64>| crate::usage::Usage {
+            provider,
+            login_command: None,
+            windows: vec![crate::usage::Window {
+                label: "week",
+                percent,
+                resets_at: left.map(|left| now + left),
+            }],
+        };
+        let hours = |days: u64, hours: u64| Some((days * 24 + hours) * 3600);
+        // The live case: claude2 was under 4h into its week, and the whole
+        // trend disappeared.
+        let mut usages = vec![
+            account("claude", 59.7, hours(2, 23)),
+            account("claude2", 0.0, hours(6, 20)),
+            account("claude3", 33.6, hours(5, 12)),
+            account("claude4", 12.4, hours(3, 2)),
+            account("codex", 7.0, hours(5, 16)),
+        ];
+        let idle = usage_total(&usages, now).unwrap().1.unwrap();
+        let row = usage_summary_row(&usages, now, 110).unwrap();
+        assert!(row.ends_with("% capacity trend"), "{row}");
+
+        // Early use counts toward the pace.
+        usages[1] = account("claude2", 10.0, hours(6, 20));
+        assert!(usage_total(&usages, now).unwrap().1.unwrap() > idle);
+
+        // No reset time yet, because nothing was used since the last one.
+        usages[1] = account("claude2", 0.0, None);
+        assert!(usage_total(&usages, now).unwrap().1.is_some());
     }
 
     #[test]
